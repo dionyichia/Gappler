@@ -352,3 +352,4 @@ Deliberately out of scope for now, in rough order of value:
    node launched rather than merely observed: the driver's
    `product_version = RM65-BI` handshake line, and AnyGrasp's
    `Frame 0: selected 5 seed grasps`.
+<!-- pipeline test -->
