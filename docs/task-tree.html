@@ -1,4 +1,5 @@
 <title>Gappler Task Tree</title>
+<!-- Changelog 2026-11-30 (#153, Dion): schedule re-planned for the 18 Dec restart after exams and lieu. Forecasts for M1, M2, M4, M5, M9, M11, M12 moved, Gantt bands and bars redrawn (actual to 8 Nov), capacity recomputed (651 h open against about 395 h at stated hours, fits only at the October closing rate with no slack), cut list gets a proposed M11/M12 row. Republished 2026-11-30 (version 1796036296-f6f4). -->
 <!-- Changelog 2026-11-03 evening (T1.54, T1.63, Dion): T1.54 DONE (per-side fit check, arm session poses 1 to 3, PR #147). T1.63 evidence: steep faces lose half their depth, moved from T1.54. Republish owed: the artifact server answered "not found" to every call. -->
 <!-- Changelog 2026-11-03 night (T1.62, T1.64, Dion): T1.62 DONE (rank-sum lock, stability_rot_deg 20, arm session poses 1 to 3, PR #149). Added T1.64 (no IK for most pre-grasps). -->
 <!-- Changelog 2026-11-03 (T1.54, Dion): T1.54 row added (it was only on the unshipped T1.51 branch) with the fit check change (side room, PR open, merge after live test). Republish owed: the live page holds rows from unmerged branches, merge before publishing. -->
@@ -334,7 +335,8 @@ button.f:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     <span class="fact">Oral presentation <b>5&ndash;16 Apr 2027</b></span>
     <span class="fact">Milestones <b>13</b></span>
     <span class="fact">Tasks <b>96</b></span>
-    <span class="fact">Effort available <b>~620 h</b></span>
+    <span class="fact">Team resumes <b>18 Dec 2026</b></span>
+    <span class="fact">Effort available <b>~395 h</b> from 18 Dec</span>
   </div>
 </div></header>
 
@@ -356,6 +358,39 @@ button.f:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </nav>
 
 <main>
+<div class="callout c-warn" style="margin-bottom:20px">
+  <span class="ct">What changed on 30 November &mdash; the team resumes on 18 December, and the plan now has no slack</span>
+  <p><strong>Work stopped on 8 November and restarts on 18 December.</strong> The exam period and
+  time off in lieu ran from 9 November, about five and a half weeks, and the team resumes on 18 December. The
+  24 October forecast assumed the team would be back on 21 December at half speed. Two things were
+  wrong in it. M1 did not finish on 8 November (29 of 61 tasks are done, 93 of 203 hours), and the
+  milestones forecast after it assumed M1 was closed. The deadlines the university sets did not
+  move: final report 28 March 2027, oral presentation 5 to 16 April 2027.</p>
+  <p><strong>What moved.</strong> M1 ends 24 January (was 8 November). M2 ends 14 February (was
+  10 January). M4 moves to 15 to 21 February. M5 ends 31 January. M9 starts 1 February. M11 runs
+  18 January to 14 March. M12 runs 8 February to 21 March. M3, M6, M7, M8 and M10 keep their
+  dates. How: each person's open hours were queued in order after 18 December (half speed to
+  4 January) at the rate they closed work in October.</p>
+  <div class="scroller"><table>
+    <thead><tr><th>Person</th><th>Open hours on the tree</th><th>Closed per working week (October)</th><th>Weeks needed after 18 Dec</th><th>Finishes</th></tr></thead>
+    <tbody>
+      <tr><td><span class="who w-D">Dion</span></td><td class="num">364 h</td><td class="num">about 28 h</td><td class="num">13.0</td><td class="num">about 27 March</td></tr>
+      <tr><td><span class="who w-Z">Zongzhe</span></td><td class="num">129 h (24 h is optional M9)</td><td class="num">about 13 h</td><td class="num">9.9</td><td class="num">about 5 March</td></tr>
+      <tr><td><span class="who w-S">Sherman</span></td><td class="num">158 h</td><td class="num">about 12 h</td><td class="num">13.2</td><td class="num">about 28 March</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Dion and Sherman end on the report date. There is no slack.</strong> The rate is hours of
+  task estimate closed per week, not hours worked. It is about twice the 12 and 9 to 10 hours a week
+  the people expect to put in (section 5), because the estimates run high. If the real rate falls to the
+  stated one, about 395 hours are available from 18 December to 28 March against 651 hours open, and
+  the plan does not fit. Dion's stream is the one that breaks: 364 hours against about 160.
+  This 28 March date is an estimate with no margin for the oral presentation preparation either.</p>
+  <p><strong>Proposed, for Dion to confirm:</strong> decide by the first week back (18 to 24 December)
+  whether M11 and M12, added on 26 October as first estimates, stay in the base case. Together they are
+  114 open hours, 67 of them Dion's, and they are not on the cut list in section 7. A check on 15
+  January settles it: if M1 has not closed by then, cut M11 and M12 down to the next-candidate
+  recovery (T11.5) and the single wrist look (T12.3).</p>
+</div>
 <div class="callout c-key" style="margin-bottom:20px">
   <span class="ct">What changed on 29 September &mdash; M6 split into sub-tasks</span>
   <p><strong>M6, the memory graph, now has 19 sub-tasks</strong> under T6.3, T6.4, T6.5, T6.7 and
@@ -618,12 +653,11 @@ button.f:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .bandtext{fill:var(--ink-3);font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase}
   </style>
   <figure><div class="chart">
-  <svg viewBox="0 0 1000 566" role="img" aria-label="Milestone schedule, actual to 24 October 2026 and forecast after, across 31 calendar weeks, 14 September 2026 to 18 April 2027, with the recess, exam period, winter break and four fixed capstone deadlines marked">
+  <svg viewBox="0 0 1000 566" role="img" aria-label="Milestone schedule, actual to 8 November 2026 and forecast after, across 31 calendar weeks, 14 September 2026 to 18 April 2027, with the recess, exam period, winter break and four fixed capstone deadlines marked">
     <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--all)"/></marker></defs>
     <rect class="hol" x="263" y="42" width="24" height="458"/>
-    <rect class="hol" x="407" y="42" width="96" height="458"/>
-    <rect class="hol" x="503" y="42" width="48" height="458"/>
-    <rect class="buf" x="551" y="42" width="48" height="458"/>
+    <rect class="hol" x="407" y="42" width="134" height="458"/>
+    <rect class="buf" x="541" y="42" width="58" height="458"/>
     <line class="cpline" x1="365.9" y1="26" x2="365.9" y2="500"/>
     <rect class="win" x="911" y="42" width="38" height="458"/>
     <line class="gridm" x1="215" y1="42" x2="215" y2="500"/>
@@ -644,9 +678,8 @@ button.f:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     <text class="gt" x="844" y="34" text-anchor="middle">MAR</text>
     <text class="gt" x="928" y="34" text-anchor="middle">APR</text>
     <text class="bandtext" x="275" y="514" text-anchor="middle">recess</text>
-    <text class="bandtext" x="455" y="514" text-anchor="middle">exams</text>
-    <text class="bandtext" x="527" y="514" text-anchor="middle">break</text>
-    <text class="bandtext" x="575" y="514" text-anchor="middle">buffer</text>
+    <text class="bandtext" x="474" y="514" text-anchor="middle">exams, lieu, break</text>
+    <text class="bandtext" x="570" y="514" text-anchor="middle">buffer</text>
     <line class="cpline" x1="287" y1="26" x2="287" y2="500"/>
     <text class="cptext" x="283" y="530" text-anchor="end">5 OCT PLAN DUE</text>
     <text class="cptext" x="369.9" y="544">28 OCT INTERIM PRES.</text>
@@ -656,26 +689,26 @@ button.f:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     <rect class="g-A" x="215.0" y="59" width="34.3" height="22" rx="3"/>
     <text class="barlabel" x="221.0" y="74">DONE</text>
     <line class="critrule" x1="215.0" y1="84" x2="249.3" y2="84"/>
-    <rect class="g-S" x="221.9" y="95" width="130.2" height="22" rx="3"/>
-    <rect class="g-S fc" x="352.1" y="95" width="315.5" height="22" rx="3" stroke="var(--sherman)"/>
-    <line class="critrule" x1="221.9" y1="120" x2="667.6" y2="120"/>
-    <rect class="g-D" x="239.0" y="131" width="113.1" height="22" rx="3"/>
-    <rect class="g-D fc" x="352.1" y="131" width="51.5" height="22" rx="3" stroke="var(--dion)"/>
-    <line class="critrule" x1="239.0" y1="156" x2="403.6" y2="156"/>
-    <rect class="g-S" x="215.0" y="167" width="137.1" height="22" rx="3"/>
-    <rect class="g-S fc" x="352.1" y="167" width="267.5" height="22" rx="3" stroke="var(--sherman)"/>
-    <rect class="g-D" x="297.3" y="203" width="54.8" height="22" rx="3"/>
-    <rect class="g-D fc" x="352.1" y="203" width="267.5" height="22" rx="3" stroke="var(--dion)"/>
-    <line class="critrule" x1="297.3" y1="228" x2="619.6" y2="228"/>
-    <rect class="g-Z fc" x="647.0" y="239" width="116.6" height="22" rx="3" stroke="var(--zz)"/>
-    <rect class="g-D fc" x="623.0" y="275" width="68.6" height="22" rx="3" stroke="var(--dion)"/>
-    <rect class="g-Z" x="239.0" y="311" width="113.1" height="22" rx="3"/>
-    <rect class="g-Z fc" x="352.1" y="311" width="339.5" height="22" rx="3" stroke="var(--zz)"/>
+    <rect class="g-S" x="221.9" y="95" width="181.7" height="22" rx="3"/>
+    <rect class="g-S fc" x="403.6" y="95" width="288.0" height="22" rx="3" stroke="var(--sherman)"/>
+    <line class="critrule" x1="221.9" y1="120" x2="691.6" y2="120"/>
+    <rect class="g-D" x="239.0" y="131" width="164.6" height="22" rx="3"/>
+    <rect class="g-D fc" x="403.6" y="131" width="264.0" height="22" rx="3" stroke="var(--dion)"/>
+    <line class="critrule" x1="239.0" y1="156" x2="667.6" y2="156"/>
+    <rect class="g-S" x="215.0" y="167" width="188.6" height="22" rx="3"/>
+    <rect class="g-S fc" x="403.6" y="167" width="216.0" height="22" rx="3" stroke="var(--sherman)"/>
+    <rect class="g-D" x="297.3" y="203" width="106.3" height="22" rx="3"/>
+    <rect class="g-D fc" x="403.6" y="203" width="336.0" height="22" rx="3" stroke="var(--dion)"/>
+    <line class="critrule" x1="297.3" y1="228" x2="739.6" y2="228"/>
+    <rect class="g-Z fc" x="695.0" y="239" width="68.6" height="22" rx="3" stroke="var(--zz)"/>
+    <rect class="g-D fc" x="743.0" y="275" width="20.6" height="22" rx="3" stroke="var(--dion)"/>
+    <rect class="g-Z" x="239.0" y="311" width="164.6" height="22" rx="3"/>
+    <rect class="g-Z fc" x="403.6" y="311" width="288.0" height="22" rx="3" stroke="var(--zz)"/>
     <line class="critrule" x1="239.0" y1="336" x2="691.6" y2="336"/>
     <rect class="g-D fc" x="647.0" y="347" width="140.6" height="22" rx="3" stroke="var(--dion)"/>
     <line class="critrule" x1="647.0" y1="372" x2="787.6" y2="372"/>
-    <rect class="g-D" x="335.0" y="383" width="17.1" height="22" rx="3"/>
-    <rect class="g-D fc" x="352.1" y="383" width="483.5" height="22" rx="3" stroke="var(--dion)"/>
+    <rect class="g-D" x="335.0" y="383" width="68.6" height="22" rx="3"/>
+    <rect class="g-D fc" x="403.6" y="383" width="432.0" height="22" rx="3" stroke="var(--dion)"/>
     <line class="critrule" x1="335.0" y1="408" x2="835.6" y2="408"/>
     <rect class="g-A fc" x="791.0" y="419" width="68.6" height="22" rx="3" stroke="var(--all)"/>
     <line class="critrule" x1="791.0" y1="444" x2="859.6" y2="444"/>
@@ -702,23 +735,23 @@ button.f:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     <text class="gid" x="14" y="434">M10</text>
     <text class="gl" x="48" y="434">Demonstration and paper</text>
     <text class="gt" x="700" y="254" fill="var(--caution)">OPTIONAL, LIKELY CUT</text>
-    <rect class="g-D fc" x="551.0" y="455" width="212.6" height="22" rx="3" stroke="var(--dion)"/>
-    <line class="critrule" x1="551.0" y1="480" x2="763.6" y2="480"/>
-    <rect class="g-S fc" x="623.0" y="491" width="164.6" height="22" rx="3" stroke="var(--sherman)"/>
-    <line class="critrule" x1="623.0" y1="516" x2="787.6" y2="516"/>
+    <rect class="g-D fc" x="647.0" y="455" width="188.6" height="22" rx="3" stroke="var(--dion)"/>
+    <line class="critrule" x1="647.0" y1="480" x2="835.6" y2="480"/>
+    <rect class="g-S fc" x="719.0" y="491" width="140.6" height="22" rx="3" stroke="var(--sherman)"/>
+    <line class="critrule" x1="719.0" y1="516" x2="859.6" y2="516"/>
     <text class="gid" x="14" y="470">M11</text>
     <text class="gl" x="48" y="470">The orchestrator runs every phase</text>
     <text class="gid" x="14" y="506">M12</text>
     <text class="gl" x="48" y="506">The base parks where the arm can grasp</text>
   </svg>
   </div>
-  <figcaption>Bar colour is the lead: blue Dion, violet Zongzhe, teal Sherman, grey all three. <strong>Solid is what happened up to 24 October 2026. Faded and dashed is the
-  forecast</strong>, re-estimated on 24 October from where each milestone stands (the original plan is
+  <figcaption>Bar colour is the lead: blue Dion, violet Zongzhe, teal Sherman, grey all three. <strong>Solid is what happened up to 8 November 2026. Faded and dashed is the
+  forecast</strong>, re-estimated on 30 November from where each milestone stands and from the day the team resumes, 18 December (the original plan is
   in git, <code>1cde0ec:docs/task-tree.html</code>). M9 is optional and likely cut: since 27 October it only assesses the semantic exploration built in M7. A dark
   rule under a bar means the milestone is on the critical path to the research result. M9 is dashed
   because it is optional and the first thing we cut. The grey bands are the recess (last week of
-  September), the November exam period through early December, and the winter break &mdash; its first
-  two weeks off, its last two kept as half-speed buffer. The red dashed lines and the two red bands
+  September), the November exam period through early December, and the time off until 18 December (exams, lieu and the start of the winter break), then
+  a half-speed buffer to 4 January. The red dashed lines and the two red bands
   are the four dates the university sets: the plan and Gantt chart due 5 October, the interim
   presentation on 28 October, the final report due 28 March, and the oral presentation
   5&ndash;16 April. A milestone bar that runs through a grey band is elapsed calendar time, not
@@ -734,21 +767,21 @@ button.f:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
   <h3>What each milestone means by "done"</h3>
   <div class="scroller"><table>
-    <thead><tr><th>ID</th><th>Milestone</th><th>Done means</th><th>Actual and forecast (24 Oct 2026)</th><th>Lead</th></tr></thead>
+    <thead><tr><th>ID</th><th>Milestone</th><th>Done means</th><th>Actual and forecast (30 Nov 2026)</th><th>Lead</th></tr></thead>
     <tbody>
       <tr><td>M0</td><td>Everyone can build and run</td><td>Two people who are not Dion have cloned the repository on their own machine, built it, run the bench and got the same result. The arm and the LiDAR answer on the network in the same session</td><td class="num">Done. 14 Sep to 24 Sep 2026</td><td><span class="who w-Z">Zongzhe</span></td></tr>
-      <tr><td>M1</td><td>The arm picks something up</td><td>With the emergency stop verified and a validated home pose, the arm grasps a box using a mask from its own camera. Five attempts, success rate recorded</td><td class="num">Started 21 Sep. Forecast end 8 Nov 2026</td><td><span class="who w-D">Dion</span></td></tr>
-      <tr><td>M2</td><td>Voice and gaze reach the arm</td><td>You say "grab the box", you look at one of two boxes, and the arm picks the one you looked at. Three times out of four</td><td class="num">Started 8 Oct. Forecast end 10 Jan 2027</td><td><span class="who w-D">Dion</span></td></tr>
+      <tr><td>M1</td><td>The arm picks something up</td><td>With the emergency stop verified and a validated home pose, the arm grasps a box using a mask from its own camera. Five attempts, success rate recorded</td><td class="num">Started 21 Sep. Forecast end 24 Jan 2027</td><td><span class="who w-D">Dion</span></td></tr>
+      <tr><td>M2</td><td>Voice and gaze reach the arm</td><td>You say "grab the box", you look at one of two boxes, and the arm picks the one you looked at. Three times out of four</td><td class="num">Started 8 Oct. Forecast end 14 Feb 2027</td><td><span class="who w-D">Dion</span></td></tr>
       <tr><td>M3</td><td>The base navigates</td><td>A map of the lab exists, the robot localises in it, and it drives to a commanded point and reports arrival. Ten runs, position error recorded</td><td class="num">Started 14 Sep. Forecast end 10 Jan 2027</td><td><span class="who w-S">Sherman</span></td></tr>
-      <tr><td>M4</td><td>The current system, closed loop</td><td>One recorded run: speak, look, the base drives, the arm grasps. Per-stage timing recorded at the 99th percentile</td><td class="num">Forecast start 11 Jan 2027. Forecast end 31 Jan 2027</td><td><span class="who w-D">Dion</span></td></tr>
-      <tr><td>M5</td><td>A calibrated camera on the base</td><td>A RealSense D455 is mounted forward facing on the base, LiDAR points projected into its image land on the right objects, and the camera-pose error is written down as a number</td><td class="num">Started 16 Sep. Forecast end 24 Jan 2027</td><td><span class="who w-S">Sherman</span> <span class="who w-D">Dion</span></td></tr>
+      <tr><td>M4</td><td>The current system, closed loop</td><td>One recorded run: speak, look, the base drives, the arm grasps. Per-stage timing recorded at the 99th percentile</td><td class="num">Forecast start 15 Feb 2027. Forecast end 21 Feb 2027</td><td><span class="who w-D">Dion</span></td></tr>
+      <tr><td>M5</td><td>A calibrated camera on the base</td><td>A RealSense D455 is mounted forward facing on the base, LiDAR points projected into its image land on the right objects, and the camera-pose error is written down as a number</td><td class="num">Started 16 Sep. Forecast end 31 Jan 2027</td><td><span class="who w-S">Sherman</span> <span class="who w-D">Dion</span></td></tr>
       <tr><td>M6</td><td>The memory graph, offline</td><td>From a recorded drive, the system produces object entries with a 3D position and an image feature each, the same object is not registered twice, and a sentence query returns it</td><td class="num">Started 21 Sep. Forecast end 31 Jan 2027</td><td><span class="who w-Z">Zongzhe</span></td></tr>
       <tr><td>M7</td><td>HiCo-Nav steers the search</td><td>A spoken instruction with the object not in view: HiCo-Nav's semantics decide where the robot explores (frontiers near task-related objects, the user or a lead come first, T7.8). The robot finds the user, builds the graph as it drives, and when the gaze target matches an object it drives there. Close-range perception takes over</td><td class="num">Forecast start 18 Jan 2027. Forecast end 28 Feb 2027</td><td><span class="who w-D">Dion</span></td></tr>
       <tr><td>M8</td><td>Gaze picks the instance</td><td>The CLIP feature of the glasses crop is matched against objects in the graph while the robot explores. A good enough match is the trigger to stop exploring and drive to that object. N end-to-end trials of this base case, success recorded per phase. A without-gaze comparison is a stretch extension</td><td class="num">Started 19 Oct. Forecast end 14 Mar 2027</td><td><span class="who w-D">Dion</span></td></tr>
-      <tr><td>M9</td><td>Semantic exploration, assessed</td><td>Semantic exploration (T7.8) beats nearest-first on the lab on a measured metric. Optional, first to cut. The semantic scoring itself is core (M7). WTRP visit ordering and the simulator baseline are optional extras</td><td class="num">Forecast start 18 Jan 2027. Forecast end 21 Feb 2027</td><td><span class="who w-Z">Zongzhe</span></td></tr>
+      <tr><td>M9</td><td>Semantic exploration, assessed</td><td>Semantic exploration (T7.8) beats nearest-first on the lab on a measured metric. Optional, first to cut. The semantic scoring itself is core (M7). WTRP visit ordering and the simulator baseline are optional extras</td><td class="num">Forecast start 1 Feb 2027. Forecast end 21 Feb 2027</td><td><span class="who w-Z">Zongzhe</span></td></tr>
       <tr><td>M10</td><td>Demonstration and paper</td><td>A recorded end-to-end run, and a draft whose central table is the end-to-end trials, success per phase</td><td class="num">Forecast start 1 Mar 2027. Forecast end 21 Mar 2027</td><td><span class="who w-A">all</span></td></tr>
-      <tr><td>M11</td><td>The orchestrator runs every phase</td><td>Each phase (explore, approach, verify at the wrist, grasp, clarify) is a ROS 2 action that returns an outcome, a confidence and a reason. The orchestrator runs them in order, and every row of its failure table has been triggered once on the simulated arm and got the listed response. The clarification node turns an unclear request into one object or a lead within three questions, tested with scripted users. One hardware run per planted failure. Added 26 October 2026</td><td class="num">Forecast start 21 Dec 2026. Forecast end 21 Feb 2027</td><td><span class="who w-D">Dion</span> <span class="who w-Z">Zongzhe</span> clarification</td></tr>
-      <tr><td>M12</td><td>The base parks where the arm can grasp</td><td>From N start poses, the base parks at a pose chosen inside the arm's measured reach, the wrist camera re-finds the object from above, and the arm grasps from there. Parking error and grasp success after parking recorded. Added 26 October 2026</td><td class="num">Forecast start 11 Jan 2027. Forecast end 28 Feb 2027</td><td><span class="who w-S">Sherman</span> <span class="who w-D">Dion</span> wrist look</td></tr>
+      <tr><td>M11</td><td>The orchestrator runs every phase</td><td>Each phase (explore, approach, verify at the wrist, grasp, clarify) is a ROS 2 action that returns an outcome, a confidence and a reason. The orchestrator runs them in order, and every row of its failure table has been triggered once on the simulated arm and got the listed response. The clarification node turns an unclear request into one object or a lead within three questions, tested with scripted users. One hardware run per planted failure. Added 26 October 2026</td><td class="num">Forecast start 18 Jan 2027. Forecast end 14 Mar 2027</td><td><span class="who w-D">Dion</span> <span class="who w-Z">Zongzhe</span> clarification</td></tr>
+      <tr><td>M12</td><td>The base parks where the arm can grasp</td><td>From N start poses, the base parks at a pose chosen inside the arm's measured reach, the wrist camera re-finds the object from above, and the arm grasps from there. Parking error and grasp success after parking recorded. Added 26 October 2026</td><td class="num">Forecast start 8 Feb 2027. Forecast end 21 Mar 2027</td><td><span class="who w-S">Sherman</span> <span class="who w-D">Dion</span> wrist look</td></tr>
     </tbody>
   </table></div>
 
@@ -966,7 +999,11 @@ button.f:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <tr><td><span class="who w-S">Sherman</span></td><td class="num">8 to 10</td></tr>
     </tbody>
   </table></div>
-  <p>That is about 30 person-hours a week and about 620 over the 31 calendar weeks once the recess,
+  <p><strong>Updated 30 November:</strong> from 18 December to 28 March that is about 395 hours (13 effective
+  weeks at about 30 hours, with the first 2.5 weeks at half speed). The open work is 651 hours of
+  estimate, so at the stated hours it does not fit. At the rate the team closed estimates in October
+  it does, with no slack. See the first callout on this page.</p>
+  <p>Original calculation, 16 September: about 30 person-hours a week and about 620 over the 31 calendar weeks once the recess,
   the exam period, the winter break and travel are taken out. The named work adds up to roughly 406
   hours, so the plan runs at about 65 percent of capacity. Sherman's share carries more slack than
   the task list suggests, because the travel and the lab session overhead land on him and none of the
@@ -1046,6 +1083,7 @@ button.f:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <tr><td class="num">3</td><td>The reasoning layer, T6.7</td><td>Instruction expansion into related objects</td><td>The target word goes straight into the graph's vocabulary</td></tr>
       <tr><td class="num">4</td><td>Graph pruning and the solver work</td><td>The graph grows without bound over a long run</td><td>Correctness over a lab-sized run</td></tr>
       <tr><td class="num">5</td><td>The two-stage trigger, T6.5</td><td>Speed</td><td>Correctness, provided the age limit from T2.4 stays</td></tr>
+      <tr><td class="num">&#8203;</td><td><em>Proposed 30 November, not yet confirmed by Dion:</em> M11 and M12 down to T11.5 and T12.3 only</td><td>The orchestrator's other recovery skills (second wrist view, base reposition), the clarification node</td><td>Run phases in order with next-candidate recovery and one wrist look. Frees part of the 114 open hours in M11 and M12, not yet sized</td></tr>
       <tr><td class="num">6</td><td>Reduce N in the end-to-end trials, T8.3</td><td>Statistical strength</td><td>A number, which beats no number</td></tr>
     </tbody>
   </table></div>
@@ -1059,7 +1097,9 @@ button.f:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   </div>
   <div class="callout c-warn">
     <span class="ct">Named work is about 65 percent of capacity</span>
-    <p>406 hours of listed work against about 620 hours available now that the calendar runs to
+    <p><strong>Updated 30 November: this no longer holds.</strong> 651 hours of work are open against about
+    395 hours available from 18 December to 28 March at the stated weekly hours. The text below is the
+    16 September position: 406 hours of listed work against about 620 hours available now that the calendar runs to
     mid-April rather than end of January. That is more slack than the original 79 percent, but for a
     project with this much unknown bring-up it is still worth guarding rather than spending on scope
     creep. The cut list above is not a formality.</p>
@@ -1484,18 +1524,18 @@ var WT_ORDER = ["build","fix","wire","bringup","measure","plan"];
 
 var MS = [
  ["M0","Everyone can build and run","Done. 14 Sep to 24 Sep 2026","Z","Two people who are not Dion can clone, build and run the bench, and the arm and the LiDAR answer together",""],
- ["M1","The arm picks something up","Started 21 Sep. Forecast end 8 Nov 2026","D","Five grasp attempts on a box, success rate recorded, with the stop verified first",""],
- ["M2","Voice and gaze reach the arm","Started 8 Oct. Forecast end 10 Jan 2027","D","Two boxes on the table, the arm picks the one you looked at, three times in four",""],
+ ["M1","The arm picks something up","Started 21 Sep. Forecast end 24 Jan 2027","D","Five grasp attempts on a box, success rate recorded, with the stop verified first",""],
+ ["M2","Voice and gaze reach the arm","Started 8 Oct. Forecast end 14 Feb 2027","D","Two boxes on the table, the arm picks the one you looked at, three times in four",""],
  ["M3","The base navigates","Started 14 Sep. Forecast end 10 Jan 2027","S","A map exists, the robot localises, and ten drives to a point have their error recorded",""],
- ["M4","The current system, closed loop","Forecast start 11 Jan 2027. Forecast end 31 Jan 2027","D","One recorded run: speak, look, drive, grasp, with per-stage timing",""],
- ["M5","A calibrated camera on the base","Started 16 Sep. Forecast end 24 Jan 2027","SD","LiDAR points projected into the camera image land on the right objects, and the camera-pose error is written down as a number. Sherman owns the mount, Dion owns the calibration",""],
+ ["M4","The current system, closed loop","Forecast start 15 Feb 2027. Forecast end 21 Feb 2027","D","One recorded run: speak, look, drive, grasp, with per-stage timing",""],
+ ["M5","A calibrated camera on the base","Started 16 Sep. Forecast end 31 Jan 2027","SD","LiDAR points projected into the camera image land on the right objects, and the camera-pose error is written down as a number. Sherman owns the mount, Dion owns the calibration",""],
  ["M6","The memory graph, offline","Started 21 Sep. Forecast end 31 Jan 2027","Z","Object entries from a recorded drive, no duplicates, and a sentence query returns the right one",""],
  ["M7","HiCo-Nav steers the search","Forecast start 18 Jan 2027. Forecast end 28 Feb 2027","D","With the object out of view, HiCo-Nav's semantics decide where the robot explores: frontiers are scored by graph objects related to the task, the user's position and any lead (T7.8), and w = 0 is plain nearest-first. The robot builds the graph as it drives, finds the user and drives to the object the gaze target matched, then close-range perception takes over",""],
  ["M8","Gaze picks the instance","Started 19 Oct. Forecast end 14 Mar 2027","D","While exploring, the robot matches what it sees against the gaze target and stops to approach the object the user looked at. N end-to-end trials, success per phase",""],
- ["M9","Semantic exploration, assessed","Forecast start 18 Jan 2027. Forecast end 21 Feb 2027","Z","Semantic exploration (w > 0, T7.8) beats nearest-first (w = 0) on the lab on a measured metric (T9.2, baseline from T7.5). Optional extras: WTRP visit ordering (T9.3) and the upstream simulator baseline (T9.1)","opt"],
+ ["M9","Semantic exploration, assessed","Forecast start 1 Feb 2027. Forecast end 21 Feb 2027","Z","Semantic exploration (w > 0, T7.8) beats nearest-first (w = 0) on the lab on a measured metric (T9.2, baseline from T7.5). Optional extras: WTRP visit ordering (T9.3) and the upstream simulator baseline (T9.1)","opt"],
  ["M10","Demonstration and paper","Forecast start 1 Mar 2027. Forecast end 21 Mar 2027","A","A recorded end-to-end run and a draft whose central table is the end-to-end trials",""],
- ["M11","The orchestrator runs every phase","Forecast start 21 Dec 2026. Forecast end 21 Feb 2027","DZ","Every phase is an action that reports an outcome and a reason, the orchestrator runs them in order and answers each failure in its table, and the clarification node turns an unclear request into one object or a lead. Dion owns the orchestrator, Zongzhe the clarification node",""],
- ["M12","The base parks where the arm can grasp","Forecast start 11 Jan 2027. Forecast end 28 Feb 2027","SD","The base parks inside the arm's measured reach, the wrist camera re-finds the object from above, and the arm grasps from there, with parking error and grasp success recorded. Sherman owns the parking, Dion the wrist look",""]
+ ["M11","The orchestrator runs every phase","Forecast start 18 Jan 2027. Forecast end 14 Mar 2027","DZ","Every phase is an action that reports an outcome and a reason, the orchestrator runs them in order and answers each failure in its table, and the clarification node turns an unclear request into one object or a lead. Dion owns the orchestrator, Zongzhe the clarification node",""],
+ ["M12","The base parks where the arm can grasp","Forecast start 8 Feb 2027. Forecast end 21 Mar 2027","SD","The base parks inside the arm's measured reach, the wrist camera re-finds the object from above, and the arm grasps from there, with parking error and grasp success recorded. Sherman owns the parking, Dion the wrist look",""]
 ];
 
 var T = [
