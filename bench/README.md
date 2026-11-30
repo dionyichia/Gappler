@@ -1,5 +1,7 @@
 # `bench/` — offline regression bench
 
+<!-- pipeline test 6 -->
+
 > **Status 2026-09-12:** tiers 0–1 and preflight work on the Mac and on the lab box; Tier 2
 > (build) and four Tier 3 scripts run on the box; a fifth, `nav_nodes.sh`, is written but not yet run. Latest results, known gaps and the next work are in
 > [`docs/TESTBENCH_PLAN.md`](../docs/TESTBENCH_PLAN.md) → "▶ Start here"; raw results
