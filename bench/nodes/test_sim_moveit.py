@@ -45,8 +45,8 @@ LINK_FRAMES = [f"Link{i}" for i in range(1, 7)] + ["grasp_frame", "camera_link"]
 # only). Camera POSITION comes from camera_link TF; VIEW uses the Link6 flange
 # normal as proxy (camera is fixed-mounted ~5 cm off Link6, tilt per vendor
 # xacro), flagged wherever the view vector is printed.
-# T1.4 mount truth (model): arm base 0.18 m fwd, 0.48 m up, yaw pi, robot-base-relative only.
-MOUNT_XYZ = (0.18, 0.0, 0.48)
+# T1.4 mount truth (model): arm base 0.18 m fwd, 0.558 m up (from the floor, T5.10), yaw pi, robot-base-relative only.
+MOUNT_XYZ = (0.18, 0.0, 0.558)
 HOLD = int(os.environ.get("BENCH_POSE_HOLD", "0"))  # seconds to hold each settled pose for RViz viewing
 
 
