@@ -29,7 +29,7 @@ def converter_parameters(profile: str) -> dict:
     """Read the owned launch's literal converter parameters rather than duplicate them."""
     _, node = _converter_node(profile)
     parameters = next(keyword.value for keyword in node.keywords if keyword.arg == "parameters")
-    return ast.literal_eval(parameters)[0]
+    return ast.literal_eval(parameters.elts[0])
 
 
 def converter_routes(profile: str) -> tuple:
