@@ -1,0 +1,39 @@
+# Simulation-only numbers for the Gazebo model. Mount positions are NOT here: the launch
+# reads them from shared/global_config.yaml geometry.*. Plain YAML, not a ROS parameter file.
+# Every key below is read by nav/robot_sim/launch/robot_sim.launch.py.
+
+chassis:
+  mass_kg: 16.0                # base mass (ECHO-PLUS manual, tape-confirmed); read by nav/robot_sim/launch/robot_sim.launch.py
+  collision_bottom_z_m: 0.035  # ground clearance of the collision box; read by nav/robot_sim/launch/robot_sim.launch.py
+  collision_top_z_m: 0.14      # deck height, top of the collision box; read by nav/robot_sim/launch/robot_sim.launch.py
+  length_m: 0.46               # collision box length along x; read by nav/robot_sim/launch/robot_sim.launch.py
+  width_m: 0.38                # collision box width along y; read by nav/robot_sim/launch/robot_sim.launch.py
+
+wheels:
+  radius_m: 0.065              # drive wheel radius, also used by wheel odometry; read by nav/robot_sim/launch/robot_sim.launch.py
+  width_m: 0.04                # tyre width (estimate); read by nav/robot_sim/launch/robot_sim.launch.py
+  mass_kg: 0.61                # mass of one drive wheel; read by nav/robot_sim/launch/robot_sim.launch.py
+  separation_m: 0.26758        # distance between wheel centres, sets odometry turn rate; read by nav/robot_sim/launch/robot_sim.launch.py
+
+casters:
+  radius_m: 0.03               # frictionless support balls (estimate); read by nav/robot_sim/launch/robot_sim.launch.py
+
+frame_stack:
+  mass_kg: 10.0                # aluminium frame and electronics above the deck (estimate); read by nav/robot_sim/launch/robot_sim.launch.py
+  rear_overhang_m: 0.03        # how far the stack sticks out behind the chassis (T1.4 B2); read by nav/robot_sim/launch/robot_sim.launch.py
+  top_z_m: null                # top of the stack; null means use geometry.arm_mount z; read by nav/robot_sim/launch/robot_sim.launch.py
+
+posts:
+  top_z_m: 1.1                 # top of the two rear posts (estimated from photos, to be measured); read by nav/robot_sim/launch/robot_sim.launch.py
+  size_m: 0.02                 # square cross-section of a post; read by nav/robot_sim/launch/robot_sim.launch.py
+  mass_kg: 0.3                 # mass of one post; read by nav/robot_sim/launch/robot_sim.launch.py
+
+drive:
+  odom_publish_hz: 50          # the real base driver publishes odometry at about 50 Hz; read by nav/robot_sim/launch/robot_sim.launch.py
+
+spawn:
+  x_m: 0.0                     # start position in the world, x; read by nav/robot_sim/launch/robot_sim.launch.py
+  y_m: 0.0                     # start position in the world, y; read by nav/robot_sim/launch/robot_sim.launch.py
+  yaw_rad: 0.0                 # start heading; read by nav/robot_sim/launch/robot_sim.launch.py
+
+map_dir_root: "~/maps_sim"     # sim maps go under here so SLAM never overwrites the real lab map in ~/maps; read by nav/robot_sim/launch/robot_sim.launch.py
