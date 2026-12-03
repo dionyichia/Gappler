@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<!--
+  A 6 x 6 m room (T0.25a), run by nav/robot_sim/launch/robot_sim.launch.py. Walls are 1 m high and
+  0.1 m thick with inner faces at x and y = +-3.0. A static 0.5 m cube sits at (1.5, 0).
+  The box and wall distances are used by later LiDAR and Nav2 tests: change them together.
+-->
+<sdf version="1.8">
+  <world name="room">
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision"><geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry></collision>
+        <visual name="visual"><geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry></visual>
+      </link>
+    </model>
+
+    <model name="wall_front">
+      <static>true</static>
+      <pose>3.05 0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.1 6.2 1.0</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.1 6.2 1.0</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="wall_back">
+      <static>true</static>
+      <pose>-3.05 0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.1 6.2 1.0</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.1 6.2 1.0</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="wall_left">
+      <static>true</static>
+      <pose>0 3.05 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>6.0 0.1 1.0</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>6.0 0.1 1.0</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="wall_right">
+      <static>true</static>
+      <pose>0 -3.05 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>6.0 0.1 1.0</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>6.0 0.1 1.0</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="test_box">
+      <static>true</static>
+      <pose>1.5 0 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.5 0.5 0.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.5 0.5 0.5</size></box></geometry></visual>
+      </link>
+    </model>
+  </world>
+</sdf>

@@ -281,4 +281,20 @@
   <gazebo reference="flc_Link"><mu1>0</mu1><mu2>0</mu2></gazebo>
   <gazebo reference="brc_Link"><mu1>0</mu1><mu2>0</mu2></gazebo>
   <gazebo reference="blc_Link"><mu1>0</mu1><mu2>0</mu2></gazebo>
+  <!-- Wheel odometry and drive. Odometry comes from the wheel joints, never the true pose. -->
+  <gazebo>
+    <plugin filename="ignition-gazebo-diff-drive-system" name="ignition::gazebo::systems::DiffDrive">
+      <left_joint>lw_Joint</left_joint>
+      <right_joint>rw_Joint</right_joint>
+      <wheel_separation>$(arg wheel_separation)</wheel_separation>
+      <wheel_radius>$(arg wheel_radius)</wheel_radius>
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>robot_base_link</child_frame_id>
+      <odom_publish_frequency>$(arg odom_hz)</odom_publish_frequency>
+    </plugin>
+    <plugin filename="ignition-gazebo-joint-state-publisher-system" name="ignition::gazebo::systems::JointStatePublisher"/>
+  </gazebo>
 </robot>

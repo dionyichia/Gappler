@@ -1,0 +1,31 @@
+# Topics carried between ROS 2 and Gazebo. Read by ros_gz_bridge parameter_bridge, started by
+# nav/robot_sim/launch/robot_sim.launch.py. /joint_states uses the world name "room" and model name "gappler".
+- ros_topic_name: /clock                # simulation time, every sim node runs on it
+  gz_topic_name: /clock
+  ros_type_name: rosgraph_msgs/msg/Clock
+  gz_type_name: ignition.msgs.Clock
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /cmd_vel              # drive command into the simulated base
+  gz_topic_name: /cmd_vel
+  ros_type_name: geometry_msgs/msg/Twist
+  gz_type_name: ignition.msgs.Twist
+  direction: ROS_TO_GZ
+
+- ros_topic_name: /odom                 # wheel odometry from DiffDrive
+  gz_topic_name: /odom
+  ros_type_name: nav_msgs/msg/Odometry
+  gz_type_name: ignition.msgs.Odometry
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /tf                   # odom -> robot_base_link
+  gz_topic_name: /tf
+  ros_type_name: tf2_msgs/msg/TFMessage
+  gz_type_name: ignition.msgs.Pose_V
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /joint_states         # wheel angles for robot_state_publisher
+  gz_topic_name: /world/room/model/gappler/joint_state
+  ros_type_name: sensor_msgs/msg/JointState
+  gz_type_name: ignition.msgs.Model
+  direction: GZ_TO_ROS
