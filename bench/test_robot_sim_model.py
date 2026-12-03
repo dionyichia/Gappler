@@ -12,7 +12,8 @@ NS = "{http://www.ros.org/wiki/xacro}"
 HAS_YAML = importlib.util.find_spec("yaml") is not None
 CASTERS = ("frc_Link", "flc_Link", "brc_Link", "blc_Link")
 FRAME = ("cage_post_front_left", "cage_post_front_right", "cage_post_rear_left", "cage_post_rear_right",
-         "middle_plate", "top_plate", "battery_box", "computer_box", "post_left", "post_right")
+         "middle_plate", "top_plate", "battery_box", "computer_box", "post_left", "post_right",
+         "rail_bottom_left", "rail_bottom_right", "rail_top_left", "rail_top_right")
 LINKS = ("robot_base_link", "lw_Link", "rw_link", "livox_frame") + CASTERS + FRAME
 VENDOR_MESHES = ("base_link", "up_link", "frontback_Link", "print_Link", "plus_Link", "logo_link", "parts_Link")
 
@@ -86,6 +87,7 @@ class FrameTests(unittest.TestCase):
         settings = yaml.safe_load(SIM_CONFIG.read_text())
         cls.geometry = gappler_common.config()["geometry"]
         cls.frame_parts = load_frame_parts()
+        cls.chassis = settings["chassis"]
         cls.boxes = cls.frame_parts.frame_boxes(settings["frame"], settings["posts"], settings["chassis"],
                                                 cls.geometry["arm_mount"]["xyz_m"][2])
 
@@ -105,6 +107,34 @@ class FrameTests(unittest.TestCase):
         for name, box in self.boxes.items():
             with self.subTest(part=name):
                 self.assertGreaterEqual(self.frame_parts.distance_to_box(lidar, box), 0.05)
+
+    def test_rails_stick_out_behind_by_measured_overhang(self):
+        # T1.4 B1/B2: the extrusion bar ends cross the chassis back edge by 0.03 m.
+        back = -self.chassis["length_m"] / 2
+        for name in ("rail_bottom_left", "rail_bottom_right", "rail_top_left", "rail_top_right"):
+            with self.subTest(rail=name):
+                self.assertAlmostEqual(self.boxes[name][0], back - 0.03, places=6)
+        rearmost = min(box[0] for box in self.boxes.values())
+        self.assertAlmostEqual(rearmost, back - 0.03, places=6, msg="nothing sticks out further than the rails")
+
+    def test_rails_at_deck_and_top_plate(self):
+        deck, arm_z = self.chassis["collision_top_z_m"], self.geometry["arm_mount"]["xyz_m"][2]
+        for side in ("left", "right"):
+            self.assertAlmostEqual(self.boxes[f"rail_bottom_{side}"][4], deck)
+            self.assertAlmostEqual(self.boxes[f"rail_top_{side}"][5], arm_z)
+
+    def test_tall_posts_stand_on_bottom_rails(self):
+        for side in ("left", "right"):
+            post, rail = self.boxes[f"post_{side}"], self.boxes[f"rail_bottom_{side}"]
+            with self.subTest(side=side):
+                self.assertAlmostEqual(post[4], rail[5])
+                self.assertTrue(rail[0] <= post[0] and post[1] <= rail[1], (post, rail))
+                self.assertTrue(rail[2] <= post[2] and post[3] <= rail[3], (post, rail))
+
+    def test_battery_and_computer_side_by_side(self):
+        battery, computer = self.boxes["battery_box"], self.boxes["computer_box"]
+        self.assertLessEqual(battery[3], computer[2], "battery on the right (-y) of the computer")
+        self.assertAlmostEqual(computer[4], self.chassis["collision_top_z_m"], msg="computer stands on the deck")
 
     def test_frame_mass_matches_old_stack(self):
         deck_parts = [box[6] for name, box in self.boxes.items() if name not in ("post_left", "post_right")]

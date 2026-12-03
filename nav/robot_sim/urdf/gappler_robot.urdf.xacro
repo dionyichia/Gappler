@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <!--
   Gazebo model of the Gappler base (T0.25a): chassis, open frame (extrusion cage, two plates,
-  battery and computer boxes, two tall rear posts) and the LiDAR mount.
+  battery and computer boxes, side rails at deck and top-plate height,
+  two tall rear posts on the bottom rails) and the LiDAR mount.
   Physics is our own. The vendor meshes are extra visuals only; the vendor model.urdf is not included
   because it spins decorative parts on continuous joints and has near-massless casters.
   robot_base_link is on the floor, centred under the drive axle (z = 0 at the floor).
@@ -40,6 +41,10 @@
   <xacro:arg name="computer_box" default=""/>
   <xacro:arg name="post_left" default=""/>
   <xacro:arg name="post_right" default=""/>
+  <xacro:arg name="rail_bottom_left" default=""/>
+  <xacro:arg name="rail_bottom_right" default=""/>
+  <xacro:arg name="rail_top_left" default=""/>
+  <xacro:arg name="rail_top_right" default=""/>
 
   <xacro:property name="chassis_m" value="$(arg chassis_mass)"/>
   <xacro:property name="bottom" value="$(arg chassis_bottom_z)"/>
@@ -260,6 +265,10 @@
   <xacro:frame_box name="computer_box" spec="$(arg computer_box)" material="aluminium"/>
   <xacro:frame_box name="post_left" spec="$(arg post_left)" material="aluminium"/>
   <xacro:frame_box name="post_right" spec="$(arg post_right)" material="aluminium"/>
+  <xacro:frame_box name="rail_bottom_left" spec="$(arg rail_bottom_left)" material="aluminium"/>
+  <xacro:frame_box name="rail_bottom_right" spec="$(arg rail_bottom_right)" material="aluminium"/>
+  <xacro:frame_box name="rail_top_left" spec="$(arg rail_top_left)" material="aluminium"/>
+  <xacro:frame_box name="rail_top_right" spec="$(arg rail_top_right)" material="aluminium"/>
 
   <!-- LiDAR mount frame; the sensor on it is the gazebo block below. -->
   <link name="livox_frame"/>

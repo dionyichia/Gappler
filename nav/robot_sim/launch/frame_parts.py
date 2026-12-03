@@ -27,14 +27,19 @@ def frame_boxes(frame: dict, posts: dict, chassis: dict, arm_z: float) -> dict[s
                           top_bottom, arm_z, top["mass_kg"])
     for name in ("battery_box", "computer_box"):
         part = frame[name]
-        boxes[name] = (*part["x_m"], -part["half_width_m"], part["half_width_m"], *part["z_m"], part["mass_kg"])
+        boxes[name] = (*part["x_m"], *part["y_m"], *part["z_m"], part["mass_kg"])
 
-    # Two tall rear posts in the back corners, overhanging the chassis by the measured amount.
-    size = posts["size_m"]
-    x0 = -chassis["length_m"] / 2 - posts["rear_overhang_m"]
-    y_out = chassis["width_m"] / 2
-    boxes["post_left"] = (x0, x0 + size, y_out - size, y_out, deck, posts["top_z_m"], posts["mass_kg"])
-    boxes["post_right"] = (x0, x0 + size, -y_out, -y_out + size, deck, posts["top_z_m"], posts["mass_kg"])
+    # Side rails at deck and top-plate height, from behind the chassis (the measured overhang) to the cage.
+    rails = frame["rails"]
+    rear = -chassis["length_m"] / 2 - rails["rear_overhang_m"]
+    for side, y in (("left", rails["y_m"]), ("right", -rails["y_m"])):
+        y0, y1 = y - half, y + half
+        boxes[f"rail_bottom_{side}"] = (rear, rails["front_x_m"], y0, y1, deck, deck + 2 * half, rails["mass_kg"])
+        boxes[f"rail_top_{side}"] = (rear, rails["front_x_m"], y0, y1, arm_z - 2 * half, arm_z, rails["mass_kg"])
+        # Tall post standing on the bottom rail.
+        size = posts["size_m"]
+        boxes[f"post_{side}"] = (posts["x_m"] - size / 2, posts["x_m"] + size / 2, y - size / 2, y + size / 2,
+                                 deck + 2 * half, posts["top_z_m"], posts["mass_kg"])
     return boxes
 
 
