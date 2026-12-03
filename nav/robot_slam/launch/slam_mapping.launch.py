@@ -161,7 +161,7 @@ def generate_launch_description():
         arguments=static_transform_args("lidar_mount"),
     )
 
-    # Arm is physically mounted 0.18 m forward and 0.48 m above robot_base_link.
+    # Arm is physically mounted 0.18 m forward and 0.558 m above robot_base_link (the floor).
     # Yaw=π rotates the arm frame 180° so its X-axis (forward) aligns with the
     # robot's forward direction (arm was mounted facing backward).
     # This static TF bridges the SLAM tree and the arm tree so object_approach_node
