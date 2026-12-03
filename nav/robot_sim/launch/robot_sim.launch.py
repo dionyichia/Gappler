@@ -2,6 +2,7 @@
 
 Requires shared/ on PYTHONPATH for gappler_common. Refuses ROS domain 91 and points
 GAPPLER_MAP_DIR at a sim-only folder, so a SLAM run can never overwrite the real lab map.
+slam:=true also runs the real robot_slam mapping launch on the simulated LiDAR, hardware parts off.
 """
 import os
 from pathlib import Path
@@ -9,9 +10,13 @@ import sys
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, ExecuteProcess, OpaqueFunction, SetEnvironmentVariable
-from launch.substitutions import LaunchConfiguration
+from launch.actions import (DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, OpaqueFunction,
+                            SetEnvironmentVariable)
+from launch.conditions import IfCondition
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
 import xacro
 import yaml
 
@@ -34,7 +39,7 @@ def start_sim(context, share, settings):
     os.environ["GAPPLER_MAP_DIR"] = str(map_dir)
 
     geometry = gappler_common.config()["geometry"]
-    chassis, wheels = settings["chassis"], settings["wheels"]
+    chassis, wheels, lidar = settings["chassis"], settings["wheels"], settings["lidar"]
     boxes = frame_boxes(settings["frame"], settings["posts"], chassis, geometry["arm_mount"]["xyz_m"][2])
     mappings = {
         "lidar_xyz": words(geometry["lidar_mount"]["xyz_m"]),
@@ -50,6 +55,13 @@ def start_sim(context, share, settings):
         "wheel_separation": wheels["separation_m"],
         "caster_radius": settings["casters"]["radius_m"],
         "odom_hz": settings["drive"]["odom_publish_hz"],
+        "lidar_hz": lidar["rate_hz"],
+        "lidar_h_samples": lidar["horizontal_samples"],
+        "lidar_v_samples": lidar["vertical_samples"],
+        "lidar_v_min_deg": lidar["vertical_min_deg"],
+        "lidar_v_max_deg": lidar["vertical_max_deg"],
+        "lidar_range_min": lidar["range_min_m"],
+        "lidar_range_max": lidar["range_max_m"],
         **{name: words(box) for name, box in boxes.items()},
     }
     description = xacro.process_file(
@@ -68,6 +80,14 @@ def start_sim(context, share, settings):
                         "-x", str(spawn["x_m"]), "-y", str(spawn["y_m"]), "-Y", str(spawn["yaw_rad"])]),
         Node(package="ros_gz_bridge", executable="parameter_bridge", output="screen",
              parameters=[{"config_file": str(share / "config/bridge.yaml"), "use_sim_time": True}]),
+        # Included here, not run as a second launch: it reads GAPPLER_MAP_DIR (set above) when it is loaded.
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(
+                PathJoinSubstitution([FindPackageShare("robot_slam"), "launch", "slam_mapping.launch.py"])),
+            launch_arguments={"use_sim_time": "true", "lidar_driver": "false", "robot_model": "false",
+                              "base_driver": "false", "rviz": "false", "nav2": "false"}.items(),
+            condition=IfCondition(LaunchConfiguration("slam")),
+        ),
     ]
 
 
@@ -81,6 +101,8 @@ def generate_launch_description():
     resources = os.pathsep.join(filter(None, [meshes, os.environ.get("IGN_GAZEBO_RESOURCE_PATH")]))
     return LaunchDescription([
         DeclareLaunchArgument("world", default_value="room", description="worlds/<world>.sdf"),
+        DeclareLaunchArgument("slam", default_value="false", choices=["true", "false"],
+                              description="true: run robot_slam/slam_mapping.launch.py against the simulation"),
         # Gazebo transport ignores ROS_DOMAIN_ID: the partition keeps people's sims apart on a shared box.
         SetEnvironmentVariable("IGN_PARTITION", f"gappler_sim_{domain or 'default'}"),
         SetEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", resources),

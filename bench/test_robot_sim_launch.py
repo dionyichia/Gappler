@@ -40,6 +40,26 @@ class SimGuardTests(unittest.TestCase):
         gz = [[e.value for e in n.elts if isinstance(e, ast.Constant)] for n in ast.walk(tree) if isinstance(n, ast.List)]
         self.assertTrue(any(c[:2] == ["ign", "gazebo"] and "--headless-rendering" in c for c in gz), gz)
 
+    def test_slam_include_switches_off_the_hardware(self):
+        tree = ast.parse((LAUNCH_DIR / "robot_sim.launch.py").read_text())
+        calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
+        arg = next(c for c in calls if c.func.id == "DeclareLaunchArgument" and c.args[0].value == "slam")
+        keywords = {k.arg: ast.literal_eval(k.value) for k in arg.keywords if k.arg != "description"}
+        self.assertEqual(keywords, {"default_value": "false", "choices": ["true", "false"]})
+        include = next(c for c in calls if c.func.id == "IncludeLaunchDescription")
+        self.assertIn("slam_mapping.launch.py", ast.unparse(include))
+        given = {k.arg: k.value for k in include.keywords}
+        self.assertEqual(ast.unparse(given["condition"]), "IfCondition(LaunchConfiguration('slam'))")
+        self.assertEqual(ast.literal_eval(given["launch_arguments"].func.value),
+                         {"use_sim_time": "true", "lidar_driver": "false", "robot_model": "false",
+                          "base_driver": "false", "rviz": "false", "nav2": "false"})
+        # In the same launch process, and only after the sim map folder is in the environment.
+        start = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "start_sim")
+        self.assertIn(include, list(ast.walk(start)))
+        env = next(n for n in ast.walk(start) if isinstance(n, ast.Assign) and
+                   ast.unparse(n.targets[0]) == "os.environ['GAPPLER_MAP_DIR']")
+        self.assertLess(env.lineno, include.lineno)
+
 
 if __name__ == "__main__":
     unittest.main()

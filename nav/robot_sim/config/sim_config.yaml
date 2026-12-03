@@ -65,4 +65,13 @@ spawn:
   y_m: 0.0                     # start position in the world, y; read by nav/robot_sim/launch/robot_sim.launch.py
   yaw_rad: 0.0                 # start heading; read by nav/robot_sim/launch/robot_sim.launch.py
 
+lidar:                         # Mid-360 stand-in: its field of view on a regular grid, not its scan pattern
+  rate_hz: 10                  # scan rate, as the driver's publish_freq; read by nav/robot_sim/launch/robot_sim.launch.py
+  horizontal_samples: 360      # rays per ring over 360 degrees; read by nav/robot_sim/launch/robot_sim.launch.py
+  vertical_samples: 32         # rings; read by nav/robot_sim/launch/robot_sim.launch.py
+  vertical_min_deg: -7         # lowest ring, Mid-360 field of view; read by nav/robot_sim/launch/robot_sim.launch.py
+  vertical_max_deg: 52         # highest ring, Mid-360 field of view; read by nav/robot_sim/launch/robot_sim.launch.py
+  range_min_m: 0.1             # closest return, so the frame around the LiDAR is seen; read by nav/robot_sim/launch/robot_sim.launch.py
+  range_max_m: 40.0            # furthest return; read by nav/robot_sim/launch/robot_sim.launch.py
+
 map_dir_root: "~/maps_sim"     # sim maps go under here so SLAM never overwrites the real lab map in ~/maps; read by nav/robot_sim/launch/robot_sim.launch.py

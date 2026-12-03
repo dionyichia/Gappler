@@ -23,6 +23,13 @@
   <xacro:arg name="wheel_separation" default=""/>
   <xacro:arg name="caster_radius" default=""/>
   <xacro:arg name="odom_hz" default=""/>
+  <xacro:arg name="lidar_hz" default=""/>
+  <xacro:arg name="lidar_h_samples" default=""/>
+  <xacro:arg name="lidar_v_samples" default=""/>
+  <xacro:arg name="lidar_v_min_deg" default=""/>
+  <xacro:arg name="lidar_v_max_deg" default=""/>
+  <xacro:arg name="lidar_range_min" default=""/>
+  <xacro:arg name="lidar_range_max" default=""/>
   <xacro:arg name="cage_post_front_left" default=""/>
   <xacro:arg name="cage_post_front_right" default=""/>
   <xacro:arg name="cage_post_rear_left" default=""/>
@@ -43,6 +50,8 @@
   <xacro:property name="wheel_w" value="$(arg wheel_width)"/>
   <xacro:property name="wheel_m" value="$(arg wheel_mass)"/>
   <xacro:property name="caster_r" value="$(arg caster_radius)"/>
+  <xacro:property name="v_min_deg" value="$(arg lidar_v_min_deg)"/>
+  <xacro:property name="v_max_deg" value="$(arg lidar_v_max_deg)"/>
 
   <!-- derived -->
   <xacro:property name="chassis_h" value="${deck - bottom}"/>
@@ -252,13 +261,41 @@
   <xacro:frame_box name="post_left" spec="$(arg post_left)" material="aluminium"/>
   <xacro:frame_box name="post_right" spec="$(arg post_right)" material="aluminium"/>
 
-  <!-- LiDAR mount frame only; the sensor itself is a later phase. -->
+  <!-- LiDAR mount frame; the sensor on it is the gazebo block below. -->
   <link name="livox_frame"/>
   <joint name="livox_joint" type="fixed">
     <origin xyz="$(arg lidar_xyz)" rpy="$(arg lidar_rpy)"/>
     <parent link="robot_base_link"/>
     <child link="livox_frame"/>
   </joint>
+
+  <!-- Mid-360 stand-in: a full turn of rays on a regular grid. ros_gz_bridge carries lidar/points to /livox/lidar. -->
+  <gazebo reference="livox_frame">
+    <sensor name="mid360" type="gpu_lidar">
+      <topic>lidar</topic>
+      <ignition_frame_id>livox_frame</ignition_frame_id>
+      <update_rate>$(arg lidar_hz)</update_rate>
+      <always_on>true</always_on>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>$(arg lidar_h_samples)</samples>
+            <min_angle>${-pi}</min_angle>
+            <max_angle>${pi}</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>$(arg lidar_v_samples)</samples>
+            <min_angle>${radians(v_min_deg)}</min_angle>
+            <max_angle>${radians(v_max_deg)}</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>$(arg lidar_range_min)</min>
+          <max>$(arg lidar_range_max)</max>
+        </range>
+      </lidar>
+    </sensor>
+  </gazebo>
 
   <gazebo reference="lw_Link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
   <gazebo reference="rw_link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
