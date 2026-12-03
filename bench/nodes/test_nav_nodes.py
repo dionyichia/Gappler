@@ -52,7 +52,7 @@ REPO = Path(__file__).resolve().parents[2]
 NAV = REPO / "nav"   # one package per node since 2026-09-22: nav/<package>/<script>.py
 LOG = REPO / os.environ.get("BENCH_NAV_LOG", "log/bench_nav_nodes.txt")
 # robot_base_link -> base_link (the arm), as slam_localization.launch.py:102 publishes it
-ARM_MOUNT = (0.18, 0.0, 0.48, math.pi)
+ARM_MOUNT = (0.18, 0.0, 0.558, math.pi)
 CAMERA_X, CAMERA_Y = 0.31, -0.06  # deliberately differ from fitted camera: proves TF consumption
 CAMERA_FRAME = "base_d455_depth_optical_frame"
 APPROACH = 0.6        # object_approach_node.py:55
