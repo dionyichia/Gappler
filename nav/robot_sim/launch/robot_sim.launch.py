@@ -18,6 +18,7 @@ import yaml
 import gappler_common
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sim_paths.py sits beside this file
+from frame_parts import frame_boxes  # noqa: E402
 from sim_paths import check_domain, sim_map_dir  # noqa: E402
 
 
@@ -34,12 +35,10 @@ def start_sim(context, share, settings):
 
     geometry = gappler_common.config()["geometry"]
     chassis, wheels = settings["chassis"], settings["wheels"]
-    stack, posts = settings["frame_stack"], settings["posts"]
-    frame_top = stack["top_z_m"] if stack["top_z_m"] is not None else geometry["arm_mount"]["xyz_m"][2]
+    boxes = frame_boxes(settings["frame"], settings["posts"], chassis, geometry["arm_mount"]["xyz_m"][2])
     mappings = {
         "lidar_xyz": words(geometry["lidar_mount"]["xyz_m"]),
         "lidar_rpy": words(geometry["lidar_mount"]["rpy_rad"]),
-        "frame_top_z": frame_top,
         "chassis_mass": chassis["mass_kg"],
         "chassis_bottom_z": chassis["collision_bottom_z_m"],
         "chassis_top_z": chassis["collision_top_z_m"],
@@ -50,12 +49,8 @@ def start_sim(context, share, settings):
         "wheel_mass": wheels["mass_kg"],
         "wheel_separation": wheels["separation_m"],
         "caster_radius": settings["casters"]["radius_m"],
-        "stack_mass": stack["mass_kg"],
-        "stack_rear_overhang": stack["rear_overhang_m"],
-        "post_top_z": posts["top_z_m"],
-        "post_size": posts["size_m"],
-        "post_mass": posts["mass_kg"],
         "odom_hz": settings["drive"]["odom_publish_hz"],
+        **{name: words(box) for name, box in boxes.items()},
     }
     description = xacro.process_file(
         str(share / "urdf/gappler_robot.urdf.xacro"),

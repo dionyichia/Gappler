@@ -29,3 +29,9 @@
   ros_type_name: sensor_msgs/msg/JointState
   gz_type_name: ignition.msgs.Model
   direction: GZ_TO_ROS
+
+- ros_topic_name: /sim/ground_truth/poses  # true poses of every model in the world (child_frame_id = model name).
+  gz_topic_name: /world/room/pose/info      # For scoring in bench/ only: no robot node may read it (bench/test_sim_ground_truth_guard.py).
+  ros_type_name: tf2_msgs/msg/TFMessage
+  gz_type_name: ignition.msgs.Pose_V
+  direction: GZ_TO_ROS

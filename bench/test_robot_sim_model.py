@@ -1,13 +1,27 @@
 """L0: the simulated base's robot description (T0.25a). Parses the xacro as plain XML, runs nothing."""
+import importlib.util
 from pathlib import Path
+import sys
 import unittest
 import xml.etree.ElementTree as ET
 
 REPO = Path(__file__).resolve().parents[1]
 XACRO = REPO / "nav/robot_sim/urdf/gappler_robot.urdf.xacro"
+SIM_CONFIG = REPO / "nav/robot_sim/config/sim_config.yaml"
 NS = "{http://www.ros.org/wiki/xacro}"
+HAS_YAML = importlib.util.find_spec("yaml") is not None
 CASTERS = ("frc_Link", "flc_Link", "brc_Link", "blc_Link")
-LINKS = ("robot_base_link", "lw_Link", "rw_link", "frame_stack", "post_left", "post_right", "livox_frame") + CASTERS
+FRAME = ("cage_post_front_left", "cage_post_front_right", "cage_post_rear_left", "cage_post_rear_right",
+         "middle_plate", "top_plate", "battery_box", "computer_box", "post_left", "post_right")
+LINKS = ("robot_base_link", "lw_Link", "rw_link", "livox_frame") + CASTERS + FRAME
+VENDOR_MESHES = ("base_link", "up_link", "frontback_Link", "print_Link", "plus_Link", "logo_link", "parts_Link")
+
+
+def load_frame_parts():
+    spec = importlib.util.spec_from_file_location("frame_parts", REPO / "nav/robot_sim/launch/frame_parts.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class RobotModelTests(unittest.TestCase):
@@ -26,10 +40,16 @@ class RobotModelTests(unittest.TestCase):
         for include in self.robot.iter(NS + "include"):
             self.assertNotIn("model.urdf", include.get("filename"))
         meshes = [mesh.get("filename") for mesh in self.robot.iter("mesh")]
-        self.assertTrue(any(m.startswith("package://xpkg_urdf_echo_plus/meshes/") for m in meshes), meshes)
+        self.assertEqual(sorted(meshes),
+                         sorted(f"package://xpkg_urdf_echo_plus/meshes/{name}.STL" for name in VENDOR_MESHES))
+
+    def test_no_solid_stack(self):
+        self.assertNotIn("frame_stack", self.links)
+        calls = {call.get("name"): call.get("spec") for call in self.robot.iter(NS + "frame_box")}
+        self.assertEqual(calls, {name: f"$(arg {name})" for name in FRAME})
 
     def test_expected_links(self):
-        self.assertLessEqual(set(LINKS), set(self.links))
+        self.assertLessEqual(set(LINKS) - set(FRAME), set(self.links))  # frame links come from macro calls
         for name, joint in self.joints.items():
             if name in ("lw_Joint", "rw_Joint"):
                 self.assertEqual(joint.get("type"), "continuous", name)
@@ -50,6 +70,45 @@ class RobotModelTests(unittest.TestCase):
                     self.assertTrue(value[2:-1].strip())
                 else:
                     self.assertGreater(float(value), 0)
+
+
+@unittest.skipUnless(HAS_YAML, "needs PyYAML (present on the lab box)")
+class FrameTests(unittest.TestCase):
+    """The frame boxes robot_sim.launch.py builds from sim_config.yaml and shared/global_config.yaml."""
+
+    @classmethod
+    def setUpClass(cls):
+        import yaml
+
+        sys.path.insert(0, str(REPO / "shared"))
+        import gappler_common
+
+        settings = yaml.safe_load(SIM_CONFIG.read_text())
+        cls.geometry = gappler_common.config()["geometry"]
+        cls.frame_parts = load_frame_parts()
+        cls.boxes = cls.frame_parts.frame_boxes(settings["frame"], settings["posts"], settings["chassis"],
+                                                cls.geometry["arm_mount"]["xyz_m"][2])
+
+    def test_every_part_is_a_real_box(self):
+        self.assertEqual(set(self.boxes), set(FRAME))
+        for name, box in self.boxes.items():
+            with self.subTest(part=name):
+                self.assertTrue(box[0] < box[1] and box[2] < box[3] and box[4] < box[5], box)
+                self.assertGreater(box[6], 0)
+
+    def test_arm_sits_on_top_plate(self):
+        self.assertAlmostEqual(self.boxes["top_plate"][5], self.geometry["arm_mount"]["xyz_m"][2], delta=0.001)
+
+    def test_lidar_not_enclosed(self):
+        # The Mid-360 body has a 0.033 m radius around livox_frame.
+        lidar = tuple(self.geometry["lidar_mount"]["xyz_m"])
+        for name, box in self.boxes.items():
+            with self.subTest(part=name):
+                self.assertGreaterEqual(self.frame_parts.distance_to_box(lidar, box), 0.05)
+
+    def test_frame_mass_matches_old_stack(self):
+        deck_parts = [box[6] for name, box in self.boxes.items() if name not in ("post_left", "post_right")]
+        self.assertAlmostEqual(sum(deck_parts), 10.0, places=6)
 
 
 if __name__ == "__main__":

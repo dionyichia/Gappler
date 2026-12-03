@@ -1,0 +1,44 @@
+"""Boxes of the open frame on the deck of the simulated Gappler base (T0.25a).
+
+Stdlib only, so bench L0 tests import it without ROS. Each box is
+(x0, x1, y0, y1, z0, z1, mass_kg) in metres from robot_base_link: x forward (arm side),
+z up from the floor. robot_sim.launch.py passes each box to the xacro as one string.
+"""
+
+
+def frame_boxes(frame: dict, posts: dict, chassis: dict, arm_z: float) -> dict[str, tuple[float, ...]]:
+    """Every frame part as a box. arm_z is geometry.arm_mount z: the top plate's top face."""
+    deck = chassis["collision_top_z_m"]
+    half = frame["extrusion_m"] / 2
+    top = frame["top_plate"]
+    top_bottom = arm_z - top["thickness_m"]
+    boxes = {}
+
+    cage = frame["cage_post"]
+    for x_name, x in zip(("front", "rear"), cage["x_m"]):
+        for y_name, y in (("left", cage["y_m"]), ("right", -cage["y_m"])):
+            boxes[f"cage_post_{x_name}_{y_name}"] = (
+                x - half, x + half, y - half, y + half, deck, top_bottom, cage["mass_kg"])
+
+    middle = frame["middle_plate"]
+    boxes["middle_plate"] = (*middle["x_m"], -middle["half_width_m"], middle["half_width_m"],
+                             middle["top_z_m"] - middle["thickness_m"], middle["top_z_m"], middle["mass_kg"])
+    boxes["top_plate"] = (*top["x_m"], -top["half_width_m"], top["half_width_m"],
+                          top_bottom, arm_z, top["mass_kg"])
+    for name in ("battery_box", "computer_box"):
+        part = frame[name]
+        boxes[name] = (*part["x_m"], -part["half_width_m"], part["half_width_m"], *part["z_m"], part["mass_kg"])
+
+    # Two tall rear posts in the back corners, overhanging the chassis by the measured amount.
+    size = posts["size_m"]
+    x0 = -chassis["length_m"] / 2 - posts["rear_overhang_m"]
+    y_out = chassis["width_m"] / 2
+    boxes["post_left"] = (x0, x0 + size, y_out - size, y_out, deck, posts["top_z_m"], posts["mass_kg"])
+    boxes["post_right"] = (x0, x0 + size, -y_out, -y_out + size, deck, posts["top_z_m"], posts["mass_kg"])
+    return boxes
+
+
+def distance_to_box(point: tuple[float, float, float], box: tuple[float, ...]) -> float:
+    """Shortest distance from a point to a box; 0 when the point is inside."""
+    gaps = [max(low - p, 0.0, p - high) for p, low, high in zip(point, box[0:6:2], box[1:6:2])]
+    return sum(gap * gap for gap in gaps) ** 0.5

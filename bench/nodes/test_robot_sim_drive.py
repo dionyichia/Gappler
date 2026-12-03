@@ -17,14 +17,16 @@ try:
     from rclpy.time import Time
     from rosgraph_msgs.msg import Clock
     from std_msgs.msg import String
+    from tf2_msgs.msg import TFMessage
     from tf2_ros import Buffer, TransformListener
 except ImportError as error:
     print(f"SKIP: {error}")
     sys.exit(3)
 
 REPO = Path(__file__).resolve().parents[2]
-LINKS = {"robot_base_link", "lw_Link", "rw_link", "frame_stack", "post_left", "post_right", "livox_frame",
-         "frc_Link", "flc_Link", "brc_Link", "blc_Link"}
+LINKS = {"robot_base_link", "lw_Link", "rw_link", "livox_frame", "frc_Link", "flc_Link", "brc_Link", "blc_Link",
+         "cage_post_front_left", "cage_post_front_right", "cage_post_rear_left", "cage_post_rear_right",
+         "middle_plate", "top_plate", "battery_box", "computer_box", "post_left", "post_right"}
 
 
 def stop_process(process: subprocess.Popen) -> None:
@@ -51,15 +53,23 @@ class Probe:
         self.node = rclpy.create_node("_robot_sim_drive_probe")
         self.sim_time = None
         self.odom = None
+        self.truth = None  # true pose of the gappler model, from /sim/ground_truth/poses (bench only)
         self.description = None
         self.node.create_subscription(Clock, "/clock", self._on_clock, qos_profile_sensor_data)
         self.node.create_subscription(Odometry, "/odom", lambda msg: setattr(self, "odom", msg), 10)
         self.node.create_subscription(String, "/robot_description",
                                       lambda msg: setattr(self, "description", msg.data),
                                       QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.node.create_subscription(TFMessage, "/sim/ground_truth/poses", self._on_truth, 10)
         self.cmd = self.node.create_publisher(Twist, "/cmd_vel", 10)
         self.tf = Buffer()
         self.listener = TransformListener(self.tf, self.node)
+
+    def _on_truth(self, msg):
+        for transform in msg.transforms:
+            if transform.child_frame_id == "gappler":
+                self.truth = transform.transform
+                return
 
     def _on_clock(self, msg):
         self.sim_time = msg.clock.sec + msg.clock.nanosec * 1e-9
@@ -100,13 +110,15 @@ def test_processed_urdf_has_expected_links(probe: Probe) -> None:
 
 
 def test_robot_rests_level(probe: Probe) -> None:
+    # The true model pose, not /odom: wheel odometry is 2D, so it cannot show a tilt or a sink.
     probe.spin_sim(5.0)
-    pose = probe.odom.pose.pose
-    q = pose.orientation
+    probe.wait_until(lambda: probe.truth is not None, 10, "/sim/ground_truth/poses with child gappler")
+    position, q = probe.truth.translation, probe.truth.rotation
     roll = math.atan2(2 * (q.w * q.x + q.y * q.z), 1 - 2 * (q.x * q.x + q.y * q.y))
     pitch = math.asin(max(-1.0, min(1.0, 2 * (q.w * q.y - q.z * q.x))))
-    numbers = f"z={pose.position.z:.4f} m roll={roll:.4f} pitch={pitch:.4f} rad"
-    assert abs(pose.position.z) <= 0.01 and abs(roll) <= 0.02 and abs(pitch) <= 0.02, numbers
+    # robot_base_link is on the floor by design, so the model origin should rest at z = 0.
+    numbers = f"true z={position.z:.4f} m roll={roll:.4f} pitch={pitch:.4f} rad"
+    assert abs(position.z) <= 0.01 and abs(roll) <= 0.02 and abs(pitch) <= 0.02, numbers
     print(f"PASS test_robot_rests_level: {numbers}", flush=True)
 
 

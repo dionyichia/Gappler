@@ -1,16 +1,17 @@
 <?xml version="1.0"?>
 <!--
-  Gazebo model of the Gappler base (T0.25a): chassis, frame stack, two rear posts and the LiDAR mount.
+  Gazebo model of the Gappler base (T0.25a): chassis, open frame (extrusion cage, two plates,
+  battery and computer boxes, two tall rear posts) and the LiDAR mount.
   Physics is our own. The vendor meshes are extra visuals only; the vendor model.urdf is not included
   because it spins decorative parts on continuous joints and has near-massless casters.
   robot_base_link is on the floor, centred under the drive axle (z = 0 at the floor).
-  Every number arrives as an arg from nav/robot_sim/launch/robot_sim.launch.py. The only numbers
+  Every number arrives as an arg from nav/robot_sim/launch/robot_sim.launch.py; frame parts arrive as
+  one "x0 x1 y0 y1 z0 z1 mass_kg" string each, built by launch/frame_parts.py. The only numbers
   written here are the vendor joint origins and the fixed caster mass and friction values.
 -->
 <robot name="gappler" xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:arg name="lidar_xyz" default=""/>
   <xacro:arg name="lidar_rpy" default=""/>
-  <xacro:arg name="frame_top_z" default=""/>
   <xacro:arg name="chassis_mass" default=""/>
   <xacro:arg name="chassis_bottom_z" default=""/>
   <xacro:arg name="chassis_top_z" default=""/>
@@ -21,14 +22,18 @@
   <xacro:arg name="wheel_mass" default=""/>
   <xacro:arg name="wheel_separation" default=""/>
   <xacro:arg name="caster_radius" default=""/>
-  <xacro:arg name="stack_mass" default=""/>
-  <xacro:arg name="stack_rear_overhang" default=""/>
-  <xacro:arg name="post_top_z" default=""/>
-  <xacro:arg name="post_size" default=""/>
-  <xacro:arg name="post_mass" default=""/>
   <xacro:arg name="odom_hz" default=""/>
+  <xacro:arg name="cage_post_front_left" default=""/>
+  <xacro:arg name="cage_post_front_right" default=""/>
+  <xacro:arg name="cage_post_rear_left" default=""/>
+  <xacro:arg name="cage_post_rear_right" default=""/>
+  <xacro:arg name="middle_plate" default=""/>
+  <xacro:arg name="top_plate" default=""/>
+  <xacro:arg name="battery_box" default=""/>
+  <xacro:arg name="computer_box" default=""/>
+  <xacro:arg name="post_left" default=""/>
+  <xacro:arg name="post_right" default=""/>
 
-  <xacro:property name="frame_top" value="$(arg frame_top_z)"/>
   <xacro:property name="chassis_m" value="$(arg chassis_mass)"/>
   <xacro:property name="bottom" value="$(arg chassis_bottom_z)"/>
   <xacro:property name="deck" value="$(arg chassis_top_z)"/>
@@ -38,23 +43,10 @@
   <xacro:property name="wheel_w" value="$(arg wheel_width)"/>
   <xacro:property name="wheel_m" value="$(arg wheel_mass)"/>
   <xacro:property name="caster_r" value="$(arg caster_radius)"/>
-  <xacro:property name="stack_m" value="$(arg stack_mass)"/>
-  <xacro:property name="overhang" value="$(arg stack_rear_overhang)"/>
-  <xacro:property name="post_top" value="$(arg post_top_z)"/>
-  <xacro:property name="post_s" value="$(arg post_size)"/>
-  <xacro:property name="post_m" value="$(arg post_mass)"/>
 
   <!-- derived -->
   <xacro:property name="chassis_h" value="${deck - bottom}"/>
   <xacro:property name="chassis_z" value="${(deck + bottom) / 2}"/>
-  <xacro:property name="stack_l" value="${length + overhang}"/>
-  <xacro:property name="stack_h" value="${frame_top - deck}"/>
-  <xacro:property name="stack_x" value="${-overhang / 2}"/>
-  <xacro:property name="stack_z" value="${(frame_top + deck) / 2}"/>
-  <xacro:property name="post_h" value="${post_top - frame_top}"/>
-  <xacro:property name="post_x" value="${-length / 2 - overhang + post_s / 2}"/>
-  <xacro:property name="post_y" value="${width / 2 - post_s / 2}"/>
-  <xacro:property name="post_z" value="${(post_top + frame_top) / 2}"/>
   <xacro:property name="caster_m" value="0.05"/>
 
   <material name="vendor_black"><color rgba="0.1 0.1 0.1 1"/></material>
@@ -63,6 +55,38 @@
   <material name="vendor_blue"><color rgba="0 0.5 1 1"/></material>
   <material name="vendor_red"><color rgba="0.86 0.08 0.23 1"/></material>
   <material name="vendor_grey"><color rgba="0.5 0.5 0.5 1"/></material>
+  <material name="aluminium"><color rgba="0.75 0.75 0.78 1"/></material>
+  <material name="battery_white"><color rgba="0.95 0.95 0.95 1"/></material>
+
+  <!-- One frame part: a box link fixed to robot_base_link, from "x0 x1 y0 y1 z0 z1 mass_kg". -->
+  <xacro:macro name="frame_box" params="name spec material">
+    <xacro:property name="v" value="${[float(n) for n in spec.split()]}"/>
+    <xacro:property name="sx" value="${v[1] - v[0]}"/>
+    <xacro:property name="sy" value="${v[3] - v[2]}"/>
+    <xacro:property name="sz" value="${v[5] - v[4]}"/>
+    <xacro:property name="m" value="${v[6]}"/>
+    <link name="${name}">
+      <visual>
+        <origin xyz="${(v[0] + v[1]) / 2} ${(v[2] + v[3]) / 2} ${(v[4] + v[5]) / 2}"/>
+        <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
+        <material name="${material}"/>
+      </visual>
+      <collision>
+        <origin xyz="${(v[0] + v[1]) / 2} ${(v[2] + v[3]) / 2} ${(v[4] + v[5]) / 2}"/>
+        <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="${(v[0] + v[1]) / 2} ${(v[2] + v[3]) / 2} ${(v[4] + v[5]) / 2}"/>
+        <mass value="${m}"/>
+        <inertia ixx="${m * (sy**2 + sz**2) / 12}" iyy="${m * (sx**2 + sz**2) / 12}"
+                 izz="${m * (sx**2 + sy**2) / 12}" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="robot_base_link"/>
+      <child link="${name}"/>
+    </joint>
+  </xacro:macro>
 
   <link name="robot_base_link">
     <visual>
@@ -87,6 +111,10 @@
     </visual>
     <visual>
       <geometry><mesh filename="package://xpkg_urdf_echo_plus/meshes/logo_link.STL"/></geometry>
+      <material name="vendor_dark"/>
+    </visual>
+    <visual>
+      <geometry><mesh filename="package://xpkg_urdf_echo_plus/meshes/parts_Link.STL"/></geometry>
       <material name="vendor_dark"/>
     </visual>
     <collision>
@@ -212,60 +240,17 @@
     <child link="blc_Link"/>
   </joint>
 
-  <!-- Frame stack: aluminium frame above the deck, overhanging the rear. -->
-  <link name="frame_stack">
-    <visual>
-      <origin xyz="${stack_x} 0 ${stack_z}"/>
-      <geometry><box size="${stack_l} ${width} ${stack_h}"/></geometry>
-      <material name="vendor_grey"/>
-    </visual>
-    <collision>
-      <origin xyz="${stack_x} 0 ${stack_z}"/>
-      <geometry><box size="${stack_l} ${width} ${stack_h}"/></geometry>
-    </collision>
-    <inertial>
-      <origin xyz="${stack_x} 0 ${stack_z}"/>
-      <mass value="${stack_m}"/>
-      <inertia ixx="${stack_m * (width**2 + stack_h**2) / 12}"
-               iyy="${stack_m * (stack_l**2 + stack_h**2) / 12}"
-               izz="${stack_m * (stack_l**2 + width**2) / 12}" ixy="0" ixz="0" iyz="0"/>
-    </inertial>
-  </link>
-  <joint name="frame_stack_joint" type="fixed">
-    <parent link="robot_base_link"/>
-    <child link="frame_stack"/>
-  </joint>
-
-  <!-- Two rear posts. -->
-  <link name="post_left">
-    <visual><geometry><box size="${post_s} ${post_s} ${post_h}"/></geometry><material name="vendor_dark"/></visual>
-    <collision><geometry><box size="${post_s} ${post_s} ${post_h}"/></geometry></collision>
-    <inertial>
-      <mass value="${post_m}"/>
-      <inertia ixx="${post_m * (post_s**2 + post_h**2) / 12}" iyy="${post_m * (post_s**2 + post_h**2) / 12}"
-               izz="${post_m * (2 * post_s**2) / 12}" ixy="0" ixz="0" iyz="0"/>
-    </inertial>
-  </link>
-  <joint name="post_left_joint" type="fixed">
-    <origin xyz="${post_x} ${post_y} ${post_z}"/>
-    <parent link="robot_base_link"/>
-    <child link="post_left"/>
-  </joint>
-
-  <link name="post_right">
-    <visual><geometry><box size="${post_s} ${post_s} ${post_h}"/></geometry><material name="vendor_dark"/></visual>
-    <collision><geometry><box size="${post_s} ${post_s} ${post_h}"/></geometry></collision>
-    <inertial>
-      <mass value="${post_m}"/>
-      <inertia ixx="${post_m * (post_s**2 + post_h**2) / 12}" iyy="${post_m * (post_s**2 + post_h**2) / 12}"
-               izz="${post_m * (2 * post_s**2) / 12}" ixy="0" ixz="0" iyz="0"/>
-    </inertial>
-  </link>
-  <joint name="post_right_joint" type="fixed">
-    <origin xyz="${post_x} ${-post_y} ${post_z}"/>
-    <parent link="robot_base_link"/>
-    <child link="post_right"/>
-  </joint>
+  <!-- Open frame: extrusion cage around the LiDAR, two plates, battery and computer, two tall rear posts. -->
+  <xacro:frame_box name="cage_post_front_left" spec="$(arg cage_post_front_left)" material="aluminium"/>
+  <xacro:frame_box name="cage_post_front_right" spec="$(arg cage_post_front_right)" material="aluminium"/>
+  <xacro:frame_box name="cage_post_rear_left" spec="$(arg cage_post_rear_left)" material="aluminium"/>
+  <xacro:frame_box name="cage_post_rear_right" spec="$(arg cage_post_rear_right)" material="aluminium"/>
+  <xacro:frame_box name="middle_plate" spec="$(arg middle_plate)" material="vendor_dark"/>
+  <xacro:frame_box name="top_plate" spec="$(arg top_plate)" material="vendor_dark"/>
+  <xacro:frame_box name="battery_box" spec="$(arg battery_box)" material="battery_white"/>
+  <xacro:frame_box name="computer_box" spec="$(arg computer_box)" material="aluminium"/>
+  <xacro:frame_box name="post_left" spec="$(arg post_left)" material="aluminium"/>
+  <xacro:frame_box name="post_right" spec="$(arg post_right)" material="aluminium"/>
 
   <!-- LiDAR mount frame only; the sensor itself is a later phase. -->
   <link name="livox_frame"/>

@@ -18,15 +18,44 @@ wheels:
 casters:
   radius_m: 0.03               # frictionless support balls (estimate); read by nav/robot_sim/launch/robot_sim.launch.py
 
-frame_stack:
-  mass_kg: 10.0                # aluminium frame and electronics above the deck (estimate); read by nav/robot_sim/launch/robot_sim.launch.py
-  rear_overhang_m: 0.03        # how far the stack sticks out behind the chassis (T1.4 B2); read by nav/robot_sim/launch/robot_sim.launch.py
-  top_z_m: null                # top of the stack; null means use geometry.arm_mount z; read by nav/robot_sim/launch/robot_sim.launch.py
+# Open frame on the deck, replacing one solid box (which enclosed the LiDAR; the real one sits in an
+# open extrusion cage). Positions in metres from robot_base_link, x forward (arm side), z up from the
+# floor; about +-3 cm. Sources: photos 2026-12-03 and the real /scan self-hits in the 2026-10-21 bag
+# (sides 0.10 m, rear 0.10-0.21 m from the LiDAR), T5.4 plate thicknesses, T5.10 top height.
+# Boxes are built by nav/robot_sim/launch/frame_parts.py. Masses add to 10 kg, the old stack estimate.
+frame:
+  extrusion_m: 0.02            # 20 x 20 mm profile (T1.4 C1 expected value, not calipered); read by nav/robot_sim/launch/robot_sim.launch.py
+  cage_post:                   # four posts around the LiDAR, from the deck to the top plate; read by nav/robot_sim/launch/robot_sim.launch.py
+    x_m: [0.19, 0.02]          # front and rear post centres (photos, rear fitted to the real scan)
+    y_m: 0.11                  # +-y of the post centres (real scan: side hits at 0.10-0.11 m)
+    mass_kg: 0.35              # one post (estimate)
+  middle_plate:                # 3 mm plate inside the cage; read by nav/robot_sim/launch/robot_sim.launch.py
+    x_m: [0.02, 0.195]         # rear and front edge (photos)
+    half_width_m: 0.12         # half of its y width (photos)
+    top_z_m: 0.40              # top face above the floor (photo estimate, least certain number)
+    thickness_m: 0.003         # T5.4 CAD
+    mass_kg: 0.6               # estimate
+  top_plate:                   # 5 mm plate the arm sits on; its top face is geometry.arm_mount z; read by nav/robot_sim/launch/robot_sim.launch.py
+    x_m: [-0.02, 0.195]        # rear edge (photos) and front edge (T5.4: D455 screw x 0.208 minus 13 mm)
+    half_width_m: 0.12         # half of its y width (photos)
+    thickness_m: 0.005         # T5.4 CAD
+    mass_kg: 1.0               # estimate
+  battery_box:                 # white box with the red label, rear of the deck; read by nav/robot_sim/launch/robot_sim.launch.py
+    x_m: [-0.24, 0.04]         # front face fitted to the real scan (rear hits 0.11-0.15 m behind the LiDAR)
+    half_width_m: 0.11         # photos, assumed centred
+    z_m: [0.14, 0.29]          # deck to the computer (photos)
+    mass_kg: 3.0               # estimate
+  computer_box:                # silver computer on top of the battery; read by nav/robot_sim/launch/robot_sim.launch.py
+    x_m: [-0.24, 0.04]         # same footprint as the battery (photos)
+    half_width_m: 0.11         # photos, assumed centred
+    z_m: [0.29, 0.55]          # up to about the top plate (photos)
+    mass_kg: 4.0               # estimate
 
-posts:
-  top_z_m: 1.1                 # top of the two rear posts (estimated from photos, to be measured); read by nav/robot_sim/launch/robot_sim.launch.py
-  size_m: 0.02                 # square cross-section of a post; read by nav/robot_sim/launch/robot_sim.launch.py
-  mass_kg: 0.3                 # mass of one post; read by nav/robot_sim/launch/robot_sim.launch.py
+posts:                         # two tall rear posts in the back corners; read by nav/robot_sim/launch/robot_sim.launch.py
+  top_z_m: 1.1                 # top of the posts (estimated from photos, to be measured)
+  size_m: 0.02                 # square cross-section of a post
+  mass_kg: 0.3                 # mass of one post
+  rear_overhang_m: 0.03        # how far they stick out behind the chassis (T1.4 B2)
 
 drive:
   odom_publish_hz: 50          # the real base driver publishes odometry at about 50 Hz; read by nav/robot_sim/launch/robot_sim.launch.py
