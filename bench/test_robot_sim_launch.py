@@ -2,6 +2,7 @@
 import importlib.util
 from pathlib import Path
 import unittest
+import ast
 
 REPO = Path(__file__).resolve().parents[1]
 LAUNCH_DIR = REPO / "nav/robot_sim/launch"
@@ -30,6 +31,14 @@ class SimGuardTests(unittest.TestCase):
         paths.check_domain("131")
         paths.check_domain(None)
 
+    def test_launch_calls_both_guards(self):
+        tree = ast.parse((LAUNCH_DIR / "robot_sim.launch.py").read_text())
+        names = {n.func.id for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+        self.assertLessEqual({"check_domain", "sim_map_dir"}, names)
+        strings = {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+        self.assertIn("IGN_PARTITION", strings)
+        gz = [[e.value for e in n.elts if isinstance(e, ast.Constant)] for n in ast.walk(tree) if isinstance(n, ast.List)]
+        self.assertTrue(any(c[:2] == ["ign", "gazebo"] and "--headless-rendering" in c for c in gz), gz)
 
 if __name__ == "__main__":
     unittest.main()
