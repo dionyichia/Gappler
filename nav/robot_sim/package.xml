@@ -11,6 +11,7 @@
   <exec_depend>ros_gz_sim</exec_depend>
   <exec_depend>ros_gz_bridge</exec_depend>
   <exec_depend>xpkg_urdf_echo_plus</exec_depend>
+  <exec_depend>robot_slam</exec_depend>
   <export>
     <build_type>ament_cmake</build_type>
   </export>
