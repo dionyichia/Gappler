@@ -19,6 +19,7 @@ import gappler_common
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sim_paths.py sits beside this file
 from sim_paths import check_domain, sim_map_dir  # noqa: E402
+from frame_parts import frame_boxes  # noqa: E402
 
 
 def words(values):
@@ -34,6 +35,7 @@ def start_sim(context, share, settings):
 
     geometry = gappler_common.config()["geometry"]
     chassis, wheels = settings["chassis"], settings["wheels"]
+    boxes = frame_boxes(settings["frame"], settings["posts"], chassis, geometry["arm_mount"]["xyz_m"][2])
     mappings = {
         "lidar_xyz": words(geometry["lidar_mount"]["xyz_m"]),
         "lidar_rpy": words(geometry["lidar_mount"]["rpy_rad"]),
@@ -48,6 +50,7 @@ def start_sim(context, share, settings):
         "wheel_separation": wheels["separation_m"],
         "caster_radius": settings["casters"]["radius_m"],
         "odom_hz": settings["drive"]["odom_publish_hz"],
+        **{name: words(box) for name, box in boxes.items()},
     }
     description = xacro.process_file(
         str(share / "urdf/gappler_robot.urdf.xacro"),
