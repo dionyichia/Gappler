@@ -45,6 +45,14 @@ class SimSwitchTests(unittest.TestCase):
             self.assertIn(part, default)
         self.assertIn("nav2_params_file_arg", returned_names(self.tree))
 
+    def test_scan_range_min_defaults_to_hardware(self):
+        self.assertEqual(const(kw(self.arg("scan_range_min"), "default_value")), "0.1")
+        self.assertIn("scan_range_min_arg", returned_names(self.tree))
+        override = kw(assigned(self.tree, "pointcloud_to_laserscan"), "parameters").elts[1]
+        self.assertEqual([const(k) for k in override.keys], ["range_min"])
+        self.assertEqual(ast.unparse(override.values[0]),
+                         "ParameterValue(LaunchConfiguration('scan_range_min'), value_type=float)")
+
     def test_lidar_driver_gates_only_the_livox_include(self):
         self.assertEqual(condition_of(self.tree, "livox_launch"), reads("lidar_driver"))
         self.assertEqual(ast.unparse(self.tree).count("LaunchConfiguration('lidar_driver')"), 1)

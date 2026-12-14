@@ -85,7 +85,8 @@ def start_sim(context, share, settings):
             PythonLaunchDescriptionSource(
                 PathJoinSubstitution([FindPackageShare("robot_slam"), "launch", "slam_mapping.launch.py"])),
             launch_arguments={"use_sim_time": "true", "lidar_driver": "false", "robot_model": "false",
-                              "base_driver": "false", "rviz": "false", "nav2": "false"}.items(),
+                              "base_driver": "false", "rviz": "false", "nav2": "false",
+                              "scan_range_min": str(settings["scan_range_min_m"])}.items(),
             condition=IfCondition(LaunchConfiguration("slam")),
         ),
     ]

@@ -1,7 +1,7 @@
 """L4: the simulated Mid-360 feeds our real SLAM mapping launch (T0.25a). Domain 131, simulation only.
 
 Cloud on /livox/lidar, through qos_relay and pointcloud_to_laserscan to /scan, into slam_toolbox, which publishes /map and
-map -> odom. The real lab map in ~/maps must not be written.
+map -> odom. The robot then drives, and the mapped position must follow it. The real lab map in ~/maps must not be written.
 """
 import math
 import os
@@ -13,17 +13,20 @@ import time
 
 try:
     import rclpy
+    from geometry_msgs.msg import Twist
     from nav_msgs.msg import OccupancyGrid
     from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
     from rclpy.time import Time
     from rosgraph_msgs.msg import Clock
     from sensor_msgs.msg import LaserScan, PointCloud2
+    from sensor_msgs_py import point_cloud2
+    from tf2_msgs.msg import TFMessage
     from tf2_ros import Buffer, TransformListener
 except ImportError as error:
     print(f"SKIP: {error}")
     sys.exit(3)
 
-from test_robot_sim_drive import stop_process
+from test_robot_sim_drive import Probe as DriveProbe, stop_process
 
 REPO = Path(__file__).resolve().parents[2]
 REAL_MAP = Path("~/maps/current_map.yaml").expanduser()
@@ -36,6 +39,9 @@ def mtime(path: Path):
 
 
 class Probe:
+    spin_sim = DriveProbe.spin_sim
+    _on_truth = DriveProbe._on_truth
+
     def __init__(self):
         self.node = rclpy.create_node("_robot_sim_slam_probe")
         self.launch = None  # the ros2 launch process, set by main(); fail fast if it dies
@@ -43,6 +49,10 @@ class Probe:
         self.cloud_stamps = []
         self.cloud_frames = set()
         self.scans = []
+        self.clouds = []
+        self.truth = None  # true pose of the gappler model (bench only)
+        self.cmd = self.node.create_publisher(Twist, "/cmd_vel", 10)
+        self.node.create_subscription(TFMessage, "/sim/ground_truth/poses", self._on_truth, 10)
         self.map_at = None  # simulation time when the first /map arrived
         self.node.create_subscription(Clock, "/clock", self._on_clock, qos_profile_sensor_data)
         self.node.create_subscription(PointCloud2, "/livox/lidar", self._on_cloud, qos_profile_sensor_data)
@@ -58,6 +68,7 @@ class Probe:
     def _on_cloud(self, msg):
         self.cloud_frames.add(msg.header.frame_id)
         self.cloud_stamps.append(msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9)
+        self.clouds = self.clouds[-19:] + [msg]
 
     def _on_map(self, _msg):
         if self.map_at is None:
@@ -115,27 +126,43 @@ def test_slam_publishes_map_and_tf(probe: Probe) -> None:
 
 def test_self_hits_like_real_robot(probe: Probe) -> None:
     # The real LiDAR sees its own frame behind and to the sides, never in front (real /scan, 2026-10-21 bag).
-    scans = probe.fresh_scans(20)
-    close = {}  # angle in degrees -> ranges under 0.35 m seen there
+    # Checked on the raw cloud: the sim cuts these hits out of /scan, or they stall SLAM.
+    probe.clouds.clear()
+    probe.wait_until(lambda: len(probe.clouds) >= 20, 60, "20 /livox/lidar clouds")
     front, behind = [], 0
-    for scan in scans:
+    for cloud in probe.clouds[:20]:
         seen_behind = False
-        for index, value in enumerate(scan.ranges):
-            if not (math.isfinite(value) and value < 0.35):
+        for x, y, z in point_cloud2.read_points(cloud, field_names=("x", "y", "z"), skip_nans=True):
+            radius = math.hypot(x, y)
+            if not (-0.1 <= z <= 0.5 and radius < 0.35):  # the height slice /scan is made from
                 continue
-            angle = angle_of(scan, index)
-            close.setdefault(round(angle, 1), []).append(value)
+            angle = math.degrees(math.atan2(y, x))
             if -75 <= angle <= 75:
-                front.append((round(angle, 1), round(value, 3)))
-            if value < 0.25 and abs(angle) >= 135:
+                front.append((round(angle, 1), round(radius, 3)))
+            if radius < 0.25 and abs(angle) >= 135:
                 seen_behind = True
         behind += seen_behind
-    print(f"ranges under 0.35 m over {len(scans)} scans (angle: min to max range, scans seen):", flush=True)
-    for angle, values in sorted(close.items()):
-        print(f"  {angle:7.1f} deg: {min(values):.3f} to {max(values):.3f} m, {len(values)}", flush=True)
     assert not front, f"returns under 0.35 m from -75 to +75 deg: {front[:20]}"
-    assert behind >= len(scans) / 2, f"only {behind} of {len(scans)} scans have a return under 0.25 m behind"
-    print(f"PASS test_self_hits_like_real_robot: none in front, behind in {behind} of {len(scans)} scans", flush=True)
+    assert behind >= 10, f"only {behind} of 20 clouds have a return under 0.25 m behind"
+    nearest = min(value for scan in probe.fresh_scans(5) for value in scan.ranges if math.isfinite(value))
+    assert nearest >= 0.3, f"/scan still holds the robot's own frame: a return at {nearest:.3f} m"
+    print(f"PASS test_self_hits_like_real_robot: none in front, behind in {behind} of 20 clouds, "
+          f"nearest /scan return {nearest:.2f} m", flush=True)
+
+
+def test_map_position_follows_a_drive(probe: Probe) -> None:
+    command = Twist()
+    command.linear.x = -0.2  # backwards: the cube is ahead
+    probe.wait_until(lambda: probe.cmd.get_subscription_count() >= 1, 20, "a /cmd_vel subscriber")
+    probe.spin_sim(7.5, command)
+    probe.spin_sim(1.0, Twist())  # the sim holds the last command, so send the stop
+    probe.spin_sim(3.0)
+    true = probe.truth.translation
+    assert true.x <= -1.3, f"the robot did not drive: true x {true.x:.2f} m"
+    mapped = probe.tf.lookup_transform("map", "robot_base_link", Time()).transform.translation
+    error = math.hypot(mapped.x - true.x, mapped.y - true.y)
+    assert error <= 0.15, f"SLAM position is {error:.2f} m from the true one after a 1.5 m drive"
+    print(f"PASS test_map_position_follows_a_drive: {error:.2f} m from the true position", flush=True)
 
 
 def test_real_map_untouched(probe: Probe, started: float, real_before) -> None:
@@ -170,6 +197,7 @@ def main() -> None:
             test_cloud_frame_and_rate(probe)
             test_scan_sees_box_ahead(probe)
             test_slam_publishes_map_and_tf(probe)
+            test_map_position_follows_a_drive(probe)
             test_self_hits_like_real_robot(probe)
             test_real_map_untouched(probe, started, real_before)
     finally:

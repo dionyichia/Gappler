@@ -78,3 +78,7 @@ lidar:                         # Mid-360 stand-in: its field of view on a regula
   range_max_m: 40.0            # furthest return; read by nav/robot_sim/launch/robot_sim.launch.py
 
 map_dir_root: "~/maps_sim"     # sim maps go under here so SLAM never overwrites the real lab map in ~/maps; read by nav/robot_sim/launch/robot_sim.launch.py
+
+# Closest return kept in the sim's /scan. The frame returns points at 0.10 to 0.15 m; they ride with the robot and
+# SLAM lost 0.66 m of a 1.5 m drive because of them. The real robot keeps 0.1.
+scan_range_min_m: 0.3          # read by nav/robot_sim/launch/robot_sim.launch.py

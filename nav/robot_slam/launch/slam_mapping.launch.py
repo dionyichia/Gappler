@@ -47,6 +47,10 @@ def generate_launch_description():
         "nav2_params_file", default_value=nav2_params_file,
         description="parameter file handed to Nav2",
     )
+    scan_range_min_arg = DeclareLaunchArgument(
+        "scan_range_min", default_value="0.1",
+        description="closest return kept in /scan, in metres (the simulation raises it to cut hits on its own frame)",
+    )
     # Last in every node's parameter list, so it wins over any use_sim_time in a parameter file.
     sim_time = {"use_sim_time": ParameterValue(LaunchConfiguration("use_sim_time"), value_type=bool)}
 
@@ -230,6 +234,7 @@ def generate_launch_description():
                 "range_max": 40.0,
                 "use_inf": True,
             },
+            {"range_min": ParameterValue(LaunchConfiguration("scan_range_min"), value_type=float)},
             sim_time,
         ],
         remappings=[("/cloud_in", "/cloud_relay")],
@@ -313,6 +318,7 @@ def generate_launch_description():
             robot_model_arg,
             rviz_arg,
             nav2_params_file_arg,
+            scan_range_min_arg,
             map_autosave,
             robot_state_publisher,
             joint_state_publisher,

@@ -49,15 +49,24 @@ class SimGuardTests(unittest.TestCase):
         self.assertIn("slam_mapping.launch.py", ast.unparse(include))
         given = {k.arg: k.value for k in include.keywords}
         self.assertEqual(ast.unparse(given["condition"]), "IfCondition(LaunchConfiguration('slam'))")
-        self.assertEqual(ast.literal_eval(given["launch_arguments"].func.value),
-                         {"use_sim_time": "true", "lidar_driver": "false", "robot_model": "false",
-                          "base_driver": "false", "rviz": "false", "nav2": "false"})
+        arguments = given["launch_arguments"].func.value
+        passed = {k.value: ast.unparse(v) for k, v in zip(arguments.keys, arguments.values)}
+        self.assertEqual(passed, {"use_sim_time": "'true'", "lidar_driver": "'false'", "robot_model": "'false'",
+                                  "base_driver": "'false'", "rviz": "'false'", "nav2": "'false'",
+                                  "scan_range_min": "str(settings['scan_range_min_m'])"})
         # In the same launch process, and only after the sim map folder is in the environment.
         start = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "start_sim")
         self.assertIn(include, list(ast.walk(start)))
         env = next(n for n in ast.walk(start) if isinstance(n, ast.Assign) and
                    ast.unparse(n.targets[0]) == "os.environ['GAPPLER_MAP_DIR']")
         self.assertLess(env.lineno, include.lineno)
+
+    def test_sim_scan_cuts_the_robot_own_frame(self):
+        # The sim frame returns points at 0.10 to 0.15 m. They ride with the robot and stall SLAM (0.66 m lost in 1.5 m).
+        text = (REPO / "nav/robot_sim/config/sim_config.yaml").read_text()
+        value = float(text.split("\nscan_range_min_m:", 1)[1].split()[0])
+        self.assertGreater(value, 0.15)
+        self.assertLessEqual(value, 0.5)
 
 
 if __name__ == "__main__":
