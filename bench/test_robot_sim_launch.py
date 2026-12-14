@@ -52,7 +52,7 @@ class SimGuardTests(unittest.TestCase):
         arguments = given["launch_arguments"].func.value
         passed = {k.value: ast.unparse(v) for k, v in zip(arguments.keys, arguments.values)}
         self.assertEqual(passed, {"use_sim_time": "'true'", "lidar_driver": "'false'", "robot_model": "'false'",
-                                  "base_driver": "'false'", "rviz": "'false'", "nav2": "'false'",
+                                  "base_driver": "'false'", "rviz": "'false'", "nav2": "LaunchConfiguration('nav2')",
                                   "scan_range_min": "str(settings['scan_range_min_m'])"})
         # In the same launch process, and only after the sim map folder is in the environment.
         start = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "start_sim")

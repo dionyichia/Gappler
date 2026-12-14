@@ -85,7 +85,7 @@ def start_sim(context, share, settings):
             PythonLaunchDescriptionSource(
                 PathJoinSubstitution([FindPackageShare("robot_slam"), "launch", "slam_mapping.launch.py"])),
             launch_arguments={"use_sim_time": "true", "lidar_driver": "false", "robot_model": "false",
-                              "base_driver": "false", "rviz": "false", "nav2": "false",
+                              "base_driver": "false", "rviz": "false", "nav2": LaunchConfiguration("nav2"),
                               "scan_range_min": str(settings["scan_range_min_m"])}.items(),
             condition=IfCondition(LaunchConfiguration("slam")),
         ),
@@ -104,6 +104,8 @@ def generate_launch_description():
         DeclareLaunchArgument("world", default_value="room", description="worlds/<world>.sdf"),
         DeclareLaunchArgument("slam", default_value="false", choices=["true", "false"],
                               description="true: run robot_slam/slam_mapping.launch.py against the simulation"),
+        DeclareLaunchArgument("nav2", default_value="false", choices=["true", "false"],
+                              description="true: also start Nav2 (needs slam:=true)"),
         # Gazebo transport ignores ROS_DOMAIN_ID: the partition keeps people's sims apart on a shared box.
         SetEnvironmentVariable("IGN_PARTITION", f"gappler_sim_{domain or 'default'}"),
         SetEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", resources),
