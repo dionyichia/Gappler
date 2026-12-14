@@ -1,0 +1,12 @@
+=== baseline
+after slam  x= -0.87 y=  0.00 yaw=   -0.2  err=0.63 m -0.2 deg
+=== sensor_noise
+after slam  x= -0.90 y=  0.01 yaw=   -0.2  err=0.60 m -0.2 deg
+=== trust_odom
+after slam  x= -1.36 y=  0.02 yaw=   -0.2  err=0.14 m -0.2 deg
+=== fewer_updates
+after slam  x= -1.49 y= -0.00 yaw=    0.2  err=0.01 m +0.2 deg
+=== sharp_match
+after slam  x= -0.20 y=  0.00 yaw=   -0.0  err=1.30 m +0.0 deg
+=== no_barycenter
+after slam  x= -0.84 y=  0.00 yaw=   -0.2  err=0.66 m -0.2 deg
