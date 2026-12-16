@@ -1,0 +1,33 @@
+T0.25a simulated robot, L4 wrapper, pluto (RTX 3090 box, not the lab box), 2026-12-16
+Branch t0.25a-robot-sim @ ee47977 plus uncommitted changes (bench/robot_sim.sh, bench/sim_footprint.py,
+bench/nodes/test_robot_sim_nav2.py, bench/test_sim_footprint.py, the worlds doorway.sdf and pillars.sdf, and the
+T3.10 settings change in nav/robot_slam/config/nav2_params.yaml), run from the scratch worktree
+~/rcp-Gappler/log/t025a-build. ROS domain 131, localhost only. Simulation only: no real robot, no lab box.
+
+Mac   ./bench/run.sh quick                       L0 Static checks FAIL on gitignored scratch scripts under
+                                                 docs/sherman_docs/local/ (not our code, CI does not see them);
+                                                 every other L0, L1 and L2 check PASS
+Mac   python3 bench/test_sim_footprint.py        12/12 OK (includes the 5 verdict tests, red before green)
+Mac   python3 bench/test_bench_coverage.py       OK (requires robot_sim in L4 and test_sim_footprint.py in L0)
+Pluto python3 bench/test_sim_footprint.py        12/12 OK
+
+Run 1, committed settings as they were (Regulated Pure Pursuit, radius 0.2, inflation 0.25), KNOWN_FAILURES listing
+pillars and doorway:
+Pluto ./bench/robot_sim.sh                       exit 0
+        drive PASS, slam PASS (0.01 m from the true position, real map untouched)
+        nav2: room PASS (closest approach 0.071 m); pillars XFAIL (hit pillar_middle); doorway XFAIL (hit
+        divider_right, status 6, 1.23 m from the goal)
+
+Run 2, after T3.10 adopted the mppi_r28 settings in nav2_params.yaml (MPPI, global radius 0.28, inflation 0.4, local
+rectangle footprint, inflation 0.55; checked identical to the mppi_r28 variant) and KNOWN_FAILURES emptied:
+Pluto ./bench/robot_sim.sh                       exit 0
+        robot_sim drive: PASS   (livox_frame at [0.18, 0.0, 0.2]; level; /cmd_vel moved odom 0.400 m)
+        robot_sim slam:  PASS   (10.00 Hz cloud; map position 0.02 m from the true position; real map untouched)
+        robot_sim nav2:  PASS
+          room     PASS   0.03 m from the goal, closest approach 0.221 m to wall_front
+          pillars  PASS   0.05 m from the goal, closest approach 0.247 m to wall_front
+          doorway  PASS   0.08 m from the goal, closest approach 0.142 m to wall_front
+
+Not proven: one run per setting. The lab box (ROS Humble, ./build.sh nav there) has not run any of this, and the
+MPPI plugin (nav2_mppi_controller) and its CPU load there are unchecked (T3.10). No real arm or base moved. The
+first start of run 1 hung on a self-matching wait loop and was restarted; the results above are the second start.
