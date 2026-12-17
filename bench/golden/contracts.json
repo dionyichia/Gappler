@@ -12,7 +12,7 @@
       "arm/vendor/rm_driver/src/rm_driver.cpp:114"
     ],
     "~/Ros2Workspaces/OpenVINS": [
-      "shared/global_config.yaml:165"
+      "shared/global_config.yaml:170"
     ]
   },
   "divergent_constants": {
@@ -371,10 +371,10 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_6fb_description.urdf.xacro(urdf)",
       "arm/vendor/rm_gazebo/config/gazebo_65_description.urdf.xacro(urdf)",
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)",
-      "grasp/anygrasp_node/anygrasp_detection_node.py:225",
-      "grasp/anygrasp_node/anygrasp_detection_node.py:297",
-      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:497",
-      "grasp/grasp_state_machine/src/mtc_planner.cpp:167",
+      "grasp/anygrasp_node/anygrasp_detection_node.py:226",
+      "grasp/anygrasp_node/anygrasp_detection_node.py:298",
+      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:525",
+      "grasp/grasp_state_machine/src/mtc_planner.cpp:164",
       "grasp/grasp_viz/grasp_viz.py:120",
       "grasp/grasp_viz/grasp_viz.py:152",
       "grasp/grasp_viz/grasp_viz.py:182",
@@ -405,10 +405,10 @@
     "camera_color_optical_frame": [
       "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:460",
       "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:469",
-      "grasp/anygrasp_node/anygrasp_detection_node.py:240",
+      "grasp/anygrasp_node/anygrasp_detection_node.py:241",
       "grasp/grasp_segmentation_client/test_grasp_segmentation_client.py:107",
       "grasp/grasp_segmentation_client/test_grasp_segmentation_client.py:83",
-      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:427",
+      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:430",
       "grasp/tools/dummy_mask_publisher.py:79",
       "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:168"
     ],
@@ -595,7 +595,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "",
+  "git": "c954838",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -1536,13 +1536,13 @@
       "nav/nav_config.yaml:39"
     ],
     "approach_plan_solutions": [
-      "grasp/grasp_config.yaml:325"
+      "grasp/grasp_config.yaml:344"
     ],
     "approach_step_final_m": [
-      "grasp/grasp_config.yaml:232"
+      "grasp/grasp_config.yaml:237"
     ],
     "approach_step_m": [
-      "grasp/grasp_config.yaml:229"
+      "grasp/grasp_config.yaml:234"
     ],
     "approach_velocity_scaling_dist": [
       "nav/robot_slam/config/nav2_params.yaml:53"
@@ -1565,13 +1565,13 @@
       "arm/vendor/rm_driver/src/rm_driver.cpp:4148"
     ],
     "arm_max_acceleration_scale": [
-      "grasp/grasp_config.yaml:310"
+      "grasp/grasp_config.yaml:329"
     ],
     "arm_max_velocity_scale": [
-      "grasp/grasp_config.yaml:309"
+      "grasp/grasp_config.yaml:328"
     ],
     "arm_mount": [
-      "shared/global_config.yaml:142"
+      "shared/global_config.yaml:147"
     ],
     "arm_type": [
       "arm/vendor/rm_control/src/rm_control.cpp:258",
@@ -1595,7 +1595,7 @@
       "nav/robot_navigation/config/nav2_params.yaml:4"
     ],
     "batch_size": [
-      "grasp/grasp_config.yaml:193"
+      "grasp/grasp_config.yaml:198"
     ],
     "beep_enable": [
       "nav/vendor/drivers/xpkg_power/src/ROS_INF/ros2_interface.cpp:123"
@@ -1618,25 +1618,25 @@
       "nav/vendor/drivers/xpkg_vehicle/src/ROS_INF/ros2_interface.cpp:126"
     ],
     "candidate_timeout_s": [
-      "grasp/grasp_config.yaml:343"
+      "grasp/grasp_config.yaml:363"
     ],
     "cartesian_step_eef_step_m": [
-      "grasp/grasp_config.yaml:334"
+      "grasp/grasp_config.yaml:353"
     ],
     "cartesian_step_jump_threshold": [
-      "grasp/grasp_config.yaml:335"
+      "grasp/grasp_config.yaml:354"
     ],
     "cartesian_step_min_fraction": [
-      "grasp/grasp_config.yaml:336"
+      "grasp/grasp_config.yaml:355"
     ],
     "centroid_max_age_s": [
-      "grasp/grasp_config.yaml:264"
+      "grasp/grasp_config.yaml:271"
     ],
     "centroid_target_offset_x_px": [
-      "grasp/grasp_config.yaml:281"
+      "grasp/grasp_config.yaml:288"
     ],
     "centroid_target_offset_y_px": [
-      "grasp/grasp_config.yaml:282"
+      "grasp/grasp_config.yaml:289"
     ],
     "ceres_dogleg_type": [
       "nav/robot_slam/config/slam_toolbox.yaml:7",
@@ -1713,7 +1713,7 @@
       "nav/robot_slam/config/nav2_params.yaml:154"
     ],
     "crop_cloud": [
-      "grasp/grasp_config.yaml:189"
+      "grasp/grasp_config.yaml:194"
     ],
     "crop_margin_px": [
       "shared/global_config.yaml:97"
@@ -1723,7 +1723,7 @@
       "nav/robot_slam/config/nav2_params.yaml:156"
     ],
     "d455_bottom_screw": [
-      "shared/global_config.yaml:150"
+      "shared/global_config.yaml:155"
     ],
     "data_src": [
       "nav/vendor/livox_ros_driver2/src/livox_ros_driver2.cpp:133"
@@ -1761,64 +1761,64 @@
       "nav/robot_slam/config/nav2_params.yaml:16"
     ],
     "denoise_depth_noise_at_half_metre_m": [
-      "grasp/grasp_config.yaml:137"
-    ],
-    "denoise_depth_step_rel": [
-      "grasp/grasp_config.yaml:161"
-    ],
-    "denoise_mask_grow_px": [
-      "grasp/grasp_config.yaml:149"
-    ],
-    "denoise_max_table_rms_m": [
-      "grasp/grasp_config.yaml:156"
-    ],
-    "denoise_max_tilt_deg": [
-      "grasp/grasp_config.yaml:135"
-    ],
-    "denoise_merge_gap_m": [
-      "grasp/grasp_config.yaml:166"
-    ],
-    "denoise_min_kept_frac": [
-      "grasp/grasp_config.yaml:170"
-    ],
-    "denoise_min_main_frac": [
-      "grasp/grasp_config.yaml:172"
-    ],
-    "denoise_min_object_points": [
-      "grasp/grasp_config.yaml:168"
-    ],
-    "denoise_min_surface_pixels": [
-      "grasp/grasp_config.yaml:163"
-    ],
-    "denoise_min_table_points": [
-      "grasp/grasp_config.yaml:155"
-    ],
-    "denoise_ransac_iterations": [
-      "grasp/grasp_config.yaml:151"
-    ],
-    "denoise_ransac_sample_points": [
-      "grasp/grasp_config.yaml:152"
-    ],
-    "denoise_refine_passes": [
-      "grasp/grasp_config.yaml:153"
-    ],
-    "denoise_region_depth_m": [
-      "grasp/grasp_config.yaml:145"
-    ],
-    "denoise_region_margin_px": [
-      "grasp/grasp_config.yaml:147"
-    ],
-    "denoise_remove_band_sigmas": [
-      "grasp/grasp_config.yaml:158"
-    ],
-    "denoise_table_band_max_m": [
-      "grasp/grasp_config.yaml:143"
-    ],
-    "denoise_table_band_min_m": [
       "grasp/grasp_config.yaml:142"
     ],
+    "denoise_depth_step_rel": [
+      "grasp/grasp_config.yaml:166"
+    ],
+    "denoise_mask_grow_px": [
+      "grasp/grasp_config.yaml:154"
+    ],
+    "denoise_max_table_rms_m": [
+      "grasp/grasp_config.yaml:161"
+    ],
+    "denoise_max_tilt_deg": [
+      "grasp/grasp_config.yaml:140"
+    ],
+    "denoise_merge_gap_m": [
+      "grasp/grasp_config.yaml:171"
+    ],
+    "denoise_min_kept_frac": [
+      "grasp/grasp_config.yaml:175"
+    ],
+    "denoise_min_main_frac": [
+      "grasp/grasp_config.yaml:177"
+    ],
+    "denoise_min_object_points": [
+      "grasp/grasp_config.yaml:173"
+    ],
+    "denoise_min_surface_pixels": [
+      "grasp/grasp_config.yaml:168"
+    ],
+    "denoise_min_table_points": [
+      "grasp/grasp_config.yaml:160"
+    ],
+    "denoise_ransac_iterations": [
+      "grasp/grasp_config.yaml:156"
+    ],
+    "denoise_ransac_sample_points": [
+      "grasp/grasp_config.yaml:157"
+    ],
+    "denoise_refine_passes": [
+      "grasp/grasp_config.yaml:158"
+    ],
+    "denoise_region_depth_m": [
+      "grasp/grasp_config.yaml:150"
+    ],
+    "denoise_region_margin_px": [
+      "grasp/grasp_config.yaml:152"
+    ],
+    "denoise_remove_band_sigmas": [
+      "grasp/grasp_config.yaml:163"
+    ],
+    "denoise_table_band_max_m": [
+      "grasp/grasp_config.yaml:148"
+    ],
+    "denoise_table_band_min_m": [
+      "grasp/grasp_config.yaml:147"
+    ],
     "denoise_table_band_sigmas": [
-      "grasp/grasp_config.yaml:139"
+      "grasp/grasp_config.yaml:144"
     ],
     "depth": [
       "aria/aria_config.yaml:56"
@@ -1828,6 +1828,11 @@
     ],
     "desired_linear_vel": [
       "nav/robot_slam/config/nav2_params.yaml:45"
+    ],
+    "deskew": [
+      "nav/robot_slam/config/livox_custom_to_cloud.yaml:10",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:164",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:168"
     ],
     "dev_list": [
       "nav/vendor/base/xpkg_comm/src/ROS_INF/ros2_interface.cpp:114"
@@ -1840,7 +1845,7 @@
       "nav/robot_slam/config/nav2_params.yaml:150"
     ],
     "enabled": [
-      "grasp/grasp_config.yaml:181",
+      "grasp/grasp_config.yaml:186",
       "nav/robot_navigation/config/nav2_params.yaml:51",
       "nav/robot_slam/config/nav2_params.yaml:187",
       "nav/robot_slam/config/nav2_params.yaml:87"
@@ -1849,7 +1854,7 @@
       "aria/aria_config.yaml:128"
     ],
     "execute_depth_thresh_m": [
-      "grasp/grasp_config.yaml:236"
+      "grasp/grasp_config.yaml:241"
     ],
     "expected_planner_frequency": [
       "nav/robot_slam/config/nav2_params.yaml:133"
@@ -1867,19 +1872,19 @@
       "nav/robot_slam/config/nav2_params.yaml:195"
     ],
     "final_exec_thresh_m": [
-      "grasp/grasp_config.yaml:275"
+      "grasp/grasp_config.yaml:282"
     ],
     "finger_height_m": [
-      "grasp/grasp_config.yaml:107"
+      "grasp/grasp_config.yaml:112"
     ],
     "finger_length_m": [
-      "grasp/grasp_config.yaml:213"
+      "grasp/grasp_config.yaml:218"
     ],
     "finger_radius_m": [
-      "grasp/grasp_config.yaml:214"
+      "grasp/grasp_config.yaml:219"
     ],
     "fit_percentile": [
-      "grasp/grasp_config.yaml:111"
+      "grasp/grasp_config.yaml:116"
     ],
     "follow": [
       "arm/vendor/rm_control/src/rm_control.cpp:261"
@@ -1935,10 +1940,10 @@
       "nav/nav_config.yaml:27"
     ],
     "gpu_neighbourhoods": [
-      "grasp/grasp_config.yaml:191"
+      "grasp/grasp_config.yaml:196"
     ],
     "grare_weights": [
-      "shared/global_config.yaml:175"
+      "shared/global_config.yaml:180"
     ],
     "grasp_candidate_markers": [
       "grasp/grasp_config.yaml:23"
@@ -1947,7 +1952,7 @@
       "grasp/grasp_config.yaml:19"
     ],
     "grasp_request_timeout_s": [
-      "grasp/grasp_config.yaml:268"
+      "grasp/grasp_config.yaml:275"
     ],
     "grasp_target": [
       "shared/global_config.yaml:47"
@@ -1956,16 +1961,21 @@
       "grasp/grasp_config.yaml:31"
     ],
     "gripper_close_force": [
-      "grasp/grasp_config.yaml:372"
+      "grasp/grasp_config.yaml:392"
     ],
     "gripper_close_speed": [
-      "grasp/grasp_config.yaml:371"
+      "grasp/grasp_config.yaml:391"
     ],
     "gripper_move_wait_s": [
-      "grasp/grasp_config.yaml:364"
+      "grasp/grasp_config.yaml:384"
     ],
     "gripper_open_position": [
-      "grasp/grasp_config.yaml:367"
+      "grasp/grasp_config.yaml:387"
+    ],
+    "gyro_tolerance_s": [
+      "nav/robot_slam/config/livox_custom_to_cloud.yaml:15",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:166",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:196"
     ],
     "height": [
       "nav/robot_navigation/config/nav2_params.yaml:42",
@@ -1978,10 +1988,21 @@
       "aria/aria_config.yaml:183"
     ],
     "home_joints_rad": [
-      "grasp/grasp_config.yaml:315"
+      "grasp/grasp_config.yaml:334"
     ],
     "imu": [
       "aria/aria_config.yaml:35"
+    ],
+    "imu_buffer_size": [
+      "nav/robot_slam/config/livox_custom_to_cloud.yaml:17",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:167",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:177"
+    ],
+    "imu_topic": [
+      "nav/robot_slam/config/livox_custom_to_cloud.yaml:12",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:165",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:178",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:179"
     ],
     "inflation_radius": [
       "nav/robot_navigation/config/nav2_params.yaml:48",
@@ -1994,9 +2015,10 @@
       "nav/vendor/drivers/xpkg_vehicle/src/ROS_INF/ros2_interface.cpp:123"
     ],
     "input_topic": [
-      "nav/robot_slam/scripts/livox_custom_to_cloud.py:109",
-      "nav/robot_slam/scripts/livox_custom_to_cloud.py:113",
-      "nav/robot_slam/scripts/livox_custom_to_cloud.py:99"
+      "nav/robot_slam/config/livox_custom_to_cloud.yaml:5",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:148",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:158",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:162"
     ],
     "is_stationary": [
       "aria/aria_config.yaml:41"
@@ -2005,7 +2027,7 @@
       "aria/aria_config.yaml:119"
     ],
     "joint_state_wait_s": [
-      "grasp/grasp_config.yaml:318"
+      "grasp/grasp_config.yaml:337"
     ],
     "jpeg_quality": [
       "aria/aria_config.yaml:61"
@@ -2014,7 +2036,7 @@
       "nav/simple_teleop/simple_teleop/teleop_node.py:42"
     ],
     "lidar_mount": [
-      "shared/global_config.yaml:145"
+      "shared/global_config.yaml:150"
     ],
     "link_match_minimum_response_fine": [
       "nav/robot_slam/config/slam_toolbox.yaml:29",
@@ -2037,7 +2059,7 @@
       "aria/aria_config.yaml:113"
     ],
     "lock_timeout_s": [
-      "grasp/grasp_config.yaml:250"
+      "grasp/grasp_config.yaml:257"
     ],
     "lookahead_dist": [
       "nav/robot_slam/config/nav2_params.yaml:46"
@@ -2097,7 +2119,7 @@
       "nav/vendor/drivers/xpkg_power/src/ROS_INF/ros2_interface.cpp:121"
     ],
     "map_dir": [
-      "shared/global_config.yaml:168"
+      "shared/global_config.yaml:173"
     ],
     "map_frame": [
       "nav/robot_slam/config/slam_toolbox.yaml:11",
@@ -2164,7 +2186,7 @@
       "grasp/grasp_config.yaml:93"
     ],
     "max_approach_steps": [
-      "grasp/grasp_config.yaml:233"
+      "grasp/grasp_config.yaml:238"
     ],
     "max_buffer_s": [
       "aria/aria_config.yaml:123"
@@ -2177,10 +2199,10 @@
       "shared_services/shared_services_config.yaml:13"
     ],
     "max_grasp_attempts": [
-      "grasp/grasp_config.yaml:243"
+      "grasp/grasp_config.yaml:248"
     ],
     "max_grasp_depth_m": [
-      "grasp/grasp_config.yaml:104"
+      "grasp/grasp_config.yaml:109"
     ],
     "max_gripper_width_m": [
       "grasp/grasp_config.yaml:76"
@@ -2200,6 +2222,9 @@
     "max_lookahead_dist": [
       "nav/robot_slam/config/nav2_params.yaml:48"
     ],
+    "max_object_side_m": [
+      "grasp/grasp_config.yaml:106"
+    ],
     "max_object_width_m": [
       "grasp/grasp_config.yaml:101"
     ],
@@ -2208,7 +2233,7 @@
       "nav/robot_slam/config/nav2_params.yaml:97"
     ],
     "max_orient_step_deg": [
-      "grasp/grasp_config.yaml:295"
+      "grasp/grasp_config.yaml:302"
     ],
     "max_point_depth_m": [
       "grasp/grasp_config.yaml:84"
@@ -2233,10 +2258,10 @@
       "nav/robot_slam/config/nav2_params.yaml:196"
     ],
     "max_wrist_turn_deg": [
-      "grasp/grasp_config.yaml:255"
+      "grasp/grasp_config.yaml:262"
     ],
     "min_approach_angle_deg": [
-      "grasp/grasp_config.yaml:290"
+      "grasp/grasp_config.yaml:297"
     ],
     "min_approach_linear_velocity": [
       "nav/robot_slam/config/nav2_params.yaml:52"
@@ -2293,10 +2318,10 @@
       "nav/robot_slam/config/slam_toolbox_localization.yaml:32"
     ],
     "mobile_sam_precision": [
-      "grasp/grasp_config.yaml:201"
+      "grasp/grasp_config.yaml:206"
     ],
     "mobile_sam_weights": [
-      "shared/global_config.yaml:176"
+      "shared/global_config.yaml:181"
     ],
     "mode": [
       "nav/robot_slam/config/slam_toolbox.yaml:14",
@@ -2307,11 +2332,11 @@
       "nav/vendor/drivers/xpkg_vehicle/src/ROS_INF/ros2_interface.cpp:127"
     ],
     "model_precision": [
-      "grasp/grasp_config.yaml:200",
+      "grasp/grasp_config.yaml:205",
       "shared_services/shared_services_config.yaml:22"
     ],
     "move_retry_s": [
-      "grasp/grasp_config.yaml:353"
+      "grasp/grasp_config.yaml:373"
     ],
     "movement_time_allowance": [
       "nav/robot_navigation/config/nav2_params.yaml:20",
@@ -2324,7 +2349,7 @@
       "nav/robot_slam/config/nav2_params.yaml:17"
     ],
     "neighbourhood_chunk": [
-      "grasp/grasp_config.yaml:196"
+      "grasp/grasp_config.yaml:201"
     ],
     "object_centroid_2d": [
       "shared/global_config.yaml:42"
@@ -2369,10 +2394,10 @@
       "nav/robot_slam/scripts/fastlivo_odom_bridge.py:230"
     ],
     "open_width_m": [
-      "grasp/grasp_config.yaml:216"
+      "grasp/grasp_config.yaml:221"
     ],
     "openvins_ws": [
-      "shared/global_config.yaml:165"
+      "shared/global_config.yaml:170"
     ],
     "origin_z": [
       "nav/robot_slam/config/nav2_params.yaml:89"
@@ -2381,19 +2406,20 @@
       "nav/vendor/livox_ros_driver2/src/livox_ros_driver2.cpp:135"
     ],
     "output_topic": [
-      "nav/robot_slam/scripts/livox_custom_to_cloud.py:100",
-      "nav/robot_slam/scripts/livox_custom_to_cloud.py:108",
-      "nav/robot_slam/scripts/livox_custom_to_cloud.py:113"
+      "nav/robot_slam/config/livox_custom_to_cloud.yaml:6",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:149",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:157",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:162"
     ],
     "pair_window_s": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:27",
       "nav/robot_slam/scripts/fastlivo_odom_bridge.py:232"
     ],
     "palm_length_m": [
-      "grasp/grasp_config.yaml:209"
+      "grasp/grasp_config.yaml:214"
     ],
     "palm_radius_m": [
-      "grasp/grasp_config.yaml:210"
+      "grasp/grasp_config.yaml:215"
     ],
     "pick_radius_px": [
       "aria/aria_config.yaml:68"
@@ -2402,7 +2428,7 @@
       "grasp/grasp_config.yaml:21"
     ],
     "plan_only": [
-      "grasp/grasp_config.yaml:258"
+      "grasp/grasp_config.yaml:265"
     ],
     "planner_plugins": [
       "nav/robot_navigation/config/nav2_params.yaml:82",
@@ -2452,10 +2478,10 @@
       "aria/aria_config.yaml:45"
     ],
     "pregrasp_distance_m": [
-      "grasp/grasp_config.yaml:239"
+      "grasp/grasp_config.yaml:244"
     ],
     "pregrasp_ik_timeout_s": [
-      "grasp/grasp_config.yaml:322"
+      "grasp/grasp_config.yaml:341"
     ],
     "progress_checker_plugin": [
       "nav/robot_navigation/config/nav2_params.yaml:14"
@@ -2481,7 +2507,7 @@
       "nav/robot_slam/config/nav2_params.yaml:88"
     ],
     "quickstart_typed_command_delay_s": [
-      "shared/global_config.yaml:158"
+      "shared/global_config.yaml:163"
     ],
     "radio": [
       "arm/vendor/rm_driver/config/rm_65_config.yaml:23",
@@ -2615,25 +2641,25 @@
       "nav/robot_slam/config/nav2_params.yaml:173"
     ],
     "safety_wall_front_x_m": [
-      "grasp/grasp_config.yaml:380"
+      "grasp/grasp_config.yaml:400"
     ],
     "safety_wall_height_m": [
-      "grasp/grasp_config.yaml:386"
+      "grasp/grasp_config.yaml:406"
     ],
     "safety_wall_retry_s": [
-      "grasp/grasp_config.yaml:350"
+      "grasp/grasp_config.yaml:370"
     ],
     "safety_wall_side_length_m": [
-      "grasp/grasp_config.yaml:384"
+      "grasp/grasp_config.yaml:404"
     ],
     "safety_wall_side_y_m": [
-      "grasp/grasp_config.yaml:382"
+      "grasp/grasp_config.yaml:402"
     ],
     "safety_wall_thickness_m": [
-      "grasp/grasp_config.yaml:378"
+      "grasp/grasp_config.yaml:398"
     ],
     "sam3_weights": [
-      "shared/global_config.yaml:172"
+      "shared/global_config.yaml:177"
     ],
     "sam_confidence_threshold": [
       "aria/aria_config.yaml:169"
@@ -2654,7 +2680,7 @@
       "grasp/grasp_config.yaml:67"
     ],
     "score_weight": [
-      "grasp/grasp_config.yaml:184"
+      "grasp/grasp_config.yaml:189"
     ],
     "segment_timeout_s": [
       "grasp/grasp_config.yaml:48"
@@ -2683,7 +2709,7 @@
       "nav/robot_slam/config/nav2_params.yaml:170"
     ],
     "skip_duplicates": [
-      "grasp/grasp_config.yaml:187"
+      "grasp/grasp_config.yaml:192"
     ],
     "slam_left_raw": [
       "aria/aria_config.yaml:19"
@@ -2709,13 +2735,16 @@
       "nav/simple_teleop/simple_teleop/teleop_node.py:40"
     ],
     "stability_n_frames": [
-      "grasp/grasp_config.yaml:300"
+      "grasp/grasp_config.yaml:313"
     ],
     "stability_rot_deg": [
-      "grasp/grasp_config.yaml:302"
+      "grasp/grasp_config.yaml:321"
+    ],
+    "stability_top_k": [
+      "grasp/grasp_config.yaml:314"
     ],
     "stability_trans_mm": [
-      "grasp/grasp_config.yaml:301"
+      "grasp/grasp_config.yaml:320"
     ],
     "stack_size_to_use": [
       "nav/robot_slam/config/slam_toolbox.yaml:26",
@@ -2727,13 +2756,13 @@
       "nav/robot_slam/scripts/fastlivo_odom_bridge.py:233"
     ],
     "startup_wait_s": [
-      "grasp/grasp_config.yaml:348"
+      "grasp/grasp_config.yaml:368"
     ],
     "stateful": [
       "nav/robot_slam/config/nav2_params.yaml:42"
     ],
     "step_settle_s": [
-      "grasp/grasp_config.yaml:272"
+      "grasp/grasp_config.yaml:279"
     ],
     "stop_keyword": [
       "aria/aria_config.yaml:129"
@@ -2743,34 +2772,34 @@
       "nav/robot_slam/config/nav2_params.yaml:183"
     ],
     "straight_in_step_m": [
-      "grasp/grasp_config.yaml:328"
+      "grasp/grasp_config.yaml:347"
     ],
     "streaming_profile_name": [
       "aria/aria_config.yaml:83"
     ],
     "table_box_centre_x_m": [
-      "grasp/grasp_config.yaml:390"
+      "grasp/grasp_config.yaml:410"
     ],
     "table_box_size_m": [
-      "grasp/grasp_config.yaml:391"
+      "grasp/grasp_config.yaml:411"
     ],
     "table_top_z_m": [
       "grasp/grasp_config.yaml:37"
     ],
     "target_box_angle_step_deg": [
-      "grasp/grasp_config.yaml:127"
+      "grasp/grasp_config.yaml:132"
     ],
     "target_box_edge_percentile": [
-      "grasp/grasp_config.yaml:118"
+      "grasp/grasp_config.yaml:123"
     ],
     "target_box_pad_m": [
-      "grasp/grasp_config.yaml:114"
+      "grasp/grasp_config.yaml:119"
     ],
     "target_box_table_gap_m": [
-      "grasp/grasp_config.yaml:124"
+      "grasp/grasp_config.yaml:129"
     ],
     "target_box_top_percentile": [
-      "grasp/grasp_config.yaml:121"
+      "grasp/grasp_config.yaml:126"
     ],
     "tcp_addr": [
       "nav/vendor/base/xpkg_comm/src/ROS_INF/ros2_interface.cpp:121"
@@ -2798,10 +2827,10 @@
       "nav/robot_slam/config/slam_toolbox_localization.yaml:29"
     ],
     "tf_wait_grasp_s": [
-      "grasp/grasp_config.yaml:359"
+      "grasp/grasp_config.yaml:379"
     ],
     "tf_wait_step_s": [
-      "grasp/grasp_config.yaml:356"
+      "grasp/grasp_config.yaml:376"
     ],
     "throttle_scans": [
       "nav/robot_slam/config/slam_toolbox.yaml:17",
@@ -2960,10 +2989,10 @@
       "nav/robot_slam/config/nav2_params.yaml:74"
     ],
     "use_simple_execute": [
-      "grasp/grasp_config.yaml:286"
+      "grasp/grasp_config.yaml:293"
     ],
     "use_slerp_execute": [
-      "grasp/grasp_config.yaml:294"
+      "grasp/grasp_config.yaml:301"
     ],
     "use_velocity_scaled_lookahead_dist": [
       "nav/robot_slam/config/nav2_params.yaml:51"
@@ -3052,7 +3081,7 @@
       "xyz_rpy": [
         "0.18",
         "0.0",
-        "0.48",
+        "0.558",
         "3.14159",
         "0.0",
         "0.0"
@@ -3065,7 +3094,7 @@
       "xyz_rpy": [
         "0.18",
         "0.0",
-        "0.48",
+        "0.558",
         "3.14159",
         "0.0",
         "0.0"
@@ -3396,7 +3425,7 @@
       "publishers": [],
       "subscribers": [
         "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:167",
-        "grasp/anygrasp_node/anygrasp_detection_node.py:153",
+        "grasp/anygrasp_node/anygrasp_detection_node.py:154",
         "grasp/grasp_segmentation_client/grasp_segmentation_client.py:108",
         "grasp/tools/dummy_mask_publisher.py:48",
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:86"
@@ -3415,9 +3444,9 @@
       "publishers": [],
       "subscribers": [
         "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:145",
-        "grasp/anygrasp_node/anygrasp_detection_node.py:101",
+        "grasp/anygrasp_node/anygrasp_detection_node.py:102",
         "grasp/grasp_segmentation_client/grasp_segmentation_client.py:104",
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:169",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:172",
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:53"
       ],
       "types": [
@@ -3434,7 +3463,7 @@
       "publishers": [],
       "subscribers": [
         "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:166",
-        "grasp/anygrasp_node/anygrasp_detection_node.py:152",
+        "grasp/anygrasp_node/anygrasp_detection_node.py:153",
         "grasp/grasp_segmentation_client/grasp_segmentation_client.py:107",
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:85"
       ],
@@ -3455,7 +3484,7 @@
         "grasp/tools/dummy_mask_publisher.py:45"
       ],
       "subscribers": [
-        "grasp/anygrasp_node/anygrasp_detection_node.py:132",
+        "grasp/anygrasp_node/anygrasp_detection_node.py:133",
         "grasp/grasp_viz/grasp_viz.py:59",
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:80"
       ],
@@ -3472,14 +3501,15 @@
       "owned": true,
       "publishers": [
         "nav/qos_relay/qos_relay.py:43",
-        "nav/robot_slam/scripts/livox_custom_to_cloud.py:108"
+        "nav/robot_slam/scripts/livox_custom_to_cloud.py:157"
       ],
       "subscribers": [],
       "types": [
         "sensor_msgs/PointCloud2"
       ],
       "yaml_refs": [
-        "nav/nav_config.yaml:34"
+        "nav/nav_config.yaml:34",
+        "nav/robot_slam/config/livox_custom_to_cloud.yaml:6"
       ]
     },
     "/cmd_vel": {
@@ -3532,7 +3562,7 @@
       "n_subscribers": 0,
       "owned": true,
       "publishers": [
-        "grasp/anygrasp_node/anygrasp_detection_node.py:141"
+        "grasp/anygrasp_node/anygrasp_detection_node.py:142"
       ],
       "subscribers": [],
       "types": [
@@ -3687,10 +3717,10 @@
       "n_subscribers": 1,
       "owned": true,
       "publishers": [
-        "grasp/anygrasp_node/anygrasp_detection_node.py:145"
+        "grasp/anygrasp_node/anygrasp_detection_node.py:146"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:178"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:181"
       ],
       "types": [
         "moveit_msgs/CollisionObject"
@@ -3719,11 +3749,11 @@
       "n_subscribers": 2,
       "owned": true,
       "publishers": [
-        "grasp/anygrasp_node/anygrasp_detection_node.py:137",
+        "grasp/anygrasp_node/anygrasp_detection_node.py:138",
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:75"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:173",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:176",
         "grasp/grasp_viz/grasp_viz.py:53"
       ],
       "types": [
@@ -3733,6 +3763,21 @@
         "grasp/grasp_config.yaml:19"
       ]
     },
+    "/livox/imu": {
+      "n_publishers": 0,
+      "n_subscribers": 1,
+      "owned": true,
+      "publishers": [],
+      "subscribers": [
+        "nav/robot_slam/scripts/livox_custom_to_cloud.py:178"
+      ],
+      "types": [
+        "sensor_msgs/Imu"
+      ],
+      "yaml_refs": [
+        "nav/robot_slam/config/livox_custom_to_cloud.yaml:12"
+      ]
+    },
     "/livox/lidar": {
       "n_publishers": 0,
       "n_subscribers": 2,
@@ -3740,14 +3785,15 @@
       "publishers": [],
       "subscribers": [
         "nav/qos_relay/qos_relay.py:44",
-        "nav/robot_slam/scripts/livox_custom_to_cloud.py:109"
+        "nav/robot_slam/scripts/livox_custom_to_cloud.py:158"
       ],
       "types": [
         "CustomMsg",
         "sensor_msgs/PointCloud2"
       ],
       "yaml_refs": [
-        "nav/nav_config.yaml:32"
+        "nav/nav_config.yaml:32",
+        "nav/robot_slam/config/livox_custom_to_cloud.yaml:5"
       ]
     },
     "/livox/lidar_2d": {
@@ -3770,7 +3816,7 @@
       "n_subscribers": 1,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:220"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:223"
       ],
       "subscribers": [
         "nav/object_approach/object_approach_node.py:93"
@@ -3824,7 +3870,7 @@
         "aria/aria_app/services/aria_segmentation_client/aria_segmentation_client.py:98"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:190"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:193"
       ],
       "types": [
         "std_msgs/Empty"
@@ -3841,7 +3887,7 @@
         "aria/aria_app/services/aria_device/stream/audio_streaming_pipeline.py:83"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:194",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:197",
         "launchers/grasp_orchestrator.py:68",
         "nav/object_approach/object_approach_node.py:96"
       ],
@@ -3857,7 +3903,7 @@
       "n_subscribers": 1,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:218"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:221"
       ],
       "subscribers": [
         "nav/goto_glasses/goto_glasses.py:73"
@@ -3897,7 +3943,7 @@
         "grasp/tools/dummy_mask_publisher.py:46"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:186"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:189"
       ],
       "types": [
         "geometry_msgs/PointStamped"
@@ -3957,10 +4003,10 @@
       "n_subscribers": 3,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:215"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:218"
       ],
       "subscribers": [
-        "grasp/anygrasp_node/anygrasp_detection_node.py:107",
+        "grasp/anygrasp_node/anygrasp_detection_node.py:108",
         "grasp/grasp_viz/grasp_viz.py:71",
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:59"
       ],
@@ -4037,7 +4083,7 @@
         "arm/estop/estop.py:45"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:200"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:203"
       ],
       "types": [
         "rm_ros_interfaces/Stop"
@@ -4186,7 +4232,7 @@
         "arm/estop/estop.py:46"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:205"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:208"
       ],
       "types": [
         "std_msgs/Empty"
@@ -4361,7 +4407,7 @@
       "n_subscribers": 0,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:212"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:215"
       ],
       "subscribers": [],
       "types": [
@@ -4376,7 +4422,7 @@
       "n_subscribers": 0,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:209",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:212",
         "launchers/grasp_orchestrator.py:54"
       ],
       "subscribers": [],
