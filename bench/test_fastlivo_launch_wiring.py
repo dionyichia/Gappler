@@ -6,6 +6,7 @@ nodes on the box), the driver runs CustomMsg, the converter replaces qos_relay, 
 """
 import ast
 from pathlib import Path
+import re
 import unittest
 
 REPO = Path(__file__).resolve().parents[1]
@@ -105,6 +106,19 @@ class LaunchWiringTests(unittest.TestCase):
         script = (REPO / "nav/robot_slam/scripts/livox_custom_to_cloud.py").read_text()
         self.assertIn('declare_parameter("input_topic", "/livox/lidar")', script)
         self.assertIn('declare_parameter("output_topic", "/cloud_relay")', script)  # what pointcloud_to_laserscan reads
+
+    def test_converter_reads_its_parameter_file_and_deskew_defaults_off(self):
+        """T3.5h: every tunable lives in the yaml. Deskew stays off until the bag A/B confirms the gyro sign on the real sensor."""
+        for relative in LAUNCHES:
+            with self.subTest(launch=relative):
+                node = assigned(parse(relative), "custom_to_cloud_node")
+                strings = [n.value for n in ast.walk(kw(node, "parameters")) if isinstance(n, ast.Constant)]
+                self.assertIn("livox_custom_to_cloud.yaml", strings)
+        config = (REPO / "nav/robot_slam/config/livox_custom_to_cloud.yaml").read_text()
+        script = (REPO / "nav/robot_slam/scripts/livox_custom_to_cloud.py").read_text()
+        for name in re.findall(r'declare_parameter\("(\w+)"', script):
+            self.assertRegex(config, r"\n    %s:" % name, "%s is declared in the node but missing from the yaml" % name)
+        self.assertRegex(config, r"\n    deskew: false\b")
 
     def test_lidar_include_passes_the_driver_format_and_defaults_to_the_old_one(self):
         lidar = ast.parse(LIDAR.read_text())
