@@ -1,0 +1,20 @@
+# Sim camera for the Gazebo base camera (T0.25i): an ideal pinhole rendered by Gazebo, so no lens distortion.
+# Values equal nav/robot_sim/config/sim_config.yaml camera: (width, height, fx, fy, cx, cy come from the real D455
+# calibration in t35c_stationary02_20261019_camera.yaml). cam_d0..cam_d4 are 0.0 because the sim image is undistorted.
+# parameter_blackboard must be ready before the mapper requests camera parameters.
+parameter_blackboard:
+  ros__parameters:
+    use_sim_time: true
+    cam_model: "Pinhole"
+    cam_width: 640
+    cam_height: 480
+    scale: 1.0
+    cam_fx: 385.0851135253906
+    cam_fy: 384.5696105957031
+    cam_cx: 324.9161376953125
+    cam_cy: 248.54244995117188
+    cam_d0: 0.0
+    cam_d1: 0.0
+    cam_d2: 0.0
+    cam_d3: 0.0
+    cam_d4: 0.0

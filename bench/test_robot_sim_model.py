@@ -205,8 +205,6 @@ class CameraTests(unittest.TestCase):
 
     def test_intrinsics_equal_both_camera_yamls(self):
         for path in (REAL_CAMERA_YAML, SIM_CAMERA_YAML):
-            if not path.exists():
-                self.skipTest(f"{path.name} comes in step 3") if path is SIM_CAMERA_YAML else self.fail("missing")
             text = path.read_text()
             for key, name in (("cam_width", "width"), ("cam_height", "height"), ("cam_fx", "fx"),
                               ("cam_fy", "fy"), ("cam_cx", "cx"), ("cam_cy", "cy")):
