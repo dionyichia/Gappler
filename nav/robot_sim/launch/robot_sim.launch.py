@@ -23,7 +23,7 @@ import yaml
 import gappler_common
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sim_paths.py sits beside this file
-from sim_paths import check_domain, lidar_cloud_topic, odom_tf_topic, sim_map_dir  # noqa: E402
+from sim_paths import check_domain, lidar_cloud_topic, odom_tf_topic, sim_map_dir, spawn_for  # noqa: E402
 from frame_parts import frame_boxes  # noqa: E402
 
 
@@ -74,7 +74,7 @@ def start_sim(context, share, settings):
         mappings={key: str(value) for key, value in mappings.items()},
     ).toxml()
 
-    spawn = settings["spawn"]
+    spawn = spawn_for(world, settings["spawn"])
     actions = [
         ExecuteProcess(cmd=["ign", "gazebo", "-s", "-r", "--headless-rendering",
                             str(share / "worlds" / f"{world}.sdf")], output="screen"),

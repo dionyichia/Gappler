@@ -124,6 +124,20 @@ class SimGuardTests(unittest.TestCase):
         self.assertGreater(value, 0.15)
         self.assertLessEqual(value, 0.5)
 
+    def test_spawn_for_picks_world_entry_or_default(self):
+        paths = load_sim_paths()
+        spawn = {"default": {"x_m": 0.0, "y_m": 0.0, "yaw_rad": 0.0},
+                 "lab": {"x_m": 2.1, "y_m": 0.0, "yaw_rad": 0.0}}
+        self.assertEqual(paths.spawn_for("lab", spawn)["x_m"], 2.1)
+        self.assertEqual(paths.spawn_for("room", spawn), spawn["default"])
+
+    def test_spawn_for_raises_on_missing_key(self):
+        with self.assertRaises(ValueError):
+            load_sim_paths().spawn_for("lab", {"default": {"x_m": 0.0, "y_m": 0.0}})
+        with self.assertRaises(ValueError):
+            load_sim_paths().spawn_for("lab", {"default": {"x_m": 0.0, "y_m": 0.0, "yaw_rad": 0.0},
+                                               "lab": {"x_m": 1.0, "yaw_rad": 0.0}})
+
 
 if __name__ == "__main__":
     unittest.main()

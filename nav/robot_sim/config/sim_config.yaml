@@ -63,10 +63,15 @@ casters:
 drive:
   odom_publish_hz: 50          # the real base driver publishes odometry at about 50 Hz; read by nav/robot_sim/launch/robot_sim.launch.py
 
-spawn:
-  x_m: 0.0                     # start position in the world, x; read by nav/robot_sim/launch/robot_sim.launch.py
-  y_m: 0.0                     # start position in the world, y; read by nav/robot_sim/launch/robot_sim.launch.py
-  yaw_rad: 0.0                 # start heading; read by nav/robot_sim/launch/robot_sim.launch.py
+spawn:                         # start pose per world; read by nav/robot_sim/launch/robot_sim.launch.py via sim_paths.spawn_for
+  default:                     # room, pillars, doorway: their tests assume the robot starts at the world origin
+    x_m: 0.0
+    y_m: 0.0
+    yaw_rad: 0.0
+  lab:                         # lab replica: (0, 0) is 0.13 m from a wall cell; (2.1, 0.0) is the free cell with the most clearance (1.89 m) near the map start
+    x_m: 2.1
+    y_m: 0.0
+    yaw_rad: 0.0
 
 lidar:                         # Mid-360 stand-in: its field of view on a regular grid, not its scan pattern
   rate_hz: 10                  # scan rate, as the driver's publish_freq; read by nav/robot_sim/launch/robot_sim.launch.py
