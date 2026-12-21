@@ -86,6 +86,37 @@ class SyntheticMapTests(unittest.TestCase):
                 self.mod.read_map(write_map(Path(tmp), ["#"], magic=b"P2"))
 
 
+class RealLabMapTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.mod = load_script()
+        cls.grid = cls.mod.read_map(LAB_MAP / "map.yaml")
+        cls.cells = cls.mod.occupied_cells(cls.grid)
+        cls.rects = cls.mod.merge_boxes(cls.cells)
+
+    def test_rectangles_cover_exactly_the_occupied_cells(self):
+        covered = []
+        for r0, r1, c0, c1 in self.rects:
+            covered += [(r, c) for r in range(r0, r1 + 1) for c in range(c0, c1 + 1)]
+        self.assertEqual(len(covered), len(set(covered)), "a cell is covered twice")
+        self.assertEqual(set(covered), self.cells)
+
+    def test_rectangle_count_is_sane(self):
+        self.assertGreater(len(self.rects), 0)
+        self.assertLess(len(self.rects), 3000)
+
+    def test_committed_world_is_the_regenerated_one(self):
+        self.assertEqual(LAB_WORLD.read_text(), self.mod.world_sdf(self.grid, self.rects))
+
+    def test_world_parses_and_has_one_collision_per_rectangle(self):
+        text = LAB_WORLD.read_text()
+        self.assertIn("ignition-gazebo-imu-system", text)
+        world = ET.fromstring(text).find("world")
+        self.assertEqual(world.get("name"), "lab")
+        walls = next(m for m in world.iter("model") if m.get("name") == "lab_walls")
+        self.assertEqual(len(list(walls.iter("collision"))), len(self.rects))
+
+
 class CopyTests(unittest.TestCase):
     def test_copied_map_is_byte_identical_to_original(self):
         for name in ("map.pgm", "map.yaml"):
