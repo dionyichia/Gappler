@@ -1,0 +1,27 @@
+guards ok: channel 131 empty, no simulation running, localhost only
+######## robot_sim: drive ########
+PASS test_processed_urdf_has_expected_links: livox_frame at [0.18, 0.0, 0.2], livox_imu at [0.011, 0.02329, -0.04412]
+PASS test_robot_rests_level: true z=0.0000 m roll=-0.0000 pitch=-0.0000 rad
+PASS test_imu_at_rest: 200.0 Hz, accel z=9.800 x=0.000 y=-0.000 m/s2, gyro 0.0000 rad/s, frame livox_frame
+PASS test_cmd_vel_moves_odom: x moved 0.400 m, TF available
+robot_sim drive: PASS
+######## robot_sim: slam ########
+PASS test_cloud_frame_and_rate: frame livox_frame, 10.00 Hz
+/scan bins around 0 deg: [(-1.64, 1.07), (-1.14, 1.07), (-0.64, 1.069), (-0.14, 1.069), (0.36, 1.07), (0.86, 1.07), (1.36, 1.07)]
+PASS test_scan_sees_box_ahead: 1.069 m at -0.14 deg
+PASS test_slam_publishes_map_and_tf: /map at sim time 0.7 s, TF available
+PASS test_map_position_follows_a_drive: 0.01 m from the true position
+PASS test_self_hits_like_real_robot: none in front, behind in 20 of 20 clouds, nearest /scan return 0.32 m
+PASS test_real_map_untouched: /home/rcp2026/maps_sim/room/current_map.yaml saved, /home/rcp2026/maps/current_map.yaml modification time unchanged
+robot_sim slam: PASS
+######## robot_sim: nav2 ########
+status room: 4, true end (2.51, -0.02), 0.03 m from the goal, closest approach 0.217 m to wall_front, 2663 poses checked
+PASS test_reaches_goal room: 0.03 m from the goal, closest approach 0.217 m to wall_front
+PASS room
+status pillars: 4, true end (2.46, 0.00), 0.06 m from the goal, closest approach 0.236 m to wall_front, 3225 poses checked
+PASS test_reaches_goal pillars: 0.06 m from the goal, closest approach 0.236 m to wall_front
+PASS pillars
+status doorway: 4, true end (2.45, -0.59), 0.05 m from the goal, closest approach 0.141 m to tilted_box, 3052 poses checked
+PASS test_reaches_goal doorway: 0.05 m from the goal, closest approach 0.141 m to tilted_box
+PASS doorway
+robot_sim nav2: PASS
