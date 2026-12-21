@@ -180,6 +180,20 @@ def start_helper(command: list, log_name: str, files: list):
     return subprocess.Popen(command, cwd=REPO, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
 
 
+def start_standin(profile: str, log_name: str, files: list):
+    """The bench stand-in for FAST-LIVO2, with a fault profile from fastlivo_standin.yaml."""
+    return start_helper([sys.executable, str(REPO / "bench/nodes/fastlivo_standin.py"), "--ros-args",
+                         "--params-file", str(REPO / "bench/nodes/fastlivo_standin.yaml"),
+                         "-p", "use_sim_time:=true", "-p", f"profile:={profile}"], log_name, files)
+
+
+def start_bridge(log_name: str, files: list):
+    """The real fastlivo_odom_bridge, as the robot runs it."""
+    return start_helper(["ros2", "run", "robot_slam", "fastlivo_odom_bridge.py", "--ros-args",
+                         "--params-file", str(REPO / "nav/robot_slam/config/fastlivo_bridge.yaml"),
+                         "-p", "use_sim_time:=true"], log_name, files)
+
+
 def main() -> None:
     if sys.flags.optimize:
         raise RuntimeError("REFUSED: Python optimization disables test assertions")
@@ -205,12 +219,8 @@ def main() -> None:
             test_wheel_tf_off(probe)
             test_imu_still_flows(probe)
             # The stand-in publishes what FAST-LIVO2 would, from the true pose; the real bridge turns it into odom -> robot_base_link.
-            helpers.append(start_helper([sys.executable, str(REPO / "bench/nodes/fastlivo_standin.py"), "--ros-args",
-                                         "--params-file", str(REPO / "bench/nodes/fastlivo_standin.yaml"),
-                                         "-p", "use_sim_time:=true", "-p", "profile:=none"], "robot_sim_fastlivo_standin.log", logs))
-            helpers.append(start_helper(["ros2", "run", "robot_slam", "fastlivo_odom_bridge.py", "--ros-args",
-                                         "--params-file", str(REPO / "nav/robot_slam/config/fastlivo_bridge.yaml"),
-                                         "-p", "use_sim_time:=true"], "robot_sim_fastlivo_bridge.log", logs))
+            helpers.append(start_standin("none", "robot_sim_fastlivo_standin.log", logs))
+            helpers.append(start_bridge("robot_sim_fastlivo_bridge.log", logs))
             test_bridge_tracks_truth(probe)
     finally:
         for helper in helpers:
