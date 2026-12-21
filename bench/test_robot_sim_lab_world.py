@@ -9,6 +9,12 @@ REPO = Path(__file__).resolve().parents[1]
 SCRIPT = REPO / "nav/robot_sim/scripts/map_to_world.py"
 LAB_MAP = REPO / "nav/robot_sim/maps_source/lab"
 LAB_WORLD = REPO / "nav/robot_sim/worlds/lab.sdf"
+SIM_CONFIG = REPO / "nav/robot_sim/config/sim_config.yaml"
+SIM_PATHS = REPO / "nav/robot_sim/launch/sim_paths.py"
+HAS_YAML = importlib.util.find_spec("yaml") is not None
+# The chassis is 0.46 x 0.38 m, so its half-diagonal is about 0.30 m. Doubled for margin.
+MIN_SPAWN_CLEARANCE_M = 0.6
+FREE_PIXEL = 254  # free cells in the trinary lab map
 ORIGINAL = REPO / "docs/sherman_docs/tools/fastlivo/acceptance/results_run1/A_recorded/map"
 
 YAML = """image: map.pgm
@@ -86,6 +92,23 @@ class SyntheticMapTests(unittest.TestCase):
                 self.mod.read_map(write_map(Path(tmp), ["#"], magic=b"P2"))
 
 
+class ClearanceTests(unittest.TestCase):
+    def test_cell_value_and_clearance_on_a_synthetic_map(self):
+        # res 0.5, origin (10, 20): the one occupied pixel (top-left) has its centre at (10.25, 20.75)
+        mod = load_script()
+        with tempfile.TemporaryDirectory() as tmp:
+            grid = mod.read_map(write_map(Path(tmp), ["#..", "..."]))
+        self.assertEqual(mod.cell_value(grid, 10.25, 20.75), 0)
+        self.assertEqual(mod.cell_value(grid, 10.75, 20.75), 254)
+        self.assertEqual(mod.cell_value(grid, 10.25, 20.25), 254)
+        self.assertAlmostEqual(mod.spawn_clearance(grid, 10.75, 20.75), 0.5)
+        self.assertAlmostEqual(mod.spawn_clearance(grid, 11.25, 20.25), (1.0 ** 2 + 0.5 ** 2) ** 0.5)
+        with self.assertRaises(ValueError):
+            mod.cell_value(grid, 9.9, 20.5)
+        with self.assertRaises(ValueError):
+            mod.cell_value(grid, 10.5, 21.1)
+
+
 class RealLabMapTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -115,6 +138,35 @@ class RealLabMapTests(unittest.TestCase):
         self.assertEqual(world.get("name"), "lab")
         walls = next(m for m in world.iter("model") if m.get("name") == "lab_walls")
         self.assertEqual(len(list(walls.iter("collision"))), len(self.rects))
+
+
+class LabSpawnTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.mod = load_script()
+        cls.grid = cls.mod.read_map(LAB_MAP / "map.yaml")
+
+    def test_origin_is_free_but_too_close_to_a_wall(self):
+        # Why the lab needs its own spawn point: the default (0, 0) is a free cell next to a wall.
+        self.assertEqual(self.mod.cell_value(self.grid, 0.0, 0.0), FREE_PIXEL)
+        print(f"clearance at (0, 0): {self.mod.spawn_clearance(self.grid, 0.0, 0.0):.3f} m")
+        self.assertLess(self.mod.spawn_clearance(self.grid, 0.0, 0.0), 0.2)
+
+    def test_lab_spawn_point_has_room_for_the_robot(self):
+        self.assertEqual(self.mod.cell_value(self.grid, 2.1, 0.0), FREE_PIXEL)
+        print(f"clearance at (2.1, 0.0): {self.mod.spawn_clearance(self.grid, 2.1, 0.0):.3f} m")
+        self.assertGreaterEqual(self.mod.spawn_clearance(self.grid, 2.1, 0.0), MIN_SPAWN_CLEARANCE_M)
+
+    @unittest.skipUnless(HAS_YAML, "needs PyYAML (present on the lab box)")
+    def test_configured_lab_spawn_is_free_space_with_clearance(self):
+        import yaml
+        spec = importlib.util.spec_from_file_location("sim_paths", SIM_PATHS)
+        paths = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(paths)
+        spawn = paths.spawn_for("lab", yaml.safe_load(SIM_CONFIG.read_text())["spawn"])
+        self.assertEqual(self.mod.cell_value(self.grid, spawn["x_m"], spawn["y_m"]), FREE_PIXEL)
+        self.assertGreaterEqual(self.mod.spawn_clearance(self.grid, spawn["x_m"], spawn["y_m"]),
+                                MIN_SPAWN_CLEARANCE_M)
 
 
 class CopyTests(unittest.TestCase):

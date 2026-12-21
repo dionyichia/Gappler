@@ -4,6 +4,7 @@
 Developer tool, run on the Mac (not installed by CMake):
     python3 nav/robot_sim/scripts/map_to_world.py <map.yaml> <out.sdf>
 """
+import math
 import sys
 from pathlib import Path
 
@@ -64,6 +65,24 @@ def occupied_cells(grid):
     """Set of (row, col) whose occupancy (255 - p) / 255 exceeds occupied_thresh (the map_server rule)."""
     w, thresh = grid["width"], grid["occupied_thresh"]
     return {divmod(i, w) for i, p in enumerate(grid["pixels"]) if (255 - p) / 255 > thresh}
+
+
+def cell_value(grid, x, y):
+    """Pixel value of the map cell holding world point (x, y). Raises ValueError outside the map."""
+    res, (ox, oy) = grid["resolution"], grid["origin"]
+    col, row = math.floor((x - ox) / res), grid["height"] - 1 - math.floor((y - oy) / res)
+    if not (0 <= col < grid["width"] and 0 <= row < grid["height"]):
+        raise ValueError(f"({x}, {y}) is outside the map")
+    return grid["pixels"][row * grid["width"] + col]
+
+
+def spawn_clearance(grid, x, y):
+    """Distance in metres from (x, y) to the centre of the nearest occupied cell (brute force; inf if none)."""
+    res, (ox, oy), h = grid["resolution"], grid["origin"], grid["height"]
+    best = math.inf
+    for row, col in occupied_cells(grid):
+        best = min(best, math.hypot(ox + (col + 0.5) * res - x, oy + (h - row - 0.5) * res - y))
+    return best
 
 
 def merge_boxes(cells):
