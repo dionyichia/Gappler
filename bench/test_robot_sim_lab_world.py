@@ -181,5 +181,68 @@ class SpawnTests(unittest.TestCase):
         self.assertAlmostEqual(self.mod.clearance({(0, 0)}, 0.05 + 0.3, 0.05 + 0.4), 0.5)
 
 
+class RealLabCloudTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.mod = load_script()
+        cls.frame, cls.pcd = SOURCE_DIR / "cloud_frame.json", SOURCE_DIR / "cloud_registered.pcd"
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.stats = cls.mod.generate(cls.frame, cls.pcd, cls.tmp.name)
+        cls.voxels = cls.mod.load_voxels(cls.frame, cls.pcd)
+        cls.cells = cls.mod.band_cells(cls.voxels)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_committed_world_is_the_regenerated_one(self):
+        for name in ("lab.sdf", "lab.stl"):
+            with self.subTest(file=name):
+                self.assertEqual((WORLDS / name).read_bytes(), (Path(self.tmp.name) / name).read_bytes())
+
+    def test_triangle_count_is_sane_for_the_renderer(self):
+        print(f"{self.stats['voxels']} voxels, {self.stats['triangles']} triangles, {self.stats['boxes']} boxes")
+        self.assertGreater(self.stats["triangles"], 0)
+        self.assertLess(self.stats["triangles"], MAX_TRIANGLES)
+
+    def test_world_parses_and_mesh_file_exists(self):
+        text = (WORLDS / "lab.sdf").read_text()
+        self.assertIn("ignition-gazebo-imu-system", text)
+        world = ET.fromstring(text).find("world")
+        self.assertEqual(world.get("name"), "lab")
+        walls = next(m for m in world.iter("model") if m.get("name") == "lab_walls")
+        uri = walls.find(".//visual/geometry/mesh/uri").text
+        self.assertEqual(uri, "lab.stl")
+        self.assertTrue((WORLDS / uri).is_file())
+        self.assertEqual(len(list(walls.iter("collision"))), self.stats["boxes"])
+        self.assertEqual(len(list(walls.iter("visual"))), 1, "collision boxes must have no visual")
+
+    def test_rectangles_cover_exactly_the_collision_band_cells(self):
+        covered = []
+        for r0, r1, c0, c1 in self.mod.collision_rects(self.cells):
+            covered += [(c, r) for r in range(r0, r1 + 1) for c in range(c0, c1 + 1)]  # back to (ix, iy)
+        self.assertEqual(len(covered), len(set(covered)), "a cell is covered twice")
+        self.assertEqual(set(covered), self.cells)
+
+    @unittest.skipUnless(STAGING_PCD.is_file(), "gitignored staging copy absent")
+    def test_copied_pcd_is_byte_identical_to_staging(self):
+        self.assertEqual(self.pcd.read_bytes(), STAGING_PCD.read_bytes())
+
+    def test_recommended_spawn_has_room_for_the_robot(self):
+        x, y, c = self.mod.recommended_spawn(self.cells)
+        print(f"clearance at (0, 0): {self.mod.clearance(self.cells, 0.0, 0.0):.3f} m; "
+              f"recommended spawn ({x:.2f}, {y:.2f}): {c:.3f} m")
+        self.assertGreaterEqual(c, MIN_SPAWN_CLEARANCE_M)
+
+    @unittest.skipUnless(HAS_YAML, "needs PyYAML (present on the lab box)")
+    def test_configured_lab_spawn_has_clearance(self):
+        import yaml
+        spec = importlib.util.spec_from_file_location("sim_paths", SIM_PATHS)
+        paths = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(paths)
+        spawn = paths.spawn_for("lab", yaml.safe_load(SIM_CONFIG.read_text())["spawn"])
+        self.assertGreaterEqual(self.mod.clearance(self.cells, spawn["x_m"], spawn["y_m"]), MIN_SPAWN_CLEARANCE_M)
+
+
 if __name__ == "__main__":
     unittest.main()
