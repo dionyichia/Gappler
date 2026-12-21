@@ -45,6 +45,9 @@ class SimGuardTests(unittest.TestCase):
         arg = next(c for c in calls if c.func.id == "DeclareLaunchArgument" and c.args[0].value == "slam")
         keywords = {k.arg: ast.literal_eval(k.value) for k in arg.keywords if k.arg != "description"}
         self.assertEqual(keywords, {"default_value": "false", "choices": ["true", "false"]})
+        odom = next(c for c in calls if c.func.id == "DeclareLaunchArgument" and c.args[0].value == "odom_source")
+        keywords = {k.arg: ast.literal_eval(k.value) for k in odom.keywords if k.arg != "description"}
+        self.assertEqual(keywords, {"default_value": "wheel", "choices": ["wheel", "fastlivo"]})
         include = next(c for c in calls if c.func.id == "IncludeLaunchDescription")
         self.assertIn("slam_mapping.launch.py", ast.unparse(include))
         given = {k.arg: k.value for k in include.keywords}
@@ -53,6 +56,7 @@ class SimGuardTests(unittest.TestCase):
         passed = {k.value: ast.unparse(v) for k, v in zip(arguments.keys, arguments.values)}
         self.assertEqual(passed, {"use_sim_time": "'true'", "lidar_driver": "'false'", "robot_model": "'false'",
                                   "base_driver": "'false'", "rviz": "'false'", "nav2": "LaunchConfiguration('nav2')",
+                                  "odom_source": "LaunchConfiguration('odom_source')",
                                   "scan_range_min": "str(settings['scan_range_min_m'])"})
         # In the same launch process, and only after the sim map folder is in the environment.
         start = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "start_sim")
