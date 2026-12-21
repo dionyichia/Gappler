@@ -96,6 +96,27 @@ class SimGuardTests(unittest.TestCase):
         keys = [k.value for k in mappings.keys if isinstance(k, ast.Constant)]
         self.assertLessEqual({"imu_xyz", "imu_hz"}, set(keys))
 
+    def test_lidar_cloud_topic_helper_and_use(self):
+        paths = load_sim_paths()
+        self.assertEqual(paths.lidar_cloud_topic("wheel"), "/livox/lidar")
+        self.assertEqual(paths.lidar_cloud_topic("fastlivo"), "/sim/lidar_points")
+        with self.assertRaises(ValueError):
+            paths.lidar_cloud_topic("bogus")
+        tree = ast.parse((LAUNCH_DIR / "robot_sim.launch.py").read_text())
+        start = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "start_sim")
+        names = {n.func.id for n in ast.walk(start) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+        self.assertIn("lidar_cloud_topic", names)
+        strings = {n.value for n in ast.walk(start) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+        self.assertIn("cloud_to_livox_custom.py", strings)
+
+    def test_converter_is_installed_and_configured(self):
+        sim = REPO / "nav/robot_sim"
+        cmake = (sim / "CMakeLists.txt").read_text()
+        self.assertIn("PROGRAMS scripts/cloud_to_livox_custom.py", cmake)
+        self.assertIn("<exec_depend>livox_ros_driver2</exec_depend>", (sim / "package.xml").read_text())
+        lidar = (sim / "config/sim_config.yaml").read_text().split("\nlidar:", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("custom_msg_lines: 4", lidar)
+
     def test_sim_scan_cuts_the_robot_own_frame(self):
         # The sim frame returns points at 0.10 to 0.15 m. They ride with the robot and stall SLAM (0.66 m lost in 1.5 m).
         text = (REPO / "nav/robot_sim/config/sim_config.yaml").read_text()

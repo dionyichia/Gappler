@@ -23,7 +23,7 @@ import yaml
 import gappler_common
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sim_paths.py sits beside this file
-from sim_paths import check_domain, odom_tf_topic, sim_map_dir  # noqa: E402
+from sim_paths import check_domain, lidar_cloud_topic, odom_tf_topic, sim_map_dir  # noqa: E402
 from frame_parts import frame_boxes  # noqa: E402
 
 
@@ -38,6 +38,8 @@ def start_sim(context, share, settings):
     map_dir.mkdir(parents=True, exist_ok=True)
     os.environ["GAPPLER_MAP_DIR"] = str(map_dir)
 
+    odom_source = LaunchConfiguration("odom_source").perform(context)
+    cloud_topic = lidar_cloud_topic(odom_source)
     geometry = gappler_common.config()["geometry"]
     chassis, wheels, lidar = settings["chassis"], settings["wheels"], settings["lidar"]
     boxes = frame_boxes(settings["frame"], settings["posts"], chassis, geometry["arm_mount"]["xyz_m"][2])
@@ -55,7 +57,7 @@ def start_sim(context, share, settings):
         "wheel_separation": wheels["separation_m"],
         "caster_radius": settings["casters"]["radius_m"],
         "odom_hz": settings["drive"]["odom_publish_hz"],
-        "odom_tf_topic": odom_tf_topic(LaunchConfiguration("odom_source").perform(context)),
+        "odom_tf_topic": odom_tf_topic(odom_source),
         "lidar_hz": lidar["rate_hz"],
         "imu_xyz": words(settings["imu"]["position_in_lidar_m"]),
         "imu_hz": settings["imu"]["rate_hz"],
@@ -73,7 +75,7 @@ def start_sim(context, share, settings):
     ).toxml()
 
     spawn = settings["spawn"]
-    return [
+    actions = [
         ExecuteProcess(cmd=["ign", "gazebo", "-s", "-r", "--headless-rendering",
                             str(share / "worlds" / f"{world}.sdf")], output="screen"),
         Node(package="robot_state_publisher", executable="robot_state_publisher", output="screen",
@@ -82,7 +84,8 @@ def start_sim(context, share, settings):
              arguments=["-topic", "robot_description", "-name", "gappler",
                         "-x", str(spawn["x_m"]), "-y", str(spawn["y_m"]), "-Y", str(spawn["yaw_rad"])]),
         Node(package="ros_gz_bridge", executable="parameter_bridge", output="screen",
-             parameters=[{"config_file": str(share / "config/bridge.yaml"), "use_sim_time": True}]),
+             parameters=[{"config_file": str(share / "config/bridge.yaml"), "use_sim_time": True}],
+             remappings=[] if cloud_topic == "/livox/lidar" else [("/livox/lidar", cloud_topic)]),
         # Included here, not run as a second launch: it reads GAPPLER_MAP_DIR (set above) when it is loaded.
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
@@ -94,6 +97,10 @@ def start_sim(context, share, settings):
             condition=IfCondition(LaunchConfiguration("slam")),
         ),
     ]
+    if odom_source == "fastlivo":  # the real driver publishes CustomMsg here, so the sim does too
+        actions.append(Node(package="robot_sim", executable="cloud_to_livox_custom.py", output="screen",
+                            parameters=[{"lines": lidar["custom_msg_lines"], "use_sim_time": True}]))
+    return actions
 
 
 def generate_launch_description():

@@ -75,6 +75,7 @@ lidar:                         # Mid-360 stand-in: its field of view on a regula
   vertical_min_deg: -7         # lowest ring, Mid-360 field of view; read by nav/robot_sim/launch/robot_sim.launch.py
   vertical_max_deg: 52         # highest ring, Mid-360 field of view; read by nav/robot_sim/launch/robot_sim.launch.py
   range_min_m: 0.1             # closest return, so the frame around the LiDAR is seen; read by nav/robot_sim/launch/robot_sim.launch.py
+  custom_msg_lines: 4          # fastlivo mode: CustomMsg line = ring % this; the live FAST-LIVO2 config keeps only line < scan_line, which is 4; read by nav/robot_sim/launch/robot_sim.launch.py
   range_max_m: 40.0            # furthest return; read by nav/robot_sim/launch/robot_sim.launch.py
 
 imu:                           # Mid-360 IMU stand-in, ideal (no noise)
