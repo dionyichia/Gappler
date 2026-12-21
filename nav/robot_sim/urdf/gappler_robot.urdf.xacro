@@ -20,6 +20,7 @@
   <xacro:arg name="wheel_separation" default=""/>
   <xacro:arg name="caster_radius" default=""/>
   <xacro:arg name="odom_hz" default=""/>
+  <xacro:arg name="odom_tf_topic" default=""/>
   <xacro:arg name="lidar_hz" default=""/>
   <xacro:arg name="lidar_h_samples" default=""/>
   <xacro:arg name="lidar_v_samples" default=""/>
@@ -318,7 +319,8 @@
       <wheel_radius>$(arg wheel_radius)</wheel_radius>
       <topic>cmd_vel</topic>
       <odom_topic>odom</odom_topic>
-      <tf_topic>tf</tf_topic>
+      <!-- fastlivo mode: the bridge owns odom -> robot_base_link, so DiffDrive TF goes to an unbridged topic -->
+      <tf_topic>$(arg odom_tf_topic)</tf_topic>
       <frame_id>odom</frame_id>
       <child_frame_id>robot_base_link</child_frame_id>
       <odom_publish_frequency>$(arg odom_hz)</odom_publish_frequency>

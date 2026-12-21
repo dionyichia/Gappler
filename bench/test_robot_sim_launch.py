@@ -65,6 +65,20 @@ class SimGuardTests(unittest.TestCase):
                    ast.unparse(n.targets[0]) == "os.environ['GAPPLER_MAP_DIR']")
         self.assertLess(env.lineno, include.lineno)
 
+    def test_odom_tf_topic_helper_and_use(self):
+        paths = load_sim_paths()
+        self.assertEqual(paths.odom_tf_topic("wheel"), "tf")
+        self.assertEqual(paths.odom_tf_topic("fastlivo"), "wheel_tf_unused")
+        with self.assertRaises(ValueError):
+            paths.odom_tf_topic("bogus")
+        tree = ast.parse((LAUNCH_DIR / "robot_sim.launch.py").read_text())
+        start = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "start_sim")
+        names = {n.func.id for n in ast.walk(start) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+        self.assertIn("odom_tf_topic", names)
+        mappings = next(n.value for n in ast.walk(start) if isinstance(n, ast.Assign) and
+                        ast.unparse(n.targets[0]) == "mappings")
+        self.assertIn("odom_tf_topic", [k.value for k in mappings.keys if isinstance(k, ast.Constant)])
+
     def test_sim_scan_cuts_the_robot_own_frame(self):
         # The sim frame returns points at 0.10 to 0.15 m. They ride with the robot and stall SLAM (0.66 m lost in 1.5 m).
         text = (REPO / "nav/robot_sim/config/sim_config.yaml").read_text()

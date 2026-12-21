@@ -67,6 +67,14 @@ class RobotModelTests(unittest.TestCase):
                 else:
                     self.assertGreater(float(value), 0)
 
+    def test_wheel_tf_topic_is_switchable_and_not_bridged_by_name(self):
+        # fastlivo mode renames DiffDrive's gz tf topic; bridge.yaml keeps bridging gz /tf only.
+        self.assertIn("odom_tf_topic", [a.get("name") for a in self.robot.iter(NS + "arg")])
+        self.assertEqual([t.text for t in self.robot.iter("tf_topic")], ["$(arg odom_tf_topic)"])
+        bridge = (REPO / "nav/robot_sim/config/bridge.yaml").read_text()
+        self.assertIn("gz_topic_name: /tf\n", bridge)
+        self.assertNotIn("wheel_tf_unused", bridge)
+
     def test_frame_parts_come_from_args(self):
         calls = {call.get("name"): call.get("spec") for call in self.robot.iter(NS + "frame_box")}
         self.assertEqual(calls, {name: f"$(arg {name})" for name in FRAME})

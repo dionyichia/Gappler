@@ -23,7 +23,7 @@ import yaml
 import gappler_common
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sim_paths.py sits beside this file
-from sim_paths import check_domain, sim_map_dir  # noqa: E402
+from sim_paths import check_domain, odom_tf_topic, sim_map_dir  # noqa: E402
 from frame_parts import frame_boxes  # noqa: E402
 
 
@@ -55,6 +55,7 @@ def start_sim(context, share, settings):
         "wheel_separation": wheels["separation_m"],
         "caster_radius": settings["casters"]["radius_m"],
         "odom_hz": settings["drive"]["odom_publish_hz"],
+        "odom_tf_topic": odom_tf_topic(LaunchConfiguration("odom_source").perform(context)),
         "lidar_hz": lidar["rate_hz"],
         "lidar_h_samples": lidar["horizontal_samples"],
         "lidar_v_samples": lidar["vertical_samples"],
