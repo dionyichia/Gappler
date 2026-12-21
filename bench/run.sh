@@ -91,6 +91,10 @@ s=$(step "L0  pre-commit hook" python3 bench/test_pre_commit_hook.py)
 row L0 "pre-commit hook" "$s" ""
 s=$(step "L0  Simulated robot collision check" python3 bench/test_sim_footprint.py)
 row L0 "Simulated robot collision check" "$s" ""
+s=$(step "L0  Simulated robot launch guards" python3 bench/test_robot_sim_launch.py)
+row L0 "Simulated robot launch guards" "$s" ""
+s=$(step "L0  Simulated robot description" python3 bench/test_robot_sim_model.py)
+row L0 "Simulated robot description" "$s" ""
 s=$(step "L0  Navigation launch wiring" python3 bench/test_navigation_launches.py)
 row L0 "Navigation launch wiring" "$s" ""
 s=$(step "L0  Synthetic cloud fixtures" python3 bench/test_cloud_scan.py)
