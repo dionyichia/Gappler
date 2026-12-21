@@ -47,3 +47,15 @@
   ros_type_name: sensor_msgs/msg/Imu
   gz_type_name: ignition.msgs.IMU
   direction: GZ_TO_ROS
+
+- ros_topic_name: /camera/camera/color/image_raw   # simulated base colour image, the topic FAST-LIVO2's visual config reads (common.img_topic)
+  gz_topic_name: camera
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: ignition.msgs.Image
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /camera/camera/color/camera_info # its intrinsics, published beside the image (FAST-LIVO2's visual config reads common.img_topic)
+  gz_topic_name: camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: ignition.msgs.CameraInfo
+  direction: GZ_TO_ROS

@@ -1,6 +1,8 @@
 """L0: the simulated base's robot description (T0.25a). Parses the xacro as plain XML, runs nothing."""
 import importlib.util
+import math
 from pathlib import Path
+import re
 import sys
 import unittest
 import xml.etree.ElementTree as ET
@@ -15,6 +17,10 @@ FRAME = ("cage_post_front_left", "cage_post_front_right", "cage_post_rear_left",
          "middle_plate", "top_plate", "battery_box", "computer_box", "post_left", "post_right",
          "rail_bottom_left", "rail_bottom_right", "rail_top_left", "rail_top_right")
 LINKS = ("robot_base_link", "lw_Link", "rw_link", "livox_frame") + CASTERS + FRAME
+LIVE_CONFIG = REPO / "docs/sherman_docs/tools/fastlivo/live/config"
+VISUAL_YAML = LIVE_CONFIG / "t35c_stationary02_20261019_visual.yaml"
+REAL_CAMERA_YAML = LIVE_CONFIG / "t35c_stationary02_20261019_camera.yaml"
+SIM_CAMERA_YAML = LIVE_CONFIG / "t025i_sim_camera.yaml"
 VENDOR_MESHES = ("base_link", "up_link", "frontback_Link", "print_Link", "plus_Link", "logo_link", "parts_Link")
 
 
@@ -56,7 +62,7 @@ class RobotModelTests(unittest.TestCase):
 
     def test_every_physical_link_has_inertia(self):
         for name, link in self.links.items():
-            if name in {"livox_frame", "livox_imu"}:  # sensor frames, no mass
+            if name in {"livox_frame", "livox_imu", "camera_link", "camera_color_optical_frame"}:  # sensor frames, no mass
                 continue
             with self.subTest(link=name):
                 mass = link.find("inertial/mass")
@@ -110,6 +116,115 @@ class RobotModelTests(unittest.TestCase):
     def test_frame_parts_come_from_args(self):
         calls = {call.get("name"): call.get("spec") for call in self.robot.iter(NS + "frame_box")}
         self.assertEqual(calls, {name: f"$(arg {name})" for name in FRAME})
+
+def numbers_after(text, key):
+    """The list of floats after `key: [..]` in a yaml text (stdlib, no PyYAML on the Mac)."""
+    found = re.search(rf"^\s*{re.escape(key)}:\s*\[([^\]]*)\]", text, re.M)
+    return [float(v) for v in found.group(1).split(",")]
+
+
+def scalar(text, key):
+    return float(re.search(rf"^\s*{re.escape(key)}:\s*([-0-9.eE+]+)", text, re.M).group(1))
+
+
+def camera_section():
+    """The sim_config.yaml camera: section as {key: float or list of floats}, read with re."""
+    body = re.search(r"^camera:.*?\n((?:  .*\n|\s*\n)+)", SIM_CONFIG.read_text(), re.M).group(1)
+    out = {}
+    for key, value in re.findall(r"^  (\w+):\s*([^#\n]*)", body, re.M):
+        value = value.strip()
+        out[key] = [float(v) for v in value[1:-1].split(",")] if value.startswith("[") else float(value)
+    return out
+
+
+def rcl_pcl():
+    text = VISUAL_YAML.read_text()
+    rcl = numbers_after(text, "extrin_calib.Rcl")
+    return [rcl[0:3], rcl[3:6], rcl[6:9]], numbers_after(text, "extrin_calib.Pcl")
+
+
+def optical_rotation():
+    """Matrix of rpy (-pi/2, 0, -pi/2) = Rz(yaw) Ry(pitch) Rx(roll): optical coordinates to camera_link coordinates."""
+    roll, pitch, yaw = -math.pi / 2, 0.0, -math.pi / 2
+    cr, sr, cp, sp, cy, sy = math.cos(roll), math.sin(roll), math.cos(pitch), math.sin(pitch), math.cos(yaw), math.sin(yaw)
+    return [[cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
+            [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr],
+            [-sp, cp * sr, cp * cr]]
+
+
+class CameraTests(unittest.TestCase):
+    """The simulated base colour camera sits where FAST-LIVO2's visual config says the real one does."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.robot = ET.parse(XACRO).getroot()
+        cls.joints = {joint.get("name"): joint for joint in cls.robot.findall("joint")}
+        cls.camera = camera_section()
+
+    def test_frames_and_joints(self):
+        links = {link.get("name") for link in self.robot.findall("link")}
+        self.assertLessEqual({"camera_link", "camera_color_optical_frame"}, links)
+        mount, optical = self.joints["camera_joint"], self.joints["camera_optical_joint"]
+        for joint, parent, child, xyz, rpy in (
+                (mount, "livox_frame", "camera_link", "$(arg camera_xyz)", "0 0 0"),
+                (optical, "camera_link", "camera_color_optical_frame", "0 0 0", "${-pi/2} 0 ${-pi/2}")):
+            self.assertEqual(joint.get("type"), "fixed")
+            self.assertEqual((joint.find("parent").get("link"), joint.find("child").get("link")), (parent, child))
+            self.assertEqual((joint.find("origin").get("xyz"), joint.find("origin").get("rpy")), (xyz, rpy))
+
+    def test_sensor_block(self):
+        block = next(g for g in self.robot.findall("gazebo") if g.get("reference") == "camera_link")
+        sensor = block.find("sensor")
+        self.assertEqual((sensor.get("type"), sensor.findtext("topic")), ("camera", "camera"))
+        self.assertEqual(sensor.findtext("ignition_frame_id"), "camera_color_optical_frame")
+        self.assertEqual(sensor.findtext("update_rate"), "$(arg camera_hz)")
+        cam = sensor.find("camera")
+        self.assertEqual(cam.findtext("horizontal_fov"), "$(arg camera_hfov)")
+        self.assertEqual(cam.findtext("image/format"), "R8G8B8")
+        for tag, arg in (("image/width", "width"), ("image/height", "height"), ("clip/near", "near"),
+                         ("clip/far", "far"), ("lens/intrinsics/fx", "fx"), ("lens/intrinsics/fy", "fy"),
+                         ("lens/intrinsics/cx", "cx"), ("lens/intrinsics/cy", "cy")):
+            self.assertEqual(cam.findtext(tag), f"$(arg camera_{arg})", tag)
+        self.assertEqual(cam.findtext("lens/intrinsics/s"), "0")
+        args = [a.get("name") for a in self.robot.iter(NS + "arg")]
+        for name in ("xyz", "hz", "width", "height", "fx", "fy", "cx", "cy", "near", "far", "hfov"):
+            self.assertIn(f"camera_{name}", args)
+
+    def test_position_is_minus_rcl_transpose_pcl(self):
+        rcl, pcl = rcl_pcl()
+        expected = [-sum(rcl[row][col] * pcl[row] for row in range(3)) for col in range(3)]
+        for got, want in zip(self.camera["position_in_lidar_m"], expected):
+            self.assertAlmostEqual(got, want, delta=1e-6)
+
+    def test_optical_rotation_equals_rcl(self):
+        rcl, _ = rcl_pcl()
+        optical = optical_rotation()  # optical -> camera_link; livox_frame has no rotation to camera_link
+        for row in range(3):
+            for col in range(3):
+                self.assertAlmostEqual(optical[col][row], rcl[row][col], delta=1e-9)  # transpose = LiDAR -> optical
+
+    def test_intrinsics_equal_both_camera_yamls(self):
+        for path in (REAL_CAMERA_YAML, SIM_CAMERA_YAML):
+            if not path.exists():
+                self.skipTest(f"{path.name} comes in step 3") if path is SIM_CAMERA_YAML else self.fail("missing")
+            text = path.read_text()
+            for key, name in (("cam_width", "width"), ("cam_height", "height"), ("cam_fx", "fx"),
+                              ("cam_fy", "fy"), ("cam_cx", "cx"), ("cam_cy", "cy")):
+                self.assertEqual(scalar(text, key), self.camera[name], f"{path.name} {key}")
+
+    def test_bridge_carries_the_fastlivo_topics(self):
+        img_topic = re.search(r'^\s*common\.img_topic:\s*"([^"]+)"', VISUAL_YAML.read_text(), re.M).group(1)
+        entries = (REPO / "nav/robot_sim/config/bridge.yaml").read_text().split("- ros_topic_name:")
+        image = next((e for e in entries if e.split()[:1] == [img_topic]), "")
+        self.assertEqual(img_topic, "/camera/camera/color/image_raw")
+        for text, gz, ros, gz_type in ((image, "camera", "sensor_msgs/msg/Image", "ignition.msgs.Image"),
+                                       (next((e for e in entries if e.split()[:1] == [img_topic.rsplit("/", 1)[0] + "/camera_info"]), ""),
+                                        "camera_info", "sensor_msgs/msg/CameraInfo", "ignition.msgs.CameraInfo")):
+            self.assertIn(f"gz_topic_name: {gz}\n", text)
+            self.assertIn(f"ros_type_name: {ros}", text)
+            self.assertIn(f"gz_type_name: {gz_type}", text)
+            self.assertIn("direction: GZ_TO_ROS", text)
+
 
 @unittest.skipUnless(HAS_YAML, "needs PyYAML (present on the lab box)")
 class FrameTests(unittest.TestCase):

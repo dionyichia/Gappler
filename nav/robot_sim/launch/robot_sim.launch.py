@@ -4,6 +4,7 @@ Requires shared/ on PYTHONPATH for gappler_common. Refuses ROS domain 91 and poi
 GAPPLER_MAP_DIR at a sim-only folder, so a SLAM run can never overwrite the real lab map.
 slam:=true also runs the real robot_slam mapping launch on the simulated LiDAR, hardware parts off.
 """
+import math
 import os
 from pathlib import Path
 import sys
@@ -42,6 +43,7 @@ def start_sim(context, share, settings):
     cloud_topic = lidar_cloud_topic(odom_source)
     geometry = gappler_common.config()["geometry"]
     chassis, wheels, lidar = settings["chassis"], settings["wheels"], settings["lidar"]
+    camera = settings["camera"]
     boxes = frame_boxes(settings["frame"], settings["posts"], chassis, geometry["arm_mount"]["xyz_m"][2])
     mappings = {
         "lidar_xyz": words(geometry["lidar_mount"]["xyz_m"]),
@@ -67,6 +69,17 @@ def start_sim(context, share, settings):
         "lidar_v_max_deg": lidar["vertical_max_deg"],
         "lidar_range_min": lidar["range_min_m"],
         "lidar_range_max": lidar["range_max_m"],
+        "camera_xyz": words(camera["position_in_lidar_m"]),
+        "camera_hz": camera["rate_hz"],
+        "camera_width": camera["width"],
+        "camera_height": camera["height"],
+        "camera_fx": camera["fx"],
+        "camera_fy": camera["fy"],
+        "camera_cx": camera["cx"],
+        "camera_cy": camera["cy"],
+        "camera_near": camera["clip_near_m"],
+        "camera_far": camera["clip_far_m"],
+        "camera_hfov": 2 * math.atan(camera["width"] / (2 * camera["fx"])),
         **{name: words(box) for name, box in boxes.items()},
     }
     description = xacro.process_file(

@@ -30,6 +30,17 @@
   <xacro:arg name="lidar_v_max_deg" default=""/>
   <xacro:arg name="lidar_range_min" default=""/>
   <xacro:arg name="lidar_range_max" default=""/>
+  <xacro:arg name="camera_xyz" default=""/>
+  <xacro:arg name="camera_hz" default=""/>
+  <xacro:arg name="camera_width" default=""/>
+  <xacro:arg name="camera_height" default=""/>
+  <xacro:arg name="camera_fx" default=""/>
+  <xacro:arg name="camera_fy" default=""/>
+  <xacro:arg name="camera_cx" default=""/>
+  <xacro:arg name="camera_cy" default=""/>
+  <xacro:arg name="camera_near" default=""/>
+  <xacro:arg name="camera_far" default=""/>
+  <xacro:arg name="camera_hfov" default=""/>
   <xacro:arg name="cage_post_front_left" default=""/>
   <xacro:arg name="cage_post_front_right" default=""/>
   <xacro:arg name="cage_post_rear_left" default=""/>
@@ -319,6 +330,51 @@
       <ignition_frame_id>livox_frame</ignition_frame_id>
       <update_rate>$(arg imu_hz)</update_rate>
       <always_on>true</always_on>
+    </sensor>
+  </gazebo>
+
+  <!-- Base colour camera (D455 stand-in). Mounted from the FAST-LIVO2 extrinsics (Rcl, Pcl), not the D455 screw
+       frame: its optical axis is the LiDAR +x, and a Gazebo camera looks along its link +x, so no rotation.
+       The sensor sits on camera_link (x forward) and stamps the optical frame (z forward, x right, y down). -->
+  <link name="camera_link"/>
+  <joint name="camera_joint" type="fixed">
+    <origin xyz="$(arg camera_xyz)" rpy="0 0 0"/>
+    <parent link="livox_frame"/>
+    <child link="camera_link"/>
+  </joint>
+  <link name="camera_color_optical_frame"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+    <parent link="camera_link"/>
+    <child link="camera_color_optical_frame"/>
+  </joint>
+  <gazebo reference="camera_link">
+    <sensor name="base_camera" type="camera">
+      <topic>camera</topic>
+      <ignition_frame_id>camera_color_optical_frame</ignition_frame_id>
+      <update_rate>$(arg camera_hz)</update_rate>
+      <always_on>true</always_on>
+      <camera>
+        <horizontal_fov>$(arg camera_hfov)</horizontal_fov>
+        <image>
+          <width>$(arg camera_width)</width>
+          <height>$(arg camera_height)</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>$(arg camera_near)</near>
+          <far>$(arg camera_far)</far>
+        </clip>
+        <lens>
+          <intrinsics>
+            <fx>$(arg camera_fx)</fx>
+            <fy>$(arg camera_fy)</fy>
+            <cx>$(arg camera_cx)</cx>
+            <cy>$(arg camera_cy)</cy>
+            <s>0</s>
+          </intrinsics>
+        </lens>
+      </camera>
     </sensor>
   </gazebo>
 
