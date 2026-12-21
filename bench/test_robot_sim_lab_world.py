@@ -1,179 +1,184 @@
-"""L0: lab replica world generator (T0.25c). Stdlib only, runs no simulator."""
+"""L0: lab 3D world generator (T0.25c). Stdlib only, runs no simulator."""
 import importlib.util
+import json
+import math
 from pathlib import Path
+import struct
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
 REPO = Path(__file__).resolve().parents[1]
-SCRIPT = REPO / "nav/robot_sim/scripts/map_to_world.py"
-LAB_MAP = REPO / "nav/robot_sim/maps_source/lab"
-LAB_WORLD = REPO / "nav/robot_sim/worlds/lab.sdf"
+SCRIPT = REPO / "nav/robot_sim/scripts/cloud_to_world.py"
+SOURCE_DIR = REPO / "nav/robot_sim/maps_source/lab3d"
+STAGING_PCD = REPO / "docs/sherman_docs/local/t025c-lab3d-source/cloud_registered.pcd"  # gitignored
+WORLDS = REPO / "nav/robot_sim/worlds"
 SIM_CONFIG = REPO / "nav/robot_sim/config/sim_config.yaml"
 SIM_PATHS = REPO / "nav/robot_sim/launch/sim_paths.py"
 HAS_YAML = importlib.util.find_spec("yaml") is not None
 # The chassis is 0.46 x 0.38 m, so its half-diagonal is about 0.30 m. Doubled for margin.
 MIN_SPAWN_CLEARANCE_M = 0.6
-FREE_PIXEL = 254  # free cells in the trinary lab map
-ORIGINAL = REPO / "docs/sherman_docs/tools/fastlivo/acceptance/results_run1/A_recorded/map"
+MAX_TRIANGLES = 200_000  # sanity for the renderer
 
-YAML = """image: map.pgm
-mode: trinary
-resolution: 0.5
-origin: [{ox}, {oy}, {yaw}]
-negate: {negate}
-occupied_thresh: 0.65
-free_thresh: 0.25
-"""
+IDENTITY = {"xyz": [0.0, 0.0, 0.0], "quat_xyzw": [0.0, 0.0, 0.0, 1.0]}
 
 
 def load_script():
-    spec = importlib.util.spec_from_file_location("map_to_world", SCRIPT)
+    spec = importlib.util.spec_from_file_location("cloud_to_world", SCRIPT)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-def write_map(folder, rows, ox=10.0, oy=20.0, yaw=0, negate=0, magic=b"P5"):
-    """rows: list of strings, '#' occupied (0), '.' free (254), '?' unknown (205); first row is the top."""
-    value = {"#": 0, ".": 254, "?": 205}
-    width, height = len(rows[0]), len(rows)
-    body = bytes(value[ch] for row in rows for ch in row)
-    (folder / "map.pgm").write_bytes(magic + b"\n# a comment\n%d %d\n255\n" % (width, height) + body)
-    (folder / "map.yaml").write_text(YAML.format(ox=ox, oy=oy, yaw=yaw, negate=negate))
-    return folder / "map.yaml"
+def write_pcd(path, points, fields="x y z", size="4 4 4", kind="F F F", data="binary"):
+    header = (f"# .PCD v0.7\nVERSION 0.7\nFIELDS {fields}\nSIZE {size}\nTYPE {kind}\nCOUNT 1 1 1\n"
+              f"WIDTH {len(points)}\nHEIGHT 1\nVIEWPOINT 0 0 0 1 0 0 0\nPOINTS {len(points)}\nDATA {data}\n")
+    body = b"".join(struct.pack("<3f", *p) for p in points)
+    Path(path).write_bytes(header.encode() + body)
 
 
-def rects_for(module, rows):
+def write_frame(path, xyz=(0.0, 0.0, 0.0), quat=(0.0, 0.0, 0.0, 1.0)):
+    Path(path).write_text(json.dumps({"camera_init_to_odom": {"xyz": list(xyz), "quat_xyzw": list(quat)}}))
+
+
+def blob(x, y, z, n=3):
+    """n points inside the voxel that holds (x, y, z)."""
+    return [(x, y, z)] * n
+
+
+def voxels_for(mod, points, **frame):
     with tempfile.TemporaryDirectory() as tmp:
-        grid = module.read_map(write_map(Path(tmp), rows))
-    return grid, module.merge_boxes(module.occupied_cells(grid))
+        write_pcd(Path(tmp) / "c.pcd", points)
+        write_frame(Path(tmp) / "f.json", **frame)
+        return mod.load_voxels(Path(tmp) / "f.json", Path(tmp) / "c.pcd")
 
 
-class SyntheticMapTests(unittest.TestCase):
+def generate(mod, points, out):
+    write_pcd(Path(out) / "c.pcd", points)
+    write_frame(Path(out) / "f.json")
+    return mod.generate(Path(out) / "f.json", Path(out) / "c.pcd", Path(out) / "world")
+
+
+def stl_triangle_fields(path):
+    data = Path(path).read_bytes()
+    return struct.unpack("<I", data[80:84])[0], len(data)
+
+
+class SyntheticCloudTests(unittest.TestCase):
     def setUp(self):
         self.mod = load_script()
 
-    def test_top_left_pixel_position(self):
-        # 3 wide x 2 high, res 0.5, origin (10, 20): top-left cell centre x=10.25, y=20+(2-1-0+0.5)*0.5=20.75
-        grid, rects = rects_for(self.mod, ["#..", "..."])
-        self.assertEqual(len(rects), 1)
-        sdf = self.mod.world_sdf(grid, rects, "x")
-        pose = ET.fromstring(sdf).find(".//collision/pose")
-        x, y, z = (float(v) for v in pose.text.split()[:3])
-        self.assertEqual((x, y), (10.25, 20.75))
-        self.assertEqual(z, self.mod.WALL_HEIGHT / 2)
+    def test_single_voxel_gives_12_triangles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stats = generate(self.mod, blob(0.05, 0.05, 0.5), tmp)
+            self.assertEqual(stats["voxels"], 1)
+            self.assertEqual(stats["triangles"], 12)
 
-    def test_unknown_and_free_get_no_wall(self):
-        _, rects = rects_for(self.mod, ["?.?", ".?."])
-        self.assertEqual(rects, [])
+    def test_two_adjacent_voxels_give_20_triangles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stats = generate(self.mod, blob(0.05, 0.05, 0.5) + blob(0.15, 0.05, 0.5), tmp)
+            self.assertEqual(stats["voxels"], 2)
+            self.assertEqual(stats["triangles"], 20)
+
+    def test_stl_count_field_and_size_match(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stats = generate(self.mod, blob(0.05, 0.05, 0.5) + blob(0.15, 0.05, 0.5), tmp)
+            count, size = stl_triangle_fields(Path(tmp) / "world/lab.stl")
+            self.assertEqual(count, stats["triangles"])
+            self.assertEqual(size, 84 + 50 * count)
+
+    def test_stl_normals_point_outward(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            generate(self.mod, blob(0.05, 0.05, 0.5), tmp)
+            data = (Path(tmp) / "world/lab.stl").read_bytes()
+            centre = (0.05, 0.05, 0.55)  # voxel (0, 0, 5) centre
+            for i in range(12):
+                v = struct.unpack("<12f", data[84 + 50 * i:84 + 50 * i + 48])
+                n, a, b, c = v[0:3], v[3:6], v[6:9], v[9:12]
+                cross = (( b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]),
+                         (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]),
+                         (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+                self.assertGreater(sum(x * y for x, y in zip(n, cross)), 0, "winding disagrees with the normal")
+                mid = [(a[k] + b[k] + c[k]) / 3 - centre[k] for k in range(3)]
+                self.assertGreater(sum(x * y for x, y in zip(n, mid)), 0, "normal points inward")
+
+    def test_sparse_voxel_dropped(self):
+        self.assertEqual(voxels_for(self.mod, blob(0.05, 0.05, 0.5, n=self.mod.MIN_POINTS - 1)), set())
+        self.assertEqual(voxels_for(self.mod, blob(0.05, 0.05, 0.5, n=self.mod.MIN_POINTS)), {(0, 0, 5)})
+
+    def test_floor_and_high_points_dropped(self):
+        pts = blob(0.05, 0.05, 0.05) + blob(0.05, 0.05, 3.25) + blob(0.05, 0.05, 0.5)
+        self.assertEqual(voxels_for(self.mod, pts), {(0, 0, 5)})
+
+    def test_translation_shifts_voxel(self):
+        # odom = point - t, so a point at x = 1.05 with t = (1, 0, 0) lands in x voxel 0
+        got = voxels_for(self.mod, blob(1.05, 0.05, 0.5), xyz=(1.0, 0.0, 0.0))
+        self.assertEqual(got, {(0, 0, 5)})
+
+    def test_yaw_90_rotates_voxel(self):
+        # odom = Rz(-90) p: (0.05, 0.95) -> (0.95, -0.05), voxel (9, -1)
+        s = math.sqrt(0.5)
+        got = voxels_for(self.mod, blob(0.05, 0.95, 0.5), quat=(0.0, 0.0, s, s))
+        self.assertEqual(got, {(9, -1, 5)})
+
+    def test_non_binary_pcd_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write_pcd(Path(tmp) / "c.pcd", [(0, 0, 0)], data="ascii")
+            with self.assertRaises(ValueError):
+                self.mod.read_pcd(Path(tmp) / "c.pcd")
+
+    def test_other_fields_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write_pcd(Path(tmp) / "c.pcd", [(0, 0, 0)], fields="x y z intensity")
+            with self.assertRaises(ValueError):
+                self.mod.read_pcd(Path(tmp) / "c.pcd")
+
+    def test_collision_band_cells_become_boxes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # a 1.5 m high post (above the band is ignored) next to a 0.5 m one: both give a cell in the band
+            pts = blob(0.05, 0.05, 0.5) + blob(0.05, 0.05, 1.5) + blob(0.15, 0.05, 1.25)
+            stats = generate(self.mod, pts, tmp)
+            self.assertEqual(stats["boxes"], 1)  # cells (0,0) only: the 1.25 m voxel centre is above 1.20
+            root = ET.parse(Path(tmp) / "world/lab.sdf").getroot()
+            box = root.find(".//collision/geometry/box/size")
+            self.assertEqual(box.text, "0.100 0.100 1.200")
+
+    def test_deterministic(self):
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            pts = blob(0.05, 0.05, 0.5) + blob(0.15, 0.25, 0.7) + blob(0.05, 0.35, 1.6)
+            generate(self.mod, pts, a)
+            generate(self.mod, pts, b)
+            for name in ("lab.sdf", "lab.stl"):
+                self.assertEqual((Path(a) / "world" / name).read_bytes(), (Path(b) / "world" / name).read_bytes())
+
+
+class MergeBoxesTests(unittest.TestCase):
+    def setUp(self):
+        self.mod = load_script()
 
     def test_l_shape_is_two_rectangles(self):
-        _, rects = rects_for(self.mod, ["#.", "##"])
-        self.assertEqual(len(rects), 2)
+        self.assertEqual(len(self.mod.merge_boxes({(0, 0), (1, 0), (1, 1)})), 2)
 
     def test_solid_block_is_one_rectangle(self):
-        _, rects = rects_for(self.mod, ["###", "###"])
-        self.assertEqual(len(rects), 1)
-
-    def test_negate_one_refused(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaises(ValueError):
-                self.mod.read_map(write_map(Path(tmp), ["#"], negate=1))
-
-    def test_nonzero_yaw_refused(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaises(ValueError):
-                self.mod.read_map(write_map(Path(tmp), ["#"], yaw=0.3))
-
-    def test_p2_file_refused(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaises(ValueError):
-                self.mod.read_map(write_map(Path(tmp), ["#"], magic=b"P2"))
+        self.assertEqual(self.mod.merge_boxes({(r, c) for r in range(2) for c in range(3)}), [(0, 1, 0, 2)])
 
 
-class ClearanceTests(unittest.TestCase):
-    def test_cell_value_and_clearance_on_a_synthetic_map(self):
-        # res 0.5, origin (10, 20): the one occupied pixel (top-left) has its centre at (10.25, 20.75)
-        mod = load_script()
-        with tempfile.TemporaryDirectory() as tmp:
-            grid = mod.read_map(write_map(Path(tmp), ["#..", "..."]))
-        self.assertEqual(mod.cell_value(grid, 10.25, 20.75), 0)
-        self.assertEqual(mod.cell_value(grid, 10.75, 20.75), 254)
-        self.assertEqual(mod.cell_value(grid, 10.25, 20.25), 254)
-        self.assertAlmostEqual(mod.spawn_clearance(grid, 10.75, 20.75), 0.5)
-        self.assertAlmostEqual(mod.spawn_clearance(grid, 11.25, 20.25), (1.0 ** 2 + 0.5 ** 2) ** 0.5)
-        with self.assertRaises(ValueError):
-            mod.cell_value(grid, 9.9, 20.5)
-        with self.assertRaises(ValueError):
-            mod.cell_value(grid, 10.5, 21.1)
+class SpawnTests(unittest.TestCase):
+    def setUp(self):
+        self.mod = load_script()
 
+    def test_synthetic_recommended_spawn(self):
+        # a wall of cells along x = 0 (ix = 0), iy from -40 to 40: the best point is on the side away from it, as far as the radius allows
+        cells = {(0, iy) for iy in range(-40, 41)}
+        x, y, clearance = self.mod.recommended_spawn(cells, radius_m=1.0, step_m=0.05)
+        self.assertEqual((x, y), (-1.0, 0.0))  # the wall's cell centre is at x = +0.05, so the far side wins
+        self.assertAlmostEqual(clearance, math.hypot(1.05, 0.05))  # nearest cell centre is (0.05, 0.05)
 
-class RealLabMapTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.mod = load_script()
-        cls.grid = cls.mod.read_map(LAB_MAP / "map.yaml")
-        cls.cells = cls.mod.occupied_cells(cls.grid)
-        cls.rects = cls.mod.merge_boxes(cls.cells)
+    def test_empty_world_spawns_at_origin(self):
+        self.assertEqual(self.mod.recommended_spawn(set())[:2], (0.0, 0.0))
 
-    def test_rectangles_cover_exactly_the_occupied_cells(self):
-        covered = []
-        for r0, r1, c0, c1 in self.rects:
-            covered += [(r, c) for r in range(r0, r1 + 1) for c in range(c0, c1 + 1)]
-        self.assertEqual(len(covered), len(set(covered)), "a cell is covered twice")
-        self.assertEqual(set(covered), self.cells)
-
-    def test_rectangle_count_is_sane(self):
-        self.assertGreater(len(self.rects), 0)
-        self.assertLess(len(self.rects), 3000)
-
-    def test_committed_world_is_the_regenerated_one(self):
-        self.assertEqual(LAB_WORLD.read_text(), self.mod.world_sdf(self.grid, self.rects))
-
-    def test_world_parses_and_has_one_collision_per_rectangle(self):
-        text = LAB_WORLD.read_text()
-        self.assertIn("ignition-gazebo-imu-system", text)
-        world = ET.fromstring(text).find("world")
-        self.assertEqual(world.get("name"), "lab")
-        walls = next(m for m in world.iter("model") if m.get("name") == "lab_walls")
-        self.assertEqual(len(list(walls.iter("collision"))), len(self.rects))
-
-
-class LabSpawnTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.mod = load_script()
-        cls.grid = cls.mod.read_map(LAB_MAP / "map.yaml")
-
-    def test_origin_is_free_but_too_close_to_a_wall(self):
-        # Why the lab needs its own spawn point: the default (0, 0) is a free cell next to a wall.
-        self.assertEqual(self.mod.cell_value(self.grid, 0.0, 0.0), FREE_PIXEL)
-        print(f"clearance at (0, 0): {self.mod.spawn_clearance(self.grid, 0.0, 0.0):.3f} m")
-        self.assertLess(self.mod.spawn_clearance(self.grid, 0.0, 0.0), 0.2)
-
-    def test_lab_spawn_point_has_room_for_the_robot(self):
-        self.assertEqual(self.mod.cell_value(self.grid, 2.1, 0.0), FREE_PIXEL)
-        print(f"clearance at (2.1, 0.0): {self.mod.spawn_clearance(self.grid, 2.1, 0.0):.3f} m")
-        self.assertGreaterEqual(self.mod.spawn_clearance(self.grid, 2.1, 0.0), MIN_SPAWN_CLEARANCE_M)
-
-    @unittest.skipUnless(HAS_YAML, "needs PyYAML (present on the lab box)")
-    def test_configured_lab_spawn_is_free_space_with_clearance(self):
-        import yaml
-        spec = importlib.util.spec_from_file_location("sim_paths", SIM_PATHS)
-        paths = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(paths)
-        spawn = paths.spawn_for("lab", yaml.safe_load(SIM_CONFIG.read_text())["spawn"])
-        self.assertEqual(self.mod.cell_value(self.grid, spawn["x_m"], spawn["y_m"]), FREE_PIXEL)
-        self.assertGreaterEqual(self.mod.spawn_clearance(self.grid, spawn["x_m"], spawn["y_m"]),
-                                MIN_SPAWN_CLEARANCE_M)
-
-
-class CopyTests(unittest.TestCase):
-    def test_copied_map_is_byte_identical_to_original(self):
-        for name in ("map.pgm", "map.yaml"):
-            with self.subTest(file=name):
-                self.assertEqual((LAB_MAP / name).read_bytes(), (ORIGINAL / name).read_bytes())
+    def test_clearance_is_distance_to_nearest_cell_centre(self):
+        self.assertAlmostEqual(self.mod.clearance({(0, 0)}, 0.05 + 0.3, 0.05 + 0.4), 0.5)
 
 
 if __name__ == "__main__":
