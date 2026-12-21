@@ -1,0 +1,19 @@
+guards ok: channel 131 empty, no simulation running, localhost only
+
+==============================================================================
+START THE MAPPER CONTAINER NOW (by hand, in another terminal, from the repo root):
+
+cd docs/sherman_docs/tools/fastlivo/live && T35_ROS_DOMAIN_ID=131 T35_USE_SIM_TIME=true T35_REPLAY_IMAGE=sha256:ac276ad768d6ca1907b7b407789574a38f9aebe66216f466d656eb301d546183 T35_MAPPER_CONFIG=t35c_stationary02_20261019_lio.yaml T35_CAMERA_CONFIG=t35c_stationary02_20261019_camera.yaml T35_PROBE_OUT=$HOME/t025g-mapper-out bash t35e_mapper_container.sh
+==============================================================================
+
+mapper is publishing: frames ('camera_init', 'aft_mapped')
+image: sha256:ac276ad768d6ca1907b7b407789574a38f9aebe66216f466d656eb301d546183
+date: 2026-12-21 14:18
+route: 2.43 m driven, 200 deg turned, 23.8 s of sim time
+position error: max 0.025 m, final 0.005 m, rms 0.015 m
+heading error: max 3.73 deg
+mapper rate: 9.92 Hz
+real-time factor: 1.00
+bridge refused or went stale: no
+written to /home/rcp2026/rcp-Gappler/log/t025a-build/log/robot_sim_real_mapper_result.txt
+PASS test_robot_sim_real_mapper: tracked within the sanity bounds (the numbers above are the result)

@@ -1,0 +1,8 @@
+image: sha256:ac276ad768d6ca1907b7b407789574a38f9aebe66216f466d656eb301d546183
+date: 2026-12-21 14:18
+route: 2.43 m driven, 200 deg turned, 23.8 s of sim time
+position error: max 0.025 m, final 0.005 m, rms 0.015 m
+heading error: max 3.73 deg
+mapper rate: 9.92 Hz
+real-time factor: 1.00
+bridge refused or went stale: no
