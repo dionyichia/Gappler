@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# L4 -- the simulated robot (T0.25a): drive, SLAM, Nav2 and fastlivo-mode smoke tests, one after another.
+# L4 -- the simulated robot (T0.25a): drive, SLAM (wheel and fastlivo odometry), Nav2 and fastlivo-mode smoke tests, one after another.
 # Gazebo Fortress runs the nav/robot_sim package. Simulation only: nothing here reaches a real robot.
 #
-#   ./bench/robot_sim.sh              all four tests
+#   ./bench/robot_sim.sh              all five runs: drive, slam, slam:fastlivo, nav2, fastlivo
 #   ./bench/robot_sim.sh nav2 [world] only the Nav2 test (worlds: room, pillars, doorway)
 #
 # Needs ROS 2 Humble, Gazebo Fortress (`ign`) and the nav overlay (./build.sh nav).
@@ -40,9 +40,11 @@ fi
 [ $# = 0 ] || { echo "usage: $0 [nav2 [world ...]]"; exit 2; }
 
 failed=0; skipped=0
-for t in drive slam nav2 fastlivo; do
+for t in drive slam slam:fastlivo nav2 fastlivo; do  # name:mode runs the test with --odom-source mode
+  name=${t%%:*}; args=()
+  case $t in *:*) args=(--odom-source "${t#*:}") ;; esac
   echo "######## robot_sim: $t ########"
-  timeout --signal=INT --kill-after=30 900 python3 "bench/nodes/test_robot_sim_$t.py"; rc=$?
+  timeout --signal=INT --kill-after=30 900 python3 "bench/nodes/test_robot_sim_$name.py" ${args[@]+"${args[@]}"}; rc=$?
   case $rc in
     0) echo "robot_sim $t: PASS" ;;
     3) echo "robot_sim $t: SKIPPED"; skipped=1 ;;
