@@ -57,6 +57,8 @@ def start_sim(context, share, settings):
         "odom_hz": settings["drive"]["odom_publish_hz"],
         "odom_tf_topic": odom_tf_topic(LaunchConfiguration("odom_source").perform(context)),
         "lidar_hz": lidar["rate_hz"],
+        "imu_xyz": words(settings["imu"]["position_in_lidar_m"]),
+        "imu_hz": settings["imu"]["rate_hz"],
         "lidar_h_samples": lidar["horizontal_samples"],
         "lidar_v_samples": lidar["vertical_samples"],
         "lidar_v_min_deg": lidar["vertical_min_deg"],

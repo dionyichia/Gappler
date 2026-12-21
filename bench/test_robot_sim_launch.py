@@ -79,6 +79,23 @@ class SimGuardTests(unittest.TestCase):
                         ast.unparse(n.targets[0]) == "mappings")
         self.assertIn("odom_tf_topic", [k.value for k in mappings.keys if isinstance(k, ast.Constant)])
 
+    def test_imu_numbers_are_the_manual_ones(self):
+        # Livox Mid-360 user manual p.15: IMU chip position in the point-cloud frame. Literals on purpose.
+        text = (REPO / "nav/robot_sim/config/sim_config.yaml").read_text()
+        block = text.split("\nimu:", 1)[1].split("\n\n", 1)[0]
+        rate = float(block.split("rate_hz:", 1)[1].split()[0])
+        position = block.split("position_in_lidar_m:", 1)[1].split("[", 1)[1].split("]", 1)[0]
+        self.assertEqual(rate, 200)
+        self.assertEqual([float(v) for v in position.split(",")], [0.011, 0.02329, -0.04412])
+
+    def test_imu_mappings_are_passed_to_the_xacro(self):
+        tree = ast.parse((LAUNCH_DIR / "robot_sim.launch.py").read_text())
+        start = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "start_sim")
+        mappings = next(n.value for n in ast.walk(start) if isinstance(n, ast.Assign) and
+                        ast.unparse(n.targets[0]) == "mappings")
+        keys = [k.value for k in mappings.keys if isinstance(k, ast.Constant)]
+        self.assertLessEqual({"imu_xyz", "imu_hz"}, set(keys))
+
     def test_sim_scan_cuts_the_robot_own_frame(self):
         # The sim frame returns points at 0.10 to 0.15 m. They ride with the robot and stall SLAM (0.66 m lost in 1.5 m).
         text = (REPO / "nav/robot_sim/config/sim_config.yaml").read_text()
