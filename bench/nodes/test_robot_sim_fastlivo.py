@@ -246,11 +246,11 @@ def start_standin(profile: str, log_name: str, files: list):
                          "-p", "use_sim_time:=true", "-p", f"profile:={profile}"], log_name, files)
 
 
-def start_bridge(log_name: str, files: list):
-    """The real fastlivo_odom_bridge, as the robot runs it."""
+def start_bridge(log_name: str, files: list, extra: tuple = ()):
+    """The real fastlivo_odom_bridge, as the robot runs it. extra: more ros2 arguments, e.g. ("-p", "select_final_pose:=false")."""
     return start_helper(["ros2", "run", "robot_slam", "fastlivo_odom_bridge.py", "--ros-args",
                          "--params-file", str(REPO / "nav/robot_slam/config/fastlivo_bridge.yaml"),
-                         "-p", "use_sim_time:=true"], log_name, files)
+                         "-p", "use_sim_time:=true", *extra], log_name, files)
 
 
 def main() -> None:
