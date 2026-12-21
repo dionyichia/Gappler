@@ -59,6 +59,10 @@ class Probe:
         self.truth = None  # true pose of the gappler model (bench only)
         self.cmd = self.node.create_publisher(Twist, "/cmd_vel", 10)  # spin_sim publishes here
         self.node.create_subscription(TFMessage, "/sim/ground_truth/poses", self._on_truth, 10)
+        self.tf_arrivals = []  # sim time of every odom -> robot_base_link transform on /tf
+        self.aft_arrivals = []  # sim time of every /aft_mapped_to_init message (the stand-in's output)
+        self.node.create_subscription(TFMessage, "/tf", self._on_tf, 100)
+        self.node.create_subscription(Odometry, "/aft_mapped_to_init", lambda msg: self.aft_arrivals.append(self.sim_time), 100)
         self.lidar = []  # (sim time, raw CDR bytes) of every /livox/lidar message
         self.node.create_subscription(Clock, "/clock", self._on_clock, qos_profile_sensor_data)
         self.node.create_subscription(Odometry, "/odom", lambda msg: setattr(self, "odom", msg), 10)
@@ -69,6 +73,11 @@ class Probe:
 
     def _on_clock(self, msg):
         self.sim_time = msg.clock.sec + msg.clock.nanosec * 1e-9
+
+    def _on_tf(self, msg):
+        for t in msg.transforms:
+            if t.header.frame_id == "odom" and t.child_frame_id == "robot_base_link":
+                self.tf_arrivals.append(self.sim_time)
 
     def _on_lidar(self, data):
         self.lidar.append((self.sim_time, data))
@@ -174,6 +183,56 @@ def test_bridge_tracks_truth(probe: Probe) -> None:
     check_tracking(probe, start, "after the turn in place")
 
 
+def restart_pair(probe: Probe, helpers: list, logs: list, profile: str) -> tuple:
+    """Stop the running stand-in and bridge, then start a fresh pair with a fault profile. Returns the two log paths.
+
+    A fresh pair is needed: the bridge stays refused after a jump, and the stand-in's time and origin restart with it."""
+    for helper in helpers:
+        stop_process(helper)
+    probe.spin_sim(1.0)
+    bridge_log, standin_log = f"robot_sim_fastlivo_bridge_{profile}.log", f"robot_sim_fastlivo_standin_{profile}.log"
+    helpers.append(start_standin(profile, standin_log, logs))
+    helpers.append(start_bridge(bridge_log, logs))
+    probe.tf_arrivals.clear()
+    probe.aft_arrivals.clear()
+    return REPO / "log" / bridge_log, REPO / "log" / standin_log
+
+
+def log_text(probe: Probe, path: Path) -> str:
+    probe.spin_sim(1.0)  # let the bridge flush its log
+    return path.read_text()
+
+
+def test_bridge_quiet_on_dropout(probe: Probe, helpers: list, logs: list) -> None:
+    bridge_log, _ = restart_pair(probe, helpers, logs, "dropout")
+    probe.wait_until(lambda: probe.tf_arrivals, 30, "the first odom -> robot_base_link from the bridge")
+    probe.spin_sim(10.0)
+    end, arrivals = probe.sim_time, list(probe.tf_arrivals)
+    longest = max(b - a for a, b in zip(arrivals, arrivals[1:]))
+    assert longest >= 0.6, f"longest gap between odom -> robot_base_link transforms {longest:.2f} s, expected a gap of 0.6 s or more"
+    assert end - arrivals[-1] <= 0.5, f"no odom -> robot_base_link for the last {end - arrivals[-1]:.2f} s: the bridge did not resume"
+    text = log_text(probe, bridge_log)
+    assert "no mapper pose for" in text and "mapper output is back" in text, f"bridge log lacks the warning and the resume line: {bridge_log}"
+    print(f"PASS test_bridge_quiet_on_dropout: longest gap {longest:.2f} s, resumed, warning and resume logged", flush=True)
+
+
+def test_bridge_refuses_jump(probe: Probe, helpers: list, logs: list) -> None:
+    bridge_log, _ = restart_pair(probe, helpers, logs, "jump")
+    probe.wait_until(lambda: probe.tf_arrivals, 30, "the first odom -> robot_base_link from the bridge")
+    first = probe.tf_arrivals[0]
+    probe.spin_sim(10.0)
+    end, arrivals, aft = probe.sim_time, list(probe.tf_arrivals), list(probe.aft_arrivals)
+    assert [a for a in arrivals if a - first <= 4.0], "no odom -> robot_base_link in the first 4 s"
+    late = [a for a in arrivals if a >= end - 4.0]
+    assert not late, f"{len(late)} odom -> robot_base_link transforms in the last 4 s: the bridge did not refuse the jump"
+    standin_late = [a for a in aft if a >= end - 4.0]
+    assert standin_late, "the stand-in published nothing in the last 4 s, so the silence does not show the bridge refusing"
+    text = log_text(probe, bridge_log)
+    assert "refusing mapper pose" in text, f"bridge log lacks the refusal: {bridge_log}"
+    print(f"PASS test_bridge_refuses_jump: last transform {arrivals[-1] - first:.2f} s after the first, "
+          f"stand-in still published {len(standin_late)} poses in the last 4 s, refusal logged", flush=True)
+
+
 def start_helper(command: list, log_name: str, files: list):
     log = (REPO / "log" / log_name).open("w")
     files.append(log)
@@ -222,6 +281,8 @@ def main() -> None:
             helpers.append(start_standin("none", "robot_sim_fastlivo_standin.log", logs))
             helpers.append(start_bridge("robot_sim_fastlivo_bridge.log", logs))
             test_bridge_tracks_truth(probe)
+            test_bridge_quiet_on_dropout(probe, helpers, logs)
+            test_bridge_refuses_jump(probe, helpers, logs)
     finally:
         for helper in helpers:
             stop_process(helper)
