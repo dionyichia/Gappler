@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# L4 -- the simulated robot (T0.25a): drive, SLAM and Nav2 smoke tests, one after another.
+# L4 -- the simulated robot (T0.25a): drive, SLAM, Nav2 and fastlivo-mode smoke tests, one after another.
 # Gazebo Fortress runs the nav/robot_sim package. Simulation only: nothing here reaches a real robot.
 #
-#   ./bench/robot_sim.sh              all three tests
+#   ./bench/robot_sim.sh              all four tests
 #   ./bench/robot_sim.sh nav2 [world] only the Nav2 test (worlds: room, pillars, doorway)
 #
 # Needs ROS 2 Humble, Gazebo Fortress (`ign`) and the nav overlay (./build.sh nav).
@@ -40,7 +40,7 @@ fi
 [ $# = 0 ] || { echo "usage: $0 [nav2 [world ...]]"; exit 2; }
 
 failed=0; skipped=0
-for t in drive slam nav2; do
+for t in drive slam nav2 fastlivo; do
   echo "######## robot_sim: $t ########"
   timeout --signal=INT --kill-after=30 900 python3 "bench/nodes/test_robot_sim_$t.py"; rc=$?
   case $rc in
