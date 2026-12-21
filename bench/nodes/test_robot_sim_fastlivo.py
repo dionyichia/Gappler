@@ -4,6 +4,7 @@
 (odom -> robot_base_link) must be off, because fastlivo_odom_bridge owns that edge in this mode.
 """
 import importlib.util
+import math
 import os
 from pathlib import Path
 import shutil
@@ -13,11 +14,13 @@ import time
 
 try:
     import rclpy
+    from geometry_msgs.msg import Twist
     from nav_msgs.msg import Odometry
     from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
     from rclpy.time import Time
     from rosgraph_msgs.msg import Clock
     from sensor_msgs.msg import Imu
+    from tf2_msgs.msg import TFMessage
     from tf2_ros import Buffer, TransformListener
     import numpy as np
     import yaml
@@ -45,6 +48,7 @@ decode = load_decoder()
 
 class Probe:
     spin_sim = DriveProbe.spin_sim
+    _on_truth = DriveProbe._on_truth
 
     def __init__(self):
         self.node = rclpy.create_node("_robot_sim_fastlivo_probe")
@@ -52,6 +56,9 @@ class Probe:
         self.sim_time = None
         self.odom = None
         self.imu = []
+        self.truth = None  # true pose of the gappler model (bench only)
+        self.cmd = self.node.create_publisher(Twist, "/cmd_vel", 10)  # spin_sim publishes here
+        self.node.create_subscription(TFMessage, "/sim/ground_truth/poses", self._on_truth, 10)
         self.lidar = []  # (sim time, raw CDR bytes) of every /livox/lidar message
         self.node.create_subscription(Clock, "/clock", self._on_clock, qos_profile_sensor_data)
         self.node.create_subscription(Odometry, "/odom", lambda msg: setattr(self, "odom", msg), 10)
@@ -126,6 +133,53 @@ def test_imu_still_flows(probe: Probe) -> None:
     print(f"PASS test_imu_still_flows: {rate:.1f} Hz", flush=True)
 
 
+def planar(position, q):
+    """x, y and yaw of a pose."""
+    return position.x, position.y, math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
+
+
+def relative(start, now):
+    """(x, y, yaw) of `now` in the frame of `start`, all (x, y, yaw) in one parent frame."""
+    dx, dy = now[0] - start[0], now[1] - start[1]
+    c, s = math.cos(start[2]), math.sin(start[2])
+    return c * dx + s * dy, -s * dx + c * dy, math.atan2(math.sin(now[2] - start[2]), math.cos(now[2] - start[2]))
+
+
+def check_tracking(probe: Probe, start, what: str) -> None:
+    truth = relative(start, planar(probe.truth.translation, probe.truth.rotation))
+    tf = probe.tf.lookup_transform("odom", "robot_base_link", Time()).transform
+    bridge = planar(tf.translation, tf.rotation)  # odom is robot_base_link at startup, so this is already relative
+    position = math.hypot(bridge[0] - truth[0], bridge[1] - truth[1])
+    heading = math.degrees(math.atan2(math.sin(bridge[2] - truth[2]), math.cos(bridge[2] - truth[2])))
+    numbers = (f"{what}: truth moved {math.hypot(truth[0], truth[1]):.3f} m, turned {math.degrees(truth[2]):.1f} deg; "
+               f"bridge TF error {position:.4f} m, {heading:.2f} deg")
+    assert position <= 0.02 and abs(heading) <= 1.0, numbers
+    print(f"PASS test_bridge_tracks_truth, {numbers}", flush=True)
+
+
+def test_bridge_tracks_truth(probe: Probe) -> None:
+    probe.wait_until(lambda: probe.tf.can_transform("odom", "robot_base_link", Time()), 30, "TF odom -> robot_base_link from the bridge")
+    probe.wait_until(lambda: probe.truth is not None, 10, "/sim/ground_truth/poses with child gappler")
+    start = planar(probe.truth.translation, probe.truth.rotation)
+    probe.wait_until(lambda: probe.cmd.get_subscription_count() >= 1, 20, "a /cmd_vel subscriber")
+    forward = Twist()
+    forward.linear.x = 0.2
+    probe.spin_sim(2.0, forward)
+    probe.spin_sim(1.0, Twist())
+    check_tracking(probe, start, "after the straight drive")
+    turn = Twist()
+    turn.angular.z = 0.5
+    probe.spin_sim(math.pi, turn)  # about 90 deg
+    probe.spin_sim(1.0, Twist())
+    check_tracking(probe, start, "after the turn in place")
+
+
+def start_helper(command: list, log_name: str, files: list):
+    log = (REPO / "log" / log_name).open("w")
+    files.append(log)
+    return subprocess.Popen(command, cwd=REPO, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+
+
 def main() -> None:
     if sys.flags.optimize:
         raise RuntimeError("REFUSED: Python optimization disables test assertions")
@@ -137,6 +191,7 @@ def main() -> None:
     rclpy.init()
     probe = Probe()
     process = None
+    helpers, logs = [], []
     LOG.parent.mkdir(exist_ok=True)
     try:
         with LOG.open("w") as log:
@@ -149,7 +204,19 @@ def main() -> None:
             test_frame_seen_like_real_robot(probe)
             test_wheel_tf_off(probe)
             test_imu_still_flows(probe)
+            # The stand-in publishes what FAST-LIVO2 would, from the true pose; the real bridge turns it into odom -> robot_base_link.
+            helpers.append(start_helper([sys.executable, str(REPO / "bench/nodes/fastlivo_standin.py"), "--ros-args",
+                                         "--params-file", str(REPO / "bench/nodes/fastlivo_standin.yaml"),
+                                         "-p", "use_sim_time:=true", "-p", "profile:=none"], "robot_sim_fastlivo_standin.log", logs))
+            helpers.append(start_helper(["ros2", "run", "robot_slam", "fastlivo_odom_bridge.py", "--ros-args",
+                                         "--params-file", str(REPO / "nav/robot_slam/config/fastlivo_bridge.yaml"),
+                                         "-p", "use_sim_time:=true"], "robot_sim_fastlivo_bridge.log", logs))
+            test_bridge_tracks_truth(probe)
     finally:
+        for helper in helpers:
+            stop_process(helper)
+        for log in logs:
+            log.close()
         if process is not None:
             stop_process(process)
         probe.node.destroy_node()
