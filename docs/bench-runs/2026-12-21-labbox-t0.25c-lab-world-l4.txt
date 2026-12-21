@@ -1,0 +1,5 @@
+PASS test_lab_spawn_and_rest: true x=1.800 y=0.200 z=0.000 m (want 1.8, 0.2), roll=-0.00 pitch=-0.00 deg
+/home/rcp2026/rcp-Gappler/log/t025a-build/bench/nodes/test_robot_sim_lab.py:58: RuntimeWarning: invalid value encountered in multiply
+  return lambda p: tuple(R[i][0] * p[0] + R[i][1] * p[1] + R[i][2] * p[2] + origin[i] for i in range(3))
+PASS test_lab_mesh_visible: 52690 returns above 2.0 m in 10 clouds
+PASS test_lab_returns_on_cloud: 0.991 of 132820 returns within one voxel of the cloud
