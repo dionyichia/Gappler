@@ -209,7 +209,7 @@ class RealLabCloudTests(unittest.TestCase):
         text = (WORLDS / "lab.sdf").read_text()
         self.assertIn("ignition-gazebo-imu-system", text)
         world = ET.fromstring(text).find("world")
-        self.assertEqual(world.get("name"), "lab")
+        self.assertEqual(world.get("name"), "room")  # config/bridge.yaml bridges /world/room/... only
         walls = next(m for m in world.iter("model") if m.get("name") == "lab_walls")
         uri = walls.find(".//visual/geometry/mesh/uri").text
         self.assertEqual(uri, "lab.stl")
