@@ -80,7 +80,7 @@ ros2 node list --no-daemon --spin-time 3</pre>
 <h2>What a PASS does not cover</h2>
 <div class="scroll"><table><tr><th>Not covered</th><th>What to do about it before T3.6</th></tr>
 <tr><td><b>Faster than 5 cm/s.</b> The navigation settings on this branch allow 20 cm/s from the controller and 30 cm/s from its limiter.</td><td>Cap T3.6 at 5 cm/s and 0.15 rad/s, or repeat this test at the higher speed.</td></tr>
-<tr><td><b>Navigation's recovery moves.</b> In the lab box's Nav2 launch file, the spin and back-up moves go straight to the wheels and skip the limiter. Our settings allow a spin of 0.2 to 1.0 rad/s, above the 0.15 tested here.</td><td>Turn those moves off, or send them through the limiter. Lowering the limiter alone does not slow them.</td></tr>
+<tr><td><b>Navigation's recovery moves.</b> Spin and back-up used to go straight to the wheels and skip the limiter. Since 2026-12-22 both SLAM launch files send them through it. This was shown with a stand-in base, not on the robot.</td><td>Before the first goal, check on the robot that <code>velocity_smoother</code> is the only publisher on <code>/cmd_vel</code>, then set its limits to the tested speed. At 0.15 rad/s a 90 degree spin runs out of its 10 s and ends about 4 degrees short, which is harmless.</td></tr>
 <tr><td><b>X during navigation.</b> X only works for keyboard driving.</td><td>In T3.6 the power button is the stop. Cancelling a goal is a separate check.</td></tr>
 <tr><td><b>A crashed program.</b> The base driver has no check for old commands. If the program feeding it dies while moving, the base might keep its last speed. The chassis may have its own timeout, but that is not known.</td><td>Ask the maker, or test with the wheels off the ground after agreeing it with Dion.</td></tr>
 <tr><td><b>Reverse, turning, slopes, other floors or extra load.</b></td><td>Keep T3.6 to the same floor and load. Leave extra space for turns.</td></tr></table></div>
@@ -88,6 +88,6 @@ ros2 node list --no-daemon --spin-time 3</pre>
 <h2>Sources</h2><ul>
 <li>Limits, directions and the October drive: <code>docs/sherman_docs/t3.4/T3.4_BASE_BRINGUP.md</code> and <code>docs/bench-runs/2026-10-13-sherman-t3.4-stationary.txt</code>.</li>
 <li>Motors switch on by themselves and no old-command check: <code>nav/vendor/drivers/xpkg_vehicle/src/FUNC/vehicle_func.cpp</code>, lines 106 to 157 and 249 to 257.</li>
-<li>Recovery moves skip the limiter: <code>/opt/ros/humble/share/nav2_bringup/launch/navigation_launch.py</code> on the lab box, read 2026-12-22. The controller has the <code>cmd_vel_nav</code> remap and <code>behavior_server</code> does not.</li>
+<li>Recovery moves and the limiter: measured before and after in <code>docs/bench-runs/2026-12-22-pluto-t3.6-recovery-smoother.txt</code>.</li>
 <li>Speeds: <code>nav/robot_slam/config/nav2_params.yaml</code>.</li></ul>
-<h2>Changelog</h2><p>2026-12-22, Claude Opus 5.6 and Sherman: first version.</p></body></html>
+<h2>Changelog</h2><p>2026-12-22, Claude Opus 5.6 and Sherman: first version. Same day: recovery moves now pass the limiter.</p></body></html>

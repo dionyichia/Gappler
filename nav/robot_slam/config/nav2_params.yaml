@@ -232,7 +232,9 @@ behavior_server:
     simulate_ahead_time: 2.0
     max_rotational_vel: 1.0
     min_rotational_vel: 0.2
-    rotational_acc_lim: 3.2
+    # Spin's braking (rad/s2), read by behavior_server. Must stay under velocity_smoother's max_decel (1.0), which now shapes the
+    # spin: at 3.2 it turned 2.00 rad for 1.57 asked, at 0.7 1.59 (stand-in base, 2026-12-22).
+    rotational_acc_lim: 0.7
 
 robot_state_publisher:
   ros__parameters:

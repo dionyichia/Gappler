@@ -2,6 +2,7 @@
 import ast
 import os
 from pathlib import Path
+import re
 import runpy
 import sys
 import tempfile
@@ -62,6 +63,37 @@ class NavigationLaunchTests(unittest.TestCase):
                 self.assertNotEqual(mutated, source, "mutation changed nothing")
                 with self.assertRaisesRegex(ValueError, reason):
                     check_scan_source(mutated)
+
+    def test_every_nav2_speed_command_passes_the_velocity_smoother(self):
+        """behavior_server (spin, back up) publishes cmd_vel straight to the wheels in Humble's navigation_launch.py, past the limits."""
+        for relative in LAUNCHES[:2]:
+            with self.subTest(launch=relative):
+                source = (REPO / relative).read_text()
+                check_nav2_is_smoothed(source)
+                for old, new in (("actions=[nav2_smoothed]", "actions=[nav2]"), ('dst="cmd_vel_nav"', 'dst="cmd_vel"')):
+                    mutated = source.replace(old, new)
+                    self.assertNotEqual(mutated, source, "mutation changed nothing")
+                    with self.assertRaises(ValueError):
+                        check_nav2_is_smoothed(mutated)
+
+    def test_recovery_spin_brakes_no_harder_than_the_smoother_allows(self):
+        """Otherwise the smoother stretches the stop and the spin overshoots: 2.00 rad for 1.57 asked, measured 2026-12-22."""
+        for name in ("nav2_params.yaml", "nav2_params_rpp_fallback.yaml"):
+            with self.subTest(config=name):
+                text = (REPO / "nav/robot_slam/config" / name).read_text()
+                spin = float(re.search(r"^    rotational_acc_lim: ([\d.]+)", text, re.M)[1])
+                smoother = abs(float(re.search(r"^    max_decel: \[.*, (-[\d.]+)\]", text, re.M)[1]))
+                self.assertLessEqual(spin, 0.8 * smoother)  # at 1.0 of it the spin still ran 0.11 rad over
+
+
+def check_nav2_is_smoothed(source: str) -> None:
+    """Nav2 starts only inside a group that remaps cmd_vel to the smoother's input."""
+    tree = ast.parse(source)
+    group = ast.unparse(assigned(tree, "nav2_smoothed"))
+    if group != "GroupAction([SetRemap(src='cmd_vel', dst='cmd_vel_nav'), nav2])":
+        raise ValueError(f"unexpected Nav2 group: {group}")
+    if ast.unparse(kw(assigned(tree, "delayed_nav2"), "actions")) != "[nav2_smoothed]" or "nav2" in returned_names(tree):
+        raise ValueError("Nav2 is started outside the remapped group")
 
 
 def check_scan_source(source: str) -> None:
