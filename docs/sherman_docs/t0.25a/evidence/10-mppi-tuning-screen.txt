@@ -1,0 +1,13 @@
+variant,world,rep,outcome,hit,closest_gap_m,closest_obstacle,contact_wall_time,contact_x,contact_y,contact_yaw,contact_obstacle,end_goal_distance_m,sim_seconds,path_length_m,collision_alarms,local_clears,plan_failures,missed_loops,seconds_since_local_clear
+angle_late,room,1,SUCCEEDED,no,0.209,wall_front,,,,,,0.018,28.6,3.287,0,0,0,0,
+angle_late,pillars,1,SUCCEEDED,no,0.249,wall_front,,,,,,0.087,43.9,4.845,0,0,0,0,
+angle_late,doorway,1,SUCCEEDED,no,0.140,wall_front,,,,,,0.120,39.6,4.278,0,0,0,0,
+reverse,room,1,TIMEOUT,no,0.215,wall_front,,,,,,0.306,120.0,3.126,0,3,0,2,
+reverse,pillars,1,TIMEOUT,no,0.175,wall_front,,,,,,0.297,120.0,4.758,0,2,0,0,
+reverse,doorway,1,TIMEOUT,no,0.147,tilted_box,,,,,,0.292,120.0,4.102,0,2,0,1,
+goal_pull,room,1,TIMEOUT,no,0.180,wall_front,,,,,,0.167,120.0,3.202,0,3,0,2,
+goal_pull,pillars,1,TIMEOUT,no,0.163,wall_front,,,,,,0.188,120.0,4.795,0,2,0,0,
+goal_pull,doorway,1,TIMEOUT,no,0.142,wall_front,,,,,,0.192,120.0,4.191,0,2,0,0,
+wide_speed,room,1,TIMEOUT,no,0.218,wall_front,,,,,,0.187,120.0,2.979,0,3,0,2,
+wide_speed,pillars,1,TIMEOUT,no,0.174,wall_front,,,,,,0.239,120.0,4.329,0,3,0,2,
+wide_speed,doorway,1,ERROR: timed out after 90 s waiting for the navigate_to_pose server,no,0.920,divider_right,,,,,,2.474,,0.000,0,0,0,0,
