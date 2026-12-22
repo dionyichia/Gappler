@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from test_fastlivo_launch_wiring import LIDAR, assigned, calls, const, kw, parse, returned_names
+
 REPO = Path(__file__).resolve().parents[1]
 LAUNCHES = (
     "nav/robot_slam/launch/slam_mapping.launch.py",
@@ -41,35 +43,51 @@ class NavigationLaunchTests(unittest.TestCase):
                 self.assertTrue(any(isinstance(node, ast.Name) and node.id == "livox_launch"
                                     for node in description.args[0].elts), "LiDAR include constructed but not returned")
 
-    def nav_scan_cloud_in_target(self):
-        """Where navigation.launch.py remaps pointcloud_to_laserscan's cloud_in, or None if it cannot be found."""
-        tree = ast.parse((REPO / "nav/robot_navigation/launch/navigation.launch.py").read_text())
-        for call in (n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "Node"):
-            given = {k.arg: k.value for k in call.keywords}
-            package = given.get("package")
-            if not (isinstance(package, ast.Constant) and package.value == "pointcloud_to_laserscan"):
-                continue
-            remappings = given.get("remappings")
-            for pair in (remappings.elts if isinstance(remappings, ast.List) else []):
-                names = [e.value for e in pair.elts if isinstance(e, ast.Constant)] if isinstance(pair, ast.Tuple) else []
-                if len(names) == 2 and names[0] in ("cloud_in", "/cloud_in"):
-                    return names[1]
-        return None
+    def test_nav_scan_input_has_a_pointcloud_source_in_its_own_launch(self):
+        for relative in LAUNCHES:
+            with self.subTest(launch=relative):
+                check_scan_source((REPO / relative).read_text())
 
-    def test_nav_scan_has_a_cloud_in_remap(self):
-        # Not an expected failure: if this breaks, the expected failure below would pass silently for the wrong reason.
-        target = self.nav_scan_cloud_in_target()
-        self.assertIsInstance(target, str, "no pointcloud_to_laserscan Node with a cloud_in remap in navigation.launch.py")
-        self.assertTrue(target)
+    def test_scan_source_check_rejects_broken_launches(self):
+        mapping, navigation = LAUNCHES[0], LAUNCHES[2]
+        include_end = "'lidar_only.launch.py'\n            ])\n        ])"
+        for name, relative, old, new, reason in (
+                ("remap only", navigation, "('cloud_in', '/livox/lidar')", "('cloud_in', '/cloud_relay')", "qos_relay_node"),
+                ("no fastlivo converter", mapping, "            custom_to_cloud_node,\n", "", "custom_to_cloud_node"),
+                ("CustomMsg driver", navigation, include_end,
+                 include_end + ", launch_arguments={'xfer_format': '1'}.items()", "launch arguments")):
+            with self.subTest(mutation=name):
+                source = (REPO / relative).read_text()
+                mutated = source.replace(old, new)
+                self.assertNotEqual(mutated, source, "mutation changed nothing")
+                with self.assertRaisesRegex(ValueError, reason):
+                    check_scan_source(mutated)
 
-    @unittest.expectedFailure
-    def test_nav_scan_reads_a_pointcloud_in_both_odometry_modes(self):
-        """T3.6 bug, recorded by T0.25g. With odom_source:=fastlivo, /livox/lidar carries livox_ros_driver2/CustomMsg, so
-        pointcloud_to_laserscan gets nothing and /livox/lidar_2d stays empty. /cloud_relay is a PointCloud2 in both modes
-        (qos_relay, or livox_custom_to_cloud in fastlivo mode), as slam_mapping.launch.py already reads it.
-        On an unexpected success T3.6 has fixed the remap: remove the decorator. If T3.6 picks a different PointCloud2
-        topic than /cloud_relay, change the expected value."""
-        self.assertEqual(self.nav_scan_cloud_in_target(), "/cloud_relay")
+
+def check_scan_source(source: str) -> None:
+    """The scan converter's cloud input needs a running PointCloud2 publisher in that same launch (static, from source)."""
+    tree = ast.parse(source)
+    returned = returned_names(tree)
+    if "pointcloud_to_laserscan" not in returned:
+        raise ValueError("converter not returned")
+    remappings = ast.literal_eval(kw(assigned(tree, "pointcloud_to_laserscan"), "remappings"))
+    cloud = {key.lstrip("/"): value for key, value in remappings}.get("cloud_in")
+    if cloud == "/cloud_relay":
+        if "qos_relay_node" not in returned:
+            raise ValueError("reads /cloud_relay but qos_relay_node is not returned")
+        fastlivo = any(const(c.args[0]) == "odom_source" for c in calls(tree, "DeclareLaunchArgument"))
+        if fastlivo and "custom_to_cloud_node" not in returned:
+            raise ValueError("declares odom_source but custom_to_cloud_node is not returned")
+    elif cloud == "/livox/lidar":
+        # The driver's own topic is PointCloud2 only while lidar_only's default stands, so no launch arguments at all.
+        if "livox_launch" not in returned or kw(assigned(tree, "livox_launch"), "launch_arguments") is not None:
+            raise ValueError("reads /livox/lidar: livox_launch must be returned with no launch arguments")
+        default = next(const(kw(c, "default_value")) for c in calls(parse(LIDAR), "DeclareLaunchArgument")
+                       if const(c.args[0]) == "xfer_format")
+        if default != "0":
+            raise ValueError(f"lidar_only xfer_format defaults to {default}, not PointCloud2")
+    else:
+        raise ValueError(f"unsupported scan input: {cloud}")
 
 
 def runtime_check() -> None:
