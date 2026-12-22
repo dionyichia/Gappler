@@ -1,5 +1,6 @@
 """Choose where the base parks so the arm can reach an object (T12.2). Plain Python, no ROS."""
 import math
+from bisect import bisect_left, bisect_right
 from typing import NamedTuple
 
 from nav_geometry import camera_goal_xy
@@ -80,3 +81,44 @@ def outline_clearance(x, y, yaw, outline, grid, cap):
             to_centre = math.hypot(max(ahead, 0.0), max(aside, 0.0))
             nearest = min(nearest, max(0.0, to_centre - half_cell * math.sqrt(2)))
     return nearest
+
+
+class ReachTable(NamedTuple):
+    """Where the arm can grasp, one row per sideways offset of the object's front face.
+    Metres from the arm axis: sideways is + to the robot's left, nearest/farthest are straight ahead.
+    ponytail: one object height and no holes in the region. Add a height once T12.1 has a sweep."""
+    sideways: tuple  # rising
+    nearest: tuple
+    farthest: tuple
+
+
+def reach_margin(ahead, left, table):
+    """Metres to the nearer reach limit. Negative means out of reach.
+    Between two rows the stricter limits count."""
+    if not table.sideways[0] <= left <= table.sideways[-1]:
+        return -math.inf
+    below = bisect_right(table.sideways, left) - 1  # the same row twice when left is exactly on it
+    above = bisect_left(table.sideways, left)
+    near = max(table.nearest[below], table.nearest[above])
+    far = min(table.farthest[below], table.farthest[above])
+    return min(ahead - near, far - ahead)
+
+
+class Stop(NamedTuple):
+    """How far from its goal the base really stops, metres, in the goal pose's own directions."""
+    short: float  # + is behind the goal
+    left: float   # + is to the robot's left
+
+
+def stopped_at(pose, stop):
+    c, s = math.cos(pose.yaw), math.sin(pose.yaw)
+    return pose.x - stop.short * c - stop.left * s, pose.y - stop.short * s + stop.left * c
+
+
+def front_face_from_arm(gap, arm_edge, half_depth, stop):
+    """The object's nearest face seen from the arm axis after this stop: metres ahead, left.
+    The object is treated as round, so the face is half_depth in front of its centre."""
+    ahead = arm_edge + gap + half_depth + stop.short
+    left = -stop.left
+    to_face = 1 - half_depth / math.hypot(ahead, left)
+    return ahead * to_face, left * to_face

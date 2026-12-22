@@ -95,5 +95,50 @@ class OutlineCheck(unittest.TestCase):
                 self.clearance(bad)
 
 
+# Made-up numbers for these tests: the front face must be 0.40 to 0.52 m ahead of the arm axis,
+# less when it is off to one side.
+REACH = pp.ReachTable(sideways=(-0.2, 0.0, 0.2), nearest=(0.38, 0.40, 0.38),
+                      farthest=(0.48, 0.52, 0.48))
+
+
+class Reach(unittest.TestCase):
+    def test_margin_is_the_distance_to_the_nearer_limit(self):
+        self.assertAlmostEqual(pp.reach_margin(0.46, 0.0, REACH), 0.06)
+        self.assertAlmostEqual(pp.reach_margin(0.50, 0.0, REACH), 0.02)
+
+    def test_too_near_and_too_far_are_negative(self):
+        self.assertLess(pp.reach_margin(0.39, 0.0, REACH), 0)
+        self.assertLess(pp.reach_margin(0.53, 0.0, REACH), 0)
+
+    def test_between_rows_the_stricter_row_counts(self):
+        self.assertAlmostEqual(pp.reach_margin(0.46, 0.1, REACH), 0.02)
+        self.assertAlmostEqual(pp.reach_margin(0.46, -0.1, REACH), 0.02)
+
+    def test_further_sideways_than_the_table_is_out_of_reach(self):
+        self.assertEqual(pp.reach_margin(0.46, 0.21, REACH), -math.inf)
+        self.assertEqual(pp.reach_margin(0.46, -0.21, REACH), -math.inf)
+
+
+class StopShift(unittest.TestCase):
+    def test_stopping_short_leaves_the_robot_behind_the_goal(self):
+        pose = pp.Pose(1.0, 2.0, math.pi / 2, 0.4)  # facing +y
+        x, y = pp.stopped_at(pose, pp.Stop(short=0.10, left=0.03))
+        self.assertAlmostEqual(x, 0.97)  # left of +y is -x
+        self.assertAlmostEqual(y, 1.90)
+
+    def test_front_face_seen_from_the_arm(self):
+        # Perfect stop: 0.055 + 0.405 ahead of the arm axis, straight ahead.
+        ahead, left = pp.front_face_from_arm(0.405, 0.055, 0.03, pp.Stop(0.0, 0.0))
+        self.assertAlmostEqual(ahead, 0.46)
+        self.assertAlmostEqual(left, 0.0)
+        # 10 cm short: 10 cm further ahead.
+        ahead, _ = pp.front_face_from_arm(0.405, 0.055, 0.03, pp.Stop(0.10, 0.0))
+        self.assertAlmostEqual(ahead, 0.56)
+        # Robot 12 cm too far left: the object is on its right.
+        ahead, left = pp.front_face_from_arm(0.405, 0.055, 0.03, pp.Stop(0.0, 0.12))
+        self.assertLess(left, 0)
+        self.assertAlmostEqual(math.hypot(ahead, left), math.hypot(0.49, 0.12) - 0.03)
+
+
 if __name__ == "__main__":
     unittest.main()
