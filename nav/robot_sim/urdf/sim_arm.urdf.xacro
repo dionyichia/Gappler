@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!-- RM65 arm, gripper shape and D435 body on the simulated base (T0.25b). Included by
+     gappler_robot.urdf.xacro only when arm:=true, so arm:=false never looks for the arm packages. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find rm_description)/urdf/rm_65_w_gripper.urdf.xacro"/>
+
+  <joint name="arm_mount_joint" type="fixed">
+    <origin xyz="$(arg arm_xyz)" rpy="$(arg arm_rpy)"/>
+    <parent link="robot_base_link"/>
+    <child link="base_link"/>
+  </joint>
+
+  <xacro:property name="start" value="${'$(arg arm_start)'.split()}"/>
+  <xacro:macro name="sim_joint" params="name start">
+    <joint name="${name}">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">${start}</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="sim_arm" type="system">
+    <hardware><plugin>gz_ros2_control/GazeboSimSystem</plugin></hardware>
+    <xacro:sim_joint name="joint1" start="${start[0]}"/>
+    <xacro:sim_joint name="joint2" start="${start[1]}"/>
+    <xacro:sim_joint name="joint3" start="${start[2]}"/>
+    <xacro:sim_joint name="joint4" start="${start[3]}"/>
+    <xacro:sim_joint name="joint5" start="${start[4]}"/>
+    <xacro:sim_joint name="joint6" start="${start[5]}"/>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find rm_65_w_gripper_config)/config/ros2_controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+</robot>

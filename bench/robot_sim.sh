@@ -2,7 +2,7 @@
 # L4 -- the simulated robot (T0.25a): drive, SLAM (wheel and fastlivo odometry), Nav2, fastlivo-mode and camera smoke tests, one after another.
 # Gazebo Fortress runs the nav/robot_sim package. Simulation only: nothing here reaches a real robot.
 #
-#   ./bench/robot_sim.sh              all six runs: drive, slam, slam:fastlivo, nav2, fastlivo, camera
+#   ./bench/robot_sim.sh              all seven runs: drive, slam, slam:fastlivo, nav2, fastlivo, camera, arm
 #   ./bench/robot_sim.sh nav2 [world] only the Nav2 test (worlds: room, pillars, doorway, hdb5)
 #   ./bench/robot_sim.sh real-mapper  manual, never in the default run: the real FAST-LIVO2 against the sim's true pose.
 #                                     Prints the container command; you start the mapper container by hand (it needs sudo).
@@ -20,7 +20,9 @@ command -v ign >/dev/null 2>&1 || { echo "SKIP: ign (Gazebo Fortress) is not on 
 [ -f "$REPO/install_nav/setup.bash" ] || { echo "SKIP: no $REPO/install_nav -- run ./build.sh nav first"; exit 3; }
 export ROS_DOMAIN_ID="$DOMAIN" ROS_LOCALHOST_ONLY=1 PYTHONUNBUFFERED=1
 export PYTHONPATH="$REPO/shared${PYTHONPATH:+:$PYTHONPATH}"
-set +u; source /opt/ros/humble/setup.bash; source "$REPO/install_nav/setup.bash"; set -u
+set +u; source /opt/ros/humble/setup.bash; source "$REPO/install_nav/setup.bash"
+[ -f "$REPO/install/setup.bash" ] && source "$REPO/install/setup.bash"  # arm build, only the arm tests need it
+set -u
 cd "$REPO"; mkdir -p log
 
 # ---- guards: every one must hold before anything is started ------------------
@@ -47,7 +49,7 @@ fi
 [ $# = 0 ] || { echo "usage: $0 [nav2 [world ...] | real-mapper]"; exit 2; }
 
 failed=0; skipped=0
-for t in drive slam slam:fastlivo nav2 fastlivo camera; do  # name:mode runs the test with --odom-source mode
+for t in drive slam slam:fastlivo nav2 fastlivo camera arm; do  # name:mode runs the test with --odom-source mode
   name=${t%%:*}; args=()
   case $t in *:*) args=(--odom-source "${t#*:}") ;; esac
   echo "######## robot_sim: $t ########"

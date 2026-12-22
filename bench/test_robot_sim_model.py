@@ -32,6 +32,9 @@ def load_frame_parts():
     return module
 
 
+ARM_XACRO = REPO / "nav/robot_sim/urdf/sim_arm.urdf.xacro"
+
+
 def bridge_entry(ros_topic):
     entries = (REPO / "nav/robot_sim/config/bridge.yaml").read_text().split("- ros_topic_name:")
     return next((e for e in entries if e.split()[:1] == [ros_topic]), "")
@@ -282,6 +285,19 @@ class CameraTests(unittest.TestCase):
             self.assertIn(f"gz_type_name: {gz_type}\n", text)
             self.assertIn("direction: GZ_TO_ROS", text)
             self.assertIn("lazy: true", text)
+
+
+class ArmTests(unittest.TestCase):
+    def test_arm_uses_gazebo_control_not_the_mock(self):
+        text = ARM_XACRO.read_text()
+        self.assertIn("gz_ros2_control/GazeboSimSystem", text)
+        self.assertNotIn("mock_components", text)
+
+    def test_arm_mount_comes_from_args(self):
+        joint = next(j for j in ET.parse(ARM_XACRO).getroot().findall("joint")
+                     if j.find("child").get("link") == "base_link")
+        origin = joint.find("origin")
+        self.assertEqual((origin.get("xyz"), origin.get("rpy")), ("$(arg arm_xyz)", "$(arg arm_rpy)"))
 
 
 @unittest.skipUnless(HAS_YAML, "needs PyYAML (present on the lab box)")

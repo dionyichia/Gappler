@@ -7,9 +7,10 @@ slam:=true also runs the real robot_slam mapping launch on the simulated LiDAR, 
 import math
 import os
 from pathlib import Path
+import subprocess
 import sys
 
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import PackageNotFoundError, get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, OpaqueFunction,
                             SetEnvironmentVariable)
@@ -24,12 +25,24 @@ import yaml
 import gappler_common
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sim_paths.py sits beside this file
-from sim_paths import check_domain, lidar_cloud_topic, odom_tf_topic, sim_map_dir, spawn_for  # noqa: E402
+from sim_paths import check_domain, check_no_arm_driver, lidar_cloud_topic, odom_tf_topic, sim_map_dir, spawn_for  # noqa: E402
 from frame_parts import frame_boxes  # noqa: E402
 
 
 def words(values):
     return " ".join(map(str, values))
+
+
+ARM_PACKAGES = ("rm_description", "rm_65_w_gripper_config", "eg2_4b_description", "realsense2_description")
+
+
+def arm_resource_paths():
+    """Folders Gazebo searches for the arm's shapes. Fails with the fix if the arm build is not sourced."""
+    try:
+        shares = {name: get_package_share_directory(name) for name in ARM_PACKAGES}
+    except PackageNotFoundError as error:
+        raise RuntimeError(f"arm:=true needs ./build.sh arm, then source install/setup.bash ({error})") from error
+    return [str(Path(path).parent) for path in shares.values()]
 
 
 def start_sim(context, share, settings):
@@ -82,13 +95,22 @@ def start_sim(context, share, settings):
         "camera_hfov": 2 * math.atan(camera["width"] / (2 * camera["fx"])),
         **{name: words(box) for name, box in boxes.items()},
     }
+    arm = LaunchConfiguration("arm").perform(context) == "true"
+    before_sim = []
+    if arm:
+        check_no_arm_driver(subprocess.run(["pgrep", "-af", "rm_driver"], capture_output=True, text=True).stdout)
+        resources = os.pathsep.join(filter(None, arm_resource_paths() + [context.environment.get("IGN_GAZEBO_RESOURCE_PATH")]))
+        before_sim.append(SetEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", resources))
+        mount = geometry["arm_mount"]
+        mappings.update(arm="true", arm_xyz=words(mount["xyz_m"]), arm_rpy=words(mount["rpy_rad"]),
+                        arm_start=words(settings["arm"]["start_pose_rad"]))
     description = xacro.process_file(
         str(share / "urdf/gappler_robot.urdf.xacro"),
         mappings={key: str(value) for key, value in mappings.items()},
     ).toxml()
 
     spawn = spawn_for(world, settings["spawn"])
-    actions = [
+    actions = before_sim + [
         ExecuteProcess(cmd=["ign", "gazebo", "-s", "-r", "--headless-rendering",
                             str(share / "worlds" / f"{world}.sdf")], output="screen"),
         Node(package="robot_state_publisher", executable="robot_state_publisher", output="screen",
@@ -113,6 +135,9 @@ def start_sim(context, share, settings):
     if odom_source == "fastlivo":  # the real driver publishes CustomMsg here, so the sim does too
         actions.append(Node(package="robot_sim", executable="cloud_to_livox_custom.py", output="screen",
                             parameters=[{"lines": lidar["custom_msg_lines"], "use_sim_time": True}]))
+    if arm:  # no joint_state_broadcaster: Gazebo already bridges every joint to /joint_states
+        actions.append(Node(package="controller_manager", executable="spawner", output="screen",
+                            arguments=["rm_group_controller", "--controller-manager-timeout", "60"]))
     return actions
 
 
@@ -135,5 +160,7 @@ def generate_launch_description():
         # Gazebo transport ignores ROS_DOMAIN_ID: the partition keeps people's sims apart on a shared box.
         SetEnvironmentVariable("IGN_PARTITION", f"gappler_sim_{domain or 'default'}"),
         SetEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", resources),
+        DeclareLaunchArgument("arm", default_value="false", choices=["true", "false"],
+                              description="true: add the RM65 arm and wrist camera (needs ./build.sh arm)"),
         OpaqueFunction(function=start_sim, args=[share, settings]),
     ])

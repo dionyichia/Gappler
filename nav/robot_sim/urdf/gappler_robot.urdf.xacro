@@ -56,6 +56,14 @@
   <xacro:arg name="rail_top_left" default=""/>
   <xacro:arg name="rail_top_right" default=""/>
 
+  <xacro:arg name="arm" default="false"/>
+  <xacro:arg name="arm_xyz" default=""/>
+  <xacro:arg name="arm_rpy" default=""/>
+  <xacro:arg name="arm_start" default=""/>
+  <xacro:if value="$(arg arm)">
+    <xacro:include filename="sim_arm.urdf.xacro"/>
+  </xacro:if>
+
   <xacro:property name="chassis_m" value="$(arg chassis_mass)"/>
   <xacro:property name="bottom" value="$(arg chassis_bottom_z)"/>
   <xacro:property name="deck" value="$(arg chassis_top_z)"/>

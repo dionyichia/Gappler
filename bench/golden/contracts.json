@@ -394,6 +394,7 @@
       "nav/robot_navigation/config/nav2_params.yaml:4",
       "nav/robot_navigation/config/nav2_params.yaml:63",
       "nav/robot_navigation/config/nav2_params.yaml:99",
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)",
       "nav/robot_slam/launch/slam_localization.launch.py(static_tf)",
       "nav/robot_slam/launch/slam_mapping.launch.py(static_tf)",
       "nav/vendor/drivers/xpkg_vehicle/src/ROS_INF/ros1_interface.cpp:176",
@@ -585,6 +586,7 @@
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)",
       "nav/robot_slam/config/fastlivo_bridge.yaml:13",
       "nav/robot_slam/config/nav2_params.yaml:13",
       "nav/robot_slam/config/nav2_params.yaml:131",
@@ -641,7 +643,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "5f68691-dirty",
+  "git": "d7cb706-dirty",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -1203,6 +1205,13 @@
           "/livox/lidar_2d"
         ]
       ]
+    },
+    {
+      "executable": "spawner",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "controller_manager",
+      "remappings": []
     },
     {
       "executable": "cloud_to_livox_custom.py",
