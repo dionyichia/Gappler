@@ -37,5 +37,63 @@ class Ring(unittest.TestCase):
             self.assertAlmostEqual(p.y + forward * math.sin(p.yaw), OBJECT_Y)
 
 
+def empty_room(size_m=6.0, resolution=0.05):
+    """A free square map centred on (0, 0)."""
+    n = round(size_m / resolution)
+    return pp.Grid(resolution, n, n, -size_m / 2, -size_m / 2, [0] * (n * n))
+
+
+def paint(grid, x0, y0, x1, y1, value=100):
+    """Set every cell whose centre is inside the box."""
+    for row in range(grid.height):
+        for col in range(grid.width):
+            x = grid.origin_x + (col + 0.5) * grid.resolution
+            y = grid.origin_y + (row + 0.5) * grid.resolution
+            if x0 <= x <= x1 and y0 <= y <= y1:
+                grid.data[row * grid.width + col] = value
+    return grid
+
+
+OUTLINE = pp.Outline(front=0.23, rear=0.26, half_width=0.19, padding=0.03)
+
+
+class OutlineCheck(unittest.TestCase):
+    def clearance(self, grid, x=0.0, y=0.0, yaw=0.0):
+        return pp.outline_clearance(x, y, yaw, OUTLINE, grid, 0.5)
+
+    def test_obstacle_under_the_middle_is_a_hit(self):
+        self.assertEqual(self.clearance(paint(empty_room(), 0, 0, 0.05, 0.05)), 0.0)
+
+    def test_unknown_cell_counts_as_blocked(self):
+        self.assertEqual(self.clearance(paint(empty_room(), 0, 0, 0.05, 0.05, value=-1)), 0.0)
+
+    def test_leaving_the_map_counts_as_blocked(self):
+        self.assertEqual(self.clearance(empty_room(), x=2.9), 0.0)
+
+    def test_empty_room_gives_the_cap(self):
+        self.assertEqual(self.clearance(empty_room()), 0.5)
+
+    def test_gap_to_a_wall_is_measured_from_the_padded_front(self):
+        # Wall starts at x = 0.50, padded front at 0.26: 0.24 m free. May read low, never high.
+        gap = self.clearance(paint(empty_room(), 0.5, -3, 0.6, 3))
+        self.assertLessEqual(gap, 0.24 + 1e-9)
+        self.assertGreater(gap, 0.24 - 0.02)
+
+    def test_outline_turns_with_the_robot(self):
+        # A cell from y 0.25 to 0.30: free facing +x (half width 0.22), hit facing +y (front 0.26).
+        grid = paint(empty_room(), 0.0, 0.25, 0.05, 0.30)
+        self.assertGreater(self.clearance(grid, yaw=0.0), 0.0)
+        self.assertEqual(self.clearance(grid, yaw=math.pi / 2), 0.0)
+
+    def test_corner_of_a_cell_poking_in_is_a_hit(self):
+        # The cell spans y 0.20 to 0.25 and the padded side is at 0.22: its centre is outside.
+        self.assertEqual(self.clearance(paint(empty_room(), 0.0, 0.2, 0.05, 0.25)), 0.0)
+
+    def test_broken_map_is_refused(self):
+        for bad in (pp.Grid(0.05, 2, 2, 0, 0, [0]), pp.Grid(0.0, 1, 1, 0, 0, [0])):
+            with self.assertRaises(ValueError):
+                self.clearance(bad)
+
+
 if __name__ == "__main__":
     unittest.main()

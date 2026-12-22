@@ -22,3 +22,61 @@ def make_ring(object_x, object_y, arm_front_x, half_depth, gaps, n_angles):
             x, y = camera_goal_xy(object_x, object_y, yaw, arm_front_x, 0.0, gap + half_depth)
             ring.append(Pose(x, y, yaw, gap))
     return ring
+
+
+class Grid(NamedTuple):
+    """An OccupancyGrid's numbers: row by row from the origin corner. The map must not be rotated.
+    Only 0 is free. Pass /map, not a Nav2 costmap: its inflated cells would all count as blocked."""
+    resolution: float  # metres per cell
+    width: int         # cells
+    height: int
+    origin_x: float    # map position of the corner of cell 0
+    origin_y: float
+    data: list
+
+
+class Outline(NamedTuple):
+    """The robot's rectangle on the floor, metres from robot_base_link."""
+    front: float
+    rear: float
+    half_width: float
+    padding: float
+
+
+def outline_clearance(x, y, yaw, outline, grid, cap):
+    """Free distance from the robot's outline to the nearest blocked cell, at most cap.
+    0 means a cell touches the outline or lies anywhere inside it. Unknown cells and cells
+    outside the map are blocked. The distance can read up to 0.21 cells low, never high."""
+    if grid.resolution <= 0 or len(grid.data) != grid.width * grid.height:
+        raise ValueError("map size and data do not match")
+    c, s = math.cos(yaw), math.sin(yaw)
+    half_length = (outline.front + outline.rear) / 2 + outline.padding
+    half_width = outline.half_width + outline.padding
+    middle = (outline.front - outline.rear) / 2  # the rectangle's centre is not robot_base_link
+    cx, cy = x + middle * c, y + middle * s
+    half_cell = grid.resolution / 2
+    spread = half_cell * (abs(c) + abs(s))       # half a cell, seen along the robot's axes
+    box_x = half_length * abs(c) + half_width * abs(s)  # upright box around the turned rectangle
+    box_y = half_length * abs(s) + half_width * abs(c)
+
+    def cells(centre, half, origin):
+        first = math.floor((centre - half - cap - origin) / grid.resolution)
+        return range(first, math.floor((centre + half + cap - origin) / grid.resolution) + 1)
+
+    nearest = cap
+    for row in cells(cy, box_y, grid.origin_y):
+        dy = grid.origin_y + (row + 0.5) * grid.resolution - cy
+        for col in cells(cx, box_x, grid.origin_x):
+            inside_map = 0 <= row < grid.height and 0 <= col < grid.width
+            if inside_map and grid.data[row * grid.width + col] == 0:
+                continue
+            dx = grid.origin_x + (col + 0.5) * grid.resolution - cx
+            ahead = abs(dx * c + dy * s) - half_length   # cell centre beyond the rectangle
+            aside = abs(dy * c - dx * s) - half_width
+            # Two rectangles overlap unless one of these four directions separates them.
+            if (ahead < spread and aside < spread
+                    and abs(dx) < box_x + half_cell and abs(dy) < box_y + half_cell):
+                return 0.0
+            to_centre = math.hypot(max(ahead, 0.0), max(aside, 0.0))
+            nearest = min(nearest, max(0.0, to_centre - half_cell * math.sqrt(2)))
+    return nearest
