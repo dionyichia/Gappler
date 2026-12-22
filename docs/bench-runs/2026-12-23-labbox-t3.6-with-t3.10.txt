@@ -1,0 +1,21 @@
+T3.6 (4b47fb9) and T3.10 (82387b2) merged as fa315d4. 2026-12-23, lab box, Gazebo simulation only, private ROS domains.
+Claude Opus 5.6 for Sherman. The robot was not used. Built in a private copy, the shared install was not changed.
+
+bench/nodes/test_robot_sim_nav2.py, one run each, up to two at a time (the copies' domain check was edited to match):
+  settings               world    result  time   goal error  closest approach  peak command
+  nav2_params_slow.yaml  room     PASS    75 s   0.04 m      0.185 m           0.050 m/s 0.148 rad/s
+  nav2_params_slow.yaml  pillars  PASS    122 s  0.08 m      0.223 m           0.050 m/s 0.150 rad/s
+  nav2_params_slow.yaml  doorway  PASS    115 s  0.10 m      0.137 m           0.050 m/s 0.150 rad/s
+  nav2_params.yaml       doorway  PASS    24 s   0.11 m      0.144 m           0.202 m/s 0.820 rad/s
+  nav2_params.yaml       pillars  PASS    29 s   0.05 m      0.251 m           0.201 m/s 0.868 rad/s
+Nav2 started in all 5, with no lost replies, on the lab box's rmw_fastrtps 6.2.9. Five starts are too few to prove the startup fix
+there: the old launch hung about 1 time in 15 on pluto.
+No recovery move ran in any drive. Slow doorway missed the 20 Hz control rate 46 times, the other four never did.
+
+Heat: the hottest sensor reached 98 C (55 C before the start). The clock average ranged from 1.8 to 3.7 GHz. The heat log
+stopped before the last three drives ended, and the sensor read 95 C shortly after them.
+
+Covered elsewhere: recovery moves with T3.6's smoother remap and T3.10's tree at normal speed, before the slow file and the late
+Nav2 start were added (docs/sherman_docs/t0.25a/evidence/20-stall-recovery-with-t36.txt).
+Not run: a recovery at the slow speed, a drive through the hdb5 flat with this merge, and anything on the robot.
+Open from T3.10: gaps down to 0.7 cm at a door frame after a recovery.
