@@ -22,6 +22,11 @@ VISUAL_YAML = LIVE_CONFIG / "t35c_stationary02_20261019_visual.yaml"
 REAL_CAMERA_YAML = LIVE_CONFIG / "t35c_stationary02_20261019_camera.yaml"
 SIM_CAMERA_YAML = LIVE_CONFIG / "t025i_sim_camera.yaml"
 SIM_VISUAL_YAML = LIVE_CONFIG / "t025i_sim_visual.yaml"
+GLOBAL_CONFIG = REPO / "shared/global_config.yaml"
+# Colour lens from the D455's bottom screw, metres: realsense2_description _d455.urdf.xacro
+# (mount_from_center 0.0158, depth_py 0.0475 plus depth_to_color -0.059, half of the 0.029 height).
+D455_SCREW_TO_COLOUR_M = (0.0158, -0.0115, 0.0145)
+MOUNT_TOLERANCE_M = 0.01  # the calibration and the measured mount are separate measurements, 5 mm apart in x
 VENDOR_MESHES = ("base_link", "up_link", "frontback_Link", "print_Link", "plus_Link", "logo_link", "parts_Link")
 
 
@@ -204,6 +209,21 @@ class CameraTests(unittest.TestCase):
         expected = [-sum(rcl[row][col] * pcl[row] for row in range(3)) for col in range(3)]
         for got, want in zip(self.camera["position_in_lidar_m"], expected):
             self.assertAlmostEqual(got, want, delta=1e-6)
+
+    def test_position_agrees_with_the_measured_mount(self):
+        """The calibrated lens position, seen from robot_base_link, is where global_config.yaml puts the D455."""
+        text = GLOBAL_CONFIG.read_text()
+
+        def mount_xyz(name):
+            values = re.search(rf'^\s*{name}: \{{.*?"xyz_m": \[([^\]]*)\], "rpy_rad": \[([^\]]*)\]', text, re.M).groups()
+            xyz, rpy = ([float(v) for v in value.split(",")] for value in values)
+            self.assertEqual(rpy, [0.0, 0.0, 0.0], f"{name} is rotated, this check only adds offsets")
+            return xyz
+
+        measured = [a + b for a, b in zip(mount_xyz("d455_bottom_screw"), D455_SCREW_TO_COLOUR_M)]
+        simulated = [a + b for a, b in zip(mount_xyz("lidar_mount"), self.camera["position_in_lidar_m"])]
+        for axis, got, want in zip("xyz", simulated, measured):
+            self.assertAlmostEqual(got, want, delta=MOUNT_TOLERANCE_M, msg=axis)
 
     def test_optical_rotation_equals_rcl(self):
         rcl, _ = rcl_pcl()
