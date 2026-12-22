@@ -1,5 +1,8 @@
 """Parking pose picker (T12.2): plain geometry, no ROS."""
+import importlib.util
+import json
 import math
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -207,6 +210,14 @@ class Picker(unittest.TestCase):
         self.assertEqual(ranked, [])
         self.assertEqual(rejected[0].reason, "outline hits an obstacle if it stops 6 cm short")
 
+    def test_clearance_is_the_worst_over_all_stops(self):
+        # The padded back is at -0.96. A post ends at -1.10: 14 cm free, 8 cm when 6 cm short.
+        room = paint(empty_room(), -1.15, -0.05, -1.1, 0.05)
+        stops = (pp.Stop(0.06, 0.0), pp.Stop(0.0, 0.01))
+        best = self.pick(room=room, gaps=(0.38,), n_angles=1, stops=stops)[0][0]
+        # Gap 0.38 stands 2.5 cm nearer the object, so 0.165 m and 0.105 m.
+        self.assertLessEqual(best.clearance, 0.105 + 1e-9)
+
     def test_furniture_mask_blocks_what_the_map_misses(self):
         mask = paint(empty_room(), 0.4, -3, 0.5, 3)
         ranked, rejected = self.pick(mask=mask)
@@ -218,6 +229,37 @@ class Picker(unittest.TestCase):
         self.assertEqual(ranked, [])
         self.assertEqual({r.reason for r in rejected}, {"no furniture mask"})
         self.assertTrue(self.pick(real_robot=True, mask=empty_room())[0])
+
+
+@unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML absent: config values not checked")
+class Config(unittest.TestCase):
+    def setUp(self):
+        self.cfg = pp.settings_from_config()
+
+    def test_reads_the_mount_and_the_approved_ring(self):
+        self.assertEqual((self.cfg.n_angles, self.cfg.gaps), (36, GAPS))
+        self.assertAlmostEqual(self.cfg.arm_axis_x + self.cfg.arm_edge, ARM_FRONT_X)
+
+    def test_outline_is_the_one_nav2_drives_with(self):
+        nav2 = (ROOT / "nav/robot_slam/config/nav2_params.yaml").read_text()
+        corners = json.loads(re.search(r'^ *footprint: "(.*)"', nav2, re.M)[1])
+        padding = float(re.search(r"^ *footprint_padding: ([\d.]+)", nav2, re.M)[1])
+        o = self.cfg.outline
+        self.assertEqual({tuple(c) for c in corners},
+                         {(x, y) for x in (o.front, -o.rear) for y in (o.half_width, -o.half_width)})
+        self.assertEqual(o.padding, padding)
+
+    def test_reach_table_rows_line_up(self):
+        t = self.cfg.reach
+        self.assertEqual(len(t.sideways), len(t.nearest))
+        self.assertEqual(len(t.sideways), len(t.farthest))
+        self.assertEqual(list(t.sideways), sorted(t.sideways))
+        self.assertTrue(all(near < far for near, far in zip(t.nearest, t.farthest)))
+
+    def test_a_perfect_stop_leaves_poses_in_an_empty_room(self):
+        ranked, _ = pp.pick_parking_poses((0.0, 0.0), HALF_DEPTH, (-2.0, 0.0), empty_room(), None,
+                                          self.cfg._replace(stops=()), real_robot=False)
+        self.assertEqual(len(ranked), 108)
 
 
 if __name__ == "__main__":

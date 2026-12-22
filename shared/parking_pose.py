@@ -1,5 +1,6 @@
 """Choose where the base parks so the arm can reach an object (T12.2). Plain Python, no ROS."""
 import math
+import warnings
 from bisect import bisect_left, bisect_right
 from typing import NamedTuple
 
@@ -205,3 +206,24 @@ def pick_parking_poses(object_xy, half_depth, robot_xy, grid, mask, cfg, *, real
         ranked.append(Ranked(pose, sum(w * t for w, t in zip(cfg.weights, terms)), margin, clearance))
     ranked.sort(key=lambda r: r.score, reverse=True)
     return ranked, rejected
+
+
+def settings_from_config():
+    """The parking_pose section of nav/nav_config.yaml, plus the arm mount from global_config.yaml."""
+    from gappler_common import config  # here, because it needs PyYAML and the geometry does not
+    c = config("nav", "parking_pose")
+    if c["reach_is_placeholder"]:
+        warnings.warn("parking_pose: the reach table is a PLACEHOLDER, not a measured one (T12.1)")
+    shorts, lefts = c["stop_short_m"], c["stop_left_m"]
+    if len(shorts) != len(lefts):
+        raise ValueError("stop_short_m and stop_left_m need the same number of entries")
+    return Settings(
+        n_angles=c["ring_angles"], gaps=tuple(c["ring_gaps_m"]),
+        arm_axis_x=c["geometry"]["arm_mount"]["xyz_m"][0], arm_edge=c["arm_axis_to_edge_m"],
+        outline=Outline(c["outline_front_m"], c["outline_rear_m"], c["outline_half_width_m"],
+                        c["outline_padding_m"]),
+        reach=ReachTable(tuple(c["reach_sideways_m"]), tuple(c["reach_nearest_m"]),
+                         tuple(c["reach_farthest_m"])),
+        stops=tuple(Stop(short, left) for short, left in zip(shorts, lefts)),
+        clearance_cap=c["clearance_cap_m"], travel_scale=c["travel_scale_m"],
+        weights=(c["weight_reach_margin"], c["weight_clearance"], c["weight_travel"]))

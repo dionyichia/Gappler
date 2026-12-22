@@ -77,6 +77,8 @@ s=$(step "L0  Geometry wiring" python3 bench/test_geometry.py --wiring)
 row L0 "Geometry wiring" "$s" ""
 s=$(step "L0  Camera navigation geometry" python3 bench/test_camera_navigation.py)
 row L0 "Camera navigation geometry" "$s" ""
+s=$(step "L0  Parking pose picker" python3 bench/test_parking_pose.py)
+row L0 "Parking pose picker" "$s" "config values additionally need PyYAML"
 s=$(step "L0  T3.4 isolation guards" python3 bench/test_t34_guard.py)
 row L0 "T3.4 isolation guards" "$s" ""
 s=$(step "L0  T3.4 keyboard burst" python3 bench/test_t34_keyboard.py)
