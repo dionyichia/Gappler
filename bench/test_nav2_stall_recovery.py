@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 
 CONFIG = Path(__file__).resolve().parents[1] / "nav/robot_slam/config"
 TREE = "nav_to_pose_stall_recovery.xml"
+SLOWEST_TEST_SPEED = 0.05  # m/s, the attended test limit (T3.4)
 MPPI_RESET_PERIOD = 1.0  # nav2_mppi_controller 1.1.20 default; our file does not set it
 
 
@@ -38,7 +39,13 @@ class StallRecoveryTests(unittest.TestCase):
         prefix = "controller_server.ros__parameters.progress_checker."
         self.assertEqual({k[len(prefix):]: v for k, v in self.params.items() if k.startswith(prefix)}, {
             "plugin": "nav2_controller::SimpleProgressChecker",
-            "required_movement_radius": "0.5", "movement_time_allowance": "10.0"})
+            "required_movement_radius": "0.5", "movement_time_allowance": "30.0"})
+
+    def test_progress_limit_leaves_room_for_the_slow_first_robot_test(self):
+        # 10 s needed 0.05 m/s without a pause, so Nav2 stopped a healthy robot 8 times in one drive (findings 2.12).
+        prefix = "controller_server.ros__parameters.progress_checker."
+        needed = float(self.params[prefix + "required_movement_radius"]) / SLOWEST_TEST_SPEED
+        self.assertGreaterEqual(float(self.params[prefix + "movement_time_allowance"]), 2 * needed)
 
     def test_bt_navigator_loads_our_tree_from_the_installed_package(self):
         # navigation_launch.py reads the file with allow_substs=True, so the path works on any computer.
