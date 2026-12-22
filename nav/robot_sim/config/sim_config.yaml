@@ -104,8 +104,8 @@ wrist_camera:                  # simulated D435i on the arm, only with arm:=true
   height: 480                  # same; read by nav/robot_sim/launch/robot_sim.launch.py
   fx: 607.18                   # read by nav/robot_sim/launch/robot_sim.launch.py
   fy: 606.92                   # read by nav/robot_sim/launch/robot_sim.launch.py
-  cx: 331.95                   # read by nav/robot_sim/launch/robot_sim.launch.py
-  cy: 250.13                   # read by nav/robot_sim/launch/robot_sim.launch.py
+  cx: 319.5                    # image centre: Gazebo renders centred whatever is set here (real lens 331.95); read by nav/robot_sim/launch/robot_sim.launch.py
+  cy: 239.5                    # same (real lens 250.13); read by nav/robot_sim/launch/robot_sim.launch.py
   clip_near_m: 0.1             # closest rendered surface; read by nav/robot_sim/launch/robot_sim.launch.py
   clip_far_m: 10.0             # furthest rendered surface; read by nav/robot_sim/launch/robot_sim.launch.py
 

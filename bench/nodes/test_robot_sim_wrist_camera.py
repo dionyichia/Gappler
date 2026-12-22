@@ -18,6 +18,7 @@ LOG = REPO / "log/robot_sim_wrist_camera.log"
 CAMERA = yaml.safe_load((REPO / "nav/robot_sim/config/sim_config.yaml").read_text())["wrist_camera"]
 FRAME = "camera_color_optical_frame"
 LOOK_AT_BOX = [0, 0.5, 1.0, 0, 0.85, 0]
+GRIPPER_REACH_MM = 300  # anything nearer than this at the start pose is the gripper
 BOX_FACE_X_M = 1.25  # front face of test_box in worlds/room.sdf
 
 
@@ -54,7 +55,9 @@ def test_streams(probe):
 
 def test_nothing_in_view_is_zero(probe):
     depth = fresh_depth(probe)  # start pose: straight up, the room has no ceiling
-    assert not depth.any(), f"{np.count_nonzero(depth)} non-zero pixels, max {depth.max()} mm"
+    far = depth[depth > GRIPPER_REACH_MM]  # the camera does see its own gripper, like the real one
+    assert not far.size, f"{far.size} pixels beyond the gripper, max {far.max()} mm"
+    assert np.count_nonzero(depth) < 0.05 * depth.size, f"gripper covers {np.count_nonzero(depth)} pixels"
     print("PASS test_nothing_in_view_is_zero", flush=True)
 
 
