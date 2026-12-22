@@ -77,3 +77,7 @@ PASS test_nothing_in_view_is_zero
 PASS test_depth_to_known_box (320, 240): 0.887 m, expected 0.887 m
 PASS test_depth_to_known_box (240, 240): 1.019 m, expected 1.020 m
 PASS test_view_follows_the_arm: 887 mm then 1286 mm
+
+=== after merging t0.25i 28d7843 (merge ae55b7b) ===
+camera: all 8 checks pass. depth vs LiDAR median 0.0037 m, 0.831 within 0.05 m (floor 0.8, thin margin).
+wrist_camera: all 5 checks pass. This replaces the camera failure above.
