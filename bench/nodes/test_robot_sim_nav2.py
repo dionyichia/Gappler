@@ -1,7 +1,9 @@
 """L4: Nav2 drives the simulated base to a goal past obstacles without hitting any, in three worlds (T0.25a). Domain 131.
 
-Name worlds as arguments to run only those. Nav2 saying SUCCEEDED only means it believes it arrived. Arrival and collisions are judged from Gazebo's true pose.
+Name worlds as arguments to run only those. --params <file in nav/robot_slam/config> drives with other Nav2 settings, for example
+nav2_params_slow.yaml (T3.6). Every /cmd_vel must stay within that file's velocity_smoother limits. Nav2 saying SUCCEEDED only means it believes it arrived. Arrival and collisions are judged from Gazebo's true pose.
 """
+import argparse
 import math
 import os
 from pathlib import Path
@@ -11,6 +13,7 @@ import sys
 
 try:
     import rclpy
+    from geometry_msgs.msg import Twist
     from nav2_msgs.action import NavigateToPose
     from rclpy.action import ActionClient
     from rclpy.time import Time
@@ -38,6 +41,8 @@ class Probe(drive.Probe):
     def __init__(self):
         self.path = []  # every true pose (x, y, yaw) since the probe started
         super().__init__()
+        self.commands = []  # every speed command that reached the wheels (forward m/s, turn rad/s)
+        self.node.create_subscription(Twist, "/cmd_vel", lambda m: self.commands.append((m.linear.x, m.angular.z)), 50)
         self.nav = ActionClient(self.node, NavigateToPose, "navigate_to_pose")
 
     def _on_truth(self, msg):
@@ -64,12 +69,13 @@ def send_goal(probe: Probe, target: tuple):
     raise AssertionError("Nav2 rejected the goal 30 times")
 
 
-def test_reaches_goal(probe: Probe, world: str, settings: dict, tolerance: float) -> None:
+def test_reaches_goal(probe: Probe, world: str, settings: dict, tolerance: float, limits: list) -> None:
     target = GOALS[world]
+    allowed = max(120, 24 / limits[0])  # simulation seconds: 120 at 0.3 m/s, 480 at 0.05 m/s
     result = send_goal(probe, target).get_result_async()
     started = probe.sim_time
-    probe.wait_until(lambda: result.done() or probe.sim_time - started > 120, 400, "Nav2 to finish")
-    assert result.done(), "no result after 120 s of simulation time"
+    probe.wait_until(lambda: result.done() or probe.sim_time - started > allowed, 280 + allowed, "Nav2 to finish")
+    assert result.done(), f"no result after {allowed:.0f} s of simulation time"
     status = result.result().status  # 4 = SUCCEEDED (action_msgs/GoalStatus)
     probe.spin_sim(2.0)
     x, y, _ = probe.path[-1]
@@ -82,7 +88,11 @@ def test_reaches_goal(probe: Probe, world: str, settings: dict, tolerance: float
     gap, name = min((clearance(robot, pose, shape), name) for pose in probe.path for name, shape in shapes.items())
     print(f"status {world}: {status}, true end ({x:.2f}, {y:.2f}), {error:.2f} m from the goal, "
           f"closest approach {gap:.3f} m to {name}, {len(probe.path)} poses checked", flush=True)
+    fastest, turn = (max((abs(c[i]) for c in probe.commands), default=0.0) for i in (0, 1))
+    print(f"took {probe.sim_time - started - 2:.0f} s, fastest command {fastest:.3f} m/s and {turn:.3f} rad/s", flush=True)
 
+    assert probe.commands, "no speed command was seen"
+    assert fastest <= limits[0] + 1e-4 and turn <= limits[2] + 1e-4, f"a command broke the limits {limits}"
     assert gap > 0, f"the robot hit {name}"
     assert status == 4, f"Nav2 finished with status {status}, not SUCCEEDED"
     # Nav2's own tolerance plus 0.05 m for the SLAM position error.
@@ -99,11 +109,19 @@ def main() -> None:
         sys.exit(3)
     if os.environ.get("ROS_DOMAIN_ID") != "131" or os.environ.get("ROS_LOCALHOST_ONLY") != "1":
         raise RuntimeError("REFUSED: needs ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("worlds", nargs="*", help=" ".join(GOALS))
+    parser.add_argument("--params", default="nav2_params.yaml")
+    args = parser.parse_args()
+    if not set(args.worlds) <= set(GOALS):
+        parser.error(f"worlds are {list(GOALS)}")
+    params = REPO / "nav/robot_slam/config" / args.params
     settings = yaml.safe_load((REPO / "nav/robot_sim/config/sim_config.yaml").read_text())
-    nav2 = yaml.safe_load((REPO / "nav/robot_slam/config/nav2_params.yaml").read_text())
+    nav2 = yaml.safe_load(params.read_text())
     tolerance = nav2["controller_server"]["ros__parameters"]["general_goal_checker"]["xy_goal_tolerance"]
+    limits = nav2["velocity_smoother"]["ros__parameters"]["max_velocity"]
     failed = []
-    for world in sys.argv[1:] or GOALS:
+    for world in args.worlds or GOALS:
         drive.LOG = LOG = REPO / f"log/robot_sim_nav2_{world}.log"  # named in the probe's failure messages
         LOG.parent.mkdir(exist_ok=True)
         rclpy.init()
@@ -113,12 +131,12 @@ def main() -> None:
         try:
             with LOG.open("w") as log:
                 process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py",
-                                            f"world:={world}", "slam:=true", "nav2:=true"],
+                                            f"world:={world}", "slam:=true", "nav2:=true", f"nav2_params_file:={params}"],
                                            stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
                 probe.launch = process
                 probe.wait_until(lambda: probe.sim_time is not None and probe.path, 60,
                                  f"/clock and the true pose (launch log: {LOG})")
-                test_reaches_goal(probe, world, settings, tolerance)
+                test_reaches_goal(probe, world, settings, tolerance, limits)
         except AssertionError as error:
             message = str(error)
         finally:

@@ -78,7 +78,7 @@ class NavigationLaunchTests(unittest.TestCase):
 
     def test_recovery_spin_brakes_no_harder_than_the_smoother_allows(self):
         """Otherwise the smoother stretches the stop and the spin overshoots: 2.00 rad for 1.57 asked, measured 2026-12-22."""
-        for name in ("nav2_params.yaml", "nav2_params_rpp_fallback.yaml"):
+        for name in ("nav2_params.yaml", "nav2_params_rpp_fallback.yaml", "nav2_params_slow.yaml"):
             with self.subTest(config=name):
                 text = (REPO / "nav/robot_slam/config" / name).read_text()
                 spin = float(re.search(r"^    rotational_acc_lim: ([\d.]+)", text, re.M)[1])

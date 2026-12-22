@@ -1,0 +1,30 @@
+T3.6 slow Nav2 settings, 0.05 m/s and 0.15 rad/s. 2026-12-22, pluto, Gazebo simulation only.
+Claude Opus 5.6 for Sherman. Nothing run on the lab box or the robot.
+
+File: nav/robot_slam/config/nav2_params_slow.yaml. Test: bench/nodes/test_robot_sim_nav2.py --params nav2_params_slow.yaml.
+It now also fails if any /cmd_vel passes the file's velocity_smoother limits. Up to four simulations ran at once, each in its
+own copy with its own ROS domain and Gazebo partition (the copies' domain check was edited to match).
+
+1. Candidates, one run per world listed. "Reach" is time_steps x model_dt x vx_max, how far ahead MPPI looks.
+   limiter only slowed (MPPI still plans at 0.2 m/s)  pillars PASS 121 s, 3 recovery moves
+   MPPI slowed too, model_dt 0.05, reach 0.14 m       pillars PASS 311 s, 4 x no progress, 3 recovery moves
+                                                      doorway FAIL, Nav2 startup hang, never drove
+   MPPI slowed too, model_dt 0.2, reach 0.56 m        pillars PASS 123 s, doorway PASS 106 s, no recovery moves
+   Kept: the last one. Limiter only also reached its goal, but there MPPI plans at a speed the robot is not allowed.
+
+2. The committed file, two batches. All 6 PASS, peak command 0.050 m/s and 0.150 rad/s in every run.
+   world    batch  time   goal error  closest approach  loop misses  recovery moves
+   room     1      94 s   0.10 m      0.159 m           7            2
+   pillars  1      127 s  0.08 m      0.223 m           8            0
+   doorway  1      137 s  0.07 m      0.121 m           11           3
+   room     2      71 s   0.02 m      0.210 m           0            0
+   pillars  2      123 s  0.08 m      0.224 m           0            0
+   doorway  2      112 s  0.10 m      0.150 m           0            0
+   In batch 1, controller_server aborted on "Lookup would require extrapolation into the future" (transform timing), and
+   recovery moves followed. It also missed its 20 Hz rate; batch 2 had neither. Load is the suspected cause, not proven.
+
+3. Normal nav2_params.yaml with the new check: pillars PASS 27 s, doorway PASS 24 s, peak 0.203 m/s and 0.924 rad/s.
+
+Open: Nav2 startup hung in 2 runs today (controller_server, then waypoint_follower was the last node being configured),
+before any motion. Cause not found.
+Not proven: anything on the robot, including whether the wheels turn smoothly at 0.05 m/s.
