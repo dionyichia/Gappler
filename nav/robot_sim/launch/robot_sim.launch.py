@@ -138,6 +138,11 @@ def start_sim(context, share, settings):
     if arm:  # no joint_state_broadcaster: Gazebo already bridges every joint to /joint_states
         actions.append(Node(package="controller_manager", executable="spawner", output="screen",
                             arguments=["rm_group_controller", "--controller-manager-timeout", "60"]))
+        from moveit_configs_utils import MoveItConfigsBuilder  # here, so arm:=false does not need MoveIt
+        moveit = MoveItConfigsBuilder("rm_65_with_gripper",
+                                      package_name="rm_65_w_gripper_config").to_moveit_configs()
+        actions.append(Node(package="moveit_ros_move_group", executable="move_group", output="screen",
+                            parameters=[moveit.to_dict(), {"use_sim_time": True}]))
     return actions
 
 

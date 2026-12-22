@@ -643,7 +643,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "d7cb706-dirty",
+  "git": "17d3f1b-dirty",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -1211,6 +1211,13 @@
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "name": "",
       "package": "controller_manager",
+      "remappings": []
+    },
+    {
+      "executable": "move_group",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "moveit_ros_move_group",
       "remappings": []
     },
     {
