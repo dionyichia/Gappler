@@ -416,6 +416,11 @@
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)"
     ],
+    "camera_color_frame": [
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)"
+    ],
     "camera_color_optical_frame": [
       "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:460",
       "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:469",
@@ -424,7 +429,12 @@
       "grasp/grasp_segmentation_client/test_grasp_segmentation_client.py:83",
       "grasp/grasp_state_machine/src/grasp_state_machine.cpp:430",
       "grasp/tools/dummy_mask_publisher.py:79",
-      "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:168"
+      "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:168",
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)"
+    ],
+    "camera_link": [
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)"
     ],
     "camera_rgb": [
       "aria/aria_app/services/aria_device/stream/image_streaming_pipeline.py:61"
@@ -643,7 +653,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "17d3f1b-dirty",
+  "git": "6de3e73-dirty",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -1214,6 +1224,22 @@
       "remappings": []
     },
     {
+      "executable": "convert_metric_node",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "depth_image_proc",
+      "remappings": [
+        [
+          "image_raw",
+          "/sim/wrist_camera/depth_m"
+        ],
+        [
+          "image",
+          "/camera/camera/aligned_depth_to_color/image_raw"
+        ]
+      ]
+    },
+    {
       "executable": "move_group",
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "name": "",
@@ -1238,6 +1264,13 @@
       "executable": "parameter_bridge",
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "name": "",
+      "package": "ros_gz_bridge",
+      "remappings": []
+    },
+    {
+      "executable": "parameter_bridge",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "wrist_camera_bridge",
       "package": "ros_gz_bridge",
       "remappings": []
     },

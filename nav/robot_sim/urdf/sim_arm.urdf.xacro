@@ -29,6 +29,50 @@
     <xacro:sim_joint name="joint6" start="${start[5]}"/>
   </ros2_control>
 
+  <!-- Wrist camera frames the RealSense driver adds on the robot (D435 nominal offset). -->
+  <link name="camera_color_frame"/>
+  <joint name="camera_color_joint" type="fixed">
+    <origin xyz="0 0.015 0" rpy="0 0 0"/>
+    <parent link="camera_link"/>
+    <child link="camera_color_frame"/>
+  </joint>
+  <link name="camera_color_optical_frame"/>
+  <joint name="camera_color_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+    <parent link="camera_color_frame"/>
+    <child link="camera_color_optical_frame"/>
+  </joint>
+  <!-- One sensor for colour and depth, so depth is aligned to colour by construction. -->
+  <gazebo reference="camera_color_frame">
+    <sensor name="wrist_camera" type="rgbd_camera">
+      <topic>wrist_camera</topic>
+      <ignition_frame_id>camera_color_optical_frame</ignition_frame_id>
+      <update_rate>$(arg wrist_hz)</update_rate>
+      <always_on>true</always_on>
+      <camera>
+        <horizontal_fov>$(arg wrist_hfov)</horizontal_fov>
+        <image>
+          <width>$(arg wrist_width)</width>
+          <height>$(arg wrist_height)</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>$(arg wrist_near)</near>
+          <far>$(arg wrist_far)</far>
+        </clip>
+        <lens>
+          <intrinsics>
+            <fx>$(arg wrist_fx)</fx>
+            <fy>$(arg wrist_fy)</fy>
+            <cx>$(arg wrist_cx)</cx>
+            <cy>$(arg wrist_cy)</cy>
+            <s>0</s>
+          </intrinsics>
+        </lens>
+      </camera>
+    </sensor>
+  </gazebo>
+
   <gazebo>
     <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
       <parameters>$(find rm_65_w_gripper_config)/config/ros2_controllers.yaml</parameters>

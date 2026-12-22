@@ -60,6 +60,16 @@
   <xacro:arg name="arm_xyz" default=""/>
   <xacro:arg name="arm_rpy" default=""/>
   <xacro:arg name="arm_start" default=""/>
+  <xacro:arg name="wrist_hz" default=""/>
+  <xacro:arg name="wrist_width" default=""/>
+  <xacro:arg name="wrist_height" default=""/>
+  <xacro:arg name="wrist_fx" default=""/>
+  <xacro:arg name="wrist_fy" default=""/>
+  <xacro:arg name="wrist_cx" default=""/>
+  <xacro:arg name="wrist_cy" default=""/>
+  <xacro:arg name="wrist_near" default=""/>
+  <xacro:arg name="wrist_far" default=""/>
+  <xacro:arg name="wrist_hfov" default=""/>
   <xacro:if value="$(arg arm)">
     <xacro:include filename="sim_arm.urdf.xacro"/>
   </xacro:if>

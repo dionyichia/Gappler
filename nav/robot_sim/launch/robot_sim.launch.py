@@ -104,6 +104,11 @@ def start_sim(context, share, settings):
         mount = geometry["arm_mount"]
         mappings.update(arm="true", arm_xyz=words(mount["xyz_m"]), arm_rpy=words(mount["rpy_rad"]),
                         arm_start=words(settings["arm"]["start_pose_rad"]))
+        wrist = settings["wrist_camera"]
+        mappings.update(wrist_hz=wrist["rate_hz"], wrist_width=wrist["width"], wrist_height=wrist["height"],
+                        wrist_fx=wrist["fx"], wrist_fy=wrist["fy"], wrist_cx=wrist["cx"], wrist_cy=wrist["cy"],
+                        wrist_near=wrist["clip_near_m"], wrist_far=wrist["clip_far_m"],
+                        wrist_hfov=2 * math.atan(wrist["width"] / (2 * wrist["fx"])))
     description = xacro.process_file(
         str(share / "urdf/gappler_robot.urdf.xacro"),
         mappings={key: str(value) for key, value in mappings.items()},
@@ -143,6 +148,14 @@ def start_sim(context, share, settings):
                                       package_name="rm_65_w_gripper_config").to_moveit_configs()
         actions.append(Node(package="moveit_ros_move_group", executable="move_group", output="screen",
                             parameters=[moveit.to_dict(), {"use_sim_time": True}]))
+        actions.append(Node(package="ros_gz_bridge", executable="parameter_bridge", name="wrist_camera_bridge",
+                            output="screen", parameters=[{"config_file": str(share / "config/bridge_wrist_camera.yaml"),
+                                                          "use_sim_time": True}]))
+        # Gazebo gives depth as float metres, the grasp code reads 16-bit millimetres (0 = nothing).
+        actions.append(Node(package="depth_image_proc", executable="convert_metric_node", output="screen",
+                            parameters=[{"use_sim_time": True}],
+                            remappings=[("image_raw", "/sim/wrist_camera/depth_m"),
+                                        ("image", "/camera/camera/aligned_depth_to_color/image_raw")]))
     return actions
 
 

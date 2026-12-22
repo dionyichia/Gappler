@@ -288,6 +288,25 @@ class CameraTests(unittest.TestCase):
 
 
 class ArmTests(unittest.TestCase):
+    def test_wrist_camera_frames_and_sensor(self):
+        robot = ET.parse(ARM_XACRO).getroot()
+        links = {link.get("name") for link in robot.findall("link")}
+        self.assertLessEqual({"camera_color_frame", "camera_color_optical_frame"}, links)
+        types = [s.get("type") for s in robot.iter("sensor")]
+        self.assertEqual(types, ["rgbd_camera"])
+
+    def test_wrist_bridge_uses_the_real_topic_names(self):
+        text = (REPO / "shared/global_config.yaml").read_text()
+        topic = {k: re.search(rf'{k}: "([^"]+)"', text).group(1) for k in
+                 ("wrist_camera_color", "wrist_camera_info", "wrist_camera_aligned_depth")}
+        bridge = (REPO / "nav/robot_sim/config/bridge_wrist_camera.yaml").read_text()
+        for name in (topic["wrist_camera_color"], topic["wrist_camera_info"], "/sim/wrist_camera/depth_m"):
+            self.assertIn(f"- ros_topic_name: {name}\n", bridge)
+        self.assertNotIn(topic["wrist_camera_aligned_depth"] + "\n", bridge)  # the converter publishes it
+        self.assertIn(topic["wrist_camera_aligned_depth"],
+                      (REPO / "nav/robot_sim/launch/robot_sim.launch.py").read_text())
+
+
     def test_arm_uses_gazebo_control_not_the_mock(self):
         text = ARM_XACRO.read_text()
         self.assertIn("gz_ros2_control/GazeboSimSystem", text)
