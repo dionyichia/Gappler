@@ -355,13 +355,13 @@
        frame: its optical axis is the LiDAR +x, and a Gazebo camera looks along its link +x, so no rotation.
        The sensor sits on base_d455_link (x forward) and stamps the optical frame (z forward, x right, y down). -->
   <link name="base_d455_link"/>
-  <joint name="camera_joint" type="fixed">
+  <joint name="base_d455_joint" type="fixed">
     <origin xyz="$(arg camera_xyz)" rpy="0 0 0"/>
     <parent link="livox_frame"/>
     <child link="base_d455_link"/>
   </joint>
   <link name="base_d455_color_optical_frame"/>
-  <joint name="camera_optical_joint" type="fixed">
+  <joint name="base_d455_optical_joint" type="fixed">
     <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
     <parent link="base_d455_link"/>
     <child link="base_d455_color_optical_frame"/>

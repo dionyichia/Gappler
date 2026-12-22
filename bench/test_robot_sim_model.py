@@ -173,7 +173,7 @@ class CameraTests(unittest.TestCase):
     def test_frames_and_joints(self):
         links = {link.get("name") for link in self.robot.findall("link")}
         self.assertLessEqual({"base_d455_link", "base_d455_color_optical_frame"}, links)
-        mount, optical = self.joints["camera_joint"], self.joints["camera_optical_joint"]
+        mount, optical = self.joints["base_d455_joint"], self.joints["base_d455_optical_joint"]
         for joint, parent, child, xyz, rpy in (
                 (mount, "livox_frame", "base_d455_link", "$(arg camera_xyz)", "0 0 0"),
                 (optical, "base_d455_link", "base_d455_color_optical_frame", "0 0 0", "${-pi/2} 0 ${-pi/2}")):
