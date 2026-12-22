@@ -1,0 +1,4 @@
+=== no_frame_rear_hidden: boxes=0 spacing=0.1
+SCAN used=517 blind_deg=[(-180, -130), (129, 180)]
+after slam  x= -1.50 y= -0.00 yaw=    0.0  err=0.00 m -0.1 deg
+restored: spacing=0.5 boxes=14

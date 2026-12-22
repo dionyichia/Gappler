@@ -1,0 +1,329 @@
+<?xml version="1.0"?>
+<!--
+  Gazebo model of the Gappler base (T0.25a). Physics is our own. The vendor meshes are extra visuals
+  only; the vendor model.urdf is not included because it spins decorative parts on continuous joints
+  and has near-massless casters. robot_base_link is on the floor, centred under the drive axle.
+  Every number arrives as an arg from nav/robot_sim/launch/robot_sim.launch.py. The only numbers
+  written here are the vendor joint origins and the fixed caster mass and friction values.
+-->
+<robot name="gappler" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="lidar_xyz" default=""/>
+  <xacro:arg name="lidar_rpy" default=""/>
+  <xacro:arg name="chassis_mass" default=""/>
+  <xacro:arg name="chassis_bottom_z" default=""/>
+  <xacro:arg name="chassis_top_z" default=""/>
+  <xacro:arg name="chassis_length" default=""/>
+  <xacro:arg name="chassis_width" default=""/> 
+  <xacro:arg name="wheel_radius" default=""/>
+  <xacro:arg name="wheel_width" default=""/>
+  <xacro:arg name="wheel_mass" default=""/>
+  <xacro:arg name="wheel_separation" default=""/>
+  <xacro:arg name="caster_radius" default=""/>
+  <xacro:arg name="odom_hz" default=""/>
+  <xacro:arg name="lidar_hz" default=""/>
+  <xacro:arg name="lidar_h_samples" default=""/>
+  <xacro:arg name="lidar_v_samples" default=""/>
+  <xacro:arg name="lidar_v_min_deg" default=""/>
+  <xacro:arg name="lidar_v_max_deg" default=""/>
+  <xacro:arg name="lidar_range_min" default=""/>
+  <xacro:arg name="lidar_range_max" default=""/>
+  <xacro:arg name="cage_post_front_left" default=""/>
+  <xacro:arg name="cage_post_front_right" default=""/>
+  <xacro:arg name="cage_post_rear_left" default=""/>
+  <xacro:arg name="cage_post_rear_right" default=""/>
+  <xacro:arg name="middle_plate" default=""/>
+  <xacro:arg name="top_plate" default=""/>
+  <xacro:arg name="battery_box" default=""/>
+  <xacro:arg name="computer_box" default=""/>
+  <xacro:arg name="post_left" default=""/>
+  <xacro:arg name="post_right" default=""/>
+  <xacro:arg name="rail_bottom_left" default=""/>
+  <xacro:arg name="rail_bottom_right" default=""/>
+  <xacro:arg name="rail_top_left" default=""/>
+  <xacro:arg name="rail_top_right" default=""/>
+
+  <xacro:property name="chassis_m" value="$(arg chassis_mass)"/>
+  <xacro:property name="bottom" value="$(arg chassis_bottom_z)"/>
+  <xacro:property name="deck" value="$(arg chassis_top_z)"/>
+  <xacro:property name="length" value="$(arg chassis_length)"/>
+  <xacro:property name="width" value="$(arg chassis_width)"/>
+  <xacro:property name="wheel_r" value="$(arg wheel_radius)"/>
+  <xacro:property name="wheel_w" value="$(arg wheel_width)"/>
+  <xacro:property name="wheel_m" value="$(arg wheel_mass)"/>
+  <xacro:property name="caster_r" value="$(arg caster_radius)"/>
+  <xacro:property name="v_min_deg" value="$(arg lidar_v_min_deg)"/>
+  <xacro:property name="v_max_deg" value="$(arg lidar_v_max_deg)"/>
+
+  <!-- derived -->
+  <xacro:property name="chassis_h" value="${deck - bottom}"/>
+  <xacro:property name="chassis_z" value="${(deck + bottom) / 2}"/>
+  <xacro:property name="caster_m" value="0.05"/>
+
+  <material name="vendor_black"><color rgba="0.1 0.1 0.1 1"/></material>
+  <material name="vendor_dark"><color rgba="0.2 0.2 0.2 1"/></material>
+  <material name="vendor_white"><color rgba="0.8 0.8 0.78 1"/></material>
+  <material name="vendor_blue"><color rgba="0 0.5 1 1"/></material>
+  <material name="vendor_red"><color rgba="0.86 0.08 0.23 1"/></material>
+  <material name="vendor_grey"><color rgba="0.5 0.5 0.5 1"/></material>
+  <material name="aluminium"><color rgba="0.75 0.75 0.78 1"/></material>
+  <material name="battery_white"><color rgba="0.95 0.95 0.95 1"/></material>
+
+  <!-- One frame part: a box link fixed to robot_base_link, from "x0 x1 y0 y1 z0 z1 mass_kg". -->
+  <xacro:macro name="frame_box" params="name spec material">
+    <xacro:property name="v" value="${[float(n) for n in spec.split()]}"/>
+    <xacro:property name="sx" value="${v[1] - v[0]}"/>
+    <xacro:property name="sy" value="${v[3] - v[2]}"/>
+    <xacro:property name="sz" value="${v[5] - v[4]}"/>
+    <xacro:property name="m" value="${v[6]}"/>
+    <link name="${name}">
+      <visual>
+        <origin xyz="${(v[0] + v[1]) / 2} ${(v[2] + v[3]) / 2} ${(v[4] + v[5]) / 2}"/>
+        <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
+        <material name="${material}"/>
+      </visual>
+      <collision>
+        <origin xyz="${(v[0] + v[1]) / 2} ${(v[2] + v[3]) / 2} ${(v[4] + v[5]) / 2}"/>
+        <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="${(v[0] + v[1]) / 2} ${(v[2] + v[3]) / 2} ${(v[4] + v[5]) / 2}"/>
+        <mass value="${m}"/>
+        <inertia ixx="${m * (sy**2 + sz**2) / 12}" iyy="${m * (sx**2 + sz**2) / 12}"
+                 izz="${m * (sx**2 + sy**2) / 12}" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="robot_base_link"/>
+      <child link="${name}"/>
+    </joint>
+  </xacro:macro>
+
+    <link name="robot_base_link">
+    <visual>
+      <geometry><mesh filename="package://xpkg_urdf_echo_plus/meshes/base_link.STL"/></geometry>
+      <material name="vendor_black"/>
+    </visual>
+    <visual>
+      <geometry><mesh filename="package://xpkg_urdf_echo_plus/meshes/up_link.STL"/></geometry>
+      <material name="vendor_dark"/>
+    </visual>
+    <visual>
+      <geometry><mesh filename="package://xpkg_urdf_echo_plus/meshes/frontback_Link.STL"/></geometry>
+      <material name="vendor_white"/>
+    </visual>
+    <visual>
+      <geometry><mesh filename="package://xpkg_urdf_echo_plus/meshes/print_Link.STL"/></geometry>
+      <material name="vendor_blue"/>
+    </visual>
+    <visual>
+      <geometry><mesh filename="package://xpkg_urdf_echo_plus/meshes/plus_Link.STL"/></geometry>
+      <material name="vendor_red"/>
+    </visual>
+    <visual>
+      <geometry><mesh filename="package://xpkg_urdf_echo_plus/meshes/logo_link.STL"/></geometry>
+      <material name="vendor_dark"/>
+    </visual>
+    <visual>
+      <geometry><mesh filename="package://xpkg_urdf_echo_plus/meshes/parts_Link.STL"/></geometry>
+      <material name="vendor_dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${chassis_z}"/>
+      <geometry><box size="${length} ${width} ${chassis_h}"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 ${chassis_z}"/>
+      <mass value="${chassis_m}"/>
+      <inertia ixx="${chassis_m * (width**2 + chassis_h**2) / 12}"
+               iyy="${chassis_m * (length**2 + chassis_h**2) / 12}"
+               izz="${chassis_m * (length**2 + width**2) / 12}" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+    <!-- Drive wheels: cylinders whose axis is turned onto y. Joint origins are the vendor's. -->
+  <link name="lw_Link">
+    <visual>
+      <origin rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+      <material name="vendor_grey"/>
+    </visual>
+    <collision>
+      <origin rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="${wheel_m}"/>
+      <inertia ixx="${wheel_m * (3 * wheel_r**2 + wheel_w**2) / 12}"
+               iyy="${wheel_m * wheel_r**2 / 2}"
+               izz="${wheel_m * (3 * wheel_r**2 + wheel_w**2) / 12}" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="lw_Joint" type="continuous">
+    <origin xyz="0 0.13379 0.065"/>
+    <parent link="robot_base_link"/>
+    <child link="lw_Link"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <link name="rw_link">
+    <visual>
+      <origin rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+      <material name="vendor_grey"/>
+    </visual>
+    <collision>
+      <origin rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="${wheel_m}"/>
+      <inertia ixx="${wheel_m * (3 * wheel_r**2 + wheel_w**2) / 12}"
+               iyy="${wheel_m * wheel_r**2 / 2}"
+               izz="${wheel_m * (3 * wheel_r**2 + wheel_w**2) / 12}" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="rw_Joint" type="continuous">
+    <origin xyz="0 -0.13379 0.065"/>
+    <parent link="robot_base_link"/>
+    <child link="rw_link"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+    <!-- Casters: frictionless balls at the vendor x, y, resting on the floor. -->
+  <link name="frc_Link">
+    <visual><geometry><sphere radius="${caster_r}"/></geometry><material name="vendor_grey"/></visual>
+    <collision><geometry><sphere radius="${caster_r}"/></geometry></collision>
+    <inertial>
+      <mass value="${caster_m}"/>
+      <inertia ixx="${0.4 * caster_m * caster_r**2}" iyy="${0.4 * caster_m * caster_r**2}"
+               izz="${0.4 * caster_m * caster_r**2}" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="frc_Joint" type="fixed">
+    <origin xyz="0.152 -0.10851 ${caster_r}"/>
+    <parent link="robot_base_link"/>
+    <child link="frc_Link"/>
+  </joint>
+
+  <link name="flc_Link">
+    <visual><geometry><sphere radius="${caster_r}"/></geometry><material name="vendor_grey"/></visual>
+    <collision><geometry><sphere radius="${caster_r}"/></geometry></collision>
+    <inertial>
+      <mass value="${caster_m}"/>
+      <inertia ixx="${0.4 * caster_m * caster_r**2}" iyy="${0.4 * caster_m * caster_r**2}"
+               izz="${0.4 * caster_m * caster_r**2}" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="flc_Joint" type="fixed">
+    <origin xyz="0.152 0.10849 ${caster_r}"/>
+    <parent link="robot_base_link"/>
+    <child link="flc_Link"/>
+  </joint>
+
+  <link name="brc_Link">
+    <visual><geometry><sphere radius="${caster_r}"/></geometry><material name="vendor_grey"/></visual>
+    <collision><geometry><sphere radius="${caster_r}"/></geometry></collision>
+    <inertial>
+      <mass value="${caster_m}"/>
+      <inertia ixx="${0.4 * caster_m * caster_r**2}" iyy="${0.4 * caster_m * caster_r**2}"
+               izz="${0.4 * caster_m * caster_r**2}" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="brc_Joint" type="fixed">
+    <origin xyz="-0.156 -0.11201 ${caster_r}"/>
+    <parent link="robot_base_link"/>
+    <child link="brc_Link"/>
+  </joint>
+
+  <link name="blc_Link">
+    <visual><geometry><sphere radius="${caster_r}"/></geometry><material name="vendor_grey"/></visual>
+    <collision><geometry><sphere radius="${caster_r}"/></geometry></collision>
+    <inertial>
+      <mass value="${caster_m}"/>
+      <inertia ixx="${0.4 * caster_m * caster_r**2}" iyy="${0.4 * caster_m * caster_r**2}"
+               izz="${0.4 * caster_m * caster_r**2}" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="blc_Joint" type="fixed">
+    <origin xyz="-0.156 0.11199 ${caster_r}"/>
+    <parent link="robot_base_link"/>
+    <child link="blc_Link"/>
+  </joint>
+
+  <!-- Open frame: extrusion cage around the LiDAR, two plates, battery and computer, rails, two tall rear posts. -->
+  <xacro:frame_box name="cage_post_front_left" spec="$(arg cage_post_front_left)" material="aluminium"/>
+  <xacro:frame_box name="cage_post_front_right" spec="$(arg cage_post_front_right)" material="aluminium"/>
+  <xacro:frame_box name="cage_post_rear_left" spec="$(arg cage_post_rear_left)" material="aluminium"/>
+  <xacro:frame_box name="cage_post_rear_right" spec="$(arg cage_post_rear_right)" material="aluminium"/>
+  <xacro:frame_box name="middle_plate" spec="$(arg middle_plate)" material="vendor_dark"/>
+  <xacro:frame_box name="top_plate" spec="$(arg top_plate)" material="vendor_dark"/>
+  <xacro:frame_box name="battery_box" spec="$(arg battery_box)" material="battery_white"/>
+  <xacro:frame_box name="computer_box" spec="$(arg computer_box)" material="aluminium"/>
+  <xacro:frame_box name="post_left" spec="$(arg post_left)" material="aluminium"/>
+  <xacro:frame_box name="post_right" spec="$(arg post_right)" material="aluminium"/>
+  <xacro:frame_box name="rail_bottom_left" spec="$(arg rail_bottom_left)" material="aluminium"/>
+  <xacro:frame_box name="rail_bottom_right" spec="$(arg rail_bottom_right)" material="aluminium"/>
+  <xacro:frame_box name="rail_top_left" spec="$(arg rail_top_left)" material="aluminium"/>
+  <xacro:frame_box name="rail_top_right" spec="$(arg rail_top_right)" material="aluminium"/>
+
+  <!-- LiDAR mount frame; the sensor on it is the gazebo block below. -->
+  <link name="livox_frame"/>
+  <joint name="livox_joint" type="fixed">
+    <origin xyz="$(arg lidar_xyz)" rpy="$(arg lidar_rpy)"/>
+    <parent link="robot_base_link"/>
+    <child link="livox_frame"/>
+  </joint>
+
+  <!-- Mid-360 stand-in: a full turn of rays on a regular grid. ros_gz_bridge carries lidar/points to /livox/lidar. -->
+  <gazebo reference="livox_frame">
+    <sensor name="mid360" type="gpu_lidar">
+      <topic>lidar</topic>
+      <ignition_frame_id>livox_frame</ignition_frame_id>
+      <update_rate>$(arg lidar_hz)</update_rate>
+      <always_on>true</always_on>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>$(arg lidar_h_samples)</samples>
+            <min_angle>${-pi}</min_angle>
+            <max_angle>${pi}</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>$(arg lidar_v_samples)</samples>
+            <min_angle>${radians(v_min_deg)}</min_angle>
+            <max_angle>${radians(v_max_deg)}</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>$(arg lidar_range_min)</min>
+          <max>$(arg lidar_range_max)</max>
+        </range>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="lw_Link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+  <gazebo reference="rw_link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+  <gazebo reference="frc_Link"><mu1>0</mu1><mu2>0</mu2></gazebo>
+  <gazebo reference="flc_Link"><mu1>0</mu1><mu2>0</mu2></gazebo>
+  <gazebo reference="brc_Link"><mu1>0</mu1><mu2>0</mu2></gazebo>
+  <gazebo reference="blc_Link"><mu1>0</mu1><mu2>0</mu2></gazebo>
+
+    <!-- Wheel odometry and drive. Odometry comes from the wheel joints, never the true pose. -->
+  <gazebo>
+    <plugin filename="ignition-gazebo-diff-drive-system" name="ignition::gazebo::systems::DiffDrive">
+      <left_joint>lw_Joint</left_joint>
+      <right_joint>rw_Joint</right_joint>
+      <wheel_separation>$(arg wheel_separation)</wheel_separation>
+      <wheel_radius>$(arg wheel_radius)</wheel_radius>
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>robot_base_link</child_frame_id>
+      <odom_publish_frequency>$(arg odom_hz)</odom_publish_frequency>
+    </plugin>
+    <plugin filename="ignition-gazebo-joint-state-publisher-system" name="ignition::gazebo::systems::JointStatePublisher"/>
+  </gazebo>
+</robot>
+

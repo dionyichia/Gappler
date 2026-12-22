@@ -125,11 +125,16 @@ One subsystem writes these down and the others depend on them. Sherman owns the 
 | M2 | LiDAR on the base, `robot_base_link` → `livox_frame`: 0.18 m forward, 0.2 m up | both SLAM launch files | Sherman |
 | M3 | Forward offset `CAMERA_X_OFFSET = 0.18` | `object_approach_node.py:51`, `goto_glasses.py:35`, and the robot model. `T5.4` makes it one source | Sherman |
 | M4 | Base camera pose relative to the LiDAR | not measured. `T5.5` | Dion, with Sherman's rig |
-| M5 | Footprint radius: 0.20 m configured, 0.265 m in the chassis manual | `nav2_params.yaml` | Sherman |
+| M5 | Footprint: local rectangle (front 0.23, rear 0.26, half width 0.19 m) and a 0.28 m global circle on the T3.10 branch (was a 0.20 m circle); 0.265 m turning radius in the chassis manual | `nav2_params.yaml` | Sherman |
 
 ⚠️ **M5 is an explicit open check, not a closed decision.** The configured radius is smaller than
 the manufacturer's stated turning radius. Do not change it until the integrated robot is measured,
 and do not treat the current value as verified.
+
+`[inferred]` 2026-12-16: the T3.10 branch (not merged) changes the footprint anyway, because the sim showed the 0.20 m
+circle left about 1 cm of margin and the robot touched obstacles. The 0.28 m circle is a sim tuning choice and the
+rectangle comes from the sim model. Task T3.11 checks both against the fitted robot. The merge waits for that
+and for Sherman's box test.
 
 ---
 
@@ -391,3 +396,4 @@ Known problems inside subsystems, so they are not lost:
 | 2026-10-24 | Claude Opus 5.5 + Dion | H2: no live publisher (the call site was commented out in the inherited code), found while combining the T10.4 reports. N-1 carried out: `goto_glasses` commented out of `slam_localization.launch.py` with the reason. |
 | 2026-10-24 | Claude Opus 5.5 + Dion | `T8.9a`: H5a is a clear at each word, then one Target after the gaze pick, and the grasp client picks its mask by CLIP against the reference. H10a follows the Target. `crop_margin_px` moved to global_config.yaml. |
 | 2026-10-24 | Claude Opus 5.5 + Dion | P3 reworded (T10.5): the gaze feature is the trigger from exploring to approaching, not a query term for a research claim. |
+| 2026-12-16 | Claude (Sonnet 5.5) + Sherman | M5 updated: the T3.10 branch (not merged) replaces the 0.20 m circle with a local rectangle and a 0.28 m global circle. Still an open check, now through T3.11. |

@@ -60,7 +60,7 @@ Node(package="tf2_ros", executable="static_transform_publisher",
 assert len(mount_out["static_tf"]) == 1, "shared mount helper must remain visible to contracts"
 assert mount_out["static_tf"][0]["parent"] == "robot_base_link"
 assert mount_out["static_tf"][0]["child"] == "base_link"
-assert mount_out["static_tf"][0]["xyz_rpy"] == ['0.18', '0.0', '0.48', '3.14159', '0.0', '0.0']
+assert mount_out["static_tf"][0]["xyz_rpy"] == ['0.18', '0.0', '0.558', '3.14159', '0.0', '0.0']
 unknown = new_bucket()
 extract_launch(REPO / "bench/fake.launch.py", '''
 Node(package="tf2_ros", executable="static_transform_publisher",

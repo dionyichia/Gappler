@@ -59,7 +59,7 @@ class SlamConfigTests(unittest.TestCase):
         self.assertTrue(str(elts[-1].value).endswith("/slam_toolbox.yaml'"))
         node = next(n.value for n in ast.walk(tree) if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "slam_toolbox" for t in n.targets))
         params = next(k.value for k in node.keywords if k.arg == "parameters")
-        self.assertEqual([e.id for e in params.elts], ["slam_params_file"])
+        self.assertEqual([e.id for e in params.elts], ["slam_params_file", "sim_time"])
         self.assertEqual(MAPPING.read_text().count("slam_toolbox_fastlivo.yaml"), 1, "named once")
 
     def test_localization_is_unchanged(self):
