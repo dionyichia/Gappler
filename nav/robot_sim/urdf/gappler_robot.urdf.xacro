@@ -376,6 +376,36 @@
         </lens>
       </camera>
     </sensor>
+    <!-- Same pose and optics as the colour camera, so each depth pixel belongs to the same colour pixel
+         (what the real driver calls aligned_depth_to_color). The topic has its own folder because Gazebo
+         names the info topic by replacing the last part with camera_info, which "depth" would share with colour. -->
+    <sensor name="base_depth_camera" type="depth_camera">
+      <topic>depth_camera/image</topic>
+      <ignition_frame_id>camera_color_optical_frame</ignition_frame_id>
+      <update_rate>$(arg camera_hz)</update_rate>
+      <always_on>true</always_on>
+      <camera>
+        <horizontal_fov>$(arg camera_hfov)</horizontal_fov>
+        <image>
+          <width>$(arg camera_width)</width>
+          <height>$(arg camera_height)</height>
+          <format>R_FLOAT32</format>
+        </image>
+        <clip>
+          <near>$(arg camera_near)</near>
+          <far>$(arg camera_far)</far>
+        </clip>
+        <lens>
+          <intrinsics>
+            <fx>$(arg camera_fx)</fx>
+            <fy>$(arg camera_fy)</fy>
+            <cx>$(arg camera_cx)</cx>
+            <cy>$(arg camera_cy)</cy>
+            <s>0</s>
+          </intrinsics>
+        </lens>
+      </camera>
+    </sensor>
   </gazebo>
 
   <gazebo reference="lw_Link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>

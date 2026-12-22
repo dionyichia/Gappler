@@ -31,6 +31,11 @@ def load_frame_parts():
     return module
 
 
+def bridge_entry(ros_topic):
+    entries = (REPO / "nav/robot_sim/config/bridge.yaml").read_text().split("- ros_topic_name:")
+    return next((e for e in entries if e.split()[:1] == [ros_topic]), "")
+
+
 class RobotModelTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -222,6 +227,47 @@ class CameraTests(unittest.TestCase):
             self.assertIn(f"ros_type_name: {ros}", text)
             self.assertIn(f"gz_type_name: {gz_type}", text)
             self.assertIn("direction: GZ_TO_ROS", text)
+
+    def depth_and_colour(self):
+        block = next(g for g in self.robot.findall("gazebo") if g.get("reference") == "camera_link")
+        sensors = {s.get("name"): s for s in block.findall("sensor")}
+        self.assertIn("base_depth_camera", sensors)
+        return sensors["base_depth_camera"], sensors["base_camera"]
+
+    def test_depth_sensor_matches_colour(self):
+        depth, colour = self.depth_and_colour()
+        self.assertEqual((depth.get("type"), depth.findtext("topic")), ("depth_camera", "depth_camera/image"))
+        self.assertEqual(depth.findtext("ignition_frame_id"), "camera_color_optical_frame")
+        self.assertEqual(depth.findtext("update_rate"), "$(arg camera_hz)")
+        self.assertEqual(depth.findtext("always_on"), "true")
+        self.assertEqual(depth.findtext("camera/image/format"), "R_FLOAT32")
+
+        def shape(element):
+            return (element.tag, (element.text or "").strip(), element.attrib,
+                    [shape(child) for child in element if child.tag != "format"])
+
+        self.assertEqual(shape(depth.find("camera")), shape(colour.find("camera")))
+
+    def test_depth_info_topic_is_its_own(self):
+        def info_topic(sensor):  # Gazebo replaces the last part of the image topic
+            head, slash, _ = sensor.findtext("topic").rpartition("/")
+            return head + slash + "camera_info"
+
+        depth, colour = self.depth_and_colour()
+        self.assertNotEqual(info_topic(depth), info_topic(colour))
+        entry = bridge_entry("/camera/camera/aligned_depth_to_color/camera_info")
+        self.assertIn(f"gz_topic_name: {info_topic(depth)}\n", entry)
+
+    def test_bridge_carries_the_depth_topics(self):
+        for name, gz, ros, gz_type in (
+                ("image_raw", "depth_camera/image", "sensor_msgs/msg/Image", "ignition.msgs.Image"),
+                ("camera_info", "depth_camera/camera_info", "sensor_msgs/msg/CameraInfo", "ignition.msgs.CameraInfo")):
+            text = bridge_entry(f"/camera/camera/aligned_depth_to_color/{name}")
+            self.assertIn(f"gz_topic_name: {gz}\n", text)
+            self.assertIn(f"ros_type_name: {ros}\n", text)
+            self.assertIn(f"gz_type_name: {gz_type}\n", text)
+            self.assertIn("direction: GZ_TO_ROS", text)
+            self.assertIn("lazy: true", text)
 
 
 @unittest.skipUnless(HAS_YAML, "needs PyYAML (present on the lab box)")

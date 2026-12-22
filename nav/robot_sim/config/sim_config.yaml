@@ -83,7 +83,7 @@ imu:                           # Mid-360 IMU stand-in, ideal (no noise)
   rate_hz: 200                 # IMU rate of the real Mid-360 (Livox user manual); read by nav/robot_sim/launch/robot_sim.launch.py
   position_in_lidar_m: [0.011, 0.02329, -0.04412]  # IMU chip in the point-cloud frame, axes parallel (Livox Mid-360 user manual p.15); read by nav/robot_sim/launch/robot_sim.launch.py
 
-camera:                        # base colour camera stand-in (the D455 colour stream), ideal pinhole, no noise
+camera:                        # base camera stand-in (D455 colour stream and depth aligned to it, both sensors use these), ideal pinhole, no noise
   rate_hz: 15                  # above the 10 Hz LiDAR, which FAST-LIVO2 pairs each image with; the real base D455 rate was not recorded; keeps render cost low; read by nav/robot_sim/launch/robot_sim.launch.py
   width: 640                   # real D455 colour profile (t35c_stationary02_20261019_camera.yaml); read by nav/robot_sim/launch/robot_sim.launch.py
   height: 480                  # same file; read by nav/robot_sim/launch/robot_sim.launch.py
