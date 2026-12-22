@@ -111,6 +111,8 @@ s=$(step "L0  FAST-LIVO2 mapper /tf remap" python3 bench/test_fastlivo_mapper_re
 row L0 "FAST-LIVO2 mapper /tf remap" "$s" ""
 s=$(step "L0  FAST-LIVO2 mode SLAM config" python3 bench/test_fastlivo_slam_config.py)
 row L0 "FAST-LIVO2 mode SLAM config" "$s" ""
+s=$(step "L0  Nav2 stall recovery" python3 bench/test_nav2_stall_recovery.py)
+row L0 "Nav2 stall recovery" "$s" ""
 s=$(step "L0  FAST-LIVO2 live mapper config" python3 bench/test_fastlivo_live_config.py)
 row L0 "FAST-LIVO2 live mapper config" "$s" ""
 s=$(step "L0  FAST-LIVO2 live TF edge check" python3 bench/test_tf_edge_check.py)
