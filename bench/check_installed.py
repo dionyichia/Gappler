@@ -47,6 +47,8 @@ FILES = (
      "robot_slam/share/robot_slam/config/slam_toolbox_localization.yaml"),
     ("nav/robot_slam/config/nav2_params.yaml",
      "robot_slam/share/robot_slam/config/nav2_params.yaml"),
+    ("nav/robot_slam/config/nav_to_pose_stall_recovery.xml",
+     "robot_slam/share/robot_slam/config/nav_to_pose_stall_recovery.xml"),
     ("nav/robot_navigation/launch/navigation.launch.py",
      "robot_navigation/share/robot_navigation/launch/navigation.launch.py"),
     ("nav/robot_navigation/config/nav2_params.yaml",

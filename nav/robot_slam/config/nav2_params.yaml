@@ -14,6 +14,8 @@ bt_navigator:
     odom_topic: /odom
     bt_loop_duration: 10
     default_server_timeout: 20
+    # Our recovery tree pauses 2 s before each retry, so MPPI forgets a stuck plan (T3.10). navigation_launch.py resolves the path.
+    default_nav_to_pose_bt_xml: "$(find-pkg-share robot_slam)/config/nav_to_pose_stall_recovery.xml"
     navigators: ['navigate_to_pose', 'navigate_through_poses']
     navigate_to_pose:
       plugin: "nav2_bt_navigator::NavigateToPoseNavigator"
@@ -32,8 +34,9 @@ controller_server:
     controller_plugins: ["FollowPath"]
     progress_checker:
       plugin: "nav2_controller::SimpleProgressChecker"
-      required_linear_velocity: 0.05
-      required_angular_velocity: 0.05
+      # Move 0.5 m within 30 s or recovery starts. Do not shorten to 10 s: at 0.05 m/s a healthy robot needs all of it (T3.10).
+      # Humble ignores the old required_linear/angular_velocity names.
+      required_movement_radius: 0.5
       movement_time_allowance: 30.0
     general_goal_checker:
       plugin: "nav2_controller::SimpleGoalChecker"
@@ -96,7 +99,7 @@ controller_server:
       PathAlignCritic:
         enabled: true
         cost_power: 1
-        cost_weight: 14.0
+        cost_weight: 5.0  # 14.0 stalled at doors in the hdb5 sim flat (T3.10, 2026-12-22)
         max_path_occupancy_ratio: 0.05
         trajectory_point_step: 3
         threshold_to_consider: 0.5
