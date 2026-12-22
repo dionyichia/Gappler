@@ -10,7 +10,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from ament_index_python.packages import PackageNotFoundError, get_package_share_directory
+from ament_index_python.packages import PackageNotFoundError, get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, OpaqueFunction,
                             SetEnvironmentVariable)
@@ -101,6 +101,10 @@ def start_sim(context, share, settings):
         check_no_arm_driver(subprocess.run(["pgrep", "-af", "rm_driver"], capture_output=True, text=True).stdout)
         resources = os.pathsep.join(filter(None, arm_resource_paths() + [context.environment.get("IGN_GAZEBO_RESOURCE_PATH")]))
         before_sim.append(SetEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", resources))
+        # Gazebo does not look in ROS's lib folder for plugins, and the arm's controller plugin lives there.
+        plugins = os.pathsep.join(filter(None, [str(Path(get_package_prefix("gz_ros2_control")) / "lib"),
+                                                context.environment.get("IGN_GAZEBO_SYSTEM_PLUGIN_PATH")]))
+        before_sim.append(SetEnvironmentVariable("IGN_GAZEBO_SYSTEM_PLUGIN_PATH", plugins))
         mount = geometry["arm_mount"]
         mappings.update(arm="true", arm_xyz=words(mount["xyz_m"]), arm_rpy=words(mount["rpy_rad"]),
                         arm_start=words(settings["arm"]["start_pose_rad"]))
