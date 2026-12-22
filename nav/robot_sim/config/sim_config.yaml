@@ -89,8 +89,8 @@ camera:                        # base camera stand-in (D455 colour stream and de
   height: 480                  # same file; read by nav/robot_sim/launch/robot_sim.launch.py
   fx: 385.0851135253906        # real calibration, t35c_stationary02_20261019_camera.yaml; read by nav/robot_sim/launch/robot_sim.launch.py
   fy: 384.5696105957031        # same file; read by nav/robot_sim/launch/robot_sim.launch.py
-  cx: 324.9161376953125        # same file; read by nav/robot_sim/launch/robot_sim.launch.py
-  cy: 248.54244995117188       # same file; read by nav/robot_sim/launch/robot_sim.launch.py
+  cx: 320.0                    # image centre, not the real 324.9: Gazebo's depth camera ignores cx and cy, so only a centred lens keeps depth on its colour pixel (measured 2026-12-22); read by nav/robot_sim/launch/robot_sim.launch.py
+  cy: 240.0                    # image centre, not the real 248.5, same reason; read by nav/robot_sim/launch/robot_sim.launch.py
   clip_near_m: 0.1             # closest rendered surface; read by nav/robot_sim/launch/robot_sim.launch.py
   clip_far_m: 20.0             # furthest rendered surface, beyond any room in the sim worlds; read by nav/robot_sim/launch/robot_sim.launch.py
   position_in_lidar_m: [0.03915, -0.0115, 0.3425]  # optical centre in livox_frame = -Rcl^T * Pcl from extrin_calib in t35c_stationary02_20261019_visual.yaml, so FAST-LIVO2 projects LiDAR points onto the right pixels; read by nav/robot_sim/launch/robot_sim.launch.py

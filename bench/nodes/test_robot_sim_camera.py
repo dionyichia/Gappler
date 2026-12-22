@@ -32,12 +32,13 @@ CAMERA = SETTINGS["camera"]
 FRAME = "camera_color_optical_frame"
 OPTICAL_RPY = (-math.pi / 2, 0.0, -math.pi / 2)  # the standard ROS optical frame, as in the xacro
 KEEP_IMAGES = 60  # 4 s at 15 Hz; colour and depth keep the same count so both cover the same period
-STAMP_MATCH_SHARE = 0.8  # depth stamps with an exactly equal colour stamp; best effort QoS may drop a few
+STAMP_MATCH_SHARE = 0.8  # depth stamps with an exactly equal colour stamp; a few may still be dropped under load
 Z_MIN_M, Z_MAX_M = 0.3, 15.0  # skip the robot's own frame, stay well inside the camera far clip
 MIN_COMPARED = 200  # fewer LiDAR points than this says nothing
 MEDIAN_MAX_M = 0.02  # ideal sensors: typical disagreement is pixel rounding and ray spacing
 NEAR_M, NEAR_SHARE = 0.05, 0.8  # the camera sits 0.34 m above the LiDAR, so some points are hidden from it
-LENS_M = 0.03  # tighter band, to tell the configured lens centre from a centred one
+LENS_M = 0.03  # tighter band, to tell the configured lens centre from a shifted one
+SHIFT_X_PX, SHIFT_Y_PX = 5, 8.5  # the real D455 offsets, which Gazebo once reported for depth but did not draw
 
 
 def rotation_matrix(roll, pitch, yaw):
@@ -63,7 +64,6 @@ def angle_between_deg(a, b):
 
 def compare_depth(points, depth, fx, fy, cx, cy):
     """|point z - depth| for points (N x 3, optical frame) that land on a finite depth pixel (H x W)."""
-    points = points[np.isfinite(points).all(axis=1)]
     points = points[(points[:, 2] >= Z_MIN_M) & (points[:, 2] <= Z_MAX_M)]
     x, y, z = points.T
     u = np.rint(fx * x / z + cx).astype(int)
@@ -100,12 +100,11 @@ class CameraProbe(Probe):
         self.depths = deque(maxlen=KEEP_IMAGES)
         self.depth_info = None
         self.cloud = None
-        self.node.create_subscription(Image, "/camera/camera/color/image_raw", self.images.append,
-                                      qos_profile_sensor_data)
+        # images on the default reliable QoS: best effort dropped about half of them, which looked like a timing fault
+        self.node.create_subscription(Image, "/camera/camera/color/image_raw", self.images.append, KEEP_IMAGES)
         self.node.create_subscription(CameraInfo, "/camera/camera/color/camera_info",
                                       lambda msg: setattr(self, "info", msg), qos_profile_sensor_data)
-        self.node.create_subscription(Image, "/camera/camera/aligned_depth_to_color/image_raw", self.depths.append,
-                                      qos_profile_sensor_data)
+        self.node.create_subscription(Image, "/camera/camera/aligned_depth_to_color/image_raw", self.depths.append, KEEP_IMAGES)
         self.node.create_subscription(CameraInfo, "/camera/camera/aligned_depth_to_color/camera_info",
                                       lambda msg: setattr(self, "depth_info", msg), qos_profile_sensor_data)
         self.node.create_subscription(PointCloud2, "/livox/lidar",
@@ -220,19 +219,20 @@ def test_depth_matches_lidar(probe: CameraProbe) -> None:
     probe.wait_until(lambda: probe.tf.can_transform(FRAME, source, Time()), 20, f"TF {source} -> {FRAME}")
     transform = probe.tf.lookup_transform(FRAME, source, Time()).transform
     t = transform.translation
-    points = cloud_points(cloud) @ np.array(quaternion_matrix(transform.rotation)).T + [t.x, t.y, t.z]
+    points = cloud_points(cloud)
+    points = points[np.isfinite(points).all(axis=1)] @ np.array(quaternion_matrix(transform.rotation)).T + [t.x, t.y, t.z]
     depth = np.frombuffer(bytes(msg.data), "<f4").reshape(msg.height, msg.step // 4)[:, :msg.width]
     fx, fy, cx, cy = (CAMERA[n] for n in ("fx", "fy", "cx", "cy"))
     difference = compare_depth(points, depth, fx, fy, cx, cy)
     assert difference.size >= MIN_COMPARED, f"only {difference.size} LiDAR points compared, need {MIN_COMPARED}"
     median, near = float(np.median(difference)), share_within(difference, NEAR_M)
     lens = share_within(difference, LENS_M)
-    mid_x = share_within(compare_depth(points, depth, fx, fy, msg.width / 2, cy), LENS_M)
-    mid_y = share_within(compare_depth(points, depth, fx, fy, cx, msg.height / 2), LENS_M)
+    shifted = max(share_within(compare_depth(points, depth, fx, fy, cx + dx, cy + dy), LENS_M)
+                  for dx, dy in ((SHIFT_X_PX, 0), (-SHIFT_X_PX, 0), (0, SHIFT_Y_PX), (0, -SHIFT_Y_PX)))
     numbers = (f"{difference.size} points, median {median:.4f} m, {near:.3f} within {NEAR_M} m, "
-               f"within {LENS_M} m: configured K {lens:.3f}, centred cx {mid_x:.3f}, centred cy {mid_y:.3f}")
+               f"within {LENS_M} m: configured K {lens:.3f}, best shifted centre {shifted:.3f}")
     assert median <= MEDIAN_MAX_M and near >= NEAR_SHARE, f"depth disagrees with the LiDAR: {numbers}"
-    assert lens > mid_x and lens > mid_y, f"a centred lens fits as well, was the off-centre one rendered? {numbers}"
+    assert lens > shifted, f"a shifted lens centre fits as well, does camera_info match the drawn depth? {numbers}"
     print(f"PASS test_depth_matches_lidar: {numbers}", flush=True)
 
 
