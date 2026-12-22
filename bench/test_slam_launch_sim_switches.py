@@ -84,7 +84,7 @@ class SimSwitchTests(unittest.TestCase):
     def test_nav2_include_uses_both_configurations(self):
         arguments = kw(assigned(self.tree, "nav2"), "launch_arguments").func.value
         given = {const(k): ast.unparse(v) for k, v in zip(arguments.keys, arguments.values)}
-        self.assertEqual(given, {"use_sim_time": "LaunchConfiguration('use_sim_time')",
+        self.assertEqual(given, {"autostart": "'false'", "use_sim_time": "LaunchConfiguration('use_sim_time')",
                                  "params_file": "LaunchConfiguration('nav2_params_file')"})
 
 

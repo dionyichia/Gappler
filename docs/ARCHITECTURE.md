@@ -321,7 +321,7 @@ flowchart TB
     QOS["qos_relay.py<br/>RELIABLE → BEST_EFFORT"]
     P2L["pointcloud_to_laserscan<br/>height -0.1..0.5 m"]
     ST["slam_toolbox<br/>localization mode"]
-    NAV2["Nav2 bringup<br/>DELAYED 25 s"]
+    NAV2["Nav2 bringup<br/>DELAYED 25 s, started at 30 s"]
     VEH["xnode_vehicle<br/>(xpkg_vehicle)"]
     COMM["xnode_comm<br/>serial/TCP hub"]
     PP["pose_publisher.py"]
@@ -513,3 +513,4 @@ See ORIENTATION §8.2 for the three self-annotated bugs in the EXECUTING branch.
 | 2026-09-13 | Claude (Opus 5) + Dion | Cuts table: seam #2 citation `object_recognition_pipeline.py:384`→`:389`, shifted by uncommitted comments in that file. |
 | 2026-09-21 | Claude (Opus 5) + Dion | Pointer at the top to the old-to-new path table in `NEXT_STEPS` §2.15, after the reorg moved our code. |
 | 2026-10-31 | Claude Opus 5.5 + Dion | L0: the AnyGrasp node can re-rank its grasps with GraRe (`grasp/anygrasp_node/grare_rerank.py`, off by default, T1.61). |
+| 2026-12-22 | Claude Opus 5.6 + Sherman | Nav node graph: Nav2 loads at 25 s and is started at 30 s, so its startup replies are not lost (`docs/bench-runs/2026-12-22-pluto-nav2-startup-hang.txt`). |

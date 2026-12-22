@@ -299,6 +299,7 @@ def generate_launch_description():
             ]
         ),
         launch_arguments={
+            "autostart": "false",  # start_nav2 below sends the start
             "use_sim_time": LaunchConfiguration("use_sim_time"),
             "params_file": LaunchConfiguration("nav2_params_file"),
         }.items(),
@@ -310,6 +311,12 @@ def generate_launch_description():
     nav2_arg = DeclareLaunchArgument("nav2", default_value="true", choices=["true", "false"],
                                      description="false: do not start Nav2 (the 25 s delayed start is skipped)")
     delayed_nav2 = TimerAction(period=25.0, actions=[nav2_smoothed], condition=IfCondition(LaunchConfiguration("nav2")))
+    # With autostart, Nav2's manager asks for the first step at once. If the reply comes before the programs have found each other it is
+    # lost ("client will not receive response") and the manager waits forever: docs/bench-runs/2026-12-22-pluto-nav2-startup-hang.txt.
+    # So load Nav2 first and send STARTUP (command 0) 5 s later.
+    start_nav2 = TimerAction(period=30.0, condition=IfCondition(LaunchConfiguration("nav2")), actions=[ExecuteProcess(
+        cmd=["ros2", "service", "call", "/lifecycle_manager_navigation/manage_nodes", "nav2_msgs/srv/ManageLifecycleNodes",
+             "{command: 0}"], output="screen")])
 
     return LaunchDescription(
         [
@@ -336,6 +343,7 @@ def generate_launch_description():
             pointcloud_to_laserscan,
             slam_toolbox,
             delayed_nav2,
+            start_nav2,
             pose_publisher_node,
             goal_reached_node,
             rviz,

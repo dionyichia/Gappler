@@ -76,6 +76,19 @@ class NavigationLaunchTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         check_nav2_is_smoothed(mutated)
 
+    def test_nav2_is_told_to_start_after_its_programs_have_connected(self):
+        """autostart asks for the first step at once. If the reply finds no reader yet it is lost, and the manager waits forever."""
+        for relative in LAUNCHES[:2]:
+            with self.subTest(launch=relative):
+                source = (REPO / relative).read_text()
+                check_nav2_starts_late(source)
+                for old, new in (('"autostart": "false"', '"autostart": "true"'), ("            start_nav2,\n", ""),
+                                 ("period=30.0", "period=25.0"), ("{command: 0}", "{command: 4}")):
+                    mutated = source.replace(old, new)
+                    self.assertNotEqual(mutated, source, "mutation changed nothing")
+                    with self.subTest(mutation=new), self.assertRaises(ValueError):
+                        check_nav2_starts_late(mutated)
+
     def test_recovery_spin_brakes_no_harder_than_the_smoother_allows(self):
         """Otherwise the smoother stretches the stop and the spin overshoots: 2.00 rad for 1.57 asked, measured 2026-12-22."""
         for name in ("nav2_params.yaml", "nav2_params_rpp_fallback.yaml", "nav2_params_slow.yaml"):
@@ -94,6 +107,23 @@ def check_nav2_is_smoothed(source: str) -> None:
         raise ValueError(f"unexpected Nav2 group: {group}")
     if ast.unparse(kw(assigned(tree, "delayed_nav2"), "actions")) != "[nav2_smoothed]" or "nav2" in returned_names(tree):
         raise ValueError("Nav2 is started outside the remapped group")
+
+
+def check_nav2_starts_late(source: str) -> None:
+    """Raise ValueError unless Nav2 loads with autostart off and gets STARTUP (command 0) at least 5 s later, under the same switch."""
+    tree = ast.parse(source)
+    if not {"start_nav2", "delayed_nav2"} <= set(returned_names(tree)):
+        raise ValueError("start_nav2 or delayed_nav2 is not returned")
+    nav2, load, start = (assigned(tree, name) for name in ("nav2", "delayed_nav2", "start_nav2"))
+    if '"autostart": "false"' not in ast.unparse(nav2).replace("'", '"'):
+        raise ValueError("Nav2 still starts itself")
+    if const(kw(start, "period")) - const(kw(load, "period")) < 5:
+        raise ValueError("less than 5 s between loading and starting Nav2")
+    words = [n.value for n in ast.walk(start) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
+    if not {"/lifecycle_manager_navigation/manage_nodes", "{command: 0}"} <= set(words):
+        raise ValueError("start_nav2 does not send STARTUP to Nav2's manager")
+    if ast.dump(kw(start, "condition")) != ast.dump(kw(load, "condition")):
+        raise ValueError("start_nav2 and delayed_nav2 have different switches")
 
 
 def check_scan_source(source: str) -> None:

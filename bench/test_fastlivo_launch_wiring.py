@@ -168,7 +168,10 @@ class LaunchWiringTests(unittest.TestCase):
         for relative in LAUNCHES:
             with self.subTest(launch=relative):
                 text = (REPO / relative).read_text()
-                self.assertEqual(text.count("LaunchConfiguration(\"nav2\")"), 1, "only the Nav2 start reads the switch")
+                gated = {node.targets[0].id for node in ast.walk(parse(relative)) if isinstance(node, ast.Assign)
+                         and "LaunchConfiguration('nav2')" in ast.unparse(node)}
+                self.assertEqual(gated, {"delayed_nav2", "start_nav2"}, "only Nav2's load and start read the switch")
+                self.assertEqual(text.count("LaunchConfiguration(\"nav2\")"), 2)
 
 
     def test_base_driver_switch_defaults_to_true_and_gates_both_vendor_includes(self):
