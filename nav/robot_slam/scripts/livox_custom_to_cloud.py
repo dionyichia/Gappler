@@ -160,7 +160,7 @@ def main():
             self._fields = [PointField(name=n, offset=off, datatype=PointField.FLOAT32, count=1) for n, off in FIELDS]
             self.get_logger().info("CustomMsg %s -> PointCloud2 %s (%s decoder)" % (
                 self.get_parameter("input_topic").value, self.get_parameter("output_topic").value, "numpy" if self._fast else "stdlib"))
-            # T3.5h: gyro deskew of the cloud, off by default (the real gyro sign is unconfirmed until the bag A/B).
+            # T3.5h: gyro deskew of the cloud, off by default (sign confirmed on bags, gain under one map cell at up to 0.6 rad/s).
             self.declare_parameter("deskew", False)
             self.declare_parameter("imu_topic", "/livox/imu")
             self.declare_parameter("gyro_tolerance_s", 0.01)

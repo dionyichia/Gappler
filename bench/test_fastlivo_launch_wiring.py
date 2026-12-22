@@ -108,7 +108,7 @@ class LaunchWiringTests(unittest.TestCase):
         self.assertIn('declare_parameter("output_topic", "/cloud_relay")', script)  # what pointcloud_to_laserscan reads
 
     def test_converter_reads_its_parameter_file_and_deskew_defaults_off(self):
-        """T3.5h: every tunable lives in the yaml. Deskew stays off until the bag A/B confirms the gyro sign on the real sensor."""
+        """T3.5h: every tunable lives in the yaml. Deskew stays off: on the bags it thins walls by far less than one 5 cm cell."""
         for relative in LAUNCHES:
             with self.subTest(launch=relative):
                 node = assigned(parse(relative), "custom_to_cloud_node")

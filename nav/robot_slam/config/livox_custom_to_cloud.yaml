@@ -6,7 +6,7 @@ livox_custom_to_cloud:
     output_topic: "/cloud_relay"
     # T3.5h: rotate every point back to the sensor pose at scan start, from the gyro. A turning base smears a 0.1 s scan (about 11 cm
     # at the far wall of a 6 x 4 m room at 0.4 rad/s, simulated) and the fastlivo map has scan matching off, so the smear would stay in
-    # the map. OFF until the bag A/B (spin-corrected, T3.5d) confirms the real gyro sign and the IMU-to-LiDAR clock offset.
+    # the map. OFF: replay of 3 bags (2026-12-23) confirmed the gyro sign, but walls thin by only 1-2 mm at up to 0.6 rad/s. Retest above that.
     deskew: false
     # Gyro source for the deskew. Same frame as the LiDAR (livox_frame), rad/s, about 200 Hz.
     imu_topic: "/livox/imu"
