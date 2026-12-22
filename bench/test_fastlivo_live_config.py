@@ -14,12 +14,13 @@ LIVE = FASTLIVO / "live/config"
 REPLAY = FASTLIVO / "replay/config"
 MAPPER = "t35c_stationary02_20261019_visual.yaml"
 CAMERA = "t35c_stationary02_20261019_camera.yaml"
+LIO = "t35c_stationary02_20261019_lio.yaml"  # LiDAR+IMU only, for the sim run of T0.25g
 RUNBOOK = REPO / "docs/sherman_docs/t3.5f/T3.5f_LIVE_RUNBOOK_20261020.md"
 
 
 class LiveConfigTests(unittest.TestCase):
     def test_staged_files_are_byte_identical_to_the_reviewed_replay_copies(self):
-        for name in (MAPPER, CAMERA):
+        for name in (MAPPER, CAMERA, LIO):
             self.assertEqual((LIVE / name).read_bytes(), (REPLAY / name).read_bytes(), name)
 
     def test_the_mapper_config_carries_the_corrected_extrinsic_and_live_topics(self):
@@ -30,12 +31,17 @@ class LiveConfigTests(unittest.TestCase):
                        "common.img_en: 1", "preprocess.lidar_type: 1", "uav.gravity_align_en: true"):
             self.assertIn(needle, text)
 
+    def test_the_lio_config_is_lidar_imu_only_with_the_corrected_extrinsic(self):
+        text = (LIVE / LIO).read_text()
+        self.assertIn("common.img_en: 0", text)
+        self.assertIn("extrin_calib.extrinsic_T: [-0.011, -0.02329, 0.04412]", text)
+
     def test_the_precorrection_contrast_file_is_still_there_and_still_pre_correction(self):
         text = (LIVE / "t35d_contrast_precorrection_visual.yaml").read_text()
         self.assertIn("extrin_calib.extrinsic_T: [0.011, 0.02329, -0.04412]", text)
 
-    def test_the_live_config_folder_holds_exactly_the_three_reviewed_files(self):
-        self.assertEqual(sorted(p.name for p in LIVE.iterdir()), sorted([MAPPER, CAMERA, "t35d_contrast_precorrection_visual.yaml"]))
+    def test_the_live_config_folder_holds_exactly_the_four_reviewed_files(self):
+        self.assertEqual(sorted(p.name for p in LIVE.iterdir()), sorted([MAPPER, CAMERA, LIO, "t35d_contrast_precorrection_visual.yaml"]))
 
     def test_the_runbook_names_the_corrected_files_and_never_the_contrast_file(self):
         text = RUNBOOK.read_text()

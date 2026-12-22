@@ -56,7 +56,7 @@ class RobotModelTests(unittest.TestCase):
 
     def test_every_physical_link_has_inertia(self):
         for name, link in self.links.items():
-            if name == "livox_frame":
+            if name in {"livox_frame", "livox_imu"}:  # sensor frames, no mass
                 continue
             with self.subTest(link=name):
                 mass = link.find("inertial/mass")
@@ -66,6 +66,46 @@ class RobotModelTests(unittest.TestCase):
                     self.assertTrue(value[2:-1].strip())
                 else:
                     self.assertGreater(float(value), 0)
+
+    def test_wheel_tf_topic_is_switchable_and_not_bridged_by_name(self):
+        # fastlivo mode renames DiffDrive's gz tf topic; bridge.yaml keeps bridging gz /tf only.
+        self.assertIn("odom_tf_topic", [a.get("name") for a in self.robot.iter(NS + "arg")])
+        self.assertEqual([t.text for t in self.robot.iter("tf_topic")], ["$(arg odom_tf_topic)"])
+        bridge = (REPO / "nav/robot_sim/config/bridge.yaml").read_text()
+        self.assertIn("gz_topic_name: /tf\n", bridge)
+        self.assertNotIn("wheel_tf_unused", bridge)
+
+    def test_imu_frame_sits_on_the_lidar_frame(self):
+        self.assertIn("livox_imu", self.links)
+        joint = next(j for j in self.joints.values() if j.find("child").get("link") == "livox_imu")
+        self.assertEqual(joint.get("type"), "fixed")
+        self.assertEqual(joint.find("parent").get("link"), "livox_frame")
+        origin = joint.find("origin")
+        self.assertEqual((origin.get("xyz"), origin.get("rpy")), ("$(arg imu_xyz)", "0 0 0"))
+        args = [a.get("name") for a in self.robot.iter(NS + "arg")]
+        self.assertIn("imu_xyz", args)
+        self.assertIn("imu_hz", args)
+
+    def test_imu_sensor_reads_its_settings_from_args(self):
+        block = next(g for g in self.robot.findall("gazebo") if g.get("reference") == "livox_imu")
+        sensor = block.find("sensor")
+        self.assertEqual(sensor.get("type"), "imu")
+        self.assertEqual(sensor.findtext("topic"), "imu")
+        self.assertEqual(sensor.findtext("update_rate"), "$(arg imu_hz)")
+        self.assertEqual(sensor.findtext("ignition_frame_id"), "livox_frame")  # the real driver stamps livox_frame
+
+    def test_imu_is_bridged_and_every_world_runs_the_imu_system(self):
+        entries = (REPO / "nav/robot_sim/config/bridge.yaml").read_text().split("- ros_topic_name:")
+        imu = next((e for e in entries if e.split()[:1] == ["/livox/imu"]), "")
+        self.assertIn("gz_topic_name: imu\n", imu)
+        self.assertIn("ros_type_name: sensor_msgs/msg/Imu", imu)
+        self.assertIn("gz_type_name: ignition.msgs.IMU", imu)
+        self.assertIn("direction: GZ_TO_ROS", imu)
+        worlds = sorted((REPO / "nav/robot_sim/worlds").glob("*.sdf"))
+        self.assertEqual(len(worlds), 3)
+        for world in worlds:
+            with self.subTest(world=world.name):
+                self.assertIn("ignition-gazebo-imu-system", world.read_text())
 
     def test_frame_parts_come_from_args(self):
         calls = {call.get("name"): call.get("spec") for call in self.robot.iter(NS + "frame_box")}

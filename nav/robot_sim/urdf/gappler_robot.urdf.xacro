@@ -20,7 +20,10 @@
   <xacro:arg name="wheel_separation" default=""/>
   <xacro:arg name="caster_radius" default=""/>
   <xacro:arg name="odom_hz" default=""/>
+  <xacro:arg name="odom_tf_topic" default=""/>
   <xacro:arg name="lidar_hz" default=""/>
+  <xacro:arg name="imu_xyz" default=""/>
+  <xacro:arg name="imu_hz" default=""/>
   <xacro:arg name="lidar_h_samples" default=""/>
   <xacro:arg name="lidar_v_samples" default=""/>
   <xacro:arg name="lidar_v_min_deg" default=""/>
@@ -302,6 +305,23 @@
     </sensor>
   </gazebo>
 
+  <!-- Mid-360 IMU, ideal. Position: Livox Mid-360 user manual p.15, IMU chip in the point-cloud frame.
+       A link, so a later node can read the position from TF. ros_gz_bridge carries imu to /livox/imu. -->
+  <link name="livox_imu"/>
+  <joint name="livox_imu_joint" type="fixed">
+    <origin xyz="$(arg imu_xyz)" rpy="0 0 0"/>
+    <parent link="livox_frame"/>
+    <child link="livox_imu"/>
+  </joint>
+  <gazebo reference="livox_imu">
+    <sensor name="mid360_imu" type="imu">
+      <topic>imu</topic>
+      <ignition_frame_id>livox_frame</ignition_frame_id>
+      <update_rate>$(arg imu_hz)</update_rate>
+      <always_on>true</always_on>
+    </sensor>
+  </gazebo>
+
   <gazebo reference="lw_Link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
   <gazebo reference="rw_link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
   <gazebo reference="frc_Link"><mu1>0</mu1><mu2>0</mu2></gazebo>
@@ -318,7 +338,8 @@
       <wheel_radius>$(arg wheel_radius)</wheel_radius>
       <topic>cmd_vel</topic>
       <odom_topic>odom</odom_topic>
-      <tf_topic>tf</tf_topic>
+      <!-- fastlivo mode: the bridge owns odom -> robot_base_link, so DiffDrive TF goes to an unbridged topic -->
+      <tf_topic>$(arg odom_tf_topic)</tf_topic>
       <frame_id>odom</frame_id>
       <child_frame_id>robot_base_link</child_frame_id>
       <odom_publish_frequency>$(arg odom_hz)</odom_publish_frequency>

@@ -45,6 +45,9 @@ class SimGuardTests(unittest.TestCase):
         arg = next(c for c in calls if c.func.id == "DeclareLaunchArgument" and c.args[0].value == "slam")
         keywords = {k.arg: ast.literal_eval(k.value) for k in arg.keywords if k.arg != "description"}
         self.assertEqual(keywords, {"default_value": "false", "choices": ["true", "false"]})
+        odom = next(c for c in calls if c.func.id == "DeclareLaunchArgument" and c.args[0].value == "odom_source")
+        keywords = {k.arg: ast.literal_eval(k.value) for k in odom.keywords if k.arg != "description"}
+        self.assertEqual(keywords, {"default_value": "wheel", "choices": ["wheel", "fastlivo"]})
         include = next(c for c in calls if c.func.id == "IncludeLaunchDescription")
         self.assertIn("slam_mapping.launch.py", ast.unparse(include))
         given = {k.arg: k.value for k in include.keywords}
@@ -53,6 +56,7 @@ class SimGuardTests(unittest.TestCase):
         passed = {k.value: ast.unparse(v) for k, v in zip(arguments.keys, arguments.values)}
         self.assertEqual(passed, {"use_sim_time": "'true'", "lidar_driver": "'false'", "robot_model": "'false'",
                                   "base_driver": "'false'", "rviz": "'false'", "nav2": "LaunchConfiguration('nav2')",
+                                  "odom_source": "LaunchConfiguration('odom_source')",
                                   "scan_range_min": "str(settings['scan_range_min_m'])"})
         # In the same launch process, and only after the sim map folder is in the environment.
         start = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "start_sim")
@@ -60,6 +64,58 @@ class SimGuardTests(unittest.TestCase):
         env = next(n for n in ast.walk(start) if isinstance(n, ast.Assign) and
                    ast.unparse(n.targets[0]) == "os.environ['GAPPLER_MAP_DIR']")
         self.assertLess(env.lineno, include.lineno)
+
+    def test_odom_tf_topic_helper_and_use(self):
+        paths = load_sim_paths()
+        self.assertEqual(paths.odom_tf_topic("wheel"), "tf")
+        self.assertEqual(paths.odom_tf_topic("fastlivo"), "wheel_tf_unused")
+        with self.assertRaises(ValueError):
+            paths.odom_tf_topic("bogus")
+        tree = ast.parse((LAUNCH_DIR / "robot_sim.launch.py").read_text())
+        start = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "start_sim")
+        names = {n.func.id for n in ast.walk(start) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+        self.assertIn("odom_tf_topic", names)
+        mappings = next(n.value for n in ast.walk(start) if isinstance(n, ast.Assign) and
+                        ast.unparse(n.targets[0]) == "mappings")
+        self.assertIn("odom_tf_topic", [k.value for k in mappings.keys if isinstance(k, ast.Constant)])
+
+    def test_imu_numbers_are_the_manual_ones(self):
+        # Livox Mid-360 user manual p.15: IMU chip position in the point-cloud frame. Literals on purpose.
+        text = (REPO / "nav/robot_sim/config/sim_config.yaml").read_text()
+        block = text.split("\nimu:", 1)[1].split("\n\n", 1)[0]
+        rate = float(block.split("rate_hz:", 1)[1].split()[0])
+        position = block.split("position_in_lidar_m:", 1)[1].split("[", 1)[1].split("]", 1)[0]
+        self.assertEqual(rate, 200)
+        self.assertEqual([float(v) for v in position.split(",")], [0.011, 0.02329, -0.04412])
+
+    def test_imu_mappings_are_passed_to_the_xacro(self):
+        tree = ast.parse((LAUNCH_DIR / "robot_sim.launch.py").read_text())
+        start = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "start_sim")
+        mappings = next(n.value for n in ast.walk(start) if isinstance(n, ast.Assign) and
+                        ast.unparse(n.targets[0]) == "mappings")
+        keys = [k.value for k in mappings.keys if isinstance(k, ast.Constant)]
+        self.assertLessEqual({"imu_xyz", "imu_hz"}, set(keys))
+
+    def test_lidar_cloud_topic_helper_and_use(self):
+        paths = load_sim_paths()
+        self.assertEqual(paths.lidar_cloud_topic("wheel"), "/livox/lidar")
+        self.assertEqual(paths.lidar_cloud_topic("fastlivo"), "/sim/lidar_points")
+        with self.assertRaises(ValueError):
+            paths.lidar_cloud_topic("bogus")
+        tree = ast.parse((LAUNCH_DIR / "robot_sim.launch.py").read_text())
+        start = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "start_sim")
+        names = {n.func.id for n in ast.walk(start) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+        self.assertIn("lidar_cloud_topic", names)
+        strings = {n.value for n in ast.walk(start) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+        self.assertIn("cloud_to_livox_custom.py", strings)
+
+    def test_converter_is_installed_and_configured(self):
+        sim = REPO / "nav/robot_sim"
+        cmake = (sim / "CMakeLists.txt").read_text()
+        self.assertIn("PROGRAMS scripts/cloud_to_livox_custom.py", cmake)
+        self.assertIn("<exec_depend>livox_ros_driver2</exec_depend>", (sim / "package.xml").read_text())
+        lidar = (sim / "config/sim_config.yaml").read_text().split("\nlidar:", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("custom_msg_lines: 4", lidar)
 
     def test_sim_scan_cuts_the_robot_own_frame(self):
         # The sim frame returns points at 0.10 to 0.15 m. They ride with the robot and stall SLAM (0.66 m lost in 1.5 m).

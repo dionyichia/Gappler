@@ -23,7 +23,7 @@ import yaml
 import gappler_common
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sim_paths.py sits beside this file
-from sim_paths import check_domain, sim_map_dir  # noqa: E402
+from sim_paths import check_domain, lidar_cloud_topic, odom_tf_topic, sim_map_dir  # noqa: E402
 from frame_parts import frame_boxes  # noqa: E402
 
 
@@ -38,6 +38,8 @@ def start_sim(context, share, settings):
     map_dir.mkdir(parents=True, exist_ok=True)
     os.environ["GAPPLER_MAP_DIR"] = str(map_dir)
 
+    odom_source = LaunchConfiguration("odom_source").perform(context)
+    cloud_topic = lidar_cloud_topic(odom_source)
     geometry = gappler_common.config()["geometry"]
     chassis, wheels, lidar = settings["chassis"], settings["wheels"], settings["lidar"]
     boxes = frame_boxes(settings["frame"], settings["posts"], chassis, geometry["arm_mount"]["xyz_m"][2])
@@ -55,7 +57,10 @@ def start_sim(context, share, settings):
         "wheel_separation": wheels["separation_m"],
         "caster_radius": settings["casters"]["radius_m"],
         "odom_hz": settings["drive"]["odom_publish_hz"],
+        "odom_tf_topic": odom_tf_topic(odom_source),
         "lidar_hz": lidar["rate_hz"],
+        "imu_xyz": words(settings["imu"]["position_in_lidar_m"]),
+        "imu_hz": settings["imu"]["rate_hz"],
         "lidar_h_samples": lidar["horizontal_samples"],
         "lidar_v_samples": lidar["vertical_samples"],
         "lidar_v_min_deg": lidar["vertical_min_deg"],
@@ -70,7 +75,7 @@ def start_sim(context, share, settings):
     ).toxml()
 
     spawn = settings["spawn"]
-    return [
+    actions = [
         ExecuteProcess(cmd=["ign", "gazebo", "-s", "-r", "--headless-rendering",
                             str(share / "worlds" / f"{world}.sdf")], output="screen"),
         Node(package="robot_state_publisher", executable="robot_state_publisher", output="screen",
@@ -79,17 +84,23 @@ def start_sim(context, share, settings):
              arguments=["-topic", "robot_description", "-name", "gappler",
                         "-x", str(spawn["x_m"]), "-y", str(spawn["y_m"]), "-Y", str(spawn["yaw_rad"])]),
         Node(package="ros_gz_bridge", executable="parameter_bridge", output="screen",
-             parameters=[{"config_file": str(share / "config/bridge.yaml"), "use_sim_time": True}]),
+             parameters=[{"config_file": str(share / "config/bridge.yaml"), "use_sim_time": True}],
+             remappings=[] if cloud_topic == "/livox/lidar" else [("/livox/lidar", cloud_topic)]),
         # Included here, not run as a second launch: it reads GAPPLER_MAP_DIR (set above) when it is loaded.
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
                 PathJoinSubstitution([FindPackageShare("robot_slam"), "launch", "slam_mapping.launch.py"])),
             launch_arguments={"use_sim_time": "true", "lidar_driver": "false", "robot_model": "false",
                               "base_driver": "false", "rviz": "false", "nav2": LaunchConfiguration("nav2"),
+                              "odom_source": LaunchConfiguration("odom_source"),
                               "scan_range_min": str(settings["scan_range_min_m"])}.items(),
             condition=IfCondition(LaunchConfiguration("slam")),
         ),
     ]
+    if odom_source == "fastlivo":  # the real driver publishes CustomMsg here, so the sim does too
+        actions.append(Node(package="robot_sim", executable="cloud_to_livox_custom.py", output="screen",
+                            parameters=[{"lines": lidar["custom_msg_lines"], "use_sim_time": True}]))
+    return actions
 
 
 def generate_launch_description():
@@ -106,6 +117,8 @@ def generate_launch_description():
                               description="true: run robot_slam/slam_mapping.launch.py against the simulation"),
         DeclareLaunchArgument("nav2", default_value="false", choices=["true", "false"],
                               description="true: also start Nav2 (needs slam:=true)"),
+        DeclareLaunchArgument("odom_source", default_value="wheel", choices=["wheel", "fastlivo"],
+                              description="wheel: DiffDrive publishes odom -> robot_base_link; fastlivo: fastlivo_odom_bridge does"),
         # Gazebo transport ignores ROS_DOMAIN_ID: the partition keeps people's sims apart on a shared box.
         SetEnvironmentVariable("IGN_PARTITION", f"gappler_sim_{domain or 'default'}"),
         SetEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", resources),
