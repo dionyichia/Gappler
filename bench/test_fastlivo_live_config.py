@@ -41,7 +41,7 @@ class LiveConfigTests(unittest.TestCase):
         self.assertIn("extrin_calib.extrinsic_T: [0.011, 0.02329, -0.04412]", text)
 
     def test_the_live_config_folder_holds_exactly_the_reviewed_files(self):
-        self.assertEqual(sorted(p.name for p in LIVE.iterdir()), sorted([MAPPER, CAMERA, LIO, "t35d_contrast_precorrection_visual.yaml", "t025i_sim_camera.yaml"]))
+        self.assertEqual(sorted(p.name for p in LIVE.iterdir()), sorted([MAPPER, CAMERA, LIO, "t35d_contrast_precorrection_visual.yaml", "t025i_sim_camera.yaml", "t025i_sim_visual.yaml"]))
 
     def test_the_sim_camera_equals_the_real_one_except_header_and_distortion(self):
         def body(name):  # drop the leading comment block and the five cam_d lines

@@ -21,6 +21,7 @@ LIVE_CONFIG = REPO / "docs/sherman_docs/tools/fastlivo/live/config"
 VISUAL_YAML = LIVE_CONFIG / "t35c_stationary02_20261019_visual.yaml"
 REAL_CAMERA_YAML = LIVE_CONFIG / "t35c_stationary02_20261019_camera.yaml"
 SIM_CAMERA_YAML = LIVE_CONFIG / "t025i_sim_camera.yaml"
+SIM_VISUAL_YAML = LIVE_CONFIG / "t025i_sim_visual.yaml"
 VENDOR_MESHES = ("base_link", "up_link", "frontback_Link", "print_Link", "plus_Link", "logo_link", "parts_Link")
 
 
@@ -67,7 +68,7 @@ class RobotModelTests(unittest.TestCase):
 
     def test_every_physical_link_has_inertia(self):
         for name, link in self.links.items():
-            if name in {"livox_frame", "livox_imu", "camera_link", "camera_color_optical_frame"}:  # sensor frames, no mass
+            if name in {"livox_frame", "livox_imu", "base_d455_link", "base_d455_color_optical_frame"}:  # sensor frames, no mass
                 continue
             with self.subTest(link=name):
                 mass = link.find("inertial/mass")
@@ -149,7 +150,7 @@ def rcl_pcl():
 
 
 def optical_rotation():
-    """Matrix of rpy (-pi/2, 0, -pi/2) = Rz(yaw) Ry(pitch) Rx(roll): optical coordinates to camera_link coordinates."""
+    """Matrix of rpy (-pi/2, 0, -pi/2) = Rz(yaw) Ry(pitch) Rx(roll): optical coordinates to base_d455_link coordinates."""
     roll, pitch, yaw = -math.pi / 2, 0.0, -math.pi / 2
     cr, sr, cp, sp, cy, sy = math.cos(roll), math.sin(roll), math.cos(pitch), math.sin(pitch), math.cos(yaw), math.sin(yaw)
     return [[cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
@@ -168,20 +169,20 @@ class CameraTests(unittest.TestCase):
 
     def test_frames_and_joints(self):
         links = {link.get("name") for link in self.robot.findall("link")}
-        self.assertLessEqual({"camera_link", "camera_color_optical_frame"}, links)
+        self.assertLessEqual({"base_d455_link", "base_d455_color_optical_frame"}, links)
         mount, optical = self.joints["camera_joint"], self.joints["camera_optical_joint"]
         for joint, parent, child, xyz, rpy in (
-                (mount, "livox_frame", "camera_link", "$(arg camera_xyz)", "0 0 0"),
-                (optical, "camera_link", "camera_color_optical_frame", "0 0 0", "${-pi/2} 0 ${-pi/2}")):
+                (mount, "livox_frame", "base_d455_link", "$(arg camera_xyz)", "0 0 0"),
+                (optical, "base_d455_link", "base_d455_color_optical_frame", "0 0 0", "${-pi/2} 0 ${-pi/2}")):
             self.assertEqual(joint.get("type"), "fixed")
             self.assertEqual((joint.find("parent").get("link"), joint.find("child").get("link")), (parent, child))
             self.assertEqual((joint.find("origin").get("xyz"), joint.find("origin").get("rpy")), (xyz, rpy))
 
     def test_sensor_block(self):
-        block = next(g for g in self.robot.findall("gazebo") if g.get("reference") == "camera_link")
+        block = next(g for g in self.robot.findall("gazebo") if g.get("reference") == "base_d455_link")
         sensor = block.find("sensor")
         self.assertEqual((sensor.get("type"), sensor.findtext("topic")), ("camera", "camera"))
-        self.assertEqual(sensor.findtext("ignition_frame_id"), "camera_color_optical_frame")
+        self.assertEqual(sensor.findtext("ignition_frame_id"), "base_d455_color_optical_frame")
         self.assertEqual(sensor.findtext("update_rate"), "$(arg camera_hz)")
         cam = sensor.find("camera")
         self.assertEqual(cam.findtext("horizontal_fov"), "$(arg camera_hfov)")
@@ -203,7 +204,7 @@ class CameraTests(unittest.TestCase):
 
     def test_optical_rotation_equals_rcl(self):
         rcl, _ = rcl_pcl()
-        optical = optical_rotation()  # optical -> camera_link; livox_frame has no rotation to camera_link
+        optical = optical_rotation()  # optical -> base_d455_link; livox_frame has no rotation to base_d455_link
         for row in range(3):
             for col in range(3):
                 self.assertAlmostEqual(optical[col][row], rcl[row][col], delta=1e-9)  # transpose = LiDAR -> optical
@@ -216,10 +217,10 @@ class CameraTests(unittest.TestCase):
                 self.assertEqual(scalar(text, key), self.camera[name], f"{path.name} {key}")
 
     def test_bridge_carries_the_fastlivo_topics(self):
-        img_topic = re.search(r'^\s*common\.img_topic:\s*"([^"]+)"', VISUAL_YAML.read_text(), re.M).group(1)
+        img_topic = re.search(r'^\s*common\.img_topic:\s*"([^"]+)"', SIM_VISUAL_YAML.read_text(), re.M).group(1)
         entries = (REPO / "nav/robot_sim/config/bridge.yaml").read_text().split("- ros_topic_name:")
         image = next((e for e in entries if e.split()[:1] == [img_topic]), "")
-        self.assertEqual(img_topic, "/camera/camera/color/image_raw")
+        self.assertEqual(img_topic, "/base_camera/base_d455/color/image_raw")
         for text, gz, ros, gz_type in ((image, "camera", "sensor_msgs/msg/Image", "ignition.msgs.Image"),
                                        (next((e for e in entries if e.split()[:1] == [img_topic.rsplit("/", 1)[0] + "/camera_info"]), ""),
                                         "camera_info", "sensor_msgs/msg/CameraInfo", "ignition.msgs.CameraInfo")):
@@ -228,8 +229,21 @@ class CameraTests(unittest.TestCase):
             self.assertIn(f"gz_type_name: {gz_type}", text)
             self.assertIn("direction: GZ_TO_ROS", text)
 
+    def test_sim_visual_config_differs_only_in_the_image_topic(self):
+        real, sim = VISUAL_YAML.read_text(), SIM_VISUAL_YAML.read_text()
+        self.assertEqual(real.replace('"/camera/camera/color/image_raw"',
+                                      '"/base_camera/base_d455/color/image_raw"'), sim)
+
+    def test_base_names_match_the_real_launch(self):
+        child = re.search(r'd455_bottom_screw:.*?"child": "(\w+)_bottom_screw_frame"',
+                          (REPO / "shared/global_config.yaml").read_text(), re.S).group(1)
+        links = {link.get("name") for link in self.robot.findall("link")}
+        self.assertLessEqual({f"{child}_link", f"{child}_color_optical_frame"}, links)
+        self.assertIn(f"/base_camera/{child}/color/image_raw",
+                      (REPO / "nav/robot_sim/config/bridge.yaml").read_text())
+
     def depth_and_colour(self):
-        block = next(g for g in self.robot.findall("gazebo") if g.get("reference") == "camera_link")
+        block = next(g for g in self.robot.findall("gazebo") if g.get("reference") == "base_d455_link")
         sensors = {s.get("name"): s for s in block.findall("sensor")}
         self.assertIn("base_depth_camera", sensors)
         return sensors["base_depth_camera"], sensors["base_camera"]
@@ -237,7 +251,7 @@ class CameraTests(unittest.TestCase):
     def test_depth_sensor_matches_colour(self):
         depth, colour = self.depth_and_colour()
         self.assertEqual((depth.get("type"), depth.findtext("topic")), ("depth_camera", "depth_camera/image"))
-        self.assertEqual(depth.findtext("ignition_frame_id"), "camera_color_optical_frame")
+        self.assertEqual(depth.findtext("ignition_frame_id"), "base_d455_color_optical_frame")
         self.assertEqual(depth.findtext("update_rate"), "$(arg camera_hz)")
         self.assertEqual(depth.findtext("always_on"), "true")
         self.assertEqual(depth.findtext("camera/image/format"), "R_FLOAT32")
@@ -255,14 +269,14 @@ class CameraTests(unittest.TestCase):
 
         depth, colour = self.depth_and_colour()
         self.assertNotEqual(info_topic(depth), info_topic(colour))
-        entry = bridge_entry("/camera/camera/aligned_depth_to_color/camera_info")
+        entry = bridge_entry("/base_camera/base_d455/aligned_depth_to_color/camera_info")
         self.assertIn(f"gz_topic_name: {info_topic(depth)}\n", entry)
 
     def test_bridge_carries_the_depth_topics(self):
         for name, gz, ros, gz_type in (
                 ("image_raw", "depth_camera/image", "sensor_msgs/msg/Image", "ignition.msgs.Image"),
                 ("camera_info", "depth_camera/camera_info", "sensor_msgs/msg/CameraInfo", "ignition.msgs.CameraInfo")):
-            text = bridge_entry(f"/camera/camera/aligned_depth_to_color/{name}")
+            text = bridge_entry(f"/base_camera/base_d455/aligned_depth_to_color/{name}")
             self.assertIn(f"gz_topic_name: {gz}\n", text)
             self.assertIn(f"ros_type_name: {ros}\n", text)
             self.assertIn(f"gz_type_name: {gz_type}\n", text)

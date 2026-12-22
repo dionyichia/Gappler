@@ -29,7 +29,7 @@ REPO = Path(__file__).resolve().parents[2]
 LOG = REPO / "log/robot_sim_camera.log"
 SETTINGS = yaml.safe_load((REPO / "nav/robot_sim/config/sim_config.yaml").read_text())
 CAMERA = SETTINGS["camera"]
-FRAME = "camera_color_optical_frame"
+FRAME = "base_d455_color_optical_frame"
 OPTICAL_RPY = (-math.pi / 2, 0.0, -math.pi / 2)  # the standard ROS optical frame, as in the xacro
 KEEP_IMAGES = 60  # 4 s at 15 Hz; colour and depth keep the same count so both cover the same period
 STAMP_MATCH_SHARE = 0.8  # depth stamps with an exactly equal colour stamp; best effort QoS may drop a few
@@ -100,20 +100,20 @@ class CameraProbe(Probe):
         self.depths = deque(maxlen=KEEP_IMAGES)
         self.depth_info = None
         self.cloud = None
-        self.node.create_subscription(Image, "/camera/camera/color/image_raw", self.images.append,
+        self.node.create_subscription(Image, "/base_camera/base_d455/color/image_raw", self.images.append,
                                       qos_profile_sensor_data)
-        self.node.create_subscription(CameraInfo, "/camera/camera/color/camera_info",
+        self.node.create_subscription(CameraInfo, "/base_camera/base_d455/color/camera_info",
                                       lambda msg: setattr(self, "info", msg), qos_profile_sensor_data)
-        self.node.create_subscription(Image, "/camera/camera/aligned_depth_to_color/image_raw", self.depths.append,
+        self.node.create_subscription(Image, "/base_camera/base_d455/aligned_depth_to_color/image_raw", self.depths.append,
                                       qos_profile_sensor_data)
-        self.node.create_subscription(CameraInfo, "/camera/camera/aligned_depth_to_color/camera_info",
+        self.node.create_subscription(CameraInfo, "/base_camera/base_d455/aligned_depth_to_color/camera_info",
                                       lambda msg: setattr(self, "depth_info", msg), qos_profile_sensor_data)
         self.node.create_subscription(PointCloud2, "/livox/lidar",
                                       lambda msg: setattr(self, "cloud", msg), qos_profile_sensor_data)
 
 
 def test_image_stream(probe: CameraProbe) -> None:
-    probe.wait_until(lambda: len(probe.images) >= 20, 90, "20 images on /camera/camera/color/image_raw")
+    probe.wait_until(lambda: len(probe.images) >= 20, 90, "20 images on /base_camera/base_d455/color/image_raw")
     msgs = list(probe.images)
     for msg in msgs:
         assert (msg.width, msg.height, msg.encoding) == (640, 480, "rgb8"), (msg.width, msg.height, msg.encoding)
@@ -126,7 +126,7 @@ def test_image_stream(probe: CameraProbe) -> None:
 
 
 def test_camera_info(probe: CameraProbe) -> None:
-    probe.wait_until(lambda: probe.info is not None, 20, "/camera/camera/color/camera_info")
+    probe.wait_until(lambda: probe.info is not None, 20, "/base_camera/base_d455/color/camera_info")
     k = list(probe.info.k)
     want = [CAMERA["fx"], 0, CAMERA["cx"], 0, CAMERA["fy"], CAMERA["cy"], 0, 0, 1]
     assert all(abs(a - b) <= 0.5 for a, b in zip(k, want)), f"K {k} != {want}"
@@ -204,7 +204,7 @@ def test_depth_stream(probe: CameraProbe) -> None:
 
 
 def test_depth_info(probe: CameraProbe) -> None:
-    probe.wait_until(lambda: probe.depth_info is not None, 20, "/camera/camera/aligned_depth_to_color/camera_info")
+    probe.wait_until(lambda: probe.depth_info is not None, 20, "/base_camera/base_d455/aligned_depth_to_color/camera_info")
     k = list(probe.depth_info.k)
     want = [CAMERA["fx"], 0, CAMERA["cx"], 0, CAMERA["fy"], CAMERA["cy"], 0, 0, 1]
     assert all(abs(a - b) <= 0.5 for a, b in zip(k, want)), f"depth K {k} != {want}"
