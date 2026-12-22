@@ -109,6 +109,28 @@ def test_image_not_blank(probe: CameraProbe) -> None:
     print(f"PASS test_image_not_blank: pixel std {std:.1f}", flush=True)
 
 
+def gradient_coverage(rgb: bytes, width: int, height: int, cell: int = 32) -> float:
+    """Share of cell x cell image squares holding at least 30 pixels with a luminance gradient of 4 or more."""
+    grey = [(rgb[i] + 2 * rgb[i + 1] + rgb[i + 2]) // 4 for i in range(0, width * height * 3, 3)]
+    hits = []
+    for top in range(0, height - cell + 1, cell):
+        for left in range(0, width - cell + 1, cell):
+            strong = 0
+            for y in range(top, min(top + cell, height - 1)):
+                for i in range(y * width + left, y * width + min(left + cell, width - 1)):
+                    strong += abs(grey[i + 1] - grey[i]) + abs(grey[i + width] - grey[i]) >= 4
+            hits.append(strong >= 30)
+    return sum(hits) / len(hits)
+
+
+def test_image_has_gradients(probe: CameraProbe) -> None:
+    msg = probe.images[-1]
+    coverage = gradient_coverage(bytes(msg.data), msg.width, msg.height)
+    # Spawn view of hdb5: 0.52 with plain colours (8d1ceb3), 0.80 textured.
+    assert coverage >= 0.66, f"only {coverage:.2f} of the image cells have a gradient, need 0.66"
+    print(f"PASS test_image_has_gradients: coverage {coverage:.2f} (need 0.66)", flush=True)
+
+
 def main() -> None:
     if sys.flags.optimize:
         raise RuntimeError("REFUSED: Python optimization disables test assertions")
@@ -131,6 +153,7 @@ def main() -> None:
             test_camera_info(probe)
             test_mount_tf(probe)
             test_image_not_blank(probe)
+            test_image_has_gradients(probe)
     finally:
         if process is not None:
             stop_process(process)

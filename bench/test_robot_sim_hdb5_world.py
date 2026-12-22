@@ -1,10 +1,13 @@
 """L0: the generated HDB 5-room flat world (T0.25c). Stdlib only, runs nothing."""
+import hashlib
 import importlib.util
 from pathlib import Path
+import struct
 import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+import zlib
 
 REPO = Path(__file__).resolve().parents[1]
 WORLD = REPO / "nav/robot_sim/worlds/hdb5.sdf"
@@ -26,6 +29,43 @@ OX, OY = flat.ORIGIN
 ROBOT_RADIUS = 0.25
 CELL = 0.05
 TOL = 1e-9
+# every <collision> of hdb5.sdf as of commit 8d1ceb3 (before textures): collision geometry must not move
+COLLISION_SHA256 = "21acddae34a673f011ce720c770e5d38de1a7f27db58ab5778b49d6f4cb9ded0"
+
+
+def decode_png(path: Path) -> tuple:
+    """(width, height, RGB bytes) of an 8-bit RGB PNG with filter types 0 or 1, which is all flat_world writes."""
+    data = path.read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n", f"{path} is not a PNG"
+    at, idat = 8, b""
+    while at < len(data):
+        length, kind = struct.unpack(">I4s", data[at:at + 8])
+        body = data[at + 8:at + 8 + length]
+        if kind == b"IHDR":
+            width, height, depth, colour = struct.unpack(">IIBB", body[:10])
+            assert (depth, colour) == (8, 2), f"{path} is not 8-bit RGB"
+        elif kind == b"IDAT":
+            idat += body
+        at += 12 + length
+    raw, stride, out = zlib.decompress(idat), width * 3, bytearray()
+    for y in range(height):
+        kind, row = raw[y * (stride + 1)], bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        assert kind in (0, 1), f"{path}: PNG filter {kind}"
+        if kind == 1:
+            for i in range(3, stride):
+                row[i] = (row[i] + row[i - 3]) & 255
+        out += row
+    return width, height, bytes(out)
+
+
+def boxes_of(link, tag: str) -> list:
+    """Axis-aligned (lo xyz, hi xyz) of every box <collision> or <visual> in a link."""
+    out = []
+    for element in link.findall(tag):
+        centre = [float(v) for v in element.findtext("pose").split()[:3]]
+        size = [float(v) for v in element.findtext("geometry/box/size").split()]
+        out.append(([c - d / 2 for c, d in zip(centre, size)], [c + d / 2 for c, d in zip(centre, size)]))
+    return out
 
 
 def bounds(corners: list) -> tuple:
@@ -141,6 +181,61 @@ class HdbWorldTests(unittest.TestCase):
         gx, gy = flat.NAV2_GOAL_LAYOUT[0] - OX, flat.NAV2_GOAL_LAYOUT[1] - OY
         self.assertEqual((round(gx, 6), round(gy, 6)), (0.2, 5.2))
         self.assertIn('"hdb5": (0.2, 5.2)', NAV2_TEST.read_text())
+
+    def _models(self):
+        return [m for m in ET.parse(WORLD).getroot().iter("model") if m.get("name") != "ground_plane"]
+
+    def test_9_collisions_are_those_of_before_the_textures(self):
+        out = [f'{m.get("name")}|{m.findtext("pose")}|{ET.canonicalize(ET.tostring(c, encoding="unicode"), strip_text=True)}'
+               for m in ET.parse(WORLD).getroot().iter("model") for c in m.iter("collision")]
+        self.assertEqual(hashlib.sha256("\n".join(out).encode()).hexdigest(), COLLISION_SHA256)
+
+    def test_10_every_visual_is_textured_and_the_textures_exist(self):
+        for visual in ET.parse(WORLD).getroot().iter("visual"):
+            with self.subTest(visual=visual.get("name")):
+                path = visual.findtext("material/pbr/metal/albedo_map")
+                self.assertIsNotNone(path)
+                self.assertTrue(path.startswith("textures/"), path)
+                self.assertTrue((WORLD.parent / path).is_file(), path)
+
+    def test_11_committed_textures_are_the_generator_output(self):
+        want = flat.textures()
+        folder = WORLD.parent / "textures"
+        self.assertEqual(sorted(p.name for p in folder.iterdir()), sorted(want))
+        for name, image in want.items():
+            with self.subTest(texture=name):
+                self.assertTrue(decode_png(folder / name) == image, "pixels differ: rerun flat_world.py")
+        self.assertLess(sum(p.stat().st_size for p in folder.iterdir()), 3_000_000)
+
+    def test_12_wall_panels_exactly_tile_the_wall(self):
+        for model in self._models():
+            if not model.get("name").startswith("wall_"):
+                continue
+            link = model.find("link")
+            (lo, hi), = boxes_of(link, "collision")
+            panels = sorted(boxes_of(link, "visual"))
+            axis = 0 if hi[0] - lo[0] > hi[1] - lo[1] else 1
+            with self.subTest(wall=model.get("name")):
+                end = lo[axis]
+                for a, b in panels:
+                    self.assertAlmostEqual(a[axis], end, delta=1e-5)  # no gap, no overlap
+                    end = b[axis]
+                    self.assertLessEqual(b[axis] - a[axis], 1.3 + 1e-5)
+                    for other in {0, 1, 2} - {axis}:  # same thickness and height: nothing protrudes
+                        self.assertAlmostEqual(a[other], lo[other], delta=1e-5)
+                        self.assertAlmostEqual(b[other], hi[other], delta=1e-5)
+                self.assertAlmostEqual(end, hi[axis], delta=1e-5)
+                textures = [v.findtext("material/pbr/metal/albedo_map") for v in link.findall("visual")]
+                self.assertFalse([x for x, y in zip(textures, textures[1:]) if x == y], "neighbouring panels look alike")
+
+    def test_13_furniture_visuals_equal_their_collisions(self):
+        for model in self._models():
+            if model.get("name").startswith("wall_"):
+                continue
+            geometry = lambda tag: [(e.findtext("pose"), ET.canonicalize(ET.tostring(e.find("geometry"), encoding="unicode"),
+                                                                           strip_text=True)) for e in model.iter(tag)]
+            with self.subTest(name=model.get("name")):
+                self.assertEqual(geometry("visual"), geometry("collision"))
 
 
 if __name__ == "__main__":
