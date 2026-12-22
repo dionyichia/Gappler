@@ -215,9 +215,13 @@ class CameraTests(unittest.TestCase):
     def test_intrinsics_equal_both_camera_yamls(self):
         for path in (REAL_CAMERA_YAML, SIM_CAMERA_YAML):
             text = path.read_text()
-            for key, name in (("cam_width", "width"), ("cam_height", "height"), ("cam_fx", "fx"),
-                              ("cam_fy", "fy"), ("cam_cx", "cx"), ("cam_cy", "cy")):
-                self.assertEqual(scalar(text, key), self.camera[name], f"{path.name} {key}")
+            keys = ["width", "height", "fx", "fy"] + (["cx", "cy"] if path is SIM_CAMERA_YAML else [])
+            for name in keys:  # the lens centre differs from the real camera on purpose, see the next test
+                self.assertEqual(scalar(text, f"cam_{name}"), self.camera[name], f"{path.name} {name}")
+
+    def test_lens_centre_is_the_image_centre(self):
+        """Gazebo's depth camera ignores cx and cy, so any other centre puts depth beside its colour pixel."""
+        self.assertEqual((self.camera["cx"], self.camera["cy"]), (self.camera["width"] / 2, self.camera["height"] / 2))
 
     def test_bridge_carries_the_fastlivo_topics(self):
         img_topic = re.search(r'^\s*common\.img_topic:\s*"([^"]+)"', SIM_VISUAL_YAML.read_text(), re.M).group(1)

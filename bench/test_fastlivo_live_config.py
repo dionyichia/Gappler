@@ -43,14 +43,15 @@ class LiveConfigTests(unittest.TestCase):
     def test_the_live_config_folder_holds_exactly_the_reviewed_files(self):
         self.assertEqual(sorted(p.name for p in LIVE.iterdir()), sorted([MAPPER, CAMERA, LIO, "t35d_contrast_precorrection_visual.yaml", "t025i_sim_camera.yaml", "t025i_sim_visual.yaml"]))
 
-    def test_the_sim_camera_equals_the_real_one_except_header_and_distortion(self):
-        def body(name):  # drop the leading comment block and the five cam_d lines
+    def test_the_sim_camera_equals_the_real_one_except_header_centre_and_distortion(self):
+        def body(name):  # drop the leading comment block, the lens centre and the five cam_d lines
             lines = (LIVE / name).read_text().split("\n")
             return [l for l in lines[next(i for i, l in enumerate(lines) if not l.startswith("#")):]
-                    if not l.strip().startswith("cam_d")]
+                    if not l.strip().startswith(("cam_d", "cam_cx", "cam_cy"))]
         self.assertEqual(body("t025i_sim_camera.yaml"), body(CAMERA))
         text = (LIVE / "t025i_sim_camera.yaml").read_text()
         self.assertEqual(re.findall(r"^\s*cam_d\d: (\S+)$", text, re.M), ["0.0"] * 5)
+        self.assertEqual(re.findall(r"^\s*cam_c[xy]: (\S+)$", text, re.M), ["320.0", "240.0"])
 
     def test_the_runbook_names_the_corrected_files_and_never_the_contrast_file(self):
         text = RUNBOOK.read_text()
