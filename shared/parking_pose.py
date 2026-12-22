@@ -122,3 +122,86 @@ def front_face_from_arm(gap, arm_edge, half_depth, stop):
     left = -stop.left
     to_face = 1 - half_depth / math.hypot(ahead, left)
     return ahead * to_face, left * to_face
+
+
+class Settings(NamedTuple):
+    n_angles: int
+    gaps: tuple
+    arm_axis_x: float     # arm axis ahead of robot_base_link
+    arm_edge: float       # arm axis to its black base front edge
+    outline: Outline
+    reach: ReachTable
+    stops: tuple          # bad stops every pose must survive, on top of a perfect one
+    clearance_cap: float  # free space beyond this earns nothing more
+    travel_scale: float   # a drive this long scores 0
+    weights: tuple        # reach margin, clearance, travel
+
+
+class Ranked(NamedTuple):
+    pose: Pose
+    score: float
+    reach_margin: float  # the worst over all stops, metres
+    clearance: float     # the worst over all stops, metres
+
+
+class Rejected(NamedTuple):
+    pose: Pose
+    reason: str
+
+
+def _when(stop):
+    parts = []
+    if stop.short:
+        parts.append(f"{abs(stop.short) * 100:.3g} cm {'short' if stop.short > 0 else 'too far'}")
+    if stop.left:
+        parts.append(f"{abs(stop.left) * 100:.3g} cm {'left' if stop.left > 0 else 'right'}")
+    return " if it stops " + " and ".join(parts) if parts else ""
+
+
+def _judge(pose, half_depth, grid, mask, cfg):
+    """(worst reach margin, worst clearance), or the reason this pose is no good."""
+    margin, clearance = math.inf, cfg.clearance_cap
+    for stop in (Stop(0.0, 0.0), *cfg.stops):
+        face = front_face_from_arm(pose.gap, cfg.arm_edge, half_depth, stop)
+        margin = min(margin, reach_margin(*face, cfg.reach))
+        if margin < 0:
+            return "out of arm reach" + _when(stop)
+        x, y = stopped_at(pose, stop)
+        for layer, name in ((grid, "an obstacle"), (mask, "furniture")):
+            if layer is None:
+                continue
+            free = outline_clearance(x, y, pose.yaw, cfg.outline, layer, cfg.clearance_cap)
+            if free <= 0:
+                return f"outline hits {name}" + _when(stop)
+            clearance = min(clearance, free)
+    return margin, clearance
+
+
+def pick_parking_poses(object_xy, half_depth, robot_xy, grid, mask, cfg, *, real_robot):
+    """Two lists: poses that pass every check, best first, and the rest with a reason each.
+
+    object_xy is the object's centre and robot_xy the robot now, both in the map. grid is /map.
+    mask marks furniture the scan misses, such as tabletops. It may be None in simulation, but
+    on the real robot no mask means no pose. The folded arm is not checked (T1.18), and neither
+    is the arm's path to the object.
+    """
+    ring = make_ring(*object_xy, cfg.arm_axis_x + cfg.arm_edge, half_depth, cfg.gaps, cfg.n_angles)
+    if real_robot and mask is None:
+        return [], [Rejected(pose, "no furniture mask") for pose in ring]
+
+    # The best margin the table allows straight ahead, so every score term runs from 0 to 1.
+    best_margin = max((far - near) / 2 for near, far in zip(cfg.reach.nearest, cfg.reach.farthest))
+    ranked, rejected = [], []
+    for pose in ring:
+        verdict = _judge(pose, half_depth, grid, mask, cfg)
+        if isinstance(verdict, str):
+            rejected.append(Rejected(pose, verdict))
+            continue
+        margin, clearance = verdict
+        # ponytail: straight-line distance. Use Nav2's path length when the caller has one.
+        travel = math.dist(robot_xy, (pose.x, pose.y))
+        terms = (margin / best_margin, clearance / cfg.clearance_cap,
+                 max(0.0, 1 - travel / cfg.travel_scale))
+        ranked.append(Ranked(pose, sum(w * t for w, t in zip(cfg.weights, terms)), margin, clearance))
+    ranked.sort(key=lambda r: r.score, reverse=True)
+    return ranked, rejected

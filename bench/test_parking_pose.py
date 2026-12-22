@@ -98,7 +98,7 @@ class OutlineCheck(unittest.TestCase):
 # Made-up numbers for these tests: the front face must be 0.40 to 0.52 m ahead of the arm axis,
 # less when it is off to one side.
 REACH = pp.ReachTable(sideways=(-0.2, 0.0, 0.2), nearest=(0.38, 0.40, 0.38),
-                      farthest=(0.48, 0.52, 0.48))
+                      farthest=(0.49, 0.52, 0.49))
 
 
 class Reach(unittest.TestCase):
@@ -111,8 +111,8 @@ class Reach(unittest.TestCase):
         self.assertLess(pp.reach_margin(0.53, 0.0, REACH), 0)
 
     def test_between_rows_the_stricter_row_counts(self):
-        self.assertAlmostEqual(pp.reach_margin(0.46, 0.1, REACH), 0.02)
-        self.assertAlmostEqual(pp.reach_margin(0.46, -0.1, REACH), 0.02)
+        self.assertAlmostEqual(pp.reach_margin(0.46, 0.1, REACH), 0.03)
+        self.assertAlmostEqual(pp.reach_margin(0.46, -0.1, REACH), 0.03)
 
     def test_further_sideways_than_the_table_is_out_of_reach(self):
         self.assertEqual(pp.reach_margin(0.46, 0.21, REACH), -math.inf)
@@ -138,6 +138,86 @@ class StopShift(unittest.TestCase):
         ahead, left = pp.front_face_from_arm(0.405, 0.055, 0.03, pp.Stop(0.0, 0.12))
         self.assertLess(left, 0)
         self.assertAlmostEqual(math.hypot(ahead, left), math.hypot(0.49, 0.12) - 0.03)
+
+
+SMALL_STOPS = (pp.Stop(0.02, 0.01), pp.Stop(0.02, -0.01))
+
+
+def settings(**changes):
+    values = dict(n_angles=36, gaps=GAPS, arm_axis_x=0.18, arm_edge=0.055, outline=OUTLINE,
+                  reach=REACH, stops=SMALL_STOPS, clearance_cap=0.5, travel_scale=5.0,
+                  weights=(3.0, 2.0, 1.0))
+    return pp.Settings(**{**values, **changes})
+
+
+class Picker(unittest.TestCase):
+    """The object is at (0, 0) and the robot starts at (-2, 0)."""
+
+    def pick(self, room=None, mask=None, real_robot=False, **changes):
+        return pp.pick_parking_poses((0.0, 0.0), HALF_DEPTH, (-2.0, 0.0), room or empty_room(),
+                                     mask, settings(**changes), real_robot=real_robot)
+
+    def test_every_pose_is_either_ranked_or_rejected_with_a_reason(self):
+        ranked, rejected = self.pick(room=paint(empty_room(), 0.4, -3, 0.5, 3))
+        self.assertEqual(len(ranked) + len(rejected), 108)
+        self.assertTrue(ranked)
+        self.assertTrue(rejected)
+        self.assertTrue(all(r.reason for r in rejected))
+
+    def test_blocked_side_gives_poses_only_on_the_open_sides(self):
+        # A wall right of the object, from x = 0.4: nobody can stand over there.
+        ranked, rejected = self.pick(room=paint(empty_room(), 0.4, -3, 0.5, 3))
+        self.assertTrue(all(r.pose.x < 0.4 for r in ranked))
+        east = [r for r in rejected if r.pose.yaw == math.pi]  # stands at +x, faces -x
+        self.assertEqual(len(east), 3)
+        self.assertTrue(all("obstacle" in r.reason for r in east))
+
+    def test_best_first(self):
+        scores = [r.score for r in self.pick()[0]]
+        self.assertEqual(scores, sorted(scores, reverse=True))
+
+    def test_shorter_drive_wins_when_the_rest_is_equal(self):
+        best = self.pick(gaps=(0.405,))[0][0].pose
+        self.assertEqual(best.yaw, 0.0)  # stands on the robot's own side
+
+    def test_deeper_in_reach_wins_over_the_edge(self):
+        # Front faces 0.435, 0.46 and 0.485 m from the axis. The table allows 0.40 to 0.52.
+        best = self.pick(stops=())[0][0].pose
+        self.assertEqual(best.gap, 0.405)
+
+    def test_more_free_space_wins(self):
+        weights = (0.0, 1.0, 0.0)
+        room = paint(empty_room(), -3, 1.1, 3, 1.2)  # wall above the object
+        best = self.pick(room=room, gaps=(0.405,), weights=weights)[0][0].pose
+        self.assertLess(best.y, 0.3)
+
+    def test_stop_error_out_of_reach_rejects_with_that_reason(self):
+        ranked, rejected = self.pick(stops=(pp.Stop(0.13, 0.0),))
+        self.assertEqual(ranked, [])
+        self.assertTrue(all(r.reason == "out of arm reach if it stops 13 cm short"
+                            for r in rejected), {r.reason for r in rejected})
+
+    def test_stop_error_into_an_obstacle_rejects(self):
+        # Pose facing +x stands at x = -0.67, its padded back at -0.96. Something is at -1.0:
+        # clear on a perfect stop, hit when it stops 6 cm short.
+        room = paint(empty_room(), -1.05, -0.05, -1.0, 0.05)
+        only = dict(room=room, gaps=(0.405,), n_angles=1)
+        self.assertEqual(len(self.pick(stops=(), **only)[0]), 1)
+        ranked, rejected = self.pick(stops=(pp.Stop(0.06, 0.0),), **only)
+        self.assertEqual(ranked, [])
+        self.assertEqual(rejected[0].reason, "outline hits an obstacle if it stops 6 cm short")
+
+    def test_furniture_mask_blocks_what_the_map_misses(self):
+        mask = paint(empty_room(), 0.4, -3, 0.5, 3)
+        ranked, rejected = self.pick(mask=mask)
+        self.assertTrue(all(r.pose.x < 0.4 for r in ranked))
+        self.assertTrue(any("furniture" in r.reason for r in rejected))
+
+    def test_real_robot_without_a_furniture_mask_gets_no_pose(self):
+        ranked, rejected = self.pick(real_robot=True)
+        self.assertEqual(ranked, [])
+        self.assertEqual({r.reason for r in rejected}, {"no furniture mask"})
+        self.assertTrue(self.pick(real_robot=True, mask=empty_room())[0])
 
 
 if __name__ == "__main__":
