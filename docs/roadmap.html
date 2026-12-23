@@ -458,9 +458,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offse
 
   {"id": "wrist", "zone": "park", "who": "D", "with": "S", "state": "todo", "title": "Wrist camera finds the object again",
    "what": "Once parked, the arm looks from above, checks it is the right object and measures its position again.",
-   "status": "Sherman suggests the arm corrects small errors first and the base second. Dion to agree.",
+   "status": "Sherman suggests the arm corrects small errors first and the base second, and that the robot measures each table's height. Dion to agree.",
    "tasks": {
-     "T12.3": "Look again and correct"},
+     "T12.3": "Look again and correct",
+     "T12.7": "Measure the table height"},
    "needs": ["approach", "drivepose", "lookat"]},
 
   {"id": "parkpose", "zone": "park", "who": "S", "state": "now", "title": "Choose the parking spot",
@@ -839,7 +840,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offse
 "T12.3": ["M12", 0, 8],
 "T12.4": ["M12", 0, 10],
 "T12.5": ["M12", 0, 8],
-"T12.6": ["M12", 0, 4]
+"T12.6": ["M12", 0, 4],
+"T12.7": ["M12", 0, 8]
 }}
 </script>
 <script>
