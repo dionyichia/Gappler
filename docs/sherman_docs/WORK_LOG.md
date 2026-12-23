@@ -1653,6 +1653,28 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome: T0.25a stays open. Nothing here was measured on the real robot, and `nav2_params.yaml` is unchanged.
 - Next: try `SmacPlannerLattice` with the rectangle footprint in the sim. Tell the T0.9 owner about the radius.
 
+## [2026-12-16] T0.25a | DONE: simulated base, SLAM and Nav2
+
+- Evidence: [`T0.25a_SIM_FINDINGS.md`](t0.25a/T0.25a_SIM_FINDINGS.md), [`2026-12-16-pluto-t0.25a-robot-sim-l4.txt`](../bench-runs/2026-12-16-pluto-t0.25a-robot-sim-l4.txt)
+- Verified (sim only): drive, SLAM and Nav2 pass in `room`, `pillars` and `doorway` with the `mppi_r28` settings.
+- Outcome: merged into `dev` 2026-12-22 (PR 165). `nav2_params.yaml` now holds `mppi_r28`, which can stall at doors.
+- Next: T3.10 fixes the stall and measures the computer load before any attended test.
+
+## [2026-12-21] T0.25g | DONE: fastlivo mode checked against the real FAST-LIVO2
+
+- Evidence: [`2026-12-21-labbox-t0.25g-real-mapper-ac276ad7-l4.txt`](../bench-runs/2026-12-21-labbox-t0.25g-real-mapper-ac276ad7-l4.txt)
+- Verified (sim only): the robot's mapper image followed a 2.43 m, 200 degree drive within 0.025 m and 3.73 degrees.
+- Outcome: merged into `dev` 2026-12-22 (PR 166). Simulated sensors are perfect, so this is no accuracy claim.
+- Next: T0.25d, the M3 scenarios.
+
+## [2026-12-23] T0.25b, T0.25c, T0.25i | DONE: arm, HDB flat and cameras
+
+- Evidence: [`2026-12-22-lab-t0.25b-sim-arm.txt`](../bench-runs/2026-12-22-lab-t0.25b-sim-arm.txt), guide [`nav/robot_sim/README.md`](../../nav/robot_sim/README.md)
+- Verified (sim only): MoveIt moves the arm, and the base and wrist camera checks pass after the lens fix.
+- Outcome: merged into `dev` 2026-12-23 (PR 168). Nav2 to bedroom 3 in `hdb5` failed 3 of 3 runs. The full suite was not
+  rerun after the lens fix and the merge of `dev`.
+- Next: rerun `./bench/robot_sim.sh` once T3.10 merges.
+
 ## Record Template
 
 
