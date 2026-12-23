@@ -405,32 +405,32 @@ def g_assets() -> list[Check]:
     else:
         cs.append(c.bad(f"missing: {p}", "copy it from the lab machine (docs/ASSETS.md)"))
 
-    # The two AnyGrasp nodes want DIFFERENT checkpoints. The hardware-verified
-    # run used the tracking one; launchers/start_camera_arm_grasp.py launches the
-    # detection one. Both are checked so the discrepancy is visible.
-    for fn, who in (("checkpoint_detection.tar", "anygrasp_detection_node.py (what start_camera_arm_grasp.py launches)"),
-                    ("checkpoint_tracking.tar", "anygrasp_node.py (what the 2026-08-25 session verified)")):
-        c = Check("assets", f"anygrasp-{fn.split('_')[1].split('.')[0]}", f"needed by {who}")
-        p = perception / "log" / fn
-        if p.exists():
-            cs.append(c.ok(f"{p.stat().st_size/1024**2:.0f} MB"))
-        elif not lab:
-            cs.append(c.skip(NOT_LAB))
-        else:
-            cs.append(c.bad(f"missing: log/{fn}", "gitignored; copy from the lab machine"))
-
-    c = Check("assets", "anygrasp-licence", "machine-locked; a new machine needs re-registration")
-    lic = perception / "license"
-    files = sorted(x.name for x in lic.glob("*")) if lic.exists() else []
-    if files:
-        cs.append(c.ok(f"{len(files)} file(s): {', '.join(files)} "
-                       f"(lock can only be verified by running the node)"))
+    # Only the detector is used since T1.10 (2026-10-13). The tracker node and its
+    # checkpoint_tracking.tar are parked in grasp/tools/to-delete-after-anygrasp-is-up/.
+    fn = "checkpoint_detection.tar"
+    c = Check("assets", "anygrasp-detection", "needed by anygrasp_detection_node.py")
+    p = perception / "log" / fn
+    if p.exists():
+        cs.append(c.ok(f"{p.stat().st_size/1024**2:.0f} MB"))
+    elif not lab:
+        cs.append(c.skip(NOT_LAB))
     else:
-        cs.append(c.bad("no licence files", "re-register with the vendor -- ~2 working days"))
+        cs.append(c.bad(f"missing: log/{fn}", "gitignored; copy from the lab machine"))
 
-    c = Check("assets", "anygrasp-so", "compiled binaries built against a pinned torch")
-    sos = sorted(p.name for p in perception.glob("*.so"))
-    cs.append(c.ok(", ".join(sos)) if sos else c.bad("no .so files in grasp/anygrasp_node/"))
+    # One folder per SDK, each with its .so and licence; grasp_config.yaml anygrasp_sdk picks (T1.45)
+    for sdk in ("anygrasp2", "anygrasp3"):
+        c = Check("assets", f"{sdk}-licence", "machine-locked; a new machine needs re-registration")
+        lic = perception / sdk / "license"
+        files = sorted(x.name for x in lic.glob("*")) if lic.exists() else []
+        if files:
+            cs.append(c.ok(f"{len(files)} file(s): {', '.join(files)} "
+                           f"(lock can only be verified by running the node)"))
+        else:
+            cs.append(c.bad("no licence files", "re-register with the vendor -- ~2 working days"))
+
+        c = Check("assets", f"{sdk}-so", "compiled binaries built against a pinned torch")
+        sos = sorted(p.name for p in (perception / sdk).glob("*.so"))
+        cs.append(c.ok(", ".join(sos)) if sos else c.bad(f"no .so files in grasp/anygrasp_node/{sdk}/"))
 
     c = Check("assets", "slam-map", "slam_localization reads a prebuilt map")
     ref = REPO / "nav/robot_slam/config/slam_toolbox_localization.yaml"

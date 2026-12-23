@@ -82,7 +82,8 @@ Answer by reading the paper. Plugin table in ORIENTATION §10.
 
 > ✅ **Answered for the contract topics, 2026-09-20 (`T0.7`).** The graph answers queries, it does
 > not drive. Dion's `T7.1` node reads the graph and writes `/manipulation/goal_pose`, keeping that
-> channel's meaning unchanged. The frontier layer, if M9 happens, writes `/goal_pose`. The graph is
+> channel's meaning unchanged. The explorer (T7.5c, core since 2026-10-27) sends exploration goals,
+> through `/goal_pose` or the NavigateToPose action (decided in T7.5a). The graph is
 > reached through a ROS service. See [`CHANNEL_CONTRACT.md`](CHANNEL_CONTRACT.md) §4 P2 and §6 N-2,
 > N-3. What is still open is the research-scope half of this question: full memory graph, or
 > navigate-to-named-object. That one decides the YOLO-World line in §2.14.
@@ -224,11 +225,32 @@ becomes the service. The 2026-09-20 decision below is kept as the record of how 
 - **Left alone for now.** `object_recognition_pipeline.py` keeps its own SAM 3 and its publishing
   line stays commented out. `dummy_mask_publisher.py` is kept (§2.3). `T2.4` (trigger, age limit,
   freeing the GPU) is paused.
-- **Found while designing, matters after `T2.2`.** The gaze pixel is in the raw glasses camera
-  image (`eye_tracking.py:147`, published by `image_streaming_pipeline.py:186`), but the published
-  glasses image is rotated 90° (`:132`) and undistorted (`:135`). The aria client must put the gaze
-  pixel through both before comparing it with masks. Today's code only handles the rotation
-  (`object_recognition_pipeline.py:675`) `[code]`.
+- **Gaze pixel, resolved 2026-10-14 (`T2.9`, PR #76).** The gaze was in the raw glasses camera's
+  pixels, but the published glasses image is undistorted and rotated 90°. `et_worker` now
+  publishes gaze in the published image's pixels (`undistortion_helper.to_published_pixel`), so
+  every reader compares it with masks directly. The old rotations in the visualizer and
+  `object_recognition_pipeline.py` are commented out. The image was also undistorted in the wrong
+  order, about 12.5 px off (`T2.13`, fixed in the same PR) `[code]`. The aria client now picks the
+  mask under the gaze and sends it as the Target's reference. End to end on a recording replayed
+  on the box: 4 of 4 words sent a reference once, 3 of 4 in two later runs (the replay started
+  before its workers were ready, fixed in the review), then 4 of 4 again with the fix
+  (`bench-runs/2026-10-15-labbox-t2.9-review-fixes.txt`). The grasp side does not use the reference
+  yet (`T8.9`; `T8.5` made only the cross-camera matcher use it), so which object the arm takes is
+  unchanged. Write-up:
+  `adb5466:docs/dion_docs/T2.9_GAZE_PICK_ON_RECORDING.md`.
+- **Timing, open 2026-10-17 (`T2.19` to `T2.21`).** The aria client times the word, the gaze and
+  the image by when each reaches it, not when the glasses captured it, and guesses the gaps with
+  `speech_latency_s` (1.5 s, measured) and `image_wait_s` `[code]`. Those knobs measure how fast the
+  box is, so they need retuning whenever the box changes. The fix is the standard one: stamp each
+  glasses message with its capture time (glasses clock), keep a short history, look up the image
+  and gaze from when the word was said, and vote by gaze dwell. Plan and an independent review:
+  `adb5466:docs/dion_docs/T2.9_TIMING_REVIEW.md` sections 9.1 to 9.10.
+  **PR A built 2026-10-17 (`T2.19`, `T2.20`, branch `t2.19-glasses-capture-timestamps`):** images
+  and gaze carry the glasses capture time (gaze is `PointStamped`). The client keeps 20 s of both,
+  and the gaze from when you spoke picks the image taken then. Gaze near that image votes on the
+  mask, replacing the 1 s mean. `image_wait_s` is now `matching_image_wait_s`. Still by arrival
+  time: the word to the gaze, through `speech_latency_s`, until `T2.21` `[code]`. On the box: e2e
+  replay 4 of 4, stamps on the glasses clock (`bench-runs/2026-10-17-labbox-t2.19-t2.20-capture-timestamps.txt`).
 
 #### `[decided 2026-09-20]` Decision: retire `sam3_ros_node.py` (Option 2)
 
@@ -799,6 +821,46 @@ in (`:587-596`). A keypoint on one apple can match either apple, and the backgro
 would say which one is which are discarded. M8 as planned has the same blind spot: T8.1 and T8.2
 select by an image feature of the gazed region, and two identical objects give the same feature.
 
+**First measurement, 2026-10-19 (T8.4).** Before any of this, the old step has to work at all. Its
+first run, glasses recording c2cbafe8 against the wrist bag, chose a wrist mask in 0 of 15 attempts:
+only 8 to 19 matches per image pair, none on a wrist box `[measured]`
+(`bench-runs/2026-10-19-labbox-t8.4-old-matcher-baseline.txt`). Dion, 2026-10-18: diagnose and get a
+working baseline with the old method first. The methods below wait for it.
+
+A rerun that matches only inside each mask's crop chose a wrist mask in 11 of 11 pairs, with 1 to 7
+matches each, but the matches are wrong: all the glasses points sit on one spot of the box while
+their wrist partners spread over several edges `[measured]`.
+
+**Baseline, 2026-10-19: point matching does not find a plain box across these two views.** Four
+offline checks on the saved crops `[measured]`: LightGlue matches a crop against a half-size copy of
+itself 100% correctly, so it works. But its default resize (1024 px on the longer side, `[code]`)
+upscales a 90 px glasses crop about 11 times, and SuperPoint then fires on the JPEG block grid, not on
+the box. Without upscaling the box has too few features (16 to 40 points). Equal box size in both
+crops gives 4 to 5 matches, about half plausible. A dense matcher (LoFTR) fails the same way. So the
+limit is the input: a featureless box, seen far and front-on by the glasses and close and from above
+by the wrist `[inferred]`. Further diagnostics (a textured object, masking out the floor) are parked
+as `T8.6`. Details: the run record above.
+
+**Mask embeddings instead, 2026-10-20 (T8.7, built, box replay done).** One CLIP vector per
+SAM 3 mask (the memory graph's encoder), cosine between glasses and wrist masks. On the T8.4 frames
+CLIP ranked the brown box first in 25 of 25 glasses-vs-wrist pairs against 2 to 12 decoy masks (other
+boxes, a crate). SAM 3's own image features managed 15 of 25 and its decoder vectors 7 of 25
+`[measured]`. SAM 3's 0.5 cutoff hid the box in 7 of 10 glasses frames `[measured]`. The wrist view
+still holds one box, so choosing among wrist objects is untested. Identical objects still need
+geometry (this section). Built in `object_recognition_pipeline.py` with the rule in
+`cross_camera_mask_match_rule.py`: cutoff 0.56, keep within 0.01 of the best, the gaze must be within
+`pick_radius_px` (80, aria shared config) of the chosen glasses mask, a wrist tie returns no match.
+Box replay of the T8.4 setup: all 27 matches in the last run chose the brown box, gaze within 30 px
+(T8.4: 0 of 15). With several wrist objects: three different colours 29 of 29 on the target, two
+same-colour cardboard boxes 6 of 12, so look-alike objects need the geometry methods below
+(`bench-runs/2026-10-20-labbox-t8.7-wrist-multi-box-replay.txt`) `[measured]`. The gaze was the latest sample, not the one at the picture's capture time, which cost about 5 s
+of matching in one stretch `[measured]`. Fixed by `T8.5` (PR #100): the matcher now takes the
+client's reference crop, picked with the gaze from when you spoke. Box replays: three boxes 245 of
+245, two same-colour boxes 148 of 180, fair redo every match on the target; one wrong reference
+(the mat stack at 1.5 m, gaze a few px off the box) refused by the 0.56 cutoff
+(`bench-runs/2026-10-20-labbox-t8.5-matcher-uses-client-target.txt`) `[measured]`. Record:
+`bench-runs/2026-10-20-labbox-t8.7-mask-embedding-offline.txt`.
+
 **Three candidate methods, cheapest first:**
 
 | Method | Idea | Needs | Rough cost |
@@ -1238,6 +1300,44 @@ keeps merges manageable for everyone else.
 
 Left for the nav owner, part of `PROJECT_PLAN` T3.5. Checked 2026-09-21 `[code]`.
 
+**Launch preparation 2026-10-07, not deployed:** `[code/observed]` On the stacked
+`t3.5-launch-prep` branch, both SLAM entry points no longer flush Ethernet addresses;
+all three owned navigation entry points include the T3.4 PointCloud2 LiDAR wrapper.
+Source-backed ROS construction and regression checks passed without executing actions.
+The installed box overlay remains unchanged. Map/localization choice below is still open.
+Evidence and limits: [`sherman_docs/t3.5/T3.5_LAUNCH_PREP.md`](sherman_docs/t3.5/T3.5_LAUNCH_PREP.md).
+
+**Synthetic scan preparation, same branch/date:** `[observed]` All 12 small-cloud cases
+passed on the box using the actual source converter profiles/routes: nearest beam/range,
+height/range filtering, invalid/empty data, message preservation and distinct frames.
+No sensors/controllers launched; no physical TF, live LiDAR or mapping acceptance proved.
+Evidence: [`sherman_docs/t3.5/T3.5_CLOUD_SCAN.md`](sherman_docs/t3.5/T3.5_CLOUD_SCAN.md).
+
+**Map preparation, same branch/date:** Sherman selected SLAM Toolbox as the baseline;
+teammate coordination is still outstanding. Read-only audit found the configured map
+directory absent and historical image/graph pairs present. Candidate localization now
+refuses absent/empty/unreadable graph files before constructing hardware actions.
+Box construction checks passed without executing actions. Mapping still saves images
+only; graph serialization, compatibility, initialization and restart localization remain
+unproven. See [`sherman_docs/t3.5/T3.5_MAP_PREP.md`](sherman_docs/t3.5/T3.5_MAP_PREP.md).
+
+**Before-visit persistence experiment:** `[observed]` Installed SLAM Toolbox 2.6.10
+saved a synthetic graph and image, then a fresh localizer reloaded the exact raster
+and estimated three known poses despite biased odometry. Missing-load service replies
+do not establish success; malformed graph bytes abort the localizer with
+`std::length_error`. No vendor fix or safe corrupt-file rejection claimed. Candidate
+saving/readiness integration and installed deployment remain outstanding. Evidence:
+[`sherman_docs/t3.5/T3.5_SLAM_PERSISTENCE.md`](sherman_docs/t3.5/T3.5_SLAM_PERSISTENCE.md).
+
+**Explicit snapshot handoff:** candidate `robot_slam/scripts/save_slam_map.py`
+saves graph/image into a new directory without overwriting historical assets.
+It verifies mapping mode/topic, subscribes for refreshed raster, pauses measurements
+(not wheels), checks outputs and restores pause state. Synthetic owned-saver round
+trip and SIGINT/SIGTERM tests passed; source-only packaging, no installed update.
+Automatic image saving remains unchanged; corrupt-load readiness/initialization
+and manual-driving runbook remain open. See
+[`sherman_docs/t3.5/T3.5_MAP_SAVING.md`](sherman_docs/t3.5/T3.5_MAP_SAVING.md).
+
 - **There are two ways to drive, with two kinds of saved map.**
 
   | Launch file | Localises with | Map it reads | Written by |
@@ -1285,6 +1385,68 @@ Checked 2026-09-22 `[code]`.
   promoted yet.
 
 ---
+
+### 2.16 🟠 The orchestrator: phases report outcomes, one node decides what happens next
+
+**Decided 2026-10-26 (Dion, from the supervisor's idea). Tasks: M11 (T11.1 to T11.10) and M12
+(T12.1 to T12.5) in [`task-tree.html`](task-tree.html). Nothing is built yet.**
+
+**The problem.** The subsystems are built separately and nothing connects them end to end. A phase
+says it finished, or says nothing when it fails. The grasp state machine sends an empty
+`/manipulation/done` on success only (`grasp/grasp_state_machine/src/grasp_state_machine.cpp:532`)
+`[code]`. The approach node chains the steps itself: it listens to voice, sends the drive goal,
+fires `/manipulation/start` and waits for done and release (`nav/object_approach/object_approach_node.py`)
+`[code]`. So nobody can say "the wrist did not confirm the object, try the next one".
+
+**The design.**
+
+1. **Every phase is a ROS 2 action.** An action is a request that returns a result, sends progress
+   while it runs and can be cancelled. Five of them, in `orchestrator/orchestrator_interfaces`:
+   `ExploreForTarget`, `ApproachObject`, `VerifyTargetAtWrist`, `GraspObject`, `ClarifyWithUser`.
+   Every result has an outcome code, a confidence, a reason and the number of attempts (T11.1).
+2. **Thin wrappers, unchanged subsystems.** Each wrapper sits next to the node it wraps and turns
+   its topics into one action (T11.3). `ApproachObject` is T7.1 and calls Nav2 directly, which
+   retires the `goal_reached` bridge.
+3. **One `phase_orchestrator_node` decides** (T11.4). A table maps each outcome to the next step.
+   One `decide(state, evidence)` function holds the table, so an LLM can replace it later (S11).
+   A timeout and a retry limit per phase, cancellation on stop. It is the only node that starts
+   motion or sends a grasp request. A failed perception result never counts as permission to grasp.
+4. **Voice stops starting grasps** (T11.2). Since T2.6 the aria client sends
+   `/manipulator/grasp_request` on every object word. It will publish the intent only.
+
+**Who retries what.** A subsystem retries on its own only when its own sensors and motors can fix
+the problem. Anything that needs another subsystem goes to the orchestrator.
+
+| Failure | Handled by |
+|---|---|
+| Nav2 path blocked | Navigation, with Nav2's own recovery moves |
+| No grasp fits, a second wrist view may fix it (T11.6) | Grasp state machine, with a retry limit (T1.39) |
+| Still no grasp after the wrist views | Orchestrator: move the base (T12.4), then tell the user |
+| Wrist rejects the object, or confidence too low | Orchestrator: next candidate (T11.5) |
+| Two identical objects, nothing matches, gaze missing | Orchestrator: ask the user (T11.8) |
+
+The orchestrator never repeats an arm retry. The reason field tells it which kind of recovery is
+left: "cloud too thin after 2 wrist views" means the base has to move.
+
+**Where the agentic part is.** The table, the wrappers and the recovery skills are plain code. The
+agentic part is `user_clarification_node` (T11.8, Zongzhe): an LLM loop with tools (search the
+graph, list and describe candidates, ask the user) that runs until there is one target (`CHOSEN`)
+or a lead (`LEAD`, where to look next). It never moves anything. For a spatial answer such as "next
+to the chair, closer to the lamp", Qwen parses the anchor and the relation and code picks the object
+from graph positions, because small models are weak at spatial reasoning `[inferred]`. Questions go
+to the user's phone through a web page (T11.7), since the Aria Gen 1 glasses have no speaker. An
+LLM choosing the recovery itself is stretch S11.
+
+**Parking where the arm can grasp (M12).** Today the approach stops 0.6 m from the object, facing
+it, with no reach check `[code]`. Sherman's method: try base poses on a ring around the object and
+keep those inside the arm's measured reach, free in the costmap and at a good angle (T12.2). The
+reach comes from the grasp trials (T12.1). After parking, the wrist camera looks down from above
+and re-measures the object (T12.3), because the LiDAR and the base camera sit too low to see a table
+top well.
+
+**Open threads.** Where the Qwen models run, and whether we need both 0.5B and 1.5B (T11.9, with
+§2.14). Whether the graph's live depth comes from FAST-LIVO2 or the D455 (T7.7). The question limit
+(3 for now). The forecasts for M11 and M12 are first estimates.
 
 ## 3. Bring-up (needs the lab machine)
 
@@ -1416,7 +1578,7 @@ tidiness item, and it does not need the lab machine. See §2.5.
 
 - **2026-09-16, T0.2:** installed switch topology and persistent host addresses. RM65 and MID-360
   each replied from their required host address after a NetworkManager connection cycle. Evidence:
-  [`sherman_docs/T0.2_SESSION.md`](sherman_docs/T0.2_SESSION.md).
+  [`sherman_docs/setup/T0.2_SESSION.md`](sherman_docs/setup/T0.2_SESSION.md).
 
 ---
 
@@ -1424,7 +1586,16 @@ tidiness item, and it does not need the lab machine. See §2.5.
 
 | Date | Who | Change |
 |---|---|---|
-| 2026-10-07 | OpenCode + Sherman | Recorded T3.4 attended LiDAR PointCloud2 at 9.999-10.002 Hz and Sherman-reported 19.3 V battery hold before driver/teleop startup. T3.4 PROGRESS; charger compatibility, driving/stopping and shutdown sign-off remain open. See sherman_docs/T3.4_BASE_BRINGUP.md. |
+| 2026-10-13 | OpenCode + Sherman | Merged current dev into t3.5-launch-prep preserving both bench lists; source checks/constructors passed, runtime benches held by another arm session. No overlay deployment. Evidence: [dev-sync results](bench-runs/2026-10-13-sherman-t3.5-dev-sync.txt). |
+| 2026-10-07 | OpenCode + Sherman | Recorded stacked T3.5 network-preserving/PointCloud2 launch preparation and source-only verification; installed overlay and map/localization choices unchanged. |
+| 2026-10-07 | OpenCode + Sherman | Recorded maintained synthetic cloud-to-scan checks, 12-case box PASS and explicit QoS/physical-proof limits. |
+| 2026-10-07 | OpenCode + Sherman | Recorded map audit, Sherman-selected SLAM baseline (coordination pending) and source-only map-file gate; graph save/reload remains outstanding. |
+| 2026-10-07 | OpenCode + Sherman | Recorded isolated installed SLAM persistence experiment, exact raster reload, biased-odometry localization and corrupt-file abort; saving/readiness integration still open. |
+| 2026-10-07 | OpenCode + Sherman | Recorded explicit graph/image snapshots, refreshed-raster and signal-restoration evidence; deployment/readiness remain open. |
+| 2026-10-07 | OpenCode + Sherman | Recorded explicit localization start-pose gate (GAPPLER_MAP_START_POSE) and synthetic /initialpose reseeding; readiness gates, manual-control runbook and install evidence remain open. |
+| 2026-10-07 | OpenCode + Sherman | Recorded snapshot manifest gate (checksums + geometry sanity) with map/pose/manifest refusal checks; manual-control runbook and install evidence remain open. |
+| 2026-10-07 | OpenCode + Sherman | Recorded minimal manual-control runbook (T1-T6, ownership checks, record sheet, gates; unvalidated procedure, no hardware run); install evidence and physical acceptance remain open. |
+| 2026-10-07 | OpenCode + Sherman | Recorded T3.4 attended LiDAR PointCloud2 at 9.999-10.002 Hz and Sherman-reported 19.3 V battery hold before driver/teleop startup. T3.4 PROGRESS; charger compatibility, driving/stopping and shutdown sign-off remain open. See sherman_docs/t3.4/T3.4_BASE_BRINGUP.md. |
 | 2026-09-14 | Claude (Opus 5) + Dion | §3.3 promoted to 🔴 and re-checked against the branch: exactly 15 files exist on `realman_manip` and not on `main`, ten of them pre-reorg duplicates. Added a fifth file to take, `anygrasp_node.sh`, which records that the verified session ran `checkpoint_tracking.tar` while `main` launches `checkpoint_detection.tar`. It is now `PROJECT_PLAN` T0.0, the first task in the plan. §3.2 marked done: the nav workspace built 10/10 on 2026-09-14, with two corrections — 10 packages not 8, and colcon does build `Livox-SDk2/` without a manifest. |
 | 2026-09-11 | Claude (Opus 5) + Dion | Added the pointer under §2.7 to the new `TESTBENCH_PLAN.md` handoff, and a root `CLAUDE.md` so a fresh session loads context automatically. |
 | 2026-09-10 | Claude (Opus 5) + Dion | Added §2.6b pointing at the new `CODE_AUDIT.md` — a line-by-line read of all owned code. Headline finding: the grasp path cannot work, for three interlocking reasons. |
@@ -1454,7 +1625,7 @@ tidiness item, and it does not need the lab machine. See §2.5.
 | 2026-09-19 | Claude (Opus 5) + Dion | §2.12: first CI run recorded. Fixed preflight reporting FAIL for lab hardware on any non-lab Linux host. |
 | 2026-09-19 | Claude (Opus 5) + Dion | §2.12: bench levels renamed L0-L5, `run.sh` runs every level it can and prints a summary table. |
 | 2026-09-19 | Claude (Opus 5) + Dion | §2.5 marked done after T0.3 merged. Status block added above the original survey. The OpenVINS paths and the AnyGrasp `conda run` launch stay open. Dropped two mentions of the retired "no fixes yet" rule. |
-| 2026-09-19 | Claude (Opus 5) + Dion | §4: flagged the scope conflict with `PROJECT_PLAN` §4 (return leg and pose fusion out of scope), `PROJECT_PLAN` wins. Fixed the broken link to `sherman_docs/T0.2_SESSION.md` in §5. |
+| 2026-09-19 | Claude (Opus 5) + Dion | §4: flagged the scope conflict with `PROJECT_PLAN` §4 (return leg and pose fusion out of scope), `PROJECT_PLAN` wins. Fixed the broken link to `sherman_docs/setup/T0.2_SESSION.md` in §5. |
 | 2026-09-20 | Claude (Opus 5) + Dion | **§2.2 decided: retire `sam3_ros_node.py` (Option 2).** Two reasons added: `object_recognition_pipeline.py` already subscribes to both cameras and holds the cross-view matcher, so the unified service is mostly written, and the duplicate 3.21 GB model is the largest VRAM saving in the system. Retiring it also closes L1 and the segmentation half of B3. Sequencing behind §1.3 and §2.1 is unchanged. |
 | 2026-09-20 | Claude (Opus 5) + Dion | **Added §2.14: GPU budget, phase-gated model residency, and which HiCo-Nav models we need.** Target design is every process booted and idle with the models gated by phase, and the state machine subscribing to `/manipulation/start` as a real gate, which closes CODE_AUDIT B6. Key finding: navigation is the tight phase, not grasping, and a local Qwen3-Omni does not fit on a 16 GB card at all. MobileSAM is replaceable by SAM3, YOLO-World probably is not, CLIP needs an API check. The OOM risk is at the phase transition, not in either steady state. Four open threads recorded. Not yet in `PROJECT_PLAN` or the task map. |
 | 2026-09-20 | Claude (Opus 5) + Dion | §2.6b: CODE_AUDIT open question 5 answered, so the I1 row now names the owner (`ros2_robot_ws/src/main.py`) and the deletion (`orchestrator.py:69-74`). Five open questions left. §2.1: pointer to the HiCo-Nav cascade and §2.14. |
@@ -1482,3 +1653,16 @@ tidiness item, and it does not need the lab machine. See §2.5.
 | 2026-10-08 | Claude Opus 5.5 + Dion | §2.2: `T2.1` built (all six steps), start-once rule and its guard, results recorded. |
 | 2026-10-09 | Claude Opus 5.5 + Dion | §2.2: the service imports nothing from a subsystem. §2.8: SAM 3 weights moved to `assets/models/` (T2.1). The segmentation service builds SAM 3 itself, so `shared_services/` no longer imports aria. |
 | 2026-10-13 | Claude Opus 5.5 + Dion | §2.2: start-once guard now looks for the node name, which appears before SAM 3 loads. It looked for the service, which appears only after, so a second start during the ~20 s load was not refused (found in the T2.1 review). |
+| 2026-10-14 | Claude Opus 5.5 + Dion | §2.2: gaze pixel finding resolved by T2.9 (PR #76): gaze published in the published image's pixels, undistort order fixed (T2.13). |
+| 2026-10-15 | Claude Opus 5.5 + Dion | §2.2: T2.9 result stated as all three runs, and that the grasp side does not use the reference yet (T8.5). |
+| 2026-10-15 | Claude Opus 5.5 + Dion | §2.2: T2.9 e2e 4 of 4 after the readiness fix. |
+| 2026-10-17 | Claude Opus 5.5 + Dion | §2.2: T2.9 timing is by arrival, not capture. Plan to fix it is T2.19 to T2.21. |
+| 2026-10-17 | Claude Opus 5.5 + Dion | §2.2: T2.19 and T2.20 (PR A) built, box checks owed. |
+| 2026-10-19 | Claude Opus 5.5 + Dion | §2.13: first run of the old matcher (T8.4), 0 of 15. Old method first, the geometric methods wait. |
+| 2026-10-19 | Claude Opus 5.5 + Dion | §2.13: crop rerun (T8.4), 11 of 11 chose a mask but every match is wrong. Upscaling inside LightGlue is a likely cause. Diagnose before calling it the baseline. |
+| 2026-10-19 | Claude Opus 5.5 + Dion | §2.13: baseline recorded (T8.4). Four offline checks: LightGlue works, upscaling turns JPEG noise into fake points, the plain box has too few features, LoFTR fails too. Further diagnostics parked as T8.6. |
+| 2026-10-20 | Claude Opus 5.5 + Dion | §2.13: mask embeddings (T8.7) tested offline. CLIP picks the gazed box 25 of 25 against decoys, SAM 3 features weaker. Design agreed, build next. |
+| 2026-10-20 | Claude Opus 5.5 + Dion | §2.13: T8.7 built (CLIP matcher, gaze within pick_radius_px) and replayed on the box: 27 of 27 matches on the brown box. Open: two or more wrist objects, gaze at capture time. `pick_radius_px` moved to aria's shared config section. |
+| 2026-10-20 | Claude Opus 5.5 + Dion | §2.13: T8.7 with several wrist boxes: three colours 29 of 29, two same-colour cardboard boxes 6 of 12. Gaze fix moved to T8.5. |
+| 2026-10-21 | Claude Opus 5.5 + Dion | §2.2: the grasp side using the reference is now `T8.9`. §2.13: the matcher's gaze fixed by `T8.5` (PR #100), with the box replay results. |
+| 2026-10-26 | Claude Opus 5.5 + Dion | §2.16 added: the orchestrator design (phases as actions with outcomes, who retries what, the agentic clarification node, parking where the arm can grasp). Tasks in M11 and M12. |

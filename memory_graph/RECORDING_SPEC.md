@@ -136,3 +136,4 @@ neither of which the bag can say is correct.
 | Date | Who | Change |
 |---|---|---|
 | 2026-10-14 | Claude Opus 5.5 + Zongzhe | First version, with `recording_check.py` (T6.2a) |
+| 2026-12-23 | Claude Opus 5.6 + Zongzhe | Merged with dev. Section 1, item 1 re-checked: aligned depth is still off in the base camera launch `[code]` |

@@ -10,18 +10,24 @@ import rclpy.duration
 import tf2_geometry_msgs
 import tf2_ros
 import torch
-from geometry_msgs.msg import Point, PointStamped, PoseStamped
+from geometry_msgs.msg import PointStamped, PoseStamped
 from message_filters import ApproximateTimeSynchronizer, Subscriber
 from rclpy.callback_groups import MutuallyExclusiveCallbackGroup, ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
+from segmentation_interfaces.msg import Target
 from sensor_msgs.msg import CameraInfo, CompressedImage, Image
 from std_msgs.msg import String, UInt8MultiArray
 
 from config import VIDEO_QOS, AudioStreamingPipelineConfig, ModelPaths, ROS2Topics
 from gappler_common import config as gappler_config
-from services.feature_matching import FeatureMatcher
+from memory_graph.clip_encoder import OpenClipEncoder
+from memory_graph.image_feature import l2_normalise
+# T8.7: LightGlue no longer runs (the CLIP rule replaced it). Parked in archive/feature_matching.py.
+# from services.feature_matching import FeatureMatcher
 from services.object_recognition import SAM3Model
+# T8.9a: the matcher moved to grasp, which uses it. This pipeline keeps it for its replay view.
+from grasp.grasp_segmentation_client.cross_camera_mask_match_rule import crop_to_mask, pick_mask_pair
 from services.ros import ImageHelper, ROSPublisher
 from services.visualizer.renderers.object_mask_visualizer import ObjectMaskVisualizer
 
@@ -29,6 +35,7 @@ logger = logging.getLogger(__name__)
 
 # Wrist camera values from shared/global_config.yaml
 DEPTH_SCALE = gappler_config()["wrist_camera"]["depth_scale_m"]  # metres per depth unit
+CFG = gappler_config("aria", "object_recognition_pipeline")  # aria/aria_config.yaml
 
 TOPIC_RGB = ROS2Topics.WRIST_CAMERA_COLOR.value
 TOPIC_DEPTH = ROS2Topics.WRIST_CAMERA_ALIGNED_DEPTH.value
@@ -82,6 +89,15 @@ class RealSenseFrame:
             return self._rgb.copy(), self._depth.copy(), self._header, self._frame_id
 
 
+def _to_full_image(points: np.ndarray, x0: int, y0: int, shape) -> np.ndarray:
+    """Crop pixel coordinates back to whole-image ones, as ints inside the image.
+    Unused since T8.7 (LightGlue stopped). Consider deleting if LightGlue does not come back."""
+    full = points.round().astype(int).reshape(-1, 2) + (x0, y0)
+    full[:, 0] = full[:, 0].clip(0, shape[1] - 1)
+    full[:, 1] = full[:, 1].clip(0, shape[0] - 1)
+    return full
+
+
 class ObjectRecognitionPipeline:
     def __init__(self, quit_event: Event):
         self._quit_event = quit_event
@@ -90,17 +106,22 @@ class ObjectRecognitionPipeline:
 
         self.model = SAM3Model(
             checkpoint_path=ModelPaths.SAM3_PATH,
-            confidence_threshold=0.5,
+            precision=CFG["sam_precision"],
+            confidence_threshold=CFG["sam_confidence_threshold"],
         )
 
         self._aria_inference_state: Optional[Dict[str, Any]] = None
         self._aria_locked_image: Optional[np.ndarray] = None
 
-        self._feature_matcher = FeatureMatcher()
+        # self._feature_matcher = FeatureMatcher()
+        self._clip = OpenClipEncoder()
 
         self._aria_feed = CameraFeed()
         self._ros_feed = RealSenseFrame()
         self._gaze_point: Optional[Tuple[float, float]] = None
+        # T8.5: the crop of the object you looked at when you said the word (rgb, from the aria
+        # client's /grasp/target), or None. Kept until the next Target.
+        self._reference: Optional[np.ndarray] = None
         self._state_lock = threading.Lock()
 
         # RealSense intrinsics — gated until received
@@ -129,38 +150,49 @@ class ObjectRecognitionPipeline:
             callback_group=state_cb_group,
         )
 
-        # Aria image
-        self._object_recognition_node.create_subscription(
-            CompressedImage,
-            ROS2Topics.RGB_CAMERA_UNDISTORTED.value,
-            self._on_aria_image,
-            VIDEO_QOS,
-            callback_group=image_cb_group,
-        )
+        # T8.5: the glasses image, the word and the live gaze are no longer read here. The aria client
+        # already picks the object with the gaze from when you spoke, and sends its crop on
+        # /grasp/target. Parked, consider deleting with _on_aria_image, _on_prompt, _on_gaze and
+        # _process_aria_frame once T8.5 has run on the box.
+        # self._object_recognition_node.create_subscription(
+        #     CompressedImage,
+        #     ROS2Topics.RGB_CAMERA_UNDISTORTED.value,
+        #     self._on_aria_image,
+        #     VIDEO_QOS,
+        #     callback_group=image_cb_group,
+        # )
 
         # Synchronised RealSense RGB + depth
         self._rgb_sub = Subscriber(self._object_recognition_node, Image, TOPIC_RGB)
         self._depth_sub = Subscriber(self._object_recognition_node, Image, TOPIC_DEPTH)
         self._sync = ApproximateTimeSynchronizer(
-            [self._rgb_sub, self._depth_sub], queue_size=10, slop=0.05
+            [self._rgb_sub, self._depth_sub], queue_size=10, slop=gappler_config()["wrist_camera"]["rgb_depth_sync_slop_s"]
         )
         self._sync.registerCallback(self._on_realsense_image)
 
-        # Audio prompt + gaze
+        # What to look for and the reference crop (T8.5), from the aria client
         self._object_recognition_node.create_subscription(
-            String,
-            ROS2Topics.AUDIO_TRANSCRIPTION_PROMPT.value,
-            self._on_prompt,
-            VIDEO_QOS,
+            Target,
+            ROS2Topics.GRASP_TARGET.value,
+            self._on_target,
+            10,
             callback_group=state_cb_group,
         )
-        self._object_recognition_node.create_subscription(
-            Point,
-            ROS2Topics.EYE_TRACKING_GAZE_ESTIMATE.value,
-            self._on_gaze,
-            VIDEO_QOS,
-            callback_group=state_cb_group,
-        )
+        # Audio prompt + gaze: parked by T8.5, see the glasses image above
+        # self._object_recognition_node.create_subscription(
+        #     String,
+        #     ROS2Topics.AUDIO_TRANSCRIPTION_PROMPT.value,
+        #     self._on_prompt,
+        #     VIDEO_QOS,
+        #     callback_group=state_cb_group,
+        # )
+        # self._object_recognition_node.create_subscription(
+        #     PointStamped,
+        #     ROS2Topics.EYE_TRACKING_GAZE_ESTIMATE.value,
+        #     self._on_gaze,
+        #     VIDEO_QOS,
+        #     callback_group=state_cb_group,
+        # )
 
         self._executor = MultiThreadedExecutor()
         self._executor.add_node(self._object_recognition_node)
@@ -183,6 +215,7 @@ class ObjectRecognitionPipeline:
             UInt8MultiArray,
             ROS2Topics.COMBINED_VISUALIZATION.value,
         )
+        # Nothing publishes here since T8.7 (it carried LightGlue results). Consider deleting.
         self._match_publisher = ROSPublisher(
             "match_publisher", UInt8MultiArray, ROS2Topics.FEATURE_MATCH_RESULTS.value
         )
@@ -245,9 +278,20 @@ class ObjectRecognitionPipeline:
         )
         self._ros_feed.update(rgb, depth, rgb_msg.header)
 
-    def _on_gaze(self, msg: Point) -> None:
+    def _on_target(self, msg: Target) -> None:
+        """Every Target replaces the last. The client sends the word at once with no reference, then
+        the same word with the reference once its gaze pick is done. An empty word is stop."""
+        reference = None
+        if msg.reference.width:
+            rows = np.frombuffer(msg.reference.data, np.uint8).reshape(msg.reference.height, msg.reference.step)
+            reference = rows[:, :msg.reference.width * 3].reshape(msg.reference.height, msg.reference.width, 3)
         with self._state_lock:
-            self._gaze_point = (msg.x, msg.y)
+            self.prompt = msg.prompt.strip().lower()
+            self._reference = reference
+
+    def _on_gaze(self, msg: PointStamped) -> None:
+        with self._state_lock:
+            self._gaze_point = (msg.point.x, msg.point.y)
 
     def _on_prompt(self, msg: String) -> None:
         command = msg.data.strip().lower()
@@ -268,41 +312,23 @@ class ObjectRecognitionPipeline:
     def run(self) -> None:
         logger.info("Object recognition pipeline started. Waiting for command...")
 
-        last_aria_id = -1
         last_ros_id = -1
 
         try:
             while not self._quit_event.is_set():
                 with self._state_lock:
                     prompt = self.prompt
-                    gaze_point = self._gaze_point
-                    aria_inference_state = self._aria_inference_state
-                    aria_locked_image = self._aria_locked_image
+                    reference = self._reference
 
                 if not prompt:
                     time.sleep(0.1)
                     continue
 
-                aria_image, aria_id = self._aria_feed.get()
                 ros_image, depth, header, ros_id = self._ros_feed.get()
-
-                if aria_id != last_aria_id:
-                    last_aria_id = aria_id
-                    self._process_aria_frame(
-                        aria_image, prompt, gaze_point, aria_inference_state
-                    )
 
                 if ros_id != last_ros_id:
                     last_ros_id = ros_id
-                    self._process_ros_frame(
-                        ros_image,
-                        depth,
-                        header,
-                        prompt,
-                        aria_locked_image,
-                        aria_inference_state,
-                        gaze_point,
-                    )
+                    self._process_ros_frame(ros_image, depth, header, prompt, reference)
 
         except KeyboardInterrupt:
             logger.info("Shutting down...")
@@ -315,6 +341,7 @@ class ObjectRecognitionPipeline:
     # Frame processing
     # ---------------------------------------------------------------------------
 
+    # Unused since T8.5 (the glasses side comes from the client's Target). Consider deleting.
     def _process_aria_frame(
         self,
         aria_image: Optional[np.ndarray],
@@ -330,13 +357,9 @@ class ObjectRecognitionPipeline:
         if inference_state is None:
             return
 
-        masks = inference_state.get("masks")
-        if len(masks) > 1:
-            # Pick the closest mask to the gaze point, return the idx of the closest mask
-            best = self._find_closest_mask(masks, gaze_point)
-            inference_state["masks"] = [masks[best]]
-            inference_state["scores"] = [inference_state["scores"][best]]
-            inference_state["boxes"] = [inference_state["boxes"][best]]
+        # All glasses masks are kept. The latest gaze at processing time is stored with them (not
+        # the gaze at the picture's capture time: the T2.9 client does that, this matcher does not).
+        inference_state["gaze_point"] = gaze_point
 
         with self._state_lock:
             if self.prompt != prompt:
@@ -356,9 +379,7 @@ class ObjectRecognitionPipeline:
         depth: Optional[np.ndarray],
         header,
         prompt: str,
-        aria_locked_image: Optional[np.ndarray],
-        aria_inference_state: Optional[Dict[str, Any]],
-        gaze_point: Optional[Tuple[float, float]] = None,
+        reference: Optional[np.ndarray],
     ) -> None:
         if ros_image is None or depth is None:
             return
@@ -373,15 +394,10 @@ class ObjectRecognitionPipeline:
                 logger.debug("Prompt changed during ROS inference, discarding result")
                 return
 
-        filtered_kp0: Optional[np.ndarray] = None
-        filtered_kp1: Optional[np.ndarray] = None
-
-        if aria_inference_state is not None and aria_locked_image is not None:
-            # If aria inference ran properly, state should be filled with best mask.
-            # Use feature matcher to find the cloest mask from the ROS frame 
-            matched, filtered_kp0, filtered_kp1 = self._find_matching_ros_mask(
-                aria_locked_image, aria_inference_state, ros_image, inference_state
-            )
+        # No reference (word only, or nothing near the gaze): all wrist masks are shown, none matched
+        matched = None
+        if reference is not None:
+            matched = self._find_matching_ros_mask(reference, ros_image, inference_state)
             if matched is not None:
                 inference_state = matched
 
@@ -390,20 +406,11 @@ class ObjectRecognitionPipeline:
         )
         # self._publish_mask_and_centroid(inference_state, depth, header, ros_image)
 
-        if (
-            filtered_kp0 is not None
-            and filtered_kp1 is not None
-            and aria_locked_image is not None
-        ):
-            self._publish_combined(
-                ros_image,
-                inference_state,
-                filtered_kp0,
-                filtered_kp1,
-                aria_locked_image,
-                aria_inference_state,
-                gaze_point,
-            )
+        if matched is not None:
+            # The reference crop beside the wrist frame. No points (LightGlue is gone since T8.7),
+            # no glasses masks and no gaze: the crop is the looked-at object already.
+            no_points = np.zeros((0, 2), dtype=int)
+            self._publish_combined(ros_image, inference_state, no_points, no_points, reference, {})
 
     # ---------------------------------------------------------------------------
     # Mask + centroid publishing (RealSense)
@@ -500,6 +507,7 @@ class ObjectRecognitionPipeline:
         logger.debug(f"Found {len(masks)} object(s)")
         return inference_state
 
+    # Unused since T8.7: gaze_pick.pick_mask (with a radius) replaced it. Consider deleting.
     def _find_closest_mask(
         self,
         masks: list,
@@ -533,86 +541,48 @@ class ObjectRecognitionPipeline:
 
     def _find_matching_ros_mask(
         self,
-        aria_image: np.ndarray,
-        aria_inference_state: Dict[str, Any],
+        reference: np.ndarray,
         ros_image: np.ndarray,
         ros_inference_state: Dict[str, Any],
-    ) -> Tuple[Optional[Dict[str, Any]], Optional[np.ndarray], Optional[np.ndarray]]:
-        aria_masks = aria_inference_state.get("masks", [])
+    ) -> Optional[Dict[str, Any]]:
+        """The wrist mask that is the object in the reference crop (T8.5), as a one-mask state, or
+        None: no wrist mask at or above the cutoff, or two within DELTA of each other (a wrist tie)."""
         ros_masks = ros_inference_state.get("masks", [])
+        if not len(ros_masks):
+            return None
 
-        if not len(aria_masks) or not len(ros_masks):
-            return None, None, None
-
-        aria_mask_np = aria_masks[0].squeeze(0).cpu().numpy() > 0
-        aria_h, aria_w = aria_mask_np.shape
-
+        # Both are RGB in memory: the client cut the reference from the rgb8 glasses image and the
+        # wrist camera sends rgb8.
         try:
-            # Run feature matcher
-            match_result = self._feature_matcher.match_frames(aria_image, ros_image)
-            payload = pickle.dumps(match_result)
-            msg = UInt8MultiArray()
-            msg.data = payload
-            self._match_publisher.publish(msg)
+            ref_vec = l2_normalise(self._clip.encode([reference]))
+            ros_vecs = self._embed_masks(ros_image, ros_masks)
+        except Exception as e:  # e.g. CUDA out of memory on the shared box: skip this match, keep running
+            logger.error(f"CLIP embedding failed: {e}", exc_info=True)
+            return None
+        scores = ref_vec @ ros_vecs.T   # one row: the reference against each wrist mask
+        logger.info(f"CLIP scores, reference x wrist masks: {np.array2string(scores, precision=3)}")
 
-        except Exception as e:
-            logger.error(f"Feature matching failed: {e}", exc_info=True)
-            return None, None, None
-
-        kp0 = match_result["keypoints0"]
-        kp1 = match_result["keypoints1"]
-        matches = match_result["matches"]
-
-        if len(matches) == 0:
-            logger.debug("No feature matches found between Aria and ROS frames")
-            return None, None, None
-
-        matched_kp0 = kp0[matches[:, 0]].round().astype(int)
-        matched_kp1 = kp1[matches[:, 1]].round().astype(int)
-
-        xs0, ys0 = matched_kp0[:, 0], matched_kp0[:, 1]
-        valid = (ys0 >= 0) & (ys0 < aria_h) & (xs0 >= 0) & (xs0 < aria_w)
-        valid[valid] = aria_mask_np[ys0[valid], xs0[valid]]
-
-        filtered_kp0 = matched_kp0[valid]
-        filtered_kp1 = matched_kp1[valid]
-
-        if len(filtered_kp1) == 0:
-            logger.debug("No feature matches fall within the Aria mask")
-            return None, None, None
-
-        logger.debug(
-            f"Feature matching: {len(filtered_kp1)}/{len(matches)} matches inside Aria mask"
-        )
-
-        best_idx = None
-        best_count = 0
-
-        for i, ros_mask in enumerate(ros_masks):
-            ros_mask_np = ros_mask.squeeze(0).cpu().numpy() > 0
-            ros_h, ros_w = ros_mask_np.shape
-            xs1, ys1 = filtered_kp1[:, 0], filtered_kp1[:, 1]
-            in_bounds = (ys1 >= 0) & (ys1 < ros_h) & (xs1 >= 0) & (xs1 < ros_w)
-            count = int(ros_mask_np[ys1[in_bounds], xs1[in_bounds]].sum())
-            if count > best_count:
-                best_count = count
-                best_idx = i
-
-        if best_idx is None or best_count == 0:
-            logger.debug("No ROS mask matched the Aria mask via feature matching")
-            return None, None, None
-
-        logger.info(
-            f"Matched ROS mask idx={best_idx} with {best_count}/{len(filtered_kp1)} hits"
-        )
-
-        filtered_state = {
+        # One glasses row, so the rule's gaze step has nothing to choose: the client already chose.
+        pair = pick_mask_pair(scores, lambda rows: rows[0])
+        if pair is None:
+            return None
+        best_idx = pair[1]
+        box = ros_inference_state["boxes"][best_idx].cpu().numpy().round().astype(int).tolist()
+        logger.info(f"Matched the reference to wrist mask {best_idx} (box {box}), score {scores[0, best_idx]:.3f}")
+        return {
             **ros_inference_state,
             "masks": [ros_masks[best_idx]],
             "scores": [ros_inference_state["scores"][best_idx]],
             "boxes": [ros_inference_state["boxes"][best_idx]],
         }
-        return filtered_state, filtered_kp0, filtered_kp1
+
+    def _embed_masks(self, image: np.ndarray, masks: list) -> np.ndarray:
+        """One L2-normalised CLIP vector per mask, from the mask's box plus the margin. An empty
+        mask gets a zero vector, so it scores 0 against everything."""
+        crops = [crop_to_mask(image, m.squeeze(0).cpu().numpy() > 0) for m in masks]
+        vecs = l2_normalise(self._clip.encode([image if c is None else c[0] for c in crops]))
+        vecs[[c is None for c in crops]] = 0
+        return vecs
 
     # ---------------------------------------------------------------------------
     # Publishing
@@ -667,13 +637,15 @@ class ObjectRecognitionPipeline:
                 if k not in ("backbone_out", "masks_logits")
             }
 
-            # Rotate the raw gaze point (original camera space) to match the
-            # aria_locked_image which has already been rotated 90° CW.
-            rotated_gaze = None
-            if gaze_point is not None:
-                h = reference_image.shape[0]
-                gx, gy = gaze_point
-                rotated_gaze = (h - gy, gx)
+            # Gaze now arrives in the undistorted image's pixels, already rotated (T2.9), so it is
+            # passed on as is. The old rotation is commented out, not deleted (Dion, 2026-10-14).
+            # Delete once T2.9 passes end to end on the live glasses.
+            rotated_gaze = gaze_point
+            # rotated_gaze = None
+            # if gaze_point is not None:
+            #     h = reference_image.shape[0]
+            #     gx, gy = gaze_point
+            #     rotated_gaze = (h - gy, gx)
 
             payload = pickle.dumps(
                 {
@@ -721,6 +693,9 @@ def generate_mask(aria_streaming_started: Event, quit_event: Event) -> None:
 if __name__ == "__main__":
     import multiprocessing
 
+    import rclpy
+
+    rclpy.init()  # main.py:34 does this inside the glasses app. Run on its own, nobody else does.
     quit_event = multiprocessing.Event()
     pipeline = ObjectRecognitionPipeline(quit_event=quit_event)
     pipeline.run()

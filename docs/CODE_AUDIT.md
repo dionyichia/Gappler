@@ -37,6 +37,12 @@ recorded wrist-camera bag, AnyGrasp published 154 candidate sets while `/pipelin
 and 0 while it was EXECUTING. The code is now at `grasp/anygrasp_node/anygrasp_detection_node.py:182`.
 Fixed by T1.8.
 
+**Fixed 2026-10-13 on branch `t1.8-t1.10-anygrasp-gate-and-pane` (`T1.8`) `[code]`.** The condition is now
+`!= "EXECUTING"`. The replay bench's gate case is a control check now, not an expected fail.
+
+**`[observed]` 2026-10-14** (`bench/anygrasp_replay.sh`, [`bench-runs/2026-10-14-labbox-t1.14-t1.17-sim-and-replay.txt`](bench-runs/2026-10-14-labbox-t1.14-t1.17-sim-and-replay.txt)): 41 candidate sets
+while EXECUTING, 0 while IDLE. The fix works.
+
 ```python
 def synced_callback(self, rgb_msg: Image, depth_msg: Image):
     if not self.intrinsics_received:
@@ -85,6 +91,47 @@ purely from the SAM3 centroid. The 3.4 GB model, the licence, the conda environm
 
 **To check:** run the arm driver and camera, publish a fake `/pipeline_state` of `EXECUTING`, and
 watch whether `/grasp_candidates` produces anything. Prediction: silence.
+
+### A4. The AnyGrasp move ignores the target and curves into it
+
+`[observed]` on the real arm 2026-10-26 (T1.45, `use_simple_execute: false`, AnyGrasp 3). The grasps
+were good, but the arm pushed the box away before closing, twice. Two causes in `MtcPlanner::moveToPose`:
+
+- **The target is not in the planning scene** `[code]`. Only the arm, three safety walls and the
+  table slab are (`grasp_state_machine.cpp:455`). MoveIt treats the box's space as empty.
+- **The move interpolates joints** `[code]` (`JointInterpolationPlanner`, `mtc_planner.cpp:27`), so the
+  gripper travels on a curve. Earlier the same day, IK took a flipped-wrist solution (joint 4 and
+  joint 6 turned about 180°) and the curve swung the gripper through the box.
+
+Also seen: after a failed plan the state machine backs off 2 cm and retries the same grasp forever
+(`grasp_state_machine.cpp:746`). The fix is planned as `T1.48` (target in the planning scene,
+pre-grasp, contact allowed for the gripper links only, straight final approach). The plan is in
+Dion's local `plans/T1.48_TARGET_IN_PLANNING_SCENE_PLAN.md`.
+
+**Status: fixed by `T1.48`.** `[observed]` 2026-10-26 on the real arm: grasped on the first plan
+with no push, three times at the 10° cone. The detector measures the target as a box and publishes it (`target_box.py`,
+`/grasp/target_object`). `MtcPlanner::approachGrasp` replaces `moveToPose`: OMPL to a pre-grasp
+0.10 m back, contact allowed for the gripper links only, then a straight Cartesian move in. The
+pre-grasp IK starts from the current joints, because unseeded IK chose a 360° joint 6 turn on the
+simulated arm. A grasp that fails to plan is skipped, up to 5, and the 2 cm back-off is gone.
+Simulated arm: `state_machine_sim.sh candidates` PASS. Kept as limits at the time (Dion):
+`max_wrist_turn_deg: 90` and `max_approach_deg: 10` (20° and 30° failed to plan most grasps).
+**Changed by `T1.51` (2026-11-03):** cone, flat-approach check and wrist limit are off by default
+(`max_approach_deg: 90`, `min_approach_angle_deg: 0`, `max_wrist_turn_deg: 360`), kept as config
+knobs. `[observed]` on the real arm, plan-only: with them off the arm locked a good top-down grasp
+the 10° cone never gave (blocked only by reach, no IK for the pre-grasp), and a joint 6 cable check
+from -340 to +360 deg found no snag.
+
+**Follow-up, `T1.60`.** The target box itself was wrong in one wrist capture: SAM's mask spilled
+onto the table behind the box, the camera reads that table 1.5 to 2.5 cm high, so the spill passed
+the fixed `table_top_z` cut and stretched the box from about 8.6 to 22 cm. `denoise_point_cloud.py`
+now removes table and stray pixels from the mask before the box, the fit check and AnyGrasp use it.
+`[observed]` in an offline replay with the simulated arm (capture A's box 21.9 to 8.8 cm, 0 frames
+refused, [`bench-runs/2026-10-29-labbox-t1.60-anygrasp-replay.txt`](bench-runs/2026-10-29-labbox-t1.60-anygrasp-replay.txt)).
+Not yet run on the real arm.
+New: `lock_timeout_s` ends EXECUTING when no grasp locks: 25 until `T1.62`, 90 since, because GraRe frames take 6 to 7 s
+and a lock needs 5. Since `T1.62` the lock is the rank-sum lock over each frame's top 5 grasps, not the top grasp alone
+(`checkStability`, `[observed]` on the real arm, plan-only, 5 locks at each of three box poses).
 
 ---
 
@@ -221,7 +268,7 @@ validated, and anyone who cleared space based on the guide cleared the wrong vol
 
 *Real arm 2026-09-23* `[observed]`: T1.3 kept `main`'s row. T1.7 sent it straight to the driver, one
 joint at a time at speed 1, and every joint landed within 0.02° of it
-(`dion_docs/T1.7_FIRST_COMMANDED_MOTION.md`). The tool ends slightly outside the base footprint.
+(`adb5466:docs/dion_docs/T1.7_FIRST_COMMANDED_MOTION.md`). The tool ends slightly outside the base footprint.
 The state machine itself has still never homed the real arm, so the unprompted-homing risk stands.
 
 ### B5. The orchestrator orphans the arm driver and state machine on exit
@@ -340,6 +387,10 @@ before the wait (`grasp_state_machine.cpp:628-632`). Same behaviour. Checked on 
 Declared `State state_;` (`:756`). Written by the worker thread in `publishState()` (`:206`), read
 by `graspCallback()` (`:171`) on the executor thread. Torn or stale reads are possible.
 
+**Fixed 2026-10-13 on branch `t1.8-t1.10-anygrasp-gate-and-pane` (`T1.9`) `[code]`:** `std::atomic<State> state_`.
+Both simulated-arm checks pass with it (2026-10-14, [`bench-runs/2026-10-14-labbox-t1.14-t1.17-sim-and-replay.txt`](bench-runs/2026-10-14-labbox-t1.14-t1.17-sim-and-replay.txt)). A torn read was never observed, so this is
+not a before-and-after test.
+
 ### C5. `shutdown_` is a plain `bool`
 
 Written in the destructor under `queue_mutex_`, read without any lock in `homeWithRetry()` (`:343`)
@@ -372,11 +423,15 @@ exactly **one** object per launch, despite the `while (true)` structure.
 never re-homes. The candidate-queue growth itself was not measured (with `USE_SIMPLE_EXECUTE` on, nothing
 publishes candidates in the test).
 
-**Fixed 2026-10-13 on branch `t1.14-multi-grasp-loop` (`T1.14`) `[code]`, simulated-arm run owed.** After a
+**Fixed 2026-10-13 on branch `t1.14-multi-grasp-loop` (`T1.14`) `[code]`.** After a
 grasp the worker holds the object at the return pose until `/manipulator/release`, opens the gripper, re-homes
 and goes back to IDLE (`holdUntilRelease()`). Both execute paths share this ending. EXECUTING empties
 `candidate_queue_` on entry, so a candidate from an earlier cycle is never used. The sim check that reproduced
 C7 is now a control check, plus a second request in the same launch.
+
+**`[observed]` 2026-10-14 on the simulated arm** ([`bench-runs/2026-10-14-labbox-t1.14-t1.17-sim-and-replay.txt`](bench-runs/2026-10-14-labbox-t1.14-t1.17-sim-and-replay.txt)): `/pipeline_state` returns to IDLE after the
+release and a second request reaches SELECTING, on both the simple and the candidates path. C7 no longer
+reproduces.
 
 ---
 
@@ -485,6 +540,17 @@ never went through a TF lookup, exists in exactly two places repo-wide, both in 
 (`:174`, `:204`). `object_approach_node.py:232` looks identical but is correct, because its values
 come from `do_transform_pose_stamped` (`:176`) after a real `lookup_transform` (`:167-174`).
 `pose_publisher.py:21` is correct for the same reason.
+
+### E6. 🟡 A late TF ends a grasp request during SELECTING `[observed]`
+
+`selectingStep()` (`grasp_state_machine.cpp:477-488`) transforms `getCurrentPose()` into
+`camera_color_optical_frame` with a 0.1 s timeout. The pose is stamped now. If the newest TF is a few ms
+older than that stamp, the lookup throws "extrapolation into the future", the step returns false and the
+whole request goes back to IDLE. The user has to ask again.
+
+**Seen once on the simulated arm 2026-10-14** ([`bench-runs/2026-10-14-labbox-t1.14-t1.17-sim-and-replay.txt`](bench-runs/2026-10-14-labbox-t1.14-t1.17-sim-and-replay.txt)), on the second request of the candidates run, 30 ms
+ahead of the latest TF. Not seen on the real arm yet. Fix not decided: look up the latest transform
+(stamp zero) or retry the step once. Task `T1.28`.
 
 ---
 
@@ -1006,3 +1072,10 @@ publishers racing on the same three topics.
 | 2026-10-13 | Claude Opus 5.5 + Dion | Execute result discarded in `moveToHome` (line 699): observed on the real arm in `T1.24` 3c, fix is `T1.26`. |
 | 2026-10-13 | Claude Opus 5.5 + Dion | G3, G5 and J11 resolved by T2.7: `sam3_ros_node.py` deleted. Notes added, records kept. |
 | 2026-10-13 | Claude Opus 5.5 + Dion | C7 fixed on branch `t1.14-multi-grasp-loop` (`T1.14`): hold until release, then home and IDLE. Sim run owed. |
+| 2026-10-13 | Claude Opus 5.5 + Dion | A1 and C4 fixed on branch `t1.8-t1.10-anygrasp-gate-and-pane` (`T1.8`, `T1.9`). Replay and sim runs owed. |
+| 2026-10-14 | Claude Opus 5.5 + Dion | A1, C7 now `[observed]` fixed, C4 checked in sim (box runs, [`bench-runs/2026-10-14-labbox-t1.14-t1.17-sim-and-replay.txt`](bench-runs/2026-10-14-labbox-t1.14-t1.17-sim-and-replay.txt)). New finding E6: a late TF ends a request in SELECTING, seen once in sim, task `T1.28`. |
+| 2026-10-26 | Claude Opus 5.5 + Dion | New finding A4, `[observed]` on the real arm: the AnyGrasp move ignores the target (not in the planning scene) and curves into it (joint interpolation), plus the retry loop on an unreachable grasp. Fix planned as `T1.48`. |
+| 2026-10-26 | Claude Opus 5.5 + Dion | A4 fixed by `T1.48`, `[observed]` on the real arm (three grasps at the 10° cone, no push) and in sim. Wrist and cone limits kept for good. |
+| 2026-10-29 | Claude Opus 5.5 + Dion | A4 follow-up: the target box was stretched by mask spill onto the table, fixed by `T1.60` (`denoise_point_cloud.py`), `[observed]` in offline replay, not on the real arm. |
+| 2026-11-03 | Claude Sonnet 5.5 + Dion | A4: guards off by default since `T1.51` (cone 90, flat check 0, wrist 360), `[observed]` on the real arm in plan-only mode, plus a joint 6 cable check. |
+| 2026-11-03 | Claude Sonnet 5.5 + Dion | A4 follow-up: `lock_timeout_s` 25 to 90 and the rank-sum lock (`T1.62`), `[observed]` on the real arm in plan-only mode. |

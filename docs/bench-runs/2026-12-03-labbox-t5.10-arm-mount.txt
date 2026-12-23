@@ -1,0 +1,22 @@
+T5.10 arm mount height, lab box, 2026-12-03
+Branch t5.10-arm-mount-height @ 5f220d4, separate worktree ~/t5.10-bench (shared ~/rcp-Gappler untouched, venvs linked).
+Change: arm_mount z 0.48 -> 0.558 m (robot_base_link is on the floor).
+
+Mac   ./bench/run.sh quick               PASS (L0-L2; L3-L6 skipped)
+Box   python3 -m unittest bench.test_geometry   8/8 OK (5 of these skip on the Mac, no ROS)
+Box   python3 bench/test_contracts.py    PASS
+Box   ./build.sh                         PASS, colcon exit 0, 4 min 14 s
+Box   ./build.sh nav                     PASS, colcon exit 0, 0 min 44 s
+Box   ./bench/sim_moveit.sh              PASS, exit 0
+        [PASS] home (main)            max joint error 0.0045 rad
+        [PASS] home (realman_manip)   max joint error 0.0036 rad
+        [PASS] zero                   max joint error 0.0048 rad
+        [PLACE] zero: grasp=(+0.182,+0.000,+1.556)
+Box   ./bench/nav_nodes.sh               PASS, exit 0
+        XPASS clean Ctrl+C (F4): known finding did not reproduce, unrelated to T5.10, retag owed.
+
+Cross-check: zero pose (arm straight up) puts the grasp point 1.556 m above the floor.
+T1.4 B4 taped overall height 1.57 m, set by the arm tip: 1.4 cm apart.
+The old 0.48 gives 1.478 m, 9.2 cm short.
+
+Not proven: no direct floor-to-arm-seat reading yet. No real arm or base moved.

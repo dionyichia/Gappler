@@ -50,7 +50,7 @@ class GeometryWiring(unittest.TestCase):
 class GeometryRuntime(unittest.TestCase):
     def test_existing_mounts_and_navigation_are_preserved(self):
         self.assertEqual(gappler_common.static_transform_args('arm_mount'),
-                         ['0.18', '0.0', '0.48', '3.14159', '0.0', '0.0', 'robot_base_link', 'base_link'])
+                         ['0.18', '0.0', '0.558', '3.14159', '0.0', '0.0', 'robot_base_link', 'base_link'])
         self.assertEqual(gappler_common.static_transform_args('lidar_mount'),
                          ['0.18', '0.0', '0.2', '0.0', '0.0', '0.0', 'robot_base_link', 'livox_frame'])
         geometry = gappler_common.config()['geometry']

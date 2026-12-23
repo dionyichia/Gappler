@@ -246,7 +246,6 @@ aria/aria_app/
     │       ├── audio_streaming_pipeline.py   mic → Whisper → LLM → /aria/audio/prompt
     │       └── pose_streaming_pipeline.py    stereo SLAM cams + IMU → ROS (for OpenVINS)
     ├── object_recognition/    ← SAM3 wrapper + the big cross-camera pipeline
-    ├── feature_matching.py    ← SuperPoint + LightGlue, Aria view ↔ RealSense view
     ├── pose_fusion/           ← OpenVINS VIO + ArUco corrections → /aria/fused_pose
     ├── arcuo.py               ← ArUco marker detection (note: filename is misspelled)
     ├── prompt_extractor.py    ← the LLM. Qwen2.5-0.5B, phrase → object noun
@@ -270,14 +269,15 @@ grasp/
 ├── grasp_interfaces/                ROS package: GraspCandidate, GraspCandidateArray (ours, split from rm_ros_interfaces)
 ├── anygrasp_node/                   plain folder, run by path in the AnyGrasp env
 │   ├── anygrasp_detection_node.py   ★ RGB+depth+mask → /grasp_candidates
+│   ├── grare_rerank.py              GraRe re-ranker, scores AnyGrasp's grasps before NMS. grasp_config.yaml grare: (off by default, T1.61)
 │   ├── anygrasp_node.py             older tracking-based variant
-│   ├── license/                     AnyGrasp licence — MACHINE-LOCKED (§9)
-│   ├── log/                         checkpoints, gitignored
-│   └── *.so                         compiled AnyGrasp binaries, loaded from this folder
+│   ├── anygrasp2/                   old SDK: gsnet, lib_cxx, tracker .so + license/, MACHINE-LOCKED (§9)
+│   ├── anygrasp3/                   July 2026 SDK: gsnet .so + license/. grasp_config.yaml anygrasp_sdk picks
+│   └── log/                         checkpoints (one file serves both SDKs), gitignored
 ├── segmentation/sam3_ros_node.py    SAM3 on RealSense only, HARDCODED prompt "box"  (see §6)
 ├── grasp_viz/                       grasp_viz.py (RViz markers) + rviz_config.rviz
 ├── tools/dummy_mask_publisher.py    CONSIDER DELETING: broken since the topic rename (NEXT_STEPS §2.3, T2.1)
-└── vendor/                          AnyGrasp SDK, MinkowskiEngine, MoveIt Task Constructor
+└── vendor/                          AnyGrasp SDK, MinkowskiEngine, MoveIt Task Constructor, GraRe, MobileSAM
 
 arm/arm_bringup/launch/arm_bringup.launch.py   driver + URDF + control + move_group. NEEDS REAL ARM.
                                                (was rm_mtc/launch/background.launch.py)
@@ -446,11 +446,11 @@ pixel-registered to colour.
 | Topic | Type | Producer | Consumer |
 |---|---|---|---|
 | `/grasp_candidates` | `GraspCandidateArray` (score, width, depth, pose ×5) | `anygrasp_detection_node.py:81` | `grasp_state_machine.cpp:142` |
-| `/pipeline_state` | `String` — `IDLE`/`SELECTING`/`EXECUTING` | `grasp_state_machine.cpp:156` | `anygrasp_detection_node.py:65`, `grasp_viz.py:61` |
+| `/pipeline_state` | `String` — `IDLE`/`SELECTING`/`EXECUTING`/`STOPPED` (T1.38) | `grasp_state_machine.cpp:156` | `anygrasp_detection_node.py:65`, `grasp_viz.py:61` |
 | `/rm_driver/set_gripper_position_cmd` | `Gripperset` | state machine + orchestrator | arm driver |
 | `/rm_driver/set_gripper_pick_on_cmd` | `Gripperpick` | `grasp_state_machine.cpp:153` | arm driver |
-| `/rm_driver/emergency_stop_cmd` | `Stop` | `estop.py` | arm driver |
-| `/rm_driver/move_stop_cmd` | `Empty` | `estop.py` | arm driver |
+| `/rm_driver/emergency_stop_cmd` | `Stop` | `estop.py` | arm driver, `grasp_state_machine` (T1.38) |
+| `/rm_driver/move_stop_cmd` | `Empty` | `estop.py` | arm driver, `grasp_state_machine` (T1.38) |
 
 ### The nav ↔ manipulation contract ★
 
@@ -929,7 +929,7 @@ MID-360 on port 2, and RM65 on port 3. NetworkManager profile `Wired connection 
 carries `192.168.1.100/24`, `192.168.1.10/24`, and `192.168.1.5/24`. After bringing that connection
 down and up, the RM65 replied to three pings sourced from `.10` and the MID-360 replied to three pings
 sourced from `.5`. No ROS nodes, arm commands, or base commands ran during this proof. Evidence:
-[`sherman_docs/T0.2_SESSION.md`](sherman_docs/T0.2_SESSION.md).
+[`sherman_docs/setup/T0.2_SESSION.md`](sherman_docs/setup/T0.2_SESSION.md).
 
 Why it was invisible: the arm was verified on the `realman_manip` clone, which has no
 `Navigation_Module` at all (§7), while navigation and LiDAR were previously brought up separately.
@@ -1166,24 +1166,30 @@ and **produce**:
 
 **The first question to answer when reading the paper is which of those last two it is.**
 
+> **Settled 2026-12-15 (Sherman).** HiCo-Nav picks the goals (the object, and exploration frontiers while the object is
+> not yet in view) and sends them to Nav2 as `/goal_pose`. Its own planner and controller stay out of scope
+> (`PROJECT_PLAN.md` §4.2, and the answered item in the open-questions list below), so Nav2 keeps its planner, controller and costmaps. `[reported]` by
+> Sherman and checked against those two lines, not yet shown in code. The Nav2 settings work in
+> `sherman_docs/t0.25a/T0.25a_SIM_FINDINGS.md` therefore stays relevant through M7.
+
 `[code]` Concretely, here is what a replacement would displace (`nav2_params.yaml`):
 
 | Role | Current plugin | Line |
 |---|---|---|
-| Global planner | `nav2_navfn_planner/NavfnPlanner` (`use_astar: false`, `tolerance 0.5`) | 135-140 |
-| Local controller | `nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController` (`desired_linear_vel 0.2`, `lookahead 0.6`, `allow_reversing: false`) | 43-65 |
-| Local costmap | `voxel_layer` + `inflation_layer`, global_frame `odom` | 72-84 |
-| Global costmap | `static_layer` + `inflation_layer`, global_frame `map` | 115-128 |
-| Footprint | **circular, `robot_radius: 0.2` m** — no polygon footprint configured | 79, 118 |
+| Global planner | `nav2_navfn_planner/NavfnPlanner` (`use_astar: false`, `tolerance 0.5`) | 193-205 |
+| Local controller | `nav2_mppi_controller::MPPIController` (`vx_max 0.2`, `vx_min 0.0` so no reversing, `time_steps 56`, `batch_size 1000`). Since T3.10 (2026-12-16) on the branch, not merged. It was `RegulatedPurePursuitController`, kept as `nav2_params_rpp_fallback.yaml` | 46-123 |
+| Local costmap | `static_layer` + `voxel_layer` + `inflation_layer` (radius 0.55 m), global_frame `odom` | 125-168 |
+| Global costmap | `static_layer` + `inflation_layer` (radius 0.4 m), global_frame `map` | 170-191 |
+| Footprint | `[sim-checked]` since T3.10: local costmap uses the **rectangle** (front 0.23, rear 0.26, half width 0.19 m, padding 0.03). Global costmap uses a **circle, `robot_radius: 0.28` m**, a sim tuning choice and not a measurement. Before T3.10 both were a 0.2 m circle, which let the robot touch obstacles in the sim. Check against the fitted robot: T3.11 | 138, 180 |
 | BT navigator | `nav2_bt_navigator::NavigateToPoseNavigator` | 9-21 |
 
 So: **goals** → HiCo-Nav sits beside `goal_reached_publisher.py`, Nav2 and both plugins stay.
-**Velocities** → it replaces `RegulatedPurePursuitController` in the `FollowPath` slot, and you
+**Velocities** → it replaces the controller (`MPPIController` since T3.10, `RegulatedPurePursuitController` before) in the `FollowPath` slot, and you
 inherit the costmap/TF plumbing as-is.
 
-`[code]` Oddity worth knowing: `local_costmap` defines a `static_layer` block (105-108) that is
-**not listed in its `plugins` array** (80), so the local costmap never consumes the static map.
-Present but inert — likely unintentional.
+`[code]` Oddity, resolved by T3.10 on the branch: `local_costmap` used to define a `static_layer` block that was
+**not listed in its `plugins` array**, so the local costmap never consumed the static map. `static_layer` is now listed
+(line 140).
 
 Nothing in `/camera/sam/mask`, `/object_centroid_2d`, `/grasp_candidates`, `/pipeline_state`, or
 `/rm_driver/*` should be touched by a navigation change. That separation is what makes it possible
@@ -1260,7 +1266,7 @@ recheck it after the camera mount is fabricated and installed.
 | 2026-09-19 | Claude (Opus 5) + Dion | Repointed citations of `RCP_NEW_USER_STARTUP_GUIDE.md` to its new home, `docs/archive/`, after T0.0 brought it onto `main`. |
 | 2026-09-19 | Claude (Opus 5) + Dion | New §8.18: the glasses pose chain explained. The glasses send no gaze and no pose. OpenVINS tracks the glasses only. The `kalibr_*.yaml` files are a hand copy of the live calibration, not a Kalibr run `[inferred]`. OpenVINS sits in `Navigation_Module` by accident. ArUco consumes intrinsics rather than producing them. §8.14: the two AnyGrasp nodes differ in method (tracker vs detector), not only checkpoint. |
 | 2026-09-19 | Claude (Opus 5) + Dion | §8.4 marked fixed by T0.3, pointing at NEXT_STEPS §2.5 for what is still open. |
-| 2026-09-19 | Claude (Opus 5) + Dion | §5 contract table: count corrected to eight topics. `/return_to_user/goal_reached` has no consumer today (orchestrator subscription commented out). `/manipulation/start` launches `main.py` as a process. Pointer to T0.7 as the future single source. Fixed the broken link to `sherman_docs/T0.2_SESSION.md`. |
+| 2026-09-19 | Claude (Opus 5) + Dion | §5 contract table: count corrected to eight topics. `/return_to_user/goal_reached` has no consumer today (orchestrator subscription commented out). `/manipulation/start` launches `main.py` as a process. Pointer to T0.7 as the future single source. Fixed the broken link to `sherman_docs/setup/T0.2_SESSION.md`. |
 | 2026-09-20 | Claude (Opus 5) + Dion | §8.11b: the double `background.launch.py` launch now names its owner. CODE_AUDIT open question 5 is answered: `ros2_robot_ws/src/main.py` owns it, delete `orchestrator.py:69-74`. Pointer to the new `NEXT_STEPS.md` §2.14 on whether anything should launch processes mid-task at all. |
 | 2026-09-20 | Claude (Opus 5) + Dion | §5's nav ↔ manipulation table replaced by a pointer to the new [`CHANNEL_CONTRACT.md`](CHANNEL_CONTRACT.md), which is now the single source for channel ownership, types, frames and QoS (T0.7, decision T-5). A four-line summary stays here for reading the rest of §5. |
 | 2026-09-21 | Claude (Opus 5) + Dion | `estop.py` fixed (CODE_AUDIT B2, B2a, B2c, task T1.2): the description of it updated to match. |
@@ -1276,3 +1282,10 @@ recheck it after the camera mount is fabricated and installed.
 | 2026-09-26 | OpenCode + Sherman | §5: T3.3 DONE — both SLAM launches publish `robot_base_to_arm` (mapping `:117-122`, localization `:107-112`). Full mapping-launch tree untested; values duplicated until T5.4. |
 | 2026-10-06 | Claude (Opus 5.5) + Dion | T0.14: §2 rows for `global_config.yaml` and `gappler_common.py`, the aria `config/` line and reading-order row 1 now describe the two config levels. §8.17 marked resolved. |
 | 2026-10-13 | Claude Opus 5.5 + Dion | §8.8: the centroid staleness check is back (`T1.24`, PR #57). |
+| 2026-10-20 | Claude Opus 5.5 + Dion | Topic table: the state machine now listens to both stop topics and publishes `STOPPED` (T1.38, branch `t1.38-estop-state-machine`). |
+| 2026-10-22 | Claude Opus 5.5 + Dion | Tree: `license` is now a link to `anygrasp2_license/` or `anygrasp3_license/` (T1.45). |
+| 2026-10-26 | Claude Opus 5.5 + Dion | Tree: one folder per AnyGrasp SDK, `anygrasp2/` and `anygrasp3/`, picked by `anygrasp_sdk` (T1.45). |
+| 2026-10-31 | Claude Opus 5.5 + Dion | Tree: `grare_rerank.py` and the vendored GraRe and MobileSAM (T1.61). |
+| 2026-11-01 | Claude Opus 5.5 + Dion | Tree: `feature_matching.py` (SuperPoint + LightGlue) parked in `aria_app/archive/` (T0.22). |
+| 2026-12-15 | Claude Sonnet 5.5 + Sherman | §10: HiCo-Nav picks goals only (object and frontiers, `/goal_pose`), Nav2 stays; stated by Sherman, checked against PROJECT_PLAN §4.2, not yet in code. |
+| 2026-12-16 | Claude (Sonnet 5.5) + Sherman | §10 Nav2 table updated for T3.10 on branch `t0.25a-robot-sim` (not merged): controller now MPPI, local costmap has the rectangle footprint and `static_layer`, global circle 0.28 m, inflation 0.55 and 0.4. Line citations moved to the new `nav2_params.yaml`. Evidence: `sherman_docs/t0.25a/T0.25a_SIM_FINDINGS.md` and `bench-runs/2026-12-16-pluto-t0.25a-robot-sim-l4.txt`. |

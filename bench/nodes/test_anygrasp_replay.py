@@ -6,8 +6,8 @@ client (.venv, T2.1) and anygrasp_detection_node (grasp/anygrasp_venv/.venv), th
 /pipeline_state the way grasp_state_machine does: EXECUTING for a while, then IDLE.
 
   control  segmentation      a mask and a centroid on the recorded frames
-  control  grasp detection   AnyGrasp publishes candidates in either state
-  xfail    gate (A1)         candidates during EXECUTING and none during IDLE
+  control  grasp detection   AnyGrasp publishes candidates
+  control  gate (A1)         candidates during EXECUTING and none during IDLE (fixed in T1.8)
 
 The numbers printed (mask size, candidates per second, top score) are the baseline to
 compare a perception change against. Exit 0 = no FAIL, 1 = a FAIL.
@@ -97,6 +97,19 @@ def main():
                                f"client exit {client.poll()}, anygrasp exit {ag.poll()}) "
                                f"-- see {LOG.name}")
         start(["ros2", "bag", "play", "--loop", BAG])
+        # The bag has no TF. Live, the camera driver publishes this frame. Without it RViz and
+        # grasp_viz cannot place the points or candidates (T1.34). D435 nominal values
+        # (realsense2_description _d435.urdf.xacro, color joint and color optical joint).
+        start(["ros2", "run", "tf2_ros", "static_transform_publisher", "--y", "0.015",
+               "--roll", "-1.5708", "--yaw", "-1.5708",
+               "--frame-id", "camera_link", "--child-frame-id", "camera_color_optical_frame"])
+        # The camera's pose with the arm at HOME, where the bag was recorded. The node needs base_link's up
+        # to find the table (denoise_point_cloud.py, T1.60) and skips every frame without it. From the
+        # simulated arm's TF at HOME, 2026-10-28 (T1.51 replay, home.npz).
+        start(["ros2", "run", "tf2_ros", "static_transform_publisher",
+               "--x", "-0.31013", "--y", "-0.00497", "--z", "0.56847",
+               "--qx", "-0.383717", "--qy", "0.007619", "--qz", "0.923419", "--qw", "-0.000305",
+               "--frame-id", "base_link", "--child-frame-id", "camera_link"])
 
         t0 = time.time()
         hold("EXECUTING", PHASE_SEC)
@@ -120,7 +133,9 @@ def main():
             return len(ms), (max(top) if top else None)
 
         n_exec, top_exec = phase(t0, t1)
-        n_idle, top_idle = phase(t1, t2)
+        # A frame that started while EXECUTING can finish just after the switch. The node checks the
+        # state when a frame starts, so skip one frame's worth (about 0.4 s) before counting IDLE sets
+        n_idle, top_idle = phase(t1 + 1.0, t2)
         tops = [s for s in (top_exec, top_idle) if s is not None]
         det_ok = n_exec + n_idle > 0
         results.append(("PASS " if det_ok else "FAIL ", "grasp detection",
@@ -129,7 +144,7 @@ def main():
         # the gate only means something if detection works at all
         if det_ok:
             gate_ok = n_exec > 0 and n_idle == 0
-            results.append(("XPASS" if gate_ok else "XFAIL", "gate (A1)",
+            results.append(("PASS " if gate_ok else "FAIL ", "gate (A1)",
                             f"EXECUTING {n_exec} sets, IDLE {n_idle} sets (want EXECUTING > 0, IDLE 0)"))
     except RuntimeError as e:
         results.append(("FAIL ", "setup", str(e)))
@@ -150,11 +165,9 @@ def main():
     for tag, name, detail in results:
         print(f"  [{tag}] {name:18s} {detail}")
     tags = [t for t, _, _ in results]
-    if "XPASS" in tags:
-        print("\n  XPASS: A1 did not reproduce -- retag it in CODE_AUDIT.")
     failed = "FAIL " in tags
     print("\nRESULT:", "FAIL (a control or the setup failed)" if failed
-          else "PASS (controls pass; XFAIL = known finding reproduced)")
+          else "PASS")
     return 1 if failed else 0
 
 

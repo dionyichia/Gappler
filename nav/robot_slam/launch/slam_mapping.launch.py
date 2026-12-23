@@ -2,10 +2,11 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import ExecuteProcess, IncludeLaunchDescription, TimerAction
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, GroupAction, IncludeLaunchDescription, TimerAction
+from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, PathJoinSubstitution
-from launch_ros.actions import Node
+from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution, PythonExpression
+from launch_ros.actions import Node, SetParameter
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 
@@ -20,15 +21,38 @@ MAP_DIR = str(path("map_dir"))
 
 
 def generate_launch_description():
-    network_setup = ExecuteProcess(
-        cmd=[
-            "sudo",
-            "bash",
-            "-c",
-            "ip addr flush dev enp2s0 && ip addr add 192.168.1.5/24 dev enp2s0",
-        ],
-        output="screen",
+    # Network addresses are an operator prerequisite, not a launch side effect.
+
+    # Simulation switches. Every default is today's hardware behaviour; robot_sim.launch.py sets them for the simulated robot.
+    use_sim_time_arg = DeclareLaunchArgument(
+        "use_sim_time", default_value="false", choices=["true", "false"],
+        description="true: every node here and Nav2 run on the simulation clock (/clock)",
     )
+    lidar_driver_arg = DeclareLaunchArgument(
+        "lidar_driver", default_value="true", choices=["true", "false"],
+        description="false: do not start the Livox driver (something else publishes /livox/lidar)",
+    )
+    robot_model_arg = DeclareLaunchArgument(
+        "robot_model", default_value="true", choices=["true", "false"],
+        description="false: do not publish the robot model or the LiDAR and arm mount transforms (something else does)",
+    )
+    rviz_arg = DeclareLaunchArgument(
+        "rviz", default_value="true", choices=["true", "false"],
+        description="false: do not start RViz",
+    )
+    nav2_params_file = os.path.join(
+        get_package_share_directory("robot_slam"), "config", "nav2_params.yaml"
+    )
+    nav2_params_file_arg = DeclareLaunchArgument(
+        "nav2_params_file", default_value=nav2_params_file,
+        description="parameter file handed to Nav2",
+    )
+    scan_range_min_arg = DeclareLaunchArgument(
+        "scan_range_min", default_value="0.1",
+        description="closest return kept in /scan, in metres (the simulation raises it to cut hits on its own frame)",
+    )
+    # Last in every node's parameter list, so it wins over any use_sim_time in a parameter file.
+    sim_time = {"use_sim_time": ParameterValue(LaunchConfiguration("use_sim_time"), value_type=bool)}
 
     # Auto-saves the map every 30 s during mapping so progress is not lost
     map_autosave = ExecuteProcess(
@@ -53,14 +77,35 @@ def generate_launch_description():
         executable="robot_state_publisher",
         name="robot_state_publisher",
         output="screen",
-        parameters=[{"robot_description": robot_description}],
+        parameters=[{"robot_description": robot_description}, sim_time],
+        condition=IfCondition(LaunchConfiguration("robot_model")),
     )
     joint_state_publisher = Node(
         package="joint_state_publisher",
         executable="joint_state_publisher",
         name="joint_state_publisher",
         output="screen",
+        parameters=[sim_time],
+        condition=IfCondition(LaunchConfiguration("robot_model")),
     )
+
+    # odom_source: wheel (default, unchanged) or fastlivo. In fastlivo mode FAST-LIVO2 owns odom -> robot_base_link through
+    # fastlivo_odom_bridge, so the base driver must not publish that TF. The vendor launch starts the driver in a 15 s TimerAction
+    # and reads pub_tf once, so the SetParameter group must be unscoped or it closes before the timer fires (measured with stub nodes,
+    # T3.5e write-up). The vendor launch is included, not copied. /odom stays on the wheels either way (the mapper's twist is zero).
+    odom_source_arg = DeclareLaunchArgument(
+        "odom_source", default_value="wheel", choices=["wheel", "fastlivo"],
+        description="wheel: the base driver publishes odom -> robot_base_link. fastlivo: FAST-LIVO2 does, through fastlivo_odom_bridge.",
+    )
+    odom_is_fastlivo = PythonExpression(["'", LaunchConfiguration("odom_source"), "' == 'fastlivo'"])
+
+    # base_driver:=false starts no base driver at all (the live runbook pushes the base by hand and starts the driver once at the end,
+    # through base_driver_check.launch.py, to confirm it publishes no odom TF). Default true: both modes start it as before.
+    base_driver_arg = DeclareLaunchArgument(
+        "base_driver", default_value="true", choices=["true", "false"],
+        description="false: do not start the base driver (xnode_comm, xnode_vehicle)",
+    )
+    base_driver_on = PythonExpression(["'", LaunchConfiguration("base_driver"), "' == 'true'"])
 
     echo_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -73,7 +118,28 @@ def generate_launch_description():
                     ]
                 )
             ]
-        )
+        ),
+        condition=IfCondition(PythonExpression(["not ", odom_is_fastlivo, " and ", base_driver_on])),
+    )
+    echo_launch_fastlivo = GroupAction(
+        scoped=False,
+        condition=IfCondition(PythonExpression([odom_is_fastlivo, " and ", base_driver_on])),
+        actions=[
+            SetParameter(name="pub_tf", value=False),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    [
+                        PathJoinSubstitution(
+                            [
+                                FindPackageShare("xpkg_demo"),
+                                "demo_vehicle/ROS2/launch",
+                                "bringup_basic_ctrl.launch.py",
+                            ]
+                        )
+                    ]
+                )
+            ),
+        ],
     )
 
     livox_launch = IncludeLaunchDescription(
@@ -81,13 +147,16 @@ def generate_launch_description():
             [
                 PathJoinSubstitution(
                     [
-                        FindPackageShare("livox_ros_driver2"),
-                        "launch_ROS2",
-                        "msg_MID360_launch.py",
+                        FindPackageShare("robot_slam"),
+                        "launch",
+                        "lidar_only.launch.py",
                     ]
                 )
             ]
-        )
+        ),
+        # CustomMsg for FAST-LIVO2, PointCloud2 for the SLAM Toolbox path otherwise.
+        launch_arguments={"xfer_format": PythonExpression(["1 if ", odom_is_fastlivo, " else 0"])}.items(),
+        condition=IfCondition(LaunchConfiguration("lidar_driver")),
     )
 
     # QoS relay: bridges RELIABLE livox → BEST_EFFORT for pointcloud_to_laserscan
@@ -96,6 +165,29 @@ def generate_launch_description():
         executable="qos_relay.py",
         name="qos_relay",
         output="screen",
+        parameters=[sim_time],
+        condition=UnlessCondition(odom_is_fastlivo),
+    )
+
+    # fastlivo mode: the driver publishes CustomMsg, so this replaces qos_relay (/livox/lidar -> /cloud_relay, best effort).
+    custom_to_cloud_node = Node(
+        package="robot_slam",
+        executable="livox_custom_to_cloud.py",
+        name="livox_custom_to_cloud",
+        output="screen",
+        parameters=[sim_time],
+        condition=IfCondition(odom_is_fastlivo),
+    )
+
+    # fastlivo mode: odom -> robot_base_link from the mapper's /aft_mapped_to_init. The mapper itself runs outside this launch
+    # and must have its own /tf remapped off the shared tree (-r /tf:=/fastlivo/tf -r /tf_static:=/fastlivo/tf_static).
+    odom_bridge_node = Node(
+        package="robot_slam",
+        executable="fastlivo_odom_bridge.py",
+        name="fastlivo_odom_bridge",
+        output="screen",
+        parameters=[os.path.join(get_package_share_directory("robot_slam"), "config", "fastlivo_bridge.yaml"), sim_time],
+        condition=IfCondition(odom_is_fastlivo),
     )
 
     # Static TF: robot_base_link → livox_frame (LiDAR offset from robot centre)
@@ -104,9 +196,11 @@ def generate_launch_description():
         executable="static_transform_publisher",
         name="base_to_livox",
         arguments=static_transform_args("lidar_mount"),
+        parameters=[sim_time],
+        condition=IfCondition(LaunchConfiguration("robot_model")),
     )
 
-    # Arm is physically mounted 0.18 m forward and 0.48 m above robot_base_link.
+    # Arm is physically mounted 0.18 m forward and 0.558 m above robot_base_link (the floor).
     # Yaw=π rotates the arm frame 180° so its X-axis (forward) aligns with the
     # robot's forward direction (arm was mounted facing backward).
     # This static TF bridges the SLAM tree and the arm tree so object_approach_node
@@ -118,6 +212,8 @@ def generate_launch_description():
         executable="static_transform_publisher",
         name="robot_base_to_arm",
         arguments=static_transform_args("arm_mount"),
+        parameters=[sim_time],
+        condition=IfCondition(LaunchConfiguration("robot_model")),
     )
 
     pointcloud_to_laserscan = Node(
@@ -137,20 +233,26 @@ def generate_launch_description():
                 "range_min": 0.1,
                 "range_max": 40.0,
                 "use_inf": True,
-            }
+            },
+            {"range_min": ParameterValue(LaunchConfiguration("scan_range_min"), value_type=float)},
+            sim_time,
         ],
         remappings=[("/cloud_in", "/cloud_relay")],
     )
 
     slam_toolbox_dir = get_package_share_directory("robot_slam")
-    slam_params_file = os.path.join(slam_toolbox_dir, "config", "slam_toolbox.yaml")
+    # fastlivo mode maps from the FAST-LIVO2 poses alone: scan matching and loop closing off (the fastlivo SLAM yaml, T3.5e).
+    slam_config_dir = os.path.join(slam_toolbox_dir, "config")
+    slam_params_file = PythonExpression(
+        ["'", slam_config_dir, "/slam_toolbox_fastlivo.yaml' if ", odom_is_fastlivo, " else '", slam_config_dir, "/slam_toolbox.yaml'"]
+    )
 
     slam_toolbox = Node(
         package="slam_toolbox",
         executable="async_slam_toolbox_node",
         name="slam_toolbox",
         output="screen",
-        parameters=[slam_params_file],
+        parameters=[slam_params_file, sim_time],
         remappings=[("scan", "/scan")],
         arguments=["--ros-args", "--log-level", "WARN"],
     )
@@ -160,12 +262,14 @@ def generate_launch_description():
         executable="pose_publisher.py",
         name="pose_publisher",
         output="screen",
+        parameters=[sim_time],
     )
     goal_reached_node = Node(
         package="goal_reached",
         executable="goal_reached_publisher.py",
         name="goal_reached_publisher",
         output="screen",
+        parameters=[sim_time],
     )
 
     rviz = Node(
@@ -182,11 +286,10 @@ def generate_launch_description():
             "--log-level",
             "WARN",
         ],
+        parameters=[sim_time],
+        condition=IfCondition(LaunchConfiguration("rviz")),
     )
 
-    nav2_params_file = os.path.join(
-        get_package_share_directory("robot_slam"), "config", "nav2_params.yaml"
-    )
     nav2 = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             [
@@ -196,21 +299,35 @@ def generate_launch_description():
             ]
         ),
         launch_arguments={
-            "use_sim_time": "false",
-            "params_file": nav2_params_file,
+            "use_sim_time": LaunchConfiguration("use_sim_time"),
+            "params_file": LaunchConfiguration("nav2_params_file"),
         }.items(),
     )
-    delayed_nav2 = TimerAction(period=25.0, actions=[nav2])
+    # nav2:=false starts the chain without any Nav2 server (the live runbook: nothing can be sent a goal). Default true, as before.
+    nav2_arg = DeclareLaunchArgument("nav2", default_value="true", choices=["true", "false"],
+                                     description="false: do not start Nav2 (the 25 s delayed start is skipped)")
+    delayed_nav2 = TimerAction(period=25.0, actions=[nav2], condition=IfCondition(LaunchConfiguration("nav2")))
 
     return LaunchDescription(
         [
-            network_setup,
+            odom_source_arg,
+            nav2_arg,
+            base_driver_arg,
+            use_sim_time_arg,
+            lidar_driver_arg,
+            robot_model_arg,
+            rviz_arg,
+            nav2_params_file_arg,
+            scan_range_min_arg,
             map_autosave,
             robot_state_publisher,
             joint_state_publisher,
             echo_launch,
+            echo_launch_fastlivo,
             livox_launch,
             qos_relay_node,
+            custom_to_cloud_node,
+            odom_bridge_node,
             static_tf_node,
             arm_mount_tf,
             pointcloud_to_laserscan,
