@@ -264,6 +264,10 @@ class OpenGripperTests(unittest.TestCase):
 
 
 class WiringTests(unittest.TestCase):
+    def test_the_arm_is_moved_only_once_its_controller_runs(self):
+        move_to = text("bench/nodes/test_robot_sim_arm.py").split("def move_to(")[1].split("\ndef ")[0]
+        self.assertIn("wait_for_controller(probe)", move_to)
+
     def test_move_group_can_execute_mtc_solutions(self):
         self.assertIn("move_group/ExecuteTaskSolutionCapability", text("nav/robot_sim/launch/robot_sim.launch.py"))
 

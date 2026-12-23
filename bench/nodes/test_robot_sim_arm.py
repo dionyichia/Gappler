@@ -5,10 +5,12 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 
 try:
     import rclpy
     from ament_index_python.packages import get_package_share_directory
+    from controller_manager_msgs.srv import ListControllers
     from moveit_msgs.action import MoveGroup
     from moveit_msgs.msg import Constraints, JointConstraint
     from rclpy.action import ActionClient
@@ -39,8 +41,25 @@ class ArmProbe(Probe):
         return [self.joints[j] for j in JOINTS]
 
 
+def wait_for_controller(probe):
+    """MoveIt accepts goals before the arm controller is running; executing then ends in error -4."""
+    client = probe.node.create_client(ListControllers, "/controller_manager/list_controllers")
+    end = time.monotonic() + 90
+    while time.monotonic() < end:
+        if client.wait_for_service(timeout_sec=1):
+            future = client.call_async(ListControllers.Request())
+            rclpy.spin_until_future_complete(probe.node, future, timeout_sec=5)  # a lost reply is asked again
+            if future.done() and any(c.name == "rm_group_controller" and c.state == "active"
+                                     for c in future.result().controller):
+                probe.spin_sim(1.0)  # MoveIt's own client connects
+                return
+        rclpy.spin_once(probe.node, timeout_sec=0.5)
+    raise AssertionError("rm_group_controller never became active")
+
+
 def move_to(probe, target):
     """Plan and execute with MoveIt. Returns when MoveIt reports the result."""
+    wait_for_controller(probe)
     assert probe.moveit.wait_for_server(timeout_sec=60), "/move_action not available"
     goal = MoveGroup.Goal()
     goal.request.group_name = "rm_group"
