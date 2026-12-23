@@ -29,7 +29,8 @@ setting, so background work uses a fresh `general-purpose` agent with a self-con
 
 **The two planning pages.** Every task touches both, so keep them linked and in step:
 
-- Roadmap, `docs/roadmap.html`: one box per piece of work, short. Not published yet (T0.26).
+- Roadmap, `docs/roadmap.html`: one box per piece of work, short. Published at
+  <https://claude.ai/artifact/4aow8aWaMRMgJ1yyYr7BDF>
 - Task log, `docs/task-log.html`: one row per task, with the full notes. Published at
   <https://claude.ai/artifact/DZxBPhT86Wzf5irSGTNDtq>. Link to one task with its ID in lower case and
   a dash: `#t1-63`.

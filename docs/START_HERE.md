@@ -110,8 +110,8 @@ Zongzhe.
 Plus the two planning pages. [`roadmap.html`](roadmap.html) is **the plan at a glance**: a timeline and a
 flowchart with one column per person, showing what is done, now, next and blocked. Start there.
 [`task-log.html`](task-log.html) is **the one list of tasks**, with every task's notes. It was called
-`task-tree.html` until 2026-12-23. Published at
-<https://claude.ai/code/artifact/65c7784d-1284-4ebd-a481-43951f8ce676>. Neither needs a Claude account:
+`task-tree.html` until 2026-12-23. Published at <https://claude.ai/artifact/4aow8aWaMRMgJ1yyYr7BDF>
+(roadmap) and <https://claude.ai/code/artifact/65c7784d-1284-4ebd-a481-43951f8ce676> (task log). Neither needs a Claude account:
 open the files straight off disk.
 
 Plus [`wiring-map.html`](wiring-map.html), the visual version of ORIENTATION in plain language. Its
