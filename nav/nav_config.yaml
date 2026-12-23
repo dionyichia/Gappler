@@ -55,7 +55,9 @@ goto_glasses:
 parking_pose:
   ros__parameters:
     ring_angles: 36                     # headings tried around the object, one every 10 degrees
-    ring_gaps_m: [0.38, 0.405, 0.43]    # starting guess. The nearest real grasp was at 0.445 (T1.12)
+    # Dion's estimate of 2026-12-23, assumed by Sherman: at 0.35 or less the grasp chooser has front and top
+    # grasps, up to 0.45 only front ones, beyond that most fail. The two farther gaps are for tight rooms.
+    ring_gaps_m: [0.35, 0.38, 0.41]
     arm_axis_to_edge_m: 0.055           # from the arm's 3D model, TO BE CONFIRMED by tape
     # The robot on the floor, from robot_base_link. Same numbers as footprint and footprint_padding
     # in robot_slam/config/nav2_params.yaml (bench/test_parking_pose.py compares them).
@@ -64,18 +66,18 @@ parking_pose:
     outline_half_width_m: 0.19
     outline_padding_m: 0.03
     # Where the arm can grasp: the object's front face, metres from the arm axis. One column per
-    # sideways offset. PLACEHOLDER until the T12.1 sweep: gaps of 0.35 to 0.46 m in every direction,
-    # rounded inwards. The near end has never been tried with a real grasp.
+    # sideways offset. PLACEHOLDER until the T12.1 sweep: gaps of 0.28 to 0.45 m in every direction,
+    # rounded inwards. 0.45 is Dion's estimate. 0.28 is a guess: nobody has tried a real grasp that close.
     reach_is_placeholder: true
     reach_sideways_m: [-0.15, -0.10, -0.05, 0.0, 0.05, 0.10, 0.15]
-    reach_nearest_m: [0.377, 0.393, 0.402, 0.405, 0.402, 0.393, 0.377]
-    reach_farthest_m: [0.492, 0.505, 0.512, 0.515, 0.512, 0.505, 0.492]
+    reach_nearest_m: [0.300, 0.320, 0.332, 0.335, 0.332, 0.320, 0.300]
+    reach_farthest_m: [0.482, 0.495, 0.502, 0.505, 0.502, 0.495, 0.482]
     # Bad stops a pose must survive to count as safe, one per column: every mix of short/far,
     # left/right and turned left/right. PROVISIONAL, simulation only (T12.6): one run from each of
-    # 5 directions, real base not checked (T3.6). Worst seen: 1.6 cm along, 2.7 cm sideways and
+    # 5 directions, real base not checked (T3.6). Worst seen: 2.8 cm along (T12.5), 2.7 cm sideways and
     # 4.6 degrees, rounded up here. They hold only for the slow parking mode on the branch
     # t12.6-parking-controller. Without it the base stops up to 14 cm short.
-    stop_short_m: [0.02, 0.02, 0.02, 0.02, -0.02, -0.02, -0.02, -0.02]
+    stop_short_m: [0.03, 0.03, 0.03, 0.03, -0.03, -0.03, -0.03, -0.03]
     stop_left_m: [0.03, 0.03, -0.03, -0.03, 0.03, 0.03, -0.03, -0.03]
     stop_turn_rad: [0.081, -0.081, 0.081, -0.081, 0.081, -0.081, 0.081, -0.081]
     # Score: each term runs 0 to 1, times its weight. The weights are a guess, no source tested any.

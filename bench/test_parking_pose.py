@@ -278,7 +278,7 @@ class Config(unittest.TestCase):
         self.cfg = pp.settings_from_config()
 
     def test_reads_the_mount_and_the_approved_ring(self):
-        self.assertEqual((self.cfg.n_angles, self.cfg.gaps), (36, GAPS))
+        self.assertEqual((self.cfg.n_angles, self.cfg.gaps), (36, (0.35, 0.38, 0.41)))
         self.assertAlmostEqual(self.cfg.arm_axis_x + self.cfg.arm_edge, ARM_FRONT_X)
 
     def test_outline_is_the_one_nav2_drives_with(self):
@@ -296,6 +296,12 @@ class Config(unittest.TestCase):
         self.assertEqual(len(t.sideways), len(t.farthest))
         self.assertEqual(list(t.sideways), sorted(t.sideways))
         self.assertTrue(all(near < far for near, far in zip(t.nearest, t.farthest)))
+
+    def test_never_farther_than_dions_45_cm_even_after_a_bad_stop(self):
+        short = max(s.short for s in self.cfg.stops)
+        self.assertGreaterEqual(short, 0.03)  # worst stop of the 2026-12-23 park-and-reach runs: 2.8 cm
+        self.assertLessEqual(max(self.cfg.gaps) + short, 0.45)
+        self.assertAlmostEqual(max(self.cfg.reach.farthest) - self.cfg.arm_edge, 0.45)
 
     def test_a_perfect_stop_leaves_poses_in_an_empty_room(self):
         ranked, _, _ = pp.pick_parking_poses((0.0, 0.0), HALF_DEPTH, (-2.0, 0.0), empty_room(), None,

@@ -1,4 +1,5 @@
 """L0: rooms and geometry of the park-and-reach simulation test (T12.5). No ROS."""
+import importlib.util
 import math
 import sys
 import tempfile
@@ -14,9 +15,8 @@ import parking_pose as pp  # noqa: E402
 from sim_footprint import clearance, world_shapes  # noqa: E402
 
 ROOM = (ROOT / "nav/robot_sim/worlds/room.sdf").read_text()
-CFG = pp.Settings(36, (0.38, 0.405, 0.43), 0.10, 0.055, pp.Outline(0.23, 0.26, 0.19, 0.03),
-                  pp.ReachTable((-0.15, 0.0, 0.15), (0.377, 0.405, 0.377), (0.492, 0.515, 0.492)),
-                  (pp.Stop(0.02, 0.03, 0.08), pp.Stop(-0.02, -0.03, -0.08)), 0.5, 5.0, (3.0, 2.0, 1.0))
+YAML = importlib.util.find_spec("yaml")
+CFG = pp.settings_from_config()._replace(arm_axis_x=0.10) if YAML else None  # the arm where the simulation puts it
 
 
 def true_grid(scene):
@@ -60,6 +60,7 @@ class Rooms(unittest.TestCase):
             self.assertLess(abs(dx * math.cos(yaw) + dy * math.sin(yaw)), length / 2 - 0.05, name)
             self.assertLess(abs(dy * math.cos(yaw) - dx * math.sin(yaw)), width / 2 - 0.05, name)
 
+    @unittest.skipUnless(YAML, "needs PyYAML")
     def test_both_rules_find_a_pose_in_every_scene(self):
         for name, scene in ps.SCENES.items():
             grid = true_grid(scene)
@@ -71,6 +72,18 @@ class Rooms(unittest.TestCase):
                 aside = abs(pose.y - math.sin(pose.yaw))
                 self.assertGreater(ahead, 1.2 * aside, (name, rule))
 
+    @unittest.skipUnless(YAML, "needs PyYAML")
+    def test_the_picker_aims_for_35_cm_where_the_room_allows_it(self):
+        # Dion, 2026-12-23: 35 cm or less leaves both front and top grasps to choose from.
+        farther = set()
+        for name, scene in ps.SCENES.items():
+            pose, note = ps.choose("picker", scene, (-ps.BACK_UP, 0.0), true_grid(scene), CFG)
+            self.assertEqual(note, "safe", name)
+            if pose.gap > 0.35:
+                farther.add(name)
+        self.assertEqual(farther, {"front_blocked", "deep_box"})  # no safe pose that close there
+
+    @unittest.skipUnless(YAML, "needs PyYAML")
     def test_the_mask_keeps_the_robot_out_from_under_the_table(self):
         scene = ps.SCENES["plain"]
         grid = pp.Grid(0.05, 130, 130, -3.25, -3.25, [0] * 130 * 130)  # a map that missed the table
