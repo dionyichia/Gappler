@@ -345,3 +345,118 @@ both C ends [0, -96, 96, 0, 128, 255] hits [('gripper_Link2', 'Link1')] min edge
 both D ends [-90, -24, 113, 2, 96, 95] hits [] min edge 23
 both F ends [0, -73, 78, 2, 128, 255] hits [] min edge 41
 both LOOK ends [0, -20, 45, 2, 128, 255] hits [] min edge -91
+
+##### RUN 4: E = pose D2, -116 -18 99 0 99 150
+sanity, folded-back wrist must be invalid: (False, [('Link2', 'Link6'), ('Link2', 'gripper_base_link')])
+
+== WALLS ON, front wall at 0.15 (today)
+  pose HOME  True []
+  pose LOOK  True []
+  pose C     False [('+x_wall', 'Link2'), ('+x_wall', 'Link5'), ('+x_wall', 'Link6')]
+  pose D     True []
+  pose E     True []
+  pose A     True []
+  object gap 38 side +0.00: C->LOOK HITS at 0% [('+x_wall', 'Link2'), ('+x_wall', 'Link5')], D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 38 side +0.12: C->LOOK HITS at 0% [('+x_wall', 'Link2'), ('+x_wall', 'Link5')], D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 38 side -0.12: C->LOOK HITS at 0% [('+x_wall', 'Link2'), ('+x_wall', 'Link5')], D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 43 side +0.00: C->LOOK HITS at 0% [('+x_wall', 'Link2'), ('+x_wall', 'Link5')], D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 43 side +0.12: C->LOOK HITS at 0% [('+x_wall', 'Link2'), ('+x_wall', 'Link5')], D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 43 side -0.12: C->LOOK HITS at 0% [('+x_wall', 'Link2'), ('+x_wall', 'Link5')], D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  MoveIt plan C->LOOK: 0/5 codes [99999, 99999, 99999, 99999, 99999]
+  MoveIt plan LOOK->C: 0/5 codes [99999, 99999, 99999, 99999, 99999]
+  MoveIt plan D->LOOK: 5/5 joint travel 3.0..3.0 rad (straight 3.0)
+  MoveIt plan LOOK->D: 5/5 joint travel 3.0..3.0 rad (straight 3.0)
+  MoveIt plan E->LOOK: 5/5 joint travel 4.2..4.3 rad (straight 4.2)
+  MoveIt plan LOOK->E: 5/5 joint travel 4.2..4.3 rad (straight 4.2)
+  MoveIt plan E->D: 5/5 joint travel 1.9..1.9 rad (straight 1.9)
+  MoveIt plan D->E: 5/5 joint travel 1.9..1.9 rad (straight 1.9)
+
+== WALLS ON, front wall moved to 0.35
+  pose HOME  True []
+  pose LOOK  True []
+  pose C     True []
+  pose D     True []
+  pose E     True []
+  pose A     True []
+  object gap 38 side +0.00: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 38 side +0.12: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 38 side -0.12: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 43 side +0.00: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 43 side +0.12: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 43 side -0.12: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  MoveIt plan C->LOOK: 5/5 joint travel 2.3..2.3 rad (straight 2.3)
+  MoveIt plan LOOK->C: 5/5 joint travel 2.3..2.3 rad (straight 2.3)
+  MoveIt plan D->LOOK: 5/5 joint travel 3.0..3.0 rad (straight 3.0)
+  MoveIt plan LOOK->D: 5/5 joint travel 3.0..3.0 rad (straight 3.0)
+  MoveIt plan E->LOOK: 5/5 joint travel 4.2..4.3 rad (straight 4.2)
+  MoveIt plan LOOK->E: 5/5 joint travel 4.2..4.3 rad (straight 4.2)
+  MoveIt plan E->D: 5/5 joint travel 1.9..1.9 rad (straight 1.9)
+  MoveIt plan D->E: 5/5 joint travel 1.9..1.9 rad (straight 1.9)
+
+== WALLS OFF
+  pose HOME  True []
+  pose LOOK  True []
+  pose C     True []
+  pose D     True []
+  pose E     True []
+  pose A     True []
+  object gap 38 side +0.00: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 38 side +0.12: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 38 side -0.12: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 43 side +0.00: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 43 side +0.12: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 43 side -0.12: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  MoveIt plan C->LOOK: 5/5 joint travel 2.3..2.3 rad (straight 2.3)
+  MoveIt plan LOOK->C: 5/5 joint travel 2.3..2.3 rad (straight 2.3)
+  MoveIt plan D->LOOK: 5/5 joint travel 3.0..3.0 rad (straight 3.0)
+  MoveIt plan LOOK->D: 5/5 joint travel 3.0..3.0 rad (straight 3.0)
+  MoveIt plan E->LOOK: 5/5 joint travel 4.2..4.3 rad (straight 4.2)
+  MoveIt plan LOOK->E: 5/5 joint travel 4.2..4.2 rad (straight 4.2)
+  MoveIt plan E->D: 5/5 joint travel 1.9..1.9 rad (straight 1.9)
+  MoveIt plan D->E: 5/5 joint travel 1.9..1.9 rad (straight 1.9)
+
+== WALLS OFF, posts grown 2 cm
+  pose HOME  True []
+  pose LOOK  True []
+  pose C     True []
+  pose D     True []
+  pose E     True []
+  pose A     True []
+  object gap 38 side +0.00: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 38 side +0.12: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 38 side -0.12: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 43 side +0.00: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 43 side +0.12: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  object gap 43 side -0.12: C->LOOK clear, D->LOOK clear, E->LOOK clear, LOOK->HOME clear
+  MoveIt plan C->LOOK: 5/5 joint travel 2.3..2.3 rad (straight 2.3)
+  MoveIt plan LOOK->C: 5/5 joint travel 2.3..2.3 rad (straight 2.3)
+  MoveIt plan D->LOOK: 5/5 joint travel 3.0..3.0 rad (straight 3.0)
+  MoveIt plan LOOK->D: 5/5 joint travel 3.0..3.0 rad (straight 3.0)
+  MoveIt plan E->LOOK: 5/5 joint travel 4.2..4.2 rad (straight 4.2)
+  MoveIt plan LOOK->E: 5/5 joint travel 4.2..4.3 rad (straight 4.2)
+  MoveIt plan E->D: 5/5 joint travel 1.9..1.9 rad (straight 1.9)
+  MoveIt plan D->E: 5/5 joint travel 1.9..1.9 rad (straight 1.9)
+
+== EXECUTE on the mock arm, front wall 0.15 (today) , object at 38 cm
+  to E code 1
+  to E: code 1, worst joint error 0.0040 rad
+  to LOOK: code 1, worst joint error 0.0044 rad
+  to HOME: code 1, worst joint error 0.0044 rad
+  to LOOK: code 1, worst joint error 0.0049 rad
+  to E: code 1, worst joint error 0.0049 rad
+
+== EXECUTE on the mock arm, front wall 0.35 , object at 38 cm
+  to E code 1
+  to E: code 1, worst joint error 0.0028 rad
+  to LOOK: code 1, worst joint error 0.0034 rad
+  to E: code 1, worst joint error 0.0049 rad
+
+##### GAP BETWEEN HAND AND OWN ARM (calculation on the exact meshes, arm base x 0.10)
+"wobble" = joints 2 to 5 each off by that much, worst combination.
+D:    14 mm (gripper to Link1), wobble 0.02 rad 5 mm, 0.05 rad 0 mm (touches). D to LOOK: 14 mm.
+D2:   50 mm, wobble 0.02 rad 41 mm, 0.05 rad 27 mm. D2 to LOOK: 50 mm.
+C:    57 mm, 46 mm, 30 mm.   F: 71 mm, 69 mm, 67 mm.   LOOK: 71 mm, 69 mm, 67 mm.
+Gap to base edge, all six joints off by 0.02 / 0.05 rad: D 27 / 11 mm, D2 16 / -2 mm, F 39 / 36 mm.
+D2 power cut check: no contact with any of the weights used above. D2 with the arm at x 0.18: 48 mm outside the base.
+Whole-robot weight centre with arm 7.2 kg and gripper about 1 kg: within 2.1 cm of the base centre in x for D, C, F,
+LOOK and FAR LOOK, 0.33 to 0.36 m high (base and frame weights are estimates).
