@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# L4 -- the simulated robot (T0.25a): drive, SLAM and Nav2 smoke tests, one after another.
+# L4 -- the simulated robot (T0.25a): drive, SLAM (wheel and fastlivo odometry), Nav2 and fastlivo-mode smoke tests, one after another.
 # Gazebo Fortress runs the nav/robot_sim package. Simulation only: nothing here reaches a real robot.
 #
-#   ./bench/robot_sim.sh              all three tests
+#   ./bench/robot_sim.sh              all five runs: drive, slam, slam:fastlivo, nav2, fastlivo
 #   ./bench/robot_sim.sh nav2 [world] only the Nav2 test (worlds: room, pillars, doorway)
+#   ./bench/robot_sim.sh real-mapper  manual, never in the default run: the real FAST-LIVO2 against the sim's true pose.
+#                                     Prints the container command; you start the mapper container by hand (it needs sudo).
 #
 # Needs ROS 2 Humble, Gazebo Fortress (`ign`) and the nav overlay (./build.sh nav).
 # Isolation: private ROS channel 131 + localhost only. Each test launches and stops its own
@@ -37,12 +39,19 @@ if [ "${1:-}" = nav2 ]; then
   timeout --signal=INT --kill-after=30 900 python3 bench/nodes/test_robot_sim_nav2.py "$@"
   exit $?
 fi
-[ $# = 0 ] || { echo "usage: $0 [nav2 [world ...]]"; exit 2; }
+if [ "${1:-}" = real-mapper ]; then
+  [ $# = 1 ] || { echo "usage: $0 real-mapper"; exit 2; }
+  timeout --signal=INT --kill-after=30 1200 python3 bench/nodes/test_robot_sim_real_mapper.py
+  exit $?
+fi
+[ $# = 0 ] || { echo "usage: $0 [nav2 [world ...] | real-mapper]"; exit 2; }
 
 failed=0; skipped=0
-for t in drive slam nav2; do
+for t in drive slam slam:fastlivo nav2 fastlivo; do  # name:mode runs the test with --odom-source mode
+  name=${t%%:*}; args=()
+  case $t in *:*) args=(--odom-source "${t#*:}") ;; esac
   echo "######## robot_sim: $t ########"
-  timeout --signal=INT --kill-after=30 900 python3 "bench/nodes/test_robot_sim_$t.py"; rc=$?
+  timeout --signal=INT --kill-after=30 900 python3 "bench/nodes/test_robot_sim_$name.py" ${args[@]+"${args[@]}"}; rc=$?
   case $rc in
     0) echo "robot_sim $t: PASS" ;;
     3) echo "robot_sim $t: SKIPPED"; skipped=1 ;;

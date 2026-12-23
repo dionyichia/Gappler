@@ -12,7 +12,7 @@
       "arm/vendor/rm_driver/src/rm_driver.cpp:114"
     ],
     "~/Ros2Workspaces/OpenVINS": [
-      "shared/global_config.yaml:165"
+      "shared/global_config.yaml:170"
     ]
   },
   "divergent_constants": {
@@ -371,10 +371,10 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_6fb_description.urdf.xacro(urdf)",
       "arm/vendor/rm_gazebo/config/gazebo_65_description.urdf.xacro(urdf)",
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)",
-      "grasp/anygrasp_node/anygrasp_detection_node.py:225",
-      "grasp/anygrasp_node/anygrasp_detection_node.py:297",
-      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:497",
-      "grasp/grasp_state_machine/src/mtc_planner.cpp:167",
+      "grasp/anygrasp_node/anygrasp_detection_node.py:226",
+      "grasp/anygrasp_node/anygrasp_detection_node.py:298",
+      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:525",
+      "grasp/grasp_state_machine/src/mtc_planner.cpp:164",
       "grasp/grasp_viz/grasp_viz.py:120",
       "grasp/grasp_viz/grasp_viz.py:152",
       "grasp/grasp_viz/grasp_viz.py:182",
@@ -391,6 +391,8 @@
       "nav/vendor/drivers/xpkg_vehicle/src/ROS_INF/ros1_interface.cpp:186"
     ],
     "blc_Link": [
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)"
     ],
@@ -399,16 +401,18 @@
       "arm/vendor/rm_description/urdf/rm_65.urdf.xacro(urdf)"
     ],
     "brc_Link": [
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)"
     ],
     "camera_color_optical_frame": [
       "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:460",
       "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:469",
-      "grasp/anygrasp_node/anygrasp_detection_node.py:240",
+      "grasp/anygrasp_node/anygrasp_detection_node.py:241",
       "grasp/grasp_segmentation_client/test_grasp_segmentation_client.py:107",
       "grasp/grasp_segmentation_client/test_grasp_segmentation_client.py:83",
-      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:427",
+      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:430",
       "grasp/tools/dummy_mask_publisher.py:79",
       "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:168"
     ],
@@ -416,10 +420,14 @@
       "aria/aria_app/services/aria_device/stream/image_streaming_pipeline.py:61"
     ],
     "flc_Link": [
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)"
     ],
     "frc_Link": [
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)"
     ],
@@ -473,16 +481,25 @@
       "aria/aria_app/services/aria_device/stream/pose_streaming_pipeline.py:269"
     ],
     "livox_frame": [
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_slam/launch/slam_localization.launch.py(static_tf)",
       "nav/robot_slam/launch/slam_mapping.launch.py(static_tf)",
       "nav/vendor/livox_ros_driver2/src/lddc.cpp:481",
       "nav/vendor/livox_ros_driver2/src/livox_ros_driver2.cpp:59"
+    ],
+    "livox_imu": [
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)"
     ],
     "logo_link": [
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)"
     ],
     "lw_Link": [
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)"
     ],
@@ -500,8 +517,10 @@
       "nav/pose_publisher/pose_publisher.py:22",
       "nav/pose_publisher/pose_publisher.py:26",
       "nav/robot_navigation/config/nav2_params.yaml:62",
-      "nav/robot_slam/config/nav2_params.yaml:115",
       "nav/robot_slam/config/nav2_params.yaml:12",
+      "nav/robot_slam/config/nav2_params.yaml:175",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:12",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:120",
       "nav/robot_slam/config/slam_toolbox.yaml:11",
       "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:15",
       "nav/robot_slam/config/slam_toolbox_localization.yaml:10"
@@ -511,8 +530,10 @@
       "nav/robot_navigation/config/nav2_params.yaml:6",
       "nav/robot_navigation/config/nav2_params.yaml:98",
       "nav/robot_slam/config/fastlivo_bridge.yaml:12",
-      "nav/robot_slam/config/nav2_params.yaml:166",
-      "nav/robot_slam/config/nav2_params.yaml:72",
+      "nav/robot_slam/config/nav2_params.yaml:130",
+      "nav/robot_slam/config/nav2_params.yaml:228",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:173",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:75",
       "nav/robot_slam/config/slam_toolbox.yaml:10",
       "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:14",
       "nav/robot_slam/config/slam_toolbox_localization.yaml:9",
@@ -545,11 +566,24 @@
       "nav/object_approach/object_approach_node.py:177",
       "nav/object_approach/object_approach_node.py:221",
       "nav/pose_publisher/pose_publisher.py:22",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_slam/config/fastlivo_bridge.yaml:13",
-      "nav/robot_slam/config/nav2_params.yaml:116",
       "nav/robot_slam/config/nav2_params.yaml:13",
-      "nav/robot_slam/config/nav2_params.yaml:167",
-      "nav/robot_slam/config/nav2_params.yaml:73",
+      "nav/robot_slam/config/nav2_params.yaml:131",
+      "nav/robot_slam/config/nav2_params.yaml:176",
+      "nav/robot_slam/config/nav2_params.yaml:229",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:121",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:13",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:174",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:76",
       "nav/robot_slam/config/slam_toolbox.yaml:12",
       "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:16",
       "nav/robot_slam/config/slam_toolbox_localization.yaml:11",
@@ -579,6 +613,8 @@
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/simplified_model.xacro(urdf)"
     ],
     "rw_link": [
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)"
     ],
@@ -595,7 +631,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "",
+  "git": "aed9879",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -796,6 +832,14 @@
     {
       "from": "nav/robot_navigation/launch/navigation.launch.py",
       "target": "lidar_only.launch.py"
+    },
+    {
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "target": "slam_mapping.launch.py"
+    },
+    {
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "target": "slam_mapping.launch.py"
     },
     {
       "from": "nav/robot_slam/launch/base_driver_check.launch.py",
@@ -1149,6 +1193,34 @@
           "/livox/lidar_2d"
         ]
       ]
+    },
+    {
+      "executable": "cloud_to_livox_custom.py",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "robot_sim",
+      "remappings": []
+    },
+    {
+      "executable": "robot_state_publisher",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "robot_state_publisher",
+      "remappings": []
+    },
+    {
+      "executable": "parameter_bridge",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "ros_gz_bridge",
+      "remappings": []
+    },
+    {
+      "executable": "create",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "ros_gz_sim",
+      "remappings": []
     },
     {
       "executable": "robot_state_publisher",
@@ -1517,14 +1589,17 @@
       "arm/arm_config.yaml:14"
     ],
     "allow_reversing": [
-      "nav/robot_slam/config/nav2_params.yaml:62"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:65"
     ],
     "allow_unknown": [
-      "nav/robot_slam/config/nav2_params.yaml:140"
+      "nav/robot_slam/config/nav2_params.yaml:202",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:147"
     ],
     "always_send_full_costmap": [
-      "nav/robot_slam/config/nav2_params.yaml:108",
-      "nav/robot_slam/config/nav2_params.yaml:129"
+      "nav/robot_slam/config/nav2_params.yaml:168",
+      "nav/robot_slam/config/nav2_params.yaml:191",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:113",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:136"
     ],
     "anygrasp_gripper_height_m": [
       "grasp/grasp_config.yaml:80"
@@ -1536,16 +1611,16 @@
       "nav/nav_config.yaml:39"
     ],
     "approach_plan_solutions": [
-      "grasp/grasp_config.yaml:325"
+      "grasp/grasp_config.yaml:344"
     ],
     "approach_step_final_m": [
-      "grasp/grasp_config.yaml:232"
+      "grasp/grasp_config.yaml:237"
     ],
     "approach_step_m": [
-      "grasp/grasp_config.yaml:229"
+      "grasp/grasp_config.yaml:234"
     ],
     "approach_velocity_scaling_dist": [
-      "nav/robot_slam/config/nav2_params.yaml:53"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:56"
     ],
     "aria_rgb_camera_view": [
       "nav/nav_config.yaml:30"
@@ -1565,13 +1640,13 @@
       "arm/vendor/rm_driver/src/rm_driver.cpp:4148"
     ],
     "arm_max_acceleration_scale": [
-      "grasp/grasp_config.yaml:310"
+      "grasp/grasp_config.yaml:329"
     ],
     "arm_max_velocity_scale": [
-      "grasp/grasp_config.yaml:309"
+      "grasp/grasp_config.yaml:328"
     ],
     "arm_mount": [
-      "shared/global_config.yaml:142"
+      "shared/global_config.yaml:147"
     ],
     "arm_type": [
       "arm/vendor/rm_control/src/rm_control.cpp:258",
@@ -1595,48 +1670,52 @@
       "nav/robot_navigation/config/nav2_params.yaml:4"
     ],
     "batch_size": [
-      "grasp/grasp_config.yaml:193"
+      "grasp/grasp_config.yaml:198",
+      "nav/robot_slam/config/nav2_params.yaml:50"
     ],
     "beep_enable": [
       "nav/vendor/drivers/xpkg_power/src/ROS_INF/ros2_interface.cpp:123"
     ],
     "behavior_plugins": [
       "nav/robot_navigation/config/nav2_params.yaml:91",
-      "nav/robot_slam/config/nav2_params.yaml:157"
+      "nav/robot_slam/config/nav2_params.yaml:219",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:164"
     ],
     "body_in_base_m": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:8",
       "nav/robot_slam/scripts/fastlivo_odom_bridge.py:222"
     ],
     "bond_timeout": [
-      "nav/robot_slam/config/nav2_params.yaml:7"
+      "nav/robot_slam/config/nav2_params.yaml:7",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:7"
     ],
     "bt_loop_duration": [
-      "nav/robot_slam/config/nav2_params.yaml:15"
+      "nav/robot_slam/config/nav2_params.yaml:15",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:15"
     ],
     "calc_speed": [
       "nav/vendor/drivers/xpkg_vehicle/src/ROS_INF/ros2_interface.cpp:126"
     ],
     "candidate_timeout_s": [
-      "grasp/grasp_config.yaml:343"
+      "grasp/grasp_config.yaml:363"
     ],
     "cartesian_step_eef_step_m": [
-      "grasp/grasp_config.yaml:334"
+      "grasp/grasp_config.yaml:353"
     ],
     "cartesian_step_jump_threshold": [
-      "grasp/grasp_config.yaml:335"
+      "grasp/grasp_config.yaml:354"
     ],
     "cartesian_step_min_fraction": [
-      "grasp/grasp_config.yaml:336"
+      "grasp/grasp_config.yaml:355"
     ],
     "centroid_max_age_s": [
-      "grasp/grasp_config.yaml:264"
+      "grasp/grasp_config.yaml:271"
     ],
     "centroid_target_offset_x_px": [
-      "grasp/grasp_config.yaml:281"
+      "grasp/grasp_config.yaml:288"
     ],
     "centroid_target_offset_y_px": [
-      "grasp/grasp_config.yaml:282"
+      "grasp/grasp_config.yaml:289"
     ],
     "ceres_dogleg_type": [
       "nav/robot_slam/config/slam_toolbox.yaml:7",
@@ -1665,13 +1744,17 @@
     ],
     "clearing": [
       "nav/robot_navigation/config/nav2_params.yaml:55",
-      "nav/robot_slam/config/nav2_params.yaml:98"
+      "nav/robot_slam/config/nav2_params.yaml:158",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:103"
     ],
     "cloud_relay": [
       "nav/nav_config.yaml:34"
     ],
     "cmdline_input_bd_code": [
       "nav/vendor/livox_ros_driver2/src/livox_ros_driver2.cpp:138"
+    ],
+    "collision_cost": [
+      "nav/robot_slam/config/nav2_params.yaml:84"
     ],
     "com_channel_common": [
       "nav/vendor/base/xpkg_comm/src/ROS_INF/ros2_interface.cpp:116"
@@ -1685,13 +1768,18 @@
     "combined_visualization": [
       "aria/aria_config.yaml:30"
     ],
+    "consider_footprint": [
+      "nav/robot_slam/config/nav2_params.yaml:83"
+    ],
     "controller_frequency": [
       "nav/robot_navigation/config/nav2_params.yaml:13",
-      "nav/robot_slam/config/nav2_params.yaml:26"
+      "nav/robot_slam/config/nav2_params.yaml:26",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:26"
     ],
     "controller_plugins": [
       "nav/robot_navigation/config/nav2_params.yaml:16",
-      "nav/robot_slam/config/nav2_params.yaml:32"
+      "nav/robot_slam/config/nav2_params.yaml:32",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:32"
     ],
     "correlation_search_space_dimension": [
       "nav/robot_slam/config/slam_toolbox.yaml:31",
@@ -1705,34 +1793,63 @@
       "nav/robot_slam/config/slam_toolbox.yaml:33",
       "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:38"
     ],
+    "cost_power": [
+      "nav/robot_slam/config/nav2_params.yaml:107",
+      "nav/robot_slam/config/nav2_params.yaml:113",
+      "nav/robot_slam/config/nav2_params.yaml:121",
+      "nav/robot_slam/config/nav2_params.yaml:76",
+      "nav/robot_slam/config/nav2_params.yaml:80",
+      "nav/robot_slam/config/nav2_params.yaml:88",
+      "nav/robot_slam/config/nav2_params.yaml:93",
+      "nav/robot_slam/config/nav2_params.yaml:98"
+    ],
     "cost_scaling_factor": [
-      "nav/robot_slam/config/nav2_params.yaml:127",
-      "nav/robot_slam/config/nav2_params.yaml:83"
+      "nav/robot_slam/config/nav2_params.yaml:143",
+      "nav/robot_slam/config/nav2_params.yaml:189",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:134",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:88"
+    ],
+    "cost_weight": [
+      "nav/robot_slam/config/nav2_params.yaml:108",
+      "nav/robot_slam/config/nav2_params.yaml:114",
+      "nav/robot_slam/config/nav2_params.yaml:122",
+      "nav/robot_slam/config/nav2_params.yaml:77",
+      "nav/robot_slam/config/nav2_params.yaml:81",
+      "nav/robot_slam/config/nav2_params.yaml:89",
+      "nav/robot_slam/config/nav2_params.yaml:94",
+      "nav/robot_slam/config/nav2_params.yaml:99"
     ],
     "costmap_topic": [
-      "nav/robot_slam/config/nav2_params.yaml:154"
+      "nav/robot_slam/config/nav2_params.yaml:216",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:161"
+    ],
+    "critical_cost": [
+      "nav/robot_slam/config/nav2_params.yaml:82"
     ],
     "crop_cloud": [
-      "grasp/grasp_config.yaml:189"
+      "grasp/grasp_config.yaml:194"
     ],
     "crop_margin_px": [
       "shared/global_config.yaml:97"
     ],
     "cycle_frequency": [
       "nav/robot_navigation/config/nav2_params.yaml:90",
-      "nav/robot_slam/config/nav2_params.yaml:156"
+      "nav/robot_slam/config/nav2_params.yaml:218",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:163"
     ],
     "d455_bottom_screw": [
-      "shared/global_config.yaml:150"
+      "shared/global_config.yaml:155"
     ],
     "data_src": [
       "nav/vendor/livox_ros_driver2/src/livox_ros_driver2.cpp:133"
     ],
     "data_type": [
-      "nav/robot_slam/config/nav2_params.yaml:100"
+      "nav/robot_slam/config/nav2_params.yaml:160",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:105"
     ],
     "deadband_velocity": [
-      "nav/robot_slam/config/nav2_params.yaml:202"
+      "nav/robot_slam/config/nav2_params.yaml:264",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:209"
     ],
     "debug_anygrasp_points": [
       "grasp/grasp_config.yaml:28"
@@ -1758,67 +1875,68 @@
       "grasp/grasp_config.yaml:45"
     ],
     "default_server_timeout": [
-      "nav/robot_slam/config/nav2_params.yaml:16"
+      "nav/robot_slam/config/nav2_params.yaml:16",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:16"
     ],
     "denoise_depth_noise_at_half_metre_m": [
-      "grasp/grasp_config.yaml:137"
-    ],
-    "denoise_depth_step_rel": [
-      "grasp/grasp_config.yaml:161"
-    ],
-    "denoise_mask_grow_px": [
-      "grasp/grasp_config.yaml:149"
-    ],
-    "denoise_max_table_rms_m": [
-      "grasp/grasp_config.yaml:156"
-    ],
-    "denoise_max_tilt_deg": [
-      "grasp/grasp_config.yaml:135"
-    ],
-    "denoise_merge_gap_m": [
-      "grasp/grasp_config.yaml:166"
-    ],
-    "denoise_min_kept_frac": [
-      "grasp/grasp_config.yaml:170"
-    ],
-    "denoise_min_main_frac": [
-      "grasp/grasp_config.yaml:172"
-    ],
-    "denoise_min_object_points": [
-      "grasp/grasp_config.yaml:168"
-    ],
-    "denoise_min_surface_pixels": [
-      "grasp/grasp_config.yaml:163"
-    ],
-    "denoise_min_table_points": [
-      "grasp/grasp_config.yaml:155"
-    ],
-    "denoise_ransac_iterations": [
-      "grasp/grasp_config.yaml:151"
-    ],
-    "denoise_ransac_sample_points": [
-      "grasp/grasp_config.yaml:152"
-    ],
-    "denoise_refine_passes": [
-      "grasp/grasp_config.yaml:153"
-    ],
-    "denoise_region_depth_m": [
-      "grasp/grasp_config.yaml:145"
-    ],
-    "denoise_region_margin_px": [
-      "grasp/grasp_config.yaml:147"
-    ],
-    "denoise_remove_band_sigmas": [
-      "grasp/grasp_config.yaml:158"
-    ],
-    "denoise_table_band_max_m": [
-      "grasp/grasp_config.yaml:143"
-    ],
-    "denoise_table_band_min_m": [
       "grasp/grasp_config.yaml:142"
     ],
+    "denoise_depth_step_rel": [
+      "grasp/grasp_config.yaml:166"
+    ],
+    "denoise_mask_grow_px": [
+      "grasp/grasp_config.yaml:154"
+    ],
+    "denoise_max_table_rms_m": [
+      "grasp/grasp_config.yaml:161"
+    ],
+    "denoise_max_tilt_deg": [
+      "grasp/grasp_config.yaml:140"
+    ],
+    "denoise_merge_gap_m": [
+      "grasp/grasp_config.yaml:171"
+    ],
+    "denoise_min_kept_frac": [
+      "grasp/grasp_config.yaml:175"
+    ],
+    "denoise_min_main_frac": [
+      "grasp/grasp_config.yaml:177"
+    ],
+    "denoise_min_object_points": [
+      "grasp/grasp_config.yaml:173"
+    ],
+    "denoise_min_surface_pixels": [
+      "grasp/grasp_config.yaml:168"
+    ],
+    "denoise_min_table_points": [
+      "grasp/grasp_config.yaml:160"
+    ],
+    "denoise_ransac_iterations": [
+      "grasp/grasp_config.yaml:156"
+    ],
+    "denoise_ransac_sample_points": [
+      "grasp/grasp_config.yaml:157"
+    ],
+    "denoise_refine_passes": [
+      "grasp/grasp_config.yaml:158"
+    ],
+    "denoise_region_depth_m": [
+      "grasp/grasp_config.yaml:150"
+    ],
+    "denoise_region_margin_px": [
+      "grasp/grasp_config.yaml:152"
+    ],
+    "denoise_remove_band_sigmas": [
+      "grasp/grasp_config.yaml:163"
+    ],
+    "denoise_table_band_max_m": [
+      "grasp/grasp_config.yaml:148"
+    ],
+    "denoise_table_band_min_m": [
+      "grasp/grasp_config.yaml:147"
+    ],
     "denoise_table_band_sigmas": [
-      "grasp/grasp_config.yaml:139"
+      "grasp/grasp_config.yaml:144"
     ],
     "depth": [
       "aria/aria_config.yaml:56"
@@ -1827,7 +1945,7 @@
       "shared/global_config.yaml:119"
     ],
     "desired_linear_vel": [
-      "nav/robot_slam/config/nav2_params.yaml:45"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:48"
     ],
     "dev_list": [
       "nav/vendor/base/xpkg_comm/src/ROS_INF/ros2_interface.cpp:114"
@@ -1837,22 +1955,34 @@
       "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:41"
     ],
     "do_refinement": [
-      "nav/robot_slam/config/nav2_params.yaml:150"
+      "nav/robot_slam/config/nav2_params.yaml:212",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:157"
     ],
     "enabled": [
-      "grasp/grasp_config.yaml:181",
+      "grasp/grasp_config.yaml:186",
       "nav/robot_navigation/config/nav2_params.yaml:51",
-      "nav/robot_slam/config/nav2_params.yaml:187",
-      "nav/robot_slam/config/nav2_params.yaml:87"
+      "nav/robot_slam/config/nav2_params.yaml:106",
+      "nav/robot_slam/config/nav2_params.yaml:112",
+      "nav/robot_slam/config/nav2_params.yaml:120",
+      "nav/robot_slam/config/nav2_params.yaml:147",
+      "nav/robot_slam/config/nav2_params.yaml:249",
+      "nav/robot_slam/config/nav2_params.yaml:75",
+      "nav/robot_slam/config/nav2_params.yaml:79",
+      "nav/robot_slam/config/nav2_params.yaml:87",
+      "nav/robot_slam/config/nav2_params.yaml:92",
+      "nav/robot_slam/config/nav2_params.yaml:97",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:194",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:92"
     ],
     "end_of_speech_silence_s": [
       "aria/aria_config.yaml:128"
     ],
     "execute_depth_thresh_m": [
-      "grasp/grasp_config.yaml:236"
+      "grasp/grasp_config.yaml:241"
     ],
     "expected_planner_frequency": [
-      "nav/robot_slam/config/nav2_params.yaml:133"
+      "nav/robot_slam/config/nav2_params.yaml:195",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:140"
     ],
     "eye_tracking_gaze_estimate": [
       "aria/aria_config.yaml:24"
@@ -1864,28 +1994,41 @@
       "aria/aria_config.yaml:33"
     ],
     "feedback": [
-      "nav/robot_slam/config/nav2_params.yaml:195"
+      "nav/robot_slam/config/nav2_params.yaml:257",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:202"
     ],
     "final_exec_thresh_m": [
-      "grasp/grasp_config.yaml:275"
+      "grasp/grasp_config.yaml:282"
     ],
     "finger_height_m": [
-      "grasp/grasp_config.yaml:107"
+      "grasp/grasp_config.yaml:112"
     ],
     "finger_length_m": [
-      "grasp/grasp_config.yaml:213"
+      "grasp/grasp_config.yaml:218"
     ],
     "finger_radius_m": [
-      "grasp/grasp_config.yaml:214"
+      "grasp/grasp_config.yaml:219"
     ],
     "fit_percentile": [
-      "grasp/grasp_config.yaml:111"
+      "grasp/grasp_config.yaml:116"
     ],
     "follow": [
       "arm/vendor/rm_control/src/rm_control.cpp:261"
     ],
+    "footprint": [
+      "nav/robot_slam/config/nav2_params.yaml:138",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:83"
+    ],
+    "footprint_padding": [
+      "nav/robot_slam/config/nav2_params.yaml:139",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:84"
+    ],
     "footprint_topic": [
-      "nav/robot_slam/config/nav2_params.yaml:155"
+      "nav/robot_slam/config/nav2_params.yaml:217",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:162"
+    ],
+    "forward_preference": [
+      "nav/robot_slam/config/nav2_params.yaml:118"
     ],
     "frame_id": [
       "nav/vendor/livox_ros_driver2/src/livox_ros_driver2.cpp:136"
@@ -1896,6 +2039,9 @@
     ],
     "fused_pose": [
       "shared/global_config.yaml:57"
+    ],
+    "gamma": [
+      "nav/robot_slam/config/nav2_params.yaml:62"
     ],
     "gaze_to_image_max_s": [
       "aria/aria_config.yaml:203"
@@ -1910,17 +2056,22 @@
       "nav/robot_navigation/config/nav2_params.yaml:37",
       "nav/robot_navigation/config/nav2_params.yaml:62",
       "nav/robot_navigation/config/nav2_params.yaml:98",
-      "nav/robot_slam/config/nav2_params.yaml:115",
       "nav/robot_slam/config/nav2_params.yaml:12",
-      "nav/robot_slam/config/nav2_params.yaml:166",
-      "nav/robot_slam/config/nav2_params.yaml:72"
+      "nav/robot_slam/config/nav2_params.yaml:130",
+      "nav/robot_slam/config/nav2_params.yaml:175",
+      "nav/robot_slam/config/nav2_params.yaml:228",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:12",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:120",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:173",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:75"
     ],
     "global_frame_id": [
       "nav/robot_navigation/config/nav2_params.yaml:5"
     ],
     "goal_checker_plugins": [
       "nav/robot_navigation/config/nav2_params.yaml:15",
-      "nav/robot_slam/config/nav2_params.yaml:31"
+      "nav/robot_slam/config/nav2_params.yaml:31",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:31"
     ],
     "goal_pose": [
       "nav/nav_config.yaml:17"
@@ -1935,10 +2086,10 @@
       "nav/nav_config.yaml:27"
     ],
     "gpu_neighbourhoods": [
-      "grasp/grasp_config.yaml:191"
+      "grasp/grasp_config.yaml:196"
     ],
     "grare_weights": [
-      "shared/global_config.yaml:175"
+      "shared/global_config.yaml:180"
     ],
     "grasp_candidate_markers": [
       "grasp/grasp_config.yaml:23"
@@ -1947,7 +2098,7 @@
       "grasp/grasp_config.yaml:19"
     ],
     "grasp_request_timeout_s": [
-      "grasp/grasp_config.yaml:268"
+      "grasp/grasp_config.yaml:275"
     ],
     "grasp_target": [
       "shared/global_config.yaml:47"
@@ -1956,20 +2107,21 @@
       "grasp/grasp_config.yaml:31"
     ],
     "gripper_close_force": [
-      "grasp/grasp_config.yaml:372"
+      "grasp/grasp_config.yaml:392"
     ],
     "gripper_close_speed": [
-      "grasp/grasp_config.yaml:371"
+      "grasp/grasp_config.yaml:391"
     ],
     "gripper_move_wait_s": [
-      "grasp/grasp_config.yaml:364"
+      "grasp/grasp_config.yaml:384"
     ],
     "gripper_open_position": [
-      "grasp/grasp_config.yaml:367"
+      "grasp/grasp_config.yaml:387"
     ],
     "height": [
       "nav/robot_navigation/config/nav2_params.yaml:42",
-      "nav/robot_slam/config/nav2_params.yaml:77"
+      "nav/robot_slam/config/nav2_params.yaml:135",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:80"
     ],
     "history": [
       "aria/aria_config.yaml:55"
@@ -1978,7 +2130,7 @@
       "aria/aria_config.yaml:183"
     ],
     "home_joints_rad": [
-      "grasp/grasp_config.yaml:315"
+      "grasp/grasp_config.yaml:334"
     ],
     "imu": [
       "aria/aria_config.yaml:35"
@@ -1986,14 +2138,18 @@
     "inflation_radius": [
       "nav/robot_navigation/config/nav2_params.yaml:48",
       "nav/robot_navigation/config/nav2_params.yaml:77",
-      "nav/robot_slam/config/nav2_params.yaml:128",
-      "nav/robot_slam/config/nav2_params.yaml:84"
+      "nav/robot_slam/config/nav2_params.yaml:144",
+      "nav/robot_slam/config/nav2_params.yaml:190",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:135",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:89"
     ],
     "ini_path": [
       "nav/vendor/drivers/xpkg_power/src/ROS_INF/ros2_interface.cpp:119",
       "nav/vendor/drivers/xpkg_vehicle/src/ROS_INF/ros2_interface.cpp:123"
     ],
     "input_topic": [
+      "nav/robot_sim/scripts/cloud_to_livox_custom.py:88",
+      "nav/robot_sim/scripts/cloud_to_livox_custom.py:94",
       "nav/robot_slam/scripts/livox_custom_to_cloud.py:109",
       "nav/robot_slam/scripts/livox_custom_to_cloud.py:113",
       "nav/robot_slam/scripts/livox_custom_to_cloud.py:99"
@@ -2001,11 +2157,14 @@
     "is_stationary": [
       "aria/aria_config.yaml:41"
     ],
+    "iteration_count": [
+      "nav/robot_slam/config/nav2_params.yaml:58"
+    ],
     "iteration_interval_s": [
       "aria/aria_config.yaml:119"
     ],
     "joint_state_wait_s": [
-      "grasp/grasp_config.yaml:318"
+      "grasp/grasp_config.yaml:337"
     ],
     "jpeg_quality": [
       "aria/aria_config.yaml:61"
@@ -2014,7 +2173,11 @@
       "nav/simple_teleop/simple_teleop/teleop_node.py:42"
     ],
     "lidar_mount": [
-      "shared/global_config.yaml:145"
+      "shared/global_config.yaml:150"
+    ],
+    "lines": [
+      "nav/robot_sim/scripts/cloud_to_livox_custom.py:87",
+      "nav/robot_sim/scripts/cloud_to_livox_custom.py:90"
     ],
     "link_match_minimum_response_fine": [
       "nav/robot_slam/config/slam_toolbox.yaml:29",
@@ -2037,13 +2200,13 @@
       "aria/aria_config.yaml:113"
     ],
     "lock_timeout_s": [
-      "grasp/grasp_config.yaml:250"
+      "grasp/grasp_config.yaml:257"
     ],
     "lookahead_dist": [
-      "nav/robot_slam/config/nav2_params.yaml:46"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:49"
     ],
     "lookahead_time": [
-      "nav/robot_slam/config/nav2_params.yaml:49"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:52"
     ],
     "loop_match_maximum_variance_coarse": [
       "nav/robot_slam/config/slam_toolbox.yaml:38",
@@ -2063,7 +2226,8 @@
     ],
     "loop_rate": [
       "nav/robot_navigation/config/nav2_params.yaml:104",
-      "nav/robot_slam/config/nav2_params.yaml:182"
+      "nav/robot_slam/config/nav2_params.yaml:244",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:189"
     ],
     "loop_search_maximum_distance": [
       "nav/robot_slam/config/slam_toolbox.yaml:35",
@@ -2097,7 +2261,7 @@
       "nav/vendor/drivers/xpkg_power/src/ROS_INF/ros2_interface.cpp:121"
     ],
     "map_dir": [
-      "shared/global_config.yaml:168"
+      "shared/global_config.yaml:173"
     ],
     "map_frame": [
       "nav/robot_slam/config/slam_toolbox.yaml:11",
@@ -2108,8 +2272,10 @@
       "nav/robot_slam/config/slam_toolbox_localization.yaml:19"
     ],
     "map_subscribe_transient_local": [
-      "nav/robot_slam/config/nav2_params.yaml:107",
-      "nav/robot_slam/config/nav2_params.yaml:124"
+      "nav/robot_slam/config/nav2_params.yaml:167",
+      "nav/robot_slam/config/nav2_params.yaml:186",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:112",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:131"
     ],
     "map_update_interval": [
       "nav/robot_slam/config/slam_toolbox.yaml:19",
@@ -2127,7 +2293,8 @@
       "nav/robot_slam/scripts/fastlivo_odom_bridge.py:223"
     ],
     "mark_threshold": [
-      "nav/robot_slam/config/nav2_params.yaml:93"
+      "nav/robot_slam/config/nav2_params.yaml:153",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:98"
     ],
     "marker_offset_m": [
       "aria/aria_config.yaml:148"
@@ -2140,7 +2307,8 @@
     ],
     "marking": [
       "nav/robot_navigation/config/nav2_params.yaml:56",
-      "nav/robot_slam/config/nav2_params.yaml:99"
+      "nav/robot_slam/config/nav2_params.yaml:159",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:104"
     ],
     "mask_match_min_cosine": [
       "shared/global_config.yaml:105"
@@ -2152,41 +2320,47 @@
       "aria/aria_config.yaml:194"
     ],
     "max_accel": [
-      "nav/robot_slam/config/nav2_params.yaml:198"
+      "nav/robot_slam/config/nav2_params.yaml:260",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:205"
     ],
     "max_allowed_time_to_collision_up_to_carrot": [
-      "nav/robot_slam/config/nav2_params.yaml:55"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:58"
+    ],
+    "max_angle_to_furthest": [
+      "nav/robot_slam/config/nav2_params.yaml:117"
     ],
     "max_angular_accel": [
-      "nav/robot_slam/config/nav2_params.yaml:64"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:67"
     ],
     "max_approach_deg": [
       "grasp/grasp_config.yaml:93"
     ],
     "max_approach_steps": [
-      "grasp/grasp_config.yaml:233"
+      "grasp/grasp_config.yaml:238"
     ],
     "max_buffer_s": [
       "aria/aria_config.yaml:123"
     ],
     "max_decel": [
-      "nav/robot_slam/config/nav2_params.yaml:199"
+      "nav/robot_slam/config/nav2_params.yaml:261",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:206"
     ],
     "max_detections": [
       "grasp/grasp_config.yaml:54",
       "shared_services/shared_services_config.yaml:13"
     ],
     "max_grasp_attempts": [
-      "grasp/grasp_config.yaml:243"
+      "grasp/grasp_config.yaml:248"
     ],
     "max_grasp_depth_m": [
-      "grasp/grasp_config.yaml:104"
+      "grasp/grasp_config.yaml:109"
     ],
     "max_gripper_width_m": [
       "grasp/grasp_config.yaml:76"
     ],
     "max_its": [
-      "nav/robot_slam/config/nav2_params.yaml:149"
+      "nav/robot_slam/config/nav2_params.yaml:211",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:156"
     ],
     "max_jump_m": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:19",
@@ -2198,26 +2372,35 @@
       "nav/robot_slam/config/slam_toolbox_localization.yaml:25"
     ],
     "max_lookahead_dist": [
-      "nav/robot_slam/config/nav2_params.yaml:48"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:51"
+    ],
+    "max_object_side_m": [
+      "grasp/grasp_config.yaml:106"
     ],
     "max_object_width_m": [
       "grasp/grasp_config.yaml:101"
     ],
     "max_obstacle_height": [
-      "nav/robot_slam/config/nav2_params.yaml:92",
-      "nav/robot_slam/config/nav2_params.yaml:97"
+      "nav/robot_slam/config/nav2_params.yaml:152",
+      "nav/robot_slam/config/nav2_params.yaml:157",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:102",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:97"
     ],
     "max_orient_step_deg": [
-      "grasp/grasp_config.yaml:295"
+      "grasp/grasp_config.yaml:302"
+    ],
+    "max_path_occupancy_ratio": [
+      "nav/robot_slam/config/nav2_params.yaml:100"
     ],
     "max_point_depth_m": [
       "grasp/grasp_config.yaml:84"
     ],
     "max_robot_pose_search_dist": [
-      "nav/robot_slam/config/nav2_params.yaml:65"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:68"
     ],
     "max_rotational_vel": [
-      "nav/robot_slam/config/nav2_params.yaml:171"
+      "nav/robot_slam/config/nav2_params.yaml:233",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:178"
     ],
     "max_startup_tilt_deg": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:17",
@@ -2230,16 +2413,17 @@
       "nav/robot_navigation/config/nav2_params.yaml:28"
     ],
     "max_velocity": [
-      "nav/robot_slam/config/nav2_params.yaml:196"
+      "nav/robot_slam/config/nav2_params.yaml:258",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:203"
     ],
     "max_wrist_turn_deg": [
-      "grasp/grasp_config.yaml:255"
+      "grasp/grasp_config.yaml:262"
     ],
     "min_approach_angle_deg": [
-      "grasp/grasp_config.yaml:290"
+      "grasp/grasp_config.yaml:297"
     ],
     "min_approach_linear_velocity": [
-      "nav/robot_slam/config/nav2_params.yaml:52"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:55"
     ],
     "min_current": [
       "nav/vendor/drivers/xpkg_power/src/ROS_INF/ros2_interface.cpp:125"
@@ -2250,17 +2434,19 @@
       "nav/robot_slam/config/slam_toolbox_localization.yaml:26"
     ],
     "min_lookahead_dist": [
-      "nav/robot_slam/config/nav2_params.yaml:47"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:50"
     ],
     "min_rotational_vel": [
-      "nav/robot_slam/config/nav2_params.yaml:172"
+      "nav/robot_slam/config/nav2_params.yaml:234",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:179"
     ],
     "min_score": [
       "grasp/grasp_config.yaml:53",
       "shared_services/shared_services_config.yaml:12"
     ],
     "min_theta_velocity_threshold": [
-      "nav/robot_slam/config/nav2_params.yaml:29"
+      "nav/robot_slam/config/nav2_params.yaml:29",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:29"
     ],
     "min_valid_depth_fraction": [
       "shared_services/shared_services_config.yaml:16"
@@ -2269,13 +2455,16 @@
       "nav/robot_navigation/config/nav2_params.yaml:27"
     ],
     "min_velocity": [
-      "nav/robot_slam/config/nav2_params.yaml:197"
+      "nav/robot_slam/config/nav2_params.yaml:259",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:204"
     ],
     "min_x_velocity_threshold": [
-      "nav/robot_slam/config/nav2_params.yaml:27"
+      "nav/robot_slam/config/nav2_params.yaml:27",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:27"
     ],
     "min_y_velocity_threshold": [
-      "nav/robot_slam/config/nav2_params.yaml:28"
+      "nav/robot_slam/config/nav2_params.yaml:28",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:28"
     ],
     "minimum_time_interval": [
       "nav/robot_slam/config/slam_toolbox.yaml:23",
@@ -2293,10 +2482,10 @@
       "nav/robot_slam/config/slam_toolbox_localization.yaml:32"
     ],
     "mobile_sam_precision": [
-      "grasp/grasp_config.yaml:201"
+      "grasp/grasp_config.yaml:206"
     ],
     "mobile_sam_weights": [
-      "shared/global_config.yaml:176"
+      "shared/global_config.yaml:181"
     ],
     "mode": [
       "nav/robot_slam/config/slam_toolbox.yaml:14",
@@ -2306,25 +2495,36 @@
     "mode_can_lock": [
       "nav/vendor/drivers/xpkg_vehicle/src/ROS_INF/ros2_interface.cpp:127"
     ],
+    "model_dt": [
+      "nav/robot_slam/config/nav2_params.yaml:49"
+    ],
     "model_precision": [
-      "grasp/grasp_config.yaml:200",
+      "grasp/grasp_config.yaml:205",
       "shared_services/shared_services_config.yaml:22"
     ],
+    "motion_model": [
+      "nav/robot_slam/config/nav2_params.yaml:63"
+    ],
     "move_retry_s": [
-      "grasp/grasp_config.yaml:353"
+      "grasp/grasp_config.yaml:373"
     ],
     "movement_time_allowance": [
       "nav/robot_navigation/config/nav2_params.yaml:20",
-      "nav/robot_slam/config/nav2_params.yaml:37"
+      "nav/robot_slam/config/nav2_params.yaml:37",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:37"
     ],
     "multi_topic": [
       "nav/vendor/livox_ros_driver2/src/livox_ros_driver2.cpp:132"
     ],
     "navigators": [
-      "nav/robot_slam/config/nav2_params.yaml:17"
+      "nav/robot_slam/config/nav2_params.yaml:17",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:17"
+    ],
+    "near_goal_distance": [
+      "nav/robot_slam/config/nav2_params.yaml:85"
     ],
     "neighbourhood_chunk": [
-      "grasp/grasp_config.yaml:196"
+      "grasp/grasp_config.yaml:201"
     ],
     "object_centroid_2d": [
       "shared/global_config.yaml:42"
@@ -2341,16 +2541,20 @@
     "observation_sources": [
       "nav/robot_navigation/config/nav2_params.yaml:52",
       "nav/robot_navigation/config/nav2_params.yaml:70",
-      "nav/robot_slam/config/nav2_params.yaml:94"
+      "nav/robot_slam/config/nav2_params.yaml:154",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:99"
     ],
     "obstacle_max_range": [
-      "nav/robot_slam/config/nav2_params.yaml:103"
+      "nav/robot_slam/config/nav2_params.yaml:163",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:108"
     ],
     "obstacle_min_range": [
-      "nav/robot_slam/config/nav2_params.yaml:104"
+      "nav/robot_slam/config/nav2_params.yaml:164",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:109"
     ],
     "odom_duration": [
-      "nav/robot_slam/config/nav2_params.yaml:201"
+      "nav/robot_slam/config/nav2_params.yaml:263",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:208"
     ],
     "odom_frame": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:12",
@@ -2365,22 +2569,32 @@
     "odom_topic": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:22",
       "nav/robot_slam/config/nav2_params.yaml:14",
-      "nav/robot_slam/config/nav2_params.yaml:200",
+      "nav/robot_slam/config/nav2_params.yaml:262",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:14",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:207",
       "nav/robot_slam/scripts/fastlivo_odom_bridge.py:230"
     ],
+    "offset_from_furthest": [
+      "nav/robot_slam/config/nav2_params.yaml:103",
+      "nav/robot_slam/config/nav2_params.yaml:109",
+      "nav/robot_slam/config/nav2_params.yaml:115"
+    ],
     "open_width_m": [
-      "grasp/grasp_config.yaml:216"
+      "grasp/grasp_config.yaml:221"
     ],
     "openvins_ws": [
-      "shared/global_config.yaml:165"
+      "shared/global_config.yaml:170"
     ],
     "origin_z": [
-      "nav/robot_slam/config/nav2_params.yaml:89"
+      "nav/robot_slam/config/nav2_params.yaml:149",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:94"
     ],
     "output_data_type": [
       "nav/vendor/livox_ros_driver2/src/livox_ros_driver2.cpp:135"
     ],
     "output_topic": [
+      "nav/robot_sim/scripts/cloud_to_livox_custom.py:89",
+      "nav/robot_sim/scripts/cloud_to_livox_custom.py:93",
       "nav/robot_slam/scripts/livox_custom_to_cloud.py:100",
       "nav/robot_slam/scripts/livox_custom_to_cloud.py:108",
       "nav/robot_slam/scripts/livox_custom_to_cloud.py:113"
@@ -2390,10 +2604,10 @@
       "nav/robot_slam/scripts/fastlivo_odom_bridge.py:232"
     ],
     "palm_length_m": [
-      "grasp/grasp_config.yaml:209"
+      "grasp/grasp_config.yaml:214"
     ],
     "palm_radius_m": [
-      "grasp/grasp_config.yaml:210"
+      "grasp/grasp_config.yaml:215"
     ],
     "pick_radius_px": [
       "aria/aria_config.yaml:68"
@@ -2402,11 +2616,12 @@
       "grasp/grasp_config.yaml:21"
     ],
     "plan_only": [
-      "grasp/grasp_config.yaml:258"
+      "grasp/grasp_config.yaml:265"
     ],
     "planner_plugins": [
       "nav/robot_navigation/config/nav2_params.yaml:82",
-      "nav/robot_slam/config/nav2_params.yaml:135"
+      "nav/robot_slam/config/nav2_params.yaml:197",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:142"
     ],
     "playback_speed": [
       "aria/aria_config.yaml:156"
@@ -2424,44 +2639,67 @@
       "nav/robot_navigation/config/nav2_params.yaml:93",
       "nav/robot_navigation/config/nav2_params.yaml:95",
       "nav/robot_navigation/config/nav2_params.yaml:97",
-      "nav/robot_slam/config/nav2_params.yaml:106",
-      "nav/robot_slam/config/nav2_params.yaml:123",
-      "nav/robot_slam/config/nav2_params.yaml:126",
-      "nav/robot_slam/config/nav2_params.yaml:137",
-      "nav/robot_slam/config/nav2_params.yaml:147",
-      "nav/robot_slam/config/nav2_params.yaml:159",
-      "nav/robot_slam/config/nav2_params.yaml:161",
-      "nav/robot_slam/config/nav2_params.yaml:163",
-      "nav/robot_slam/config/nav2_params.yaml:165",
-      "nav/robot_slam/config/nav2_params.yaml:186",
+      "nav/robot_slam/config/nav2_params.yaml:142",
+      "nav/robot_slam/config/nav2_params.yaml:146",
+      "nav/robot_slam/config/nav2_params.yaml:166",
+      "nav/robot_slam/config/nav2_params.yaml:185",
+      "nav/robot_slam/config/nav2_params.yaml:188",
       "nav/robot_slam/config/nav2_params.yaml:19",
+      "nav/robot_slam/config/nav2_params.yaml:199",
+      "nav/robot_slam/config/nav2_params.yaml:209",
       "nav/robot_slam/config/nav2_params.yaml:21",
+      "nav/robot_slam/config/nav2_params.yaml:221",
+      "nav/robot_slam/config/nav2_params.yaml:223",
+      "nav/robot_slam/config/nav2_params.yaml:225",
+      "nav/robot_slam/config/nav2_params.yaml:227",
+      "nav/robot_slam/config/nav2_params.yaml:248",
       "nav/robot_slam/config/nav2_params.yaml:34",
       "nav/robot_slam/config/nav2_params.yaml:39",
-      "nav/robot_slam/config/nav2_params.yaml:44",
-      "nav/robot_slam/config/nav2_params.yaml:82",
-      "nav/robot_slam/config/nav2_params.yaml:86"
+      "nav/robot_slam/config/nav2_params.yaml:47",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:111",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:130",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:133",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:144",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:154",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:166",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:168",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:170",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:172",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:19",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:193",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:21",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:34",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:39",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:47",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:87",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:91"
     ],
     "plugins": [
       "nav/robot_navigation/config/nav2_params.yaml:45",
       "nav/robot_navigation/config/nav2_params.yaml:67",
-      "nav/robot_slam/config/nav2_params.yaml:121",
-      "nav/robot_slam/config/nav2_params.yaml:80"
+      "nav/robot_slam/config/nav2_params.yaml:140",
+      "nav/robot_slam/config/nav2_params.yaml:183",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:128",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:85"
     ],
     "pose_initialized": [
       "aria/aria_config.yaml:45"
     ],
     "pregrasp_distance_m": [
-      "grasp/grasp_config.yaml:239"
+      "grasp/grasp_config.yaml:244"
     ],
     "pregrasp_ik_timeout_s": [
-      "grasp/grasp_config.yaml:322"
+      "grasp/grasp_config.yaml:341"
     ],
     "progress_checker_plugin": [
       "nav/robot_navigation/config/nav2_params.yaml:14"
     ],
     "progress_checker_plugins": [
-      "nav/robot_slam/config/nav2_params.yaml:30"
+      "nav/robot_slam/config/nav2_params.yaml:30",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:30"
+    ],
+    "prune_distance": [
+      "nav/robot_slam/config/nav2_params.yaml:59"
     ],
     "pub_tf": [
       "nav/vendor/drivers/xpkg_vehicle/src/ROS_INF/ros2_interface.cpp:128"
@@ -2470,18 +2708,21 @@
       "nav/vendor/livox_ros_driver2/src/livox_ros_driver2.cpp:134"
     ],
     "publish_frequency": [
-      "nav/robot_slam/config/nav2_params.yaml:114",
-      "nav/robot_slam/config/nav2_params.yaml:71"
+      "nav/robot_slam/config/nav2_params.yaml:129",
+      "nav/robot_slam/config/nav2_params.yaml:174",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:119",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:74"
     ],
     "publish_odom": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:21",
       "nav/robot_slam/scripts/fastlivo_odom_bridge.py:229"
     ],
     "publish_voxel_map": [
-      "nav/robot_slam/config/nav2_params.yaml:88"
+      "nav/robot_slam/config/nav2_params.yaml:148",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:93"
     ],
     "quickstart_typed_command_delay_s": [
-      "shared/global_config.yaml:158"
+      "shared/global_config.yaml:163"
     ],
     "radio": [
       "arm/vendor/rm_driver/config/rm_65_config.yaml:23",
@@ -2500,10 +2741,12 @@
       "nav/vendor/drivers/xpkg_vehicle/src/ROS_INF/ros2_interface.cpp:131"
     ],
     "raytrace_max_range": [
-      "nav/robot_slam/config/nav2_params.yaml:101"
+      "nav/robot_slam/config/nav2_params.yaml:161",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:106"
     ],
     "raytrace_min_range": [
-      "nav/robot_slam/config/nav2_params.yaml:102"
+      "nav/robot_slam/config/nav2_params.yaml:162",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:107"
     ],
     "realsense_init_delay_s": [
       "aria/aria_config.yaml:75"
@@ -2512,10 +2755,10 @@
       "nav/vendor/drivers/xpkg_power/src/ROS_INF/ros2_interface.cpp:124"
     ],
     "regulated_linear_scaling_min_radius": [
-      "nav/robot_slam/config/nav2_params.yaml:59"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:62"
     ],
     "regulated_linear_scaling_min_speed": [
-      "nav/robot_slam/config/nav2_params.yaml:60"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:63"
     ],
     "release_phrases": [
       "aria/aria_config.yaml:132"
@@ -2524,10 +2767,12 @@
       "aria/aria_config.yaml:54"
     ],
     "required_angular_velocity": [
-      "nav/robot_slam/config/nav2_params.yaml:36"
+      "nav/robot_slam/config/nav2_params.yaml:36",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:36"
     ],
     "required_linear_velocity": [
-      "nav/robot_slam/config/nav2_params.yaml:35"
+      "nav/robot_slam/config/nav2_params.yaml:35",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:35"
     ],
     "required_movement_radius": [
       "nav/robot_navigation/config/nav2_params.yaml:19"
@@ -2535,8 +2780,10 @@
     "resolution": [
       "nav/robot_navigation/config/nav2_params.yaml:43",
       "nav/robot_navigation/config/nav2_params.yaml:66",
-      "nav/robot_slam/config/nav2_params.yaml:119",
-      "nav/robot_slam/config/nav2_params.yaml:78",
+      "nav/robot_slam/config/nav2_params.yaml:136",
+      "nav/robot_slam/config/nav2_params.yaml:181",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:126",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:81",
       "nav/robot_slam/config/slam_toolbox.yaml:20",
       "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:25",
       "nav/robot_slam/config/slam_toolbox_localization.yaml:24"
@@ -2581,10 +2828,14 @@
       "nav/robot_navigation/config/nav2_params.yaml:38",
       "nav/robot_navigation/config/nav2_params.yaml:63",
       "nav/robot_navigation/config/nav2_params.yaml:99",
-      "nav/robot_slam/config/nav2_params.yaml:116",
       "nav/robot_slam/config/nav2_params.yaml:13",
-      "nav/robot_slam/config/nav2_params.yaml:167",
-      "nav/robot_slam/config/nav2_params.yaml:73"
+      "nav/robot_slam/config/nav2_params.yaml:131",
+      "nav/robot_slam/config/nav2_params.yaml:176",
+      "nav/robot_slam/config/nav2_params.yaml:229",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:121",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:13",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:174",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:76"
     ],
     "robot_model_type": [
       "nav/robot_navigation/config/nav2_params.yaml:8"
@@ -2595,45 +2846,47 @@
     "robot_radius": [
       "nav/robot_navigation/config/nav2_params.yaml:44",
       "nav/robot_navigation/config/nav2_params.yaml:65",
-      "nav/robot_slam/config/nav2_params.yaml:118",
-      "nav/robot_slam/config/nav2_params.yaml:79"
+      "nav/robot_slam/config/nav2_params.yaml:180",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:125"
     ],
     "rolling_window": [
       "nav/robot_navigation/config/nav2_params.yaml:40",
-      "nav/robot_slam/config/nav2_params.yaml:75"
+      "nav/robot_slam/config/nav2_params.yaml:133",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:78"
     ],
     "ros_camera_with_object_masks": [
       "aria/aria_config.yaml:28"
     ],
     "rotate_to_heading_angular_vel": [
-      "nav/robot_slam/config/nav2_params.yaml:50"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:53"
     ],
     "rotate_to_heading_min_angle": [
-      "nav/robot_slam/config/nav2_params.yaml:63"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:66"
     ],
     "rotational_acc_lim": [
-      "nav/robot_slam/config/nav2_params.yaml:173"
+      "nav/robot_slam/config/nav2_params.yaml:235",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:180"
     ],
     "safety_wall_front_x_m": [
-      "grasp/grasp_config.yaml:380"
+      "grasp/grasp_config.yaml:400"
     ],
     "safety_wall_height_m": [
-      "grasp/grasp_config.yaml:386"
+      "grasp/grasp_config.yaml:406"
     ],
     "safety_wall_retry_s": [
-      "grasp/grasp_config.yaml:350"
+      "grasp/grasp_config.yaml:370"
     ],
     "safety_wall_side_length_m": [
-      "grasp/grasp_config.yaml:384"
+      "grasp/grasp_config.yaml:404"
     ],
     "safety_wall_side_y_m": [
-      "grasp/grasp_config.yaml:382"
+      "grasp/grasp_config.yaml:402"
     ],
     "safety_wall_thickness_m": [
-      "grasp/grasp_config.yaml:378"
+      "grasp/grasp_config.yaml:398"
     ],
     "sam3_weights": [
-      "shared/global_config.yaml:172"
+      "shared/global_config.yaml:177"
     ],
     "sam_confidence_threshold": [
       "aria/aria_config.yaml:169"
@@ -2642,7 +2895,8 @@
       "aria/aria_config.yaml:175"
     ],
     "scale_velocities": [
-      "nav/robot_slam/config/nav2_params.yaml:194"
+      "nav/robot_slam/config/nav2_params.yaml:256",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:201"
     ],
     "scan_topic": [
       "nav/robot_navigation/config/nav2_params.yaml:7",
@@ -2654,7 +2908,7 @@
       "grasp/grasp_config.yaml:67"
     ],
     "score_weight": [
-      "grasp/grasp_config.yaml:184"
+      "grasp/grasp_config.yaml:189"
     ],
     "segment_timeout_s": [
       "grasp/grasp_config.yaml:48"
@@ -2680,10 +2934,11 @@
       "nav/nav_config.yaml:50"
     ],
     "simulate_ahead_time": [
-      "nav/robot_slam/config/nav2_params.yaml:170"
+      "nav/robot_slam/config/nav2_params.yaml:232",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:177"
     ],
     "skip_duplicates": [
-      "grasp/grasp_config.yaml:187"
+      "grasp/grasp_config.yaml:192"
     ],
     "slam_left_raw": [
       "aria/aria_config.yaml:19"
@@ -2692,10 +2947,12 @@
       "aria/aria_config.yaml:20"
     ],
     "smoother_plugins": [
-      "nav/robot_slam/config/nav2_params.yaml:145"
+      "nav/robot_slam/config/nav2_params.yaml:207",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:152"
     ],
     "smoothing_frequency": [
-      "nav/robot_slam/config/nav2_params.yaml:193"
+      "nav/robot_slam/config/nav2_params.yaml:255",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:200"
     ],
     "solver_plugin": [
       "nav/robot_slam/config/slam_toolbox.yaml:3",
@@ -2709,13 +2966,16 @@
       "nav/simple_teleop/simple_teleop/teleop_node.py:40"
     ],
     "stability_n_frames": [
-      "grasp/grasp_config.yaml:300"
+      "grasp/grasp_config.yaml:313"
     ],
     "stability_rot_deg": [
-      "grasp/grasp_config.yaml:302"
+      "grasp/grasp_config.yaml:321"
+    ],
+    "stability_top_k": [
+      "grasp/grasp_config.yaml:314"
     ],
     "stability_trans_mm": [
-      "grasp/grasp_config.yaml:301"
+      "grasp/grasp_config.yaml:320"
     ],
     "stack_size_to_use": [
       "nav/robot_slam/config/slam_toolbox.yaml:26",
@@ -2727,50 +2987,52 @@
       "nav/robot_slam/scripts/fastlivo_odom_bridge.py:233"
     ],
     "startup_wait_s": [
-      "grasp/grasp_config.yaml:348"
+      "grasp/grasp_config.yaml:368"
     ],
     "stateful": [
-      "nav/robot_slam/config/nav2_params.yaml:42"
+      "nav/robot_slam/config/nav2_params.yaml:42",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:42"
     ],
     "step_settle_s": [
-      "grasp/grasp_config.yaml:272"
+      "grasp/grasp_config.yaml:279"
     ],
     "stop_keyword": [
       "aria/aria_config.yaml:129"
     ],
     "stop_on_failure": [
       "nav/robot_navigation/config/nav2_params.yaml:105",
-      "nav/robot_slam/config/nav2_params.yaml:183"
+      "nav/robot_slam/config/nav2_params.yaml:245",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:190"
     ],
     "straight_in_step_m": [
-      "grasp/grasp_config.yaml:328"
+      "grasp/grasp_config.yaml:347"
     ],
     "streaming_profile_name": [
       "aria/aria_config.yaml:83"
     ],
     "table_box_centre_x_m": [
-      "grasp/grasp_config.yaml:390"
+      "grasp/grasp_config.yaml:410"
     ],
     "table_box_size_m": [
-      "grasp/grasp_config.yaml:391"
+      "grasp/grasp_config.yaml:411"
     ],
     "table_top_z_m": [
       "grasp/grasp_config.yaml:37"
     ],
     "target_box_angle_step_deg": [
-      "grasp/grasp_config.yaml:127"
+      "grasp/grasp_config.yaml:132"
     ],
     "target_box_edge_percentile": [
-      "grasp/grasp_config.yaml:118"
+      "grasp/grasp_config.yaml:123"
     ],
     "target_box_pad_m": [
-      "grasp/grasp_config.yaml:114"
+      "grasp/grasp_config.yaml:119"
     ],
     "target_box_table_gap_m": [
-      "grasp/grasp_config.yaml:124"
+      "grasp/grasp_config.yaml:129"
     ],
     "target_box_top_percentile": [
-      "grasp/grasp_config.yaml:121"
+      "grasp/grasp_config.yaml:126"
     ],
     "tcp_addr": [
       "nav/vendor/base/xpkg_comm/src/ROS_INF/ros2_interface.cpp:121"
@@ -2789,6 +3051,9 @@
       "arm/vendor/rm_driver/src/rm_driver.cpp:4103",
       "nav/vendor/base/xpkg_comm/src/ROS_INF/ros2_interface.cpp:122"
     ],
+    "temperature": [
+      "nav/robot_slam/config/nav2_params.yaml:61"
+    ],
     "test_mode": [
       "nav/vendor/drivers/xpkg_power/src/ROS_INF/ros2_interface.cpp:122"
     ],
@@ -2798,32 +3063,50 @@
       "nav/robot_slam/config/slam_toolbox_localization.yaml:29"
     ],
     "tf_wait_grasp_s": [
-      "grasp/grasp_config.yaml:359"
+      "grasp/grasp_config.yaml:379"
     ],
     "tf_wait_step_s": [
-      "grasp/grasp_config.yaml:356"
+      "grasp/grasp_config.yaml:376"
+    ],
+    "threshold_to_consider": [
+      "nav/robot_slam/config/nav2_params.yaml:102",
+      "nav/robot_slam/config/nav2_params.yaml:110",
+      "nav/robot_slam/config/nav2_params.yaml:116",
+      "nav/robot_slam/config/nav2_params.yaml:123",
+      "nav/robot_slam/config/nav2_params.yaml:90",
+      "nav/robot_slam/config/nav2_params.yaml:95"
     ],
     "throttle_scans": [
       "nav/robot_slam/config/slam_toolbox.yaml:17",
       "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:22",
       "nav/robot_slam/config/slam_toolbox_localization.yaml:21"
     ],
+    "time_steps": [
+      "nav/robot_slam/config/nav2_params.yaml:48"
+    ],
     "tolerance": [
       "nav/robot_navigation/config/nav2_params.yaml:85",
-      "nav/robot_slam/config/nav2_params.yaml:138",
-      "nav/robot_slam/config/nav2_params.yaml:148"
+      "nav/robot_slam/config/nav2_params.yaml:200",
+      "nav/robot_slam/config/nav2_params.yaml:210",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:145",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:155"
     ],
     "topic": [
       "nav/robot_navigation/config/nav2_params.yaml:54",
       "nav/robot_navigation/config/nav2_params.yaml:72",
-      "nav/robot_slam/config/nav2_params.yaml:96"
+      "nav/robot_slam/config/nav2_params.yaml:156",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:101"
     ],
     "track_unknown_space": [
-      "nav/robot_slam/config/nav2_params.yaml:120"
+      "nav/robot_slam/config/nav2_params.yaml:182",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:127"
     ],
     "trajectory_mode": [
       "arm/vendor/rm_driver/config/rm_65_config.yaml:22",
       "arm/vendor/rm_driver/src/rm_driver.cpp:4127"
+    ],
+    "trajectory_point_step": [
+      "nav/robot_slam/config/nav2_params.yaml:101"
     ],
     "transcription_model": [
       "aria/aria_config.yaml:99"
@@ -2839,7 +3122,9 @@
       "nav/robot_slam/config/slam_toolbox_localization.yaml:28"
     ],
     "transform_tolerance": [
-      "nav/robot_slam/config/nav2_params.yaml:168"
+      "nav/robot_slam/config/nav2_params.yaml:230",
+      "nav/robot_slam/config/nav2_params.yaml:60",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:175"
     ],
     "turn": [
       "nav/simple_teleop/simple_teleop/teleop_node.py:41"
@@ -2908,8 +3193,10 @@
     "update_frequency": [
       "nav/robot_navigation/config/nav2_params.yaml:36",
       "nav/robot_navigation/config/nav2_params.yaml:61",
-      "nav/robot_slam/config/nav2_params.yaml:113",
-      "nav/robot_slam/config/nav2_params.yaml:70"
+      "nav/robot_slam/config/nav2_params.yaml:128",
+      "nav/robot_slam/config/nav2_params.yaml:173",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:118",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:73"
     ],
     "update_rate": [
       "arm/vendor/rm_moveit2_config/rm_65_config/config/ros2_controllers.yaml:4",
@@ -2917,25 +3204,29 @@
     ],
     "use_astar": [
       "nav/robot_navigation/config/nav2_params.yaml:86",
-      "nav/robot_slam/config/nav2_params.yaml:139"
+      "nav/robot_slam/config/nav2_params.yaml:201",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:146"
     ],
     "use_collision_detection": [
-      "nav/robot_slam/config/nav2_params.yaml:54"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:57"
     ],
     "use_cost_regulated_linear_velocity_scaling": [
-      "nav/robot_slam/config/nav2_params.yaml:58"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:61"
     ],
     "use_ephemeral_certs": [
       "aria/aria_config.yaml:87"
     ],
     "use_fixed_curvature_lookahead": [
-      "nav/robot_slam/config/nav2_params.yaml:57"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:60"
+    ],
+    "use_path_orientations": [
+      "nav/robot_slam/config/nav2_params.yaml:104"
     ],
     "use_regulated_linear_velocity_scaling": [
-      "nav/robot_slam/config/nav2_params.yaml:56"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:59"
     ],
     "use_rotate_to_heading": [
-      "nav/robot_slam/config/nav2_params.yaml:61"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:64"
     ],
     "use_scan_matching": [
       "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:19"
@@ -2948,43 +3239,75 @@
       "nav/robot_navigation/config/nav2_params.yaml:64",
       "nav/robot_navigation/config/nav2_params.yaml:81",
       "nav/robot_slam/config/nav2_params.yaml:11",
-      "nav/robot_slam/config/nav2_params.yaml:117",
-      "nav/robot_slam/config/nav2_params.yaml:134",
-      "nav/robot_slam/config/nav2_params.yaml:144",
-      "nav/robot_slam/config/nav2_params.yaml:169",
+      "nav/robot_slam/config/nav2_params.yaml:132",
       "nav/robot_slam/config/nav2_params.yaml:177",
-      "nav/robot_slam/config/nav2_params.yaml:181",
-      "nav/robot_slam/config/nav2_params.yaml:192",
+      "nav/robot_slam/config/nav2_params.yaml:196",
+      "nav/robot_slam/config/nav2_params.yaml:206",
+      "nav/robot_slam/config/nav2_params.yaml:231",
+      "nav/robot_slam/config/nav2_params.yaml:239",
+      "nav/robot_slam/config/nav2_params.yaml:243",
       "nav/robot_slam/config/nav2_params.yaml:25",
+      "nav/robot_slam/config/nav2_params.yaml:254",
       "nav/robot_slam/config/nav2_params.yaml:3",
-      "nav/robot_slam/config/nav2_params.yaml:74"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:11",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:122",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:141",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:151",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:176",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:184",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:188",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:199",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:25",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:3",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:77"
     ],
     "use_simple_execute": [
-      "grasp/grasp_config.yaml:286"
+      "grasp/grasp_config.yaml:293"
     ],
     "use_slerp_execute": [
-      "grasp/grasp_config.yaml:294"
+      "grasp/grasp_config.yaml:301"
     ],
     "use_velocity_scaled_lookahead_dist": [
-      "nav/robot_slam/config/nav2_params.yaml:51"
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:54"
     ],
     "user_config_path": [
       "nav/vendor/livox_ros_driver2/src/livox_ros_driver2.cpp:137"
     ],
     "velocity_timeout": [
-      "nav/robot_slam/config/nav2_params.yaml:203"
+      "nav/robot_slam/config/nav2_params.yaml:265",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:210"
     ],
     "vio_pose": [
       "aria/aria_config.yaml:39"
     ],
+    "visualize": [
+      "nav/robot_slam/config/nav2_params.yaml:64"
+    ],
     "vote_min_share": [
       "aria/aria_config.yaml:199"
     ],
+    "vx_max": [
+      "nav/robot_slam/config/nav2_params.yaml:54"
+    ],
+    "vx_min": [
+      "nav/robot_slam/config/nav2_params.yaml:55"
+    ],
+    "vx_std": [
+      "nav/robot_slam/config/nav2_params.yaml:51"
+    ],
+    "vy_max": [
+      "nav/robot_slam/config/nav2_params.yaml:56"
+    ],
+    "vy_std": [
+      "nav/robot_slam/config/nav2_params.yaml:52"
+    ],
     "waypoint_pause_duration": [
-      "nav/robot_slam/config/nav2_params.yaml:188"
+      "nav/robot_slam/config/nav2_params.yaml:250",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:195"
     ],
     "waypoint_task_executor_plugin": [
-      "nav/robot_slam/config/nav2_params.yaml:184"
+      "nav/robot_slam/config/nav2_params.yaml:246",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:191"
     ],
     "whisper_beam_size": [
       "aria/aria_config.yaml:110"
@@ -2994,7 +3317,8 @@
     ],
     "width": [
       "nav/robot_navigation/config/nav2_params.yaml:41",
-      "nav/robot_slam/config/nav2_params.yaml:76"
+      "nav/robot_slam/config/nav2_params.yaml:134",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:79"
     ],
     "workspace_limits_m": [
       "grasp/grasp_config.yaml:70"
@@ -3011,22 +3335,32 @@
     "wrist_camera_object_mask": [
       "shared/global_config.yaml:39"
     ],
+    "wz_max": [
+      "nav/robot_slam/config/nav2_params.yaml:57"
+    ],
+    "wz_std": [
+      "nav/robot_slam/config/nav2_params.yaml:53"
+    ],
     "xfer_format": [
       "nav/vendor/livox_ros_driver2/src/livox_ros_driver2.cpp:131"
     ],
     "xy_goal_tolerance": [
       "nav/robot_navigation/config/nav2_params.yaml:23",
-      "nav/robot_slam/config/nav2_params.yaml:40"
+      "nav/robot_slam/config/nav2_params.yaml:40",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:40"
     ],
     "yaw_goal_tolerance": [
       "nav/robot_navigation/config/nav2_params.yaml:24",
-      "nav/robot_slam/config/nav2_params.yaml:41"
+      "nav/robot_slam/config/nav2_params.yaml:41",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:41"
     ],
     "z_resolution": [
-      "nav/robot_slam/config/nav2_params.yaml:90"
+      "nav/robot_slam/config/nav2_params.yaml:150",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:95"
     ],
     "z_voxels": [
-      "nav/robot_slam/config/nav2_params.yaml:91"
+      "nav/robot_slam/config/nav2_params.yaml:151",
+      "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:96"
     ]
   },
   "parse_errors": [],
@@ -3052,7 +3386,7 @@
       "xyz_rpy": [
         "0.18",
         "0.0",
-        "0.48",
+        "0.558",
         "3.14159",
         "0.0",
         "0.0"
@@ -3065,7 +3399,7 @@
       "xyz_rpy": [
         "0.18",
         "0.0",
-        "0.48",
+        "0.558",
         "3.14159",
         "0.0",
         "0.0"
@@ -3396,7 +3730,7 @@
       "publishers": [],
       "subscribers": [
         "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:167",
-        "grasp/anygrasp_node/anygrasp_detection_node.py:153",
+        "grasp/anygrasp_node/anygrasp_detection_node.py:154",
         "grasp/grasp_segmentation_client/grasp_segmentation_client.py:108",
         "grasp/tools/dummy_mask_publisher.py:48",
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:86"
@@ -3415,9 +3749,9 @@
       "publishers": [],
       "subscribers": [
         "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:145",
-        "grasp/anygrasp_node/anygrasp_detection_node.py:101",
+        "grasp/anygrasp_node/anygrasp_detection_node.py:102",
         "grasp/grasp_segmentation_client/grasp_segmentation_client.py:104",
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:169",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:172",
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:53"
       ],
       "types": [
@@ -3434,7 +3768,7 @@
       "publishers": [],
       "subscribers": [
         "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:166",
-        "grasp/anygrasp_node/anygrasp_detection_node.py:152",
+        "grasp/anygrasp_node/anygrasp_detection_node.py:153",
         "grasp/grasp_segmentation_client/grasp_segmentation_client.py:107",
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:85"
       ],
@@ -3455,7 +3789,7 @@
         "grasp/tools/dummy_mask_publisher.py:45"
       ],
       "subscribers": [
-        "grasp/anygrasp_node/anygrasp_detection_node.py:132",
+        "grasp/anygrasp_node/anygrasp_detection_node.py:133",
         "grasp/grasp_viz/grasp_viz.py:59",
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:80"
       ],
@@ -3464,6 +3798,19 @@
       ],
       "yaml_refs": [
         "shared/global_config.yaml:39"
+      ]
+    },
+    "/clock": {
+      "n_publishers": 0,
+      "n_subscribers": 0,
+      "owned": true,
+      "publishers": [],
+      "subscribers": [],
+      "types": [
+        "?"
+      ],
+      "yaml_refs": [
+        "nav/robot_sim/config/bridge.yaml:4"
       ]
     },
     "/cloud_relay": {
@@ -3485,7 +3832,7 @@
     "/cmd_vel": {
       "n_publishers": 1,
       "n_subscribers": 1,
-      "owned": false,
+      "owned": true,
       "publishers": [
         "nav/vendor/drivers/xpkg_power/src/ROS_INF/ros2_interface.cpp:154"
       ],
@@ -3495,7 +3842,9 @@
       "types": [
         "geometry_msgs/Twist"
       ],
-      "yaml_refs": []
+      "yaml_refs": [
+        "nav/robot_sim/config/bridge.yaml:10"
+      ]
     },
     "/cmd_vel_stamp": {
       "n_publishers": 0,
@@ -3532,7 +3881,7 @@
       "n_subscribers": 0,
       "owned": true,
       "publishers": [
-        "grasp/anygrasp_node/anygrasp_detection_node.py:141"
+        "grasp/anygrasp_node/anygrasp_detection_node.py:142"
       ],
       "subscribers": [],
       "types": [
@@ -3687,10 +4036,10 @@
       "n_subscribers": 1,
       "owned": true,
       "publishers": [
-        "grasp/anygrasp_node/anygrasp_detection_node.py:145"
+        "grasp/anygrasp_node/anygrasp_detection_node.py:146"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:178"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:181"
       ],
       "types": [
         "moveit_msgs/CollisionObject"
@@ -3719,11 +4068,11 @@
       "n_subscribers": 2,
       "owned": true,
       "publishers": [
-        "grasp/anygrasp_node/anygrasp_detection_node.py:137",
+        "grasp/anygrasp_node/anygrasp_detection_node.py:138",
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:75"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:173",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:176",
         "grasp/grasp_viz/grasp_viz.py:53"
       ],
       "types": [
@@ -3734,10 +4083,12 @@
       ]
     },
     "/livox/lidar": {
-      "n_publishers": 0,
+      "n_publishers": 1,
       "n_subscribers": 2,
       "owned": true,
-      "publishers": [],
+      "publishers": [
+        "nav/robot_sim/scripts/cloud_to_livox_custom.py:93"
+      ],
       "subscribers": [
         "nav/qos_relay/qos_relay.py:44",
         "nav/robot_slam/scripts/livox_custom_to_cloud.py:109"
@@ -3770,7 +4121,7 @@
       "n_subscribers": 1,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:220"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:223"
       ],
       "subscribers": [
         "nav/object_approach/object_approach_node.py:93"
@@ -3824,7 +4175,7 @@
         "aria/aria_app/services/aria_segmentation_client/aria_segmentation_client.py:98"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:190"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:193"
       ],
       "types": [
         "std_msgs/Empty"
@@ -3841,7 +4192,7 @@
         "aria/aria_app/services/aria_device/stream/audio_streaming_pipeline.py:83"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:194",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:197",
         "launchers/grasp_orchestrator.py:68",
         "nav/object_approach/object_approach_node.py:96"
       ],
@@ -3857,7 +4208,7 @@
       "n_subscribers": 1,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:218"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:221"
       ],
       "subscribers": [
         "nav/goto_glasses/goto_glasses.py:73"
@@ -3897,7 +4248,7 @@
         "grasp/tools/dummy_mask_publisher.py:46"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:186"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:189"
       ],
       "types": [
         "geometry_msgs/PointStamped"
@@ -3948,8 +4299,10 @@
         "nav_msgs/Odometry"
       ],
       "yaml_refs": [
+        "nav/robot_sim/config/bridge.yaml:16",
         "nav/robot_slam/config/fastlivo_bridge.yaml:22",
-        "nav/robot_slam/config/nav2_params.yaml:14"
+        "nav/robot_slam/config/nav2_params.yaml:14",
+        "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:14"
       ]
     },
     "/pipeline_state": {
@@ -3957,10 +4310,10 @@
       "n_subscribers": 3,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:215"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:218"
       ],
       "subscribers": [
-        "grasp/anygrasp_node/anygrasp_detection_node.py:107",
+        "grasp/anygrasp_node/anygrasp_detection_node.py:108",
         "grasp/grasp_viz/grasp_viz.py:71",
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:59"
       ],
@@ -4037,7 +4390,7 @@
         "arm/estop/estop.py:45"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:200"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:203"
       ],
       "types": [
         "rm_ros_interfaces/Stop"
@@ -4186,7 +4539,7 @@
         "arm/estop/estop.py:46"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:205"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:208"
       ],
       "types": [
         "std_msgs/Empty"
@@ -4361,7 +4714,7 @@
       "n_subscribers": 0,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:212"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:215"
       ],
       "subscribers": [],
       "types": [
@@ -4376,7 +4729,7 @@
       "n_subscribers": 0,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:209",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:212",
         "launchers/grasp_orchestrator.py:54"
       ],
       "subscribers": [],
@@ -4440,7 +4793,8 @@
         "?"
       ],
       "yaml_refs": [
-        "nav/robot_slam/config/nav2_params.yaml:96",
+        "nav/robot_slam/config/nav2_params.yaml:156",
+        "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:101",
         "nav/robot_slam/config/slam_toolbox.yaml:13",
         "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:17",
         "nav/robot_slam/config/slam_toolbox_localization.yaml:12"
@@ -4459,6 +4813,32 @@
         "shared/global_config.yaml:90"
       ]
     },
+    "/sim/lidar_points": {
+      "n_publishers": 0,
+      "n_subscribers": 1,
+      "owned": true,
+      "publishers": [],
+      "subscribers": [
+        "nav/robot_sim/scripts/cloud_to_livox_custom.py:94"
+      ],
+      "types": [
+        "sensor_msgs/PointCloud2"
+      ],
+      "yaml_refs": []
+    },
+    "/tf": {
+      "n_publishers": 0,
+      "n_subscribers": 0,
+      "owned": true,
+      "publishers": [],
+      "subscribers": [],
+      "types": [
+        "?"
+      ],
+      "yaml_refs": [
+        "nav/robot_sim/config/bridge.yaml:22"
+      ]
+    },
     "/vehicle_path": {
       "n_publishers": 1,
       "n_subscribers": 0,
@@ -4471,6 +4851,32 @@
         "nav_msgs/Path"
       ],
       "yaml_refs": []
+    },
+    "/world/room/model/gappler/joint_state": {
+      "n_publishers": 0,
+      "n_subscribers": 0,
+      "owned": true,
+      "publishers": [],
+      "subscribers": [],
+      "types": [
+        "?"
+      ],
+      "yaml_refs": [
+        "nav/robot_sim/config/bridge.yaml:28"
+      ]
+    },
+    "/world/room/pose/info": {
+      "n_publishers": 0,
+      "n_subscribers": 0,
+      "owned": true,
+      "publishers": [],
+      "subscribers": [],
+      "types": [
+        "?"
+      ],
+      "yaml_refs": [
+        "nav/robot_sim/config/bridge.yaml:34"
+      ]
     },
     "/xtopic_comm/com_recv_common": {
       "n_publishers": 1,

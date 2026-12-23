@@ -41,3 +41,9 @@
   ros_type_name: sensor_msgs/msg/PointCloud2
   gz_type_name: ignition.msgs.PointCloudPacked
   direction: GZ_TO_ROS
+
+- ros_topic_name: /livox/imu            # simulated Mid-360 IMU at 200 Hz, frame livox_frame like the real driver
+  gz_topic_name: imu
+  ros_type_name: sensor_msgs/msg/Imu
+  gz_type_name: ignition.msgs.IMU
+  direction: GZ_TO_ROS

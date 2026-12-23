@@ -16,3 +16,20 @@ def check_domain(domain: str | None) -> None:
     """Refuse to start the simulation on the real robot's ROS domain."""
     if domain is not None and domain.strip() == REAL_ROBOT_DOMAIN:
         raise ValueError(f"REFUSED: ROS_DOMAIN_ID {REAL_ROBOT_DOMAIN} is for real robot sessions")
+
+def lidar_cloud_topic(odom_source: str) -> str:
+    """ROS topic the bridge puts Gazebo's PointCloud2 on. In fastlivo mode /livox/lidar carries CustomMsg instead."""
+    if odom_source == "wheel":
+        return "/livox/lidar"
+    if odom_source == "fastlivo":
+        return "/sim/lidar_points"  # cloud_to_livox_custom.py turns it into CustomMsg on /livox/lidar
+    raise ValueError(f"odom_source must be wheel or fastlivo, got {odom_source!r}")
+
+
+def odom_tf_topic(odom_source: str) -> str:
+    """Gazebo topic DiffDrive puts odom -> robot_base_link on. Only "tf" is bridged into ROS (bridge.yaml)."""
+    if odom_source == "wheel":
+        return "tf"
+    if odom_source == "fastlivo":
+        return "wheel_tf_unused"  # nothing bridges it, so fastlivo_odom_bridge owns the edge alone
+    raise ValueError(f"odom_source must be wheel or fastlivo, got {odom_source!r}")
