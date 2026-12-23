@@ -1,4 +1,4 @@
-"""L4: Nav2 drives the simulated base to a goal past obstacles without hitting any, in three worlds (T0.25a). Domain 131.
+"""L4: Nav2 drives the simulated base to a goal past obstacles without hitting any, in four worlds (T0.25a). Domain 131.
 
 Name worlds as arguments to run only those. Nav2 saying SUCCEEDED only means it believes it arrived. Arrival and collisions are judged from Gazebo's true pose.
 """
@@ -26,7 +26,7 @@ sys.path.insert(0, str(REPO / "bench"))
 from sim_footprint import clearance, judge_world, world_shapes  # noqa: E402
 
 # Goals in map, which starts at the robot's spawn point. Each lies behind that world's obstacles.
-GOALS = {"room": (2.5, 0.0), "pillars": (2.4, 0.0), "doorway": (2.4, -0.6)}
+GOALS = {"room": (2.5, 0.0), "pillars": (2.4, 0.0), "doorway": (2.4, -0.6), "hdb5": (0.2, 5.2)}
 # Worlds allowed to fail by collision, each with the reason. Empty since T3.10 (2026-12-16): the committed settings (MPPI,
 # nav2_params.yaml) pass all three worlds. Before that, the old Regulated Pure Pursuit settings (radius 0.2, inflation 0.25)
 # let the robot touch pillar_middle and the end of divider_right in 3 of 3 runs each (evidence log 09). An entry that

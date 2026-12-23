@@ -47,6 +47,8 @@ evidence into the shared documents.
 | [`T3.5_MAP_SAVING.md`](t3.5/T3.5_MAP_SAVING.md) | Explicit non-overwriting graph/image snapshot tool and operator handoff | Saving current-session maps after attended mapping |
 | [`T3.5_FASTLIVO_REPLAY.md`](t3.5/T3.5_FASTLIVO_REPLAY.md) | T3.5 FAST-LIVO2 record: isolated build, verified public-data replay and four findings (remap fix, republisher bypass, LIO heartbeats, mapper teardown crash) | Before T3.5a close-out or any FAST-LIVO2 source patch |
 | [`T3.5_MANUAL_CONTROL.md`](t3.5/T3.5_MANUAL_CONTROL.md) | Minimal manual-control runbook: T1-T6 terminals, command-path ownership checks, record sheet and gates; unvalidated | Before attended keyboard-driving session |
+| [`nav/robot_sim/README.md`](../../nav/robot_sim/README.md) | How to run the simulated robot, its options and limits | Before starting the simulator |
+| [`T3.5h_DESKEW.md`](t3.5/T3.5h_DESKEW.md) | Gyro deskew for the `/scan` path: method, 3-bag results, how to turn it on; stays off | Before turning deskew on or turning faster than 0.6 rad/s |
 | [`T0.25a_SIM_FINDINGS.md`](t0.25a/T0.25a_SIM_FINDINGS.md) | Simulation record for T0.25a and T3.10: SLAM, Nav2 controller choice, door stalls, slow speed and position drift. Raw logs in `t0.25a/evidence/` | Before changing Nav2 settings or planning the first Nav2 drive |
 | [`T5.2_D455_MOUNT.md`](t5/T5.2_D455_MOUNT.md) | Reported D455 mount design and remaining fabrication evidence | Before fabricating the camera mount |
 
@@ -99,4 +101,5 @@ From [`../START_HERE.md`](../START_HERE.md) and the root `CLAUDE.md`:
 | 2026-10-07 | OpenCode + Sherman | Indexed explicit map snapshots and tested pause/interruption handling. |
 | 2026-10-07 | OpenCode + Sherman | Indexed minimal manual-control runbook (unvalidated procedure, no hardware run). |
 | 2026-10-13 | OpenCode + Sherman | Updated T3.4 index after attended driving/LiDAR and verified shutdown close-out; measured braking/watchdog/calibration remain unproven. |
+| 2026-12-23 | Claude + Sherman | Indexed the T3.5h deskew record. |
 | 2026-12-23 | Claude + Sherman | Indexed the simulation findings (T0.25a, T3.10). |

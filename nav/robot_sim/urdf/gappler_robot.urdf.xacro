@@ -20,13 +20,27 @@
   <xacro:arg name="wheel_separation" default=""/>
   <xacro:arg name="caster_radius" default=""/>
   <xacro:arg name="odom_hz" default=""/>
+  <xacro:arg name="odom_tf_topic" default=""/>
   <xacro:arg name="lidar_hz" default=""/>
+  <xacro:arg name="imu_xyz" default=""/>
+  <xacro:arg name="imu_hz" default=""/>
   <xacro:arg name="lidar_h_samples" default=""/>
   <xacro:arg name="lidar_v_samples" default=""/>
   <xacro:arg name="lidar_v_min_deg" default=""/>
   <xacro:arg name="lidar_v_max_deg" default=""/>
   <xacro:arg name="lidar_range_min" default=""/>
   <xacro:arg name="lidar_range_max" default=""/>
+  <xacro:arg name="camera_xyz" default=""/>
+  <xacro:arg name="camera_hz" default=""/>
+  <xacro:arg name="camera_width" default=""/>
+  <xacro:arg name="camera_height" default=""/>
+  <xacro:arg name="camera_fx" default=""/>
+  <xacro:arg name="camera_fy" default=""/>
+  <xacro:arg name="camera_cx" default=""/>
+  <xacro:arg name="camera_cy" default=""/>
+  <xacro:arg name="camera_near" default=""/>
+  <xacro:arg name="camera_far" default=""/>
+  <xacro:arg name="camera_hfov" default=""/>
   <xacro:arg name="cage_post_front_left" default=""/>
   <xacro:arg name="cage_post_front_right" default=""/>
   <xacro:arg name="cage_post_rear_left" default=""/>
@@ -41,6 +55,24 @@
   <xacro:arg name="rail_bottom_right" default=""/>
   <xacro:arg name="rail_top_left" default=""/>
   <xacro:arg name="rail_top_right" default=""/>
+
+  <xacro:arg name="arm" default="false"/>
+  <xacro:arg name="arm_xyz" default=""/>
+  <xacro:arg name="arm_rpy" default=""/>
+  <xacro:arg name="arm_start" default=""/>
+  <xacro:arg name="wrist_hz" default=""/>
+  <xacro:arg name="wrist_width" default=""/>
+  <xacro:arg name="wrist_height" default=""/>
+  <xacro:arg name="wrist_fx" default=""/>
+  <xacro:arg name="wrist_fy" default=""/>
+  <xacro:arg name="wrist_cx" default=""/>
+  <xacro:arg name="wrist_cy" default=""/>
+  <xacro:arg name="wrist_near" default=""/>
+  <xacro:arg name="wrist_far" default=""/>
+  <xacro:arg name="wrist_hfov" default=""/>
+  <xacro:if value="$(arg arm)">
+    <xacro:include filename="sim_arm.urdf.xacro"/>
+  </xacro:if>
 
   <xacro:property name="chassis_m" value="$(arg chassis_mass)"/>
   <xacro:property name="bottom" value="$(arg chassis_bottom_z)"/>
@@ -302,6 +334,98 @@
     </sensor>
   </gazebo>
 
+  <!-- Mid-360 IMU, ideal. Position: Livox Mid-360 user manual p.15, IMU chip in the point-cloud frame.
+       A link, so a later node can read the position from TF. ros_gz_bridge carries imu to /livox/imu. -->
+  <link name="livox_imu"/>
+  <joint name="livox_imu_joint" type="fixed">
+    <origin xyz="$(arg imu_xyz)" rpy="0 0 0"/>
+    <parent link="livox_frame"/>
+    <child link="livox_imu"/>
+  </joint>
+  <gazebo reference="livox_imu">
+    <sensor name="mid360_imu" type="imu">
+      <topic>imu</topic>
+      <ignition_frame_id>livox_frame</ignition_frame_id>
+      <update_rate>$(arg imu_hz)</update_rate>
+      <always_on>true</always_on>
+    </sensor>
+  </gazebo>
+
+  <!-- Base colour camera (D455 stand-in). Mounted from the FAST-LIVO2 extrinsics (Rcl, Pcl), not the D455 screw
+       frame: its optical axis is the LiDAR +x, and a Gazebo camera looks along its link +x, so no rotation.
+       The sensor sits on base_d455_link (x forward) and stamps the optical frame (z forward, x right, y down). -->
+  <link name="base_d455_link"/>
+  <joint name="base_d455_joint" type="fixed">
+    <origin xyz="$(arg camera_xyz)" rpy="0 0 0"/>
+    <parent link="livox_frame"/>
+    <child link="base_d455_link"/>
+  </joint>
+  <link name="base_d455_color_optical_frame"/>
+  <joint name="base_d455_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+    <parent link="base_d455_link"/>
+    <child link="base_d455_color_optical_frame"/>
+  </joint>
+  <gazebo reference="base_d455_link">
+    <sensor name="base_camera" type="camera">
+      <topic>camera</topic>
+      <ignition_frame_id>base_d455_color_optical_frame</ignition_frame_id>
+      <update_rate>$(arg camera_hz)</update_rate>
+      <always_on>true</always_on>
+      <camera>
+        <horizontal_fov>$(arg camera_hfov)</horizontal_fov>
+        <image>
+          <width>$(arg camera_width)</width>
+          <height>$(arg camera_height)</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>$(arg camera_near)</near>
+          <far>$(arg camera_far)</far>
+        </clip>
+        <lens>
+          <intrinsics>
+            <fx>$(arg camera_fx)</fx>
+            <fy>$(arg camera_fy)</fy>
+            <cx>$(arg camera_cx)</cx>
+            <cy>$(arg camera_cy)</cy>
+            <s>0</s>
+          </intrinsics>
+        </lens>
+      </camera>
+    </sensor>
+    <!-- Same pose and optics as the colour camera, so each depth pixel belongs to the same colour pixel
+         (what the real driver calls aligned_depth_to_color). The topic has its own folder because Gazebo
+         names the info topic by replacing the last part with camera_info, which "depth" would share with colour. -->
+    <sensor name="base_depth_camera" type="depth_camera">
+      <topic>depth_camera/image</topic>
+      <ignition_frame_id>base_d455_color_optical_frame</ignition_frame_id>
+      <update_rate>$(arg camera_hz)</update_rate>
+      <always_on>true</always_on>
+      <camera>
+        <horizontal_fov>$(arg camera_hfov)</horizontal_fov>
+        <image>
+          <width>$(arg camera_width)</width>
+          <height>$(arg camera_height)</height>
+          <format>R_FLOAT32</format>
+        </image>
+        <clip>
+          <near>$(arg camera_near)</near>
+          <far>$(arg camera_far)</far>
+        </clip>
+        <lens>
+          <intrinsics>
+            <fx>$(arg camera_fx)</fx>
+            <fy>$(arg camera_fy)</fy>
+            <cx>$(arg camera_cx)</cx>
+            <cy>$(arg camera_cy)</cy>
+            <s>0</s>
+          </intrinsics>
+        </lens>
+      </camera>
+    </sensor>
+  </gazebo>
+
   <gazebo reference="lw_Link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
   <gazebo reference="rw_link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
   <gazebo reference="frc_Link"><mu1>0</mu1><mu2>0</mu2></gazebo>
@@ -318,7 +442,8 @@
       <wheel_radius>$(arg wheel_radius)</wheel_radius>
       <topic>cmd_vel</topic>
       <odom_topic>odom</odom_topic>
-      <tf_topic>tf</tf_topic>
+      <!-- fastlivo mode: the bridge owns odom -> robot_base_link, so DiffDrive TF goes to an unbridged topic -->
+      <tf_topic>$(arg odom_tf_topic)</tf_topic>
       <frame_id>odom</frame_id>
       <child_frame_id>robot_base_link</child_frame_id>
       <odom_publish_frequency>$(arg odom_hz)</odom_publish_frequency>

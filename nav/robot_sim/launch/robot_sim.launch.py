@@ -4,11 +4,13 @@ Requires shared/ on PYTHONPATH for gappler_common. Refuses ROS domain 91 and poi
 GAPPLER_MAP_DIR at a sim-only folder, so a SLAM run can never overwrite the real lab map.
 slam:=true also runs the real robot_slam mapping launch on the simulated LiDAR, hardware parts off.
 """
+import math
 import os
 from pathlib import Path
+import subprocess
 import sys
 
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import PackageNotFoundError, get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, OpaqueFunction,
                             SetEnvironmentVariable)
@@ -23,12 +25,24 @@ import yaml
 import gappler_common
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sim_paths.py sits beside this file
-from sim_paths import check_domain, sim_map_dir  # noqa: E402
+from sim_paths import check_domain, check_no_arm_driver, lidar_cloud_topic, odom_tf_topic, sim_map_dir, spawn_for  # noqa: E402
 from frame_parts import frame_boxes  # noqa: E402
 
 
 def words(values):
     return " ".join(map(str, values))
+
+
+ARM_PACKAGES = ("rm_description", "rm_65_w_gripper_config", "eg2_4b_description", "realsense2_description")
+
+
+def arm_resource_paths():
+    """Folders Gazebo searches for the arm's shapes. Fails with the fix if the arm build is not sourced."""
+    try:
+        shares = {name: get_package_share_directory(name) for name in ARM_PACKAGES}
+    except PackageNotFoundError as error:
+        raise RuntimeError(f"arm:=true needs ./build.sh arm, then source install/setup.bash ({error})") from error
+    return [str(Path(path).parent) for path in shares.values()]
 
 
 def start_sim(context, share, settings):
@@ -38,8 +52,11 @@ def start_sim(context, share, settings):
     map_dir.mkdir(parents=True, exist_ok=True)
     os.environ["GAPPLER_MAP_DIR"] = str(map_dir)
 
+    odom_source = LaunchConfiguration("odom_source").perform(context)
+    cloud_topic = lidar_cloud_topic(odom_source)
     geometry = gappler_common.config()["geometry"]
     chassis, wheels, lidar = settings["chassis"], settings["wheels"], settings["lidar"]
+    camera = settings["camera"]
     boxes = frame_boxes(settings["frame"], settings["posts"], chassis, geometry["arm_mount"]["xyz_m"][2])
     mappings = {
         "lidar_xyz": words(geometry["lidar_mount"]["xyz_m"]),
@@ -55,22 +72,54 @@ def start_sim(context, share, settings):
         "wheel_separation": wheels["separation_m"],
         "caster_radius": settings["casters"]["radius_m"],
         "odom_hz": settings["drive"]["odom_publish_hz"],
+        "odom_tf_topic": odom_tf_topic(odom_source),
         "lidar_hz": lidar["rate_hz"],
+        "imu_xyz": words(settings["imu"]["position_in_lidar_m"]),
+        "imu_hz": settings["imu"]["rate_hz"],
         "lidar_h_samples": lidar["horizontal_samples"],
         "lidar_v_samples": lidar["vertical_samples"],
         "lidar_v_min_deg": lidar["vertical_min_deg"],
         "lidar_v_max_deg": lidar["vertical_max_deg"],
         "lidar_range_min": lidar["range_min_m"],
         "lidar_range_max": lidar["range_max_m"],
+        "camera_xyz": words(camera["position_in_lidar_m"]),
+        "camera_hz": camera["rate_hz"],
+        "camera_width": camera["width"],
+        "camera_height": camera["height"],
+        "camera_fx": camera["fx"],
+        "camera_fy": camera["fy"],
+        "camera_cx": camera["cx"],
+        "camera_cy": camera["cy"],
+        "camera_near": camera["clip_near_m"],
+        "camera_far": camera["clip_far_m"],
+        "camera_hfov": 2 * math.atan(camera["width"] / (2 * camera["fx"])),
         **{name: words(box) for name, box in boxes.items()},
     }
+    arm = LaunchConfiguration("arm").perform(context) == "true"
+    before_sim = []
+    if arm:
+        check_no_arm_driver(subprocess.run(["pgrep", "-af", "rm_driver"], capture_output=True, text=True).stdout)
+        resources = os.pathsep.join(filter(None, arm_resource_paths() + [context.environment.get("IGN_GAZEBO_RESOURCE_PATH")]))
+        before_sim.append(SetEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", resources))
+        # Gazebo does not look in ROS's lib folder for plugins, and the arm's controller plugin lives there.
+        plugins = os.pathsep.join(filter(None, [str(Path(get_package_prefix("gz_ros2_control")) / "lib"),
+                                                context.environment.get("IGN_GAZEBO_SYSTEM_PLUGIN_PATH")]))
+        before_sim.append(SetEnvironmentVariable("IGN_GAZEBO_SYSTEM_PLUGIN_PATH", plugins))
+        mount = geometry["arm_mount"]
+        mappings.update(arm="true", arm_xyz=words(mount["xyz_m"]), arm_rpy=words(mount["rpy_rad"]),
+                        arm_start=words(settings["arm"]["start_pose_rad"]))
+        wrist = settings["wrist_camera"]
+        mappings.update(wrist_hz=wrist["rate_hz"], wrist_width=wrist["width"], wrist_height=wrist["height"],
+                        wrist_fx=wrist["fx"], wrist_fy=wrist["fy"], wrist_cx=wrist["cx"], wrist_cy=wrist["cy"],
+                        wrist_near=wrist["clip_near_m"], wrist_far=wrist["clip_far_m"],
+                        wrist_hfov=2 * math.atan(wrist["width"] / (2 * wrist["fx"])))
     description = xacro.process_file(
         str(share / "urdf/gappler_robot.urdf.xacro"),
         mappings={key: str(value) for key, value in mappings.items()},
     ).toxml()
 
-    spawn = settings["spawn"]
-    return [
+    spawn = spawn_for(world, settings["spawn"])
+    actions = before_sim + [
         ExecuteProcess(cmd=["ign", "gazebo", "-s", "-r", "--headless-rendering",
                             str(share / "worlds" / f"{world}.sdf")], output="screen"),
         Node(package="robot_state_publisher", executable="robot_state_publisher", output="screen",
@@ -79,17 +128,39 @@ def start_sim(context, share, settings):
              arguments=["-topic", "robot_description", "-name", "gappler",
                         "-x", str(spawn["x_m"]), "-y", str(spawn["y_m"]), "-Y", str(spawn["yaw_rad"])]),
         Node(package="ros_gz_bridge", executable="parameter_bridge", output="screen",
-             parameters=[{"config_file": str(share / "config/bridge.yaml"), "use_sim_time": True}]),
+             parameters=[{"config_file": str(share / "config/bridge.yaml"), "use_sim_time": True}],
+             remappings=[] if cloud_topic == "/livox/lidar" else [("/livox/lidar", cloud_topic)]),
         # Included here, not run as a second launch: it reads GAPPLER_MAP_DIR (set above) when it is loaded.
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
                 PathJoinSubstitution([FindPackageShare("robot_slam"), "launch", "slam_mapping.launch.py"])),
             launch_arguments={"use_sim_time": "true", "lidar_driver": "false", "robot_model": "false",
                               "base_driver": "false", "rviz": "false", "nav2": LaunchConfiguration("nav2"),
+                              "odom_source": LaunchConfiguration("odom_source"),
                               "scan_range_min": str(settings["scan_range_min_m"])}.items(),
             condition=IfCondition(LaunchConfiguration("slam")),
         ),
     ]
+    if odom_source == "fastlivo":  # the real driver publishes CustomMsg here, so the sim does too
+        actions.append(Node(package="robot_sim", executable="cloud_to_livox_custom.py", output="screen",
+                            parameters=[{"lines": lidar["custom_msg_lines"], "use_sim_time": True}]))
+    if arm:  # no joint_state_broadcaster: Gazebo already bridges every joint to /joint_states
+        actions.append(Node(package="controller_manager", executable="spawner", output="screen",
+                            arguments=["rm_group_controller", "--controller-manager-timeout", "60"]))
+        from moveit_configs_utils import MoveItConfigsBuilder  # here, so arm:=false does not need MoveIt
+        moveit = MoveItConfigsBuilder("rm_65_with_gripper",
+                                      package_name="rm_65_w_gripper_config").to_moveit_configs()
+        actions.append(Node(package="moveit_ros_move_group", executable="move_group", output="screen",
+                            parameters=[moveit.to_dict(), {"use_sim_time": True}]))
+        actions.append(Node(package="ros_gz_bridge", executable="parameter_bridge", name="wrist_camera_bridge",
+                            output="screen", parameters=[{"config_file": str(share / "config/bridge_wrist_camera.yaml"),
+                                                          "use_sim_time": True}]))
+        # Gazebo gives depth as float metres, the grasp code reads 16-bit millimetres (0 = nothing).
+        actions.append(Node(package="depth_image_proc", executable="convert_metric_node", output="screen",
+                            parameters=[{"use_sim_time": True}],
+                            remappings=[("image_raw", "/sim/wrist_camera/depth_m"),
+                                        ("image", "/camera/camera/aligned_depth_to_color/image_raw")]))
+    return actions
 
 
 def generate_launch_description():
@@ -106,8 +177,12 @@ def generate_launch_description():
                               description="true: run robot_slam/slam_mapping.launch.py against the simulation"),
         DeclareLaunchArgument("nav2", default_value="false", choices=["true", "false"],
                               description="true: also start Nav2 (needs slam:=true)"),
+        DeclareLaunchArgument("odom_source", default_value="wheel", choices=["wheel", "fastlivo"],
+                              description="wheel: DiffDrive publishes odom -> robot_base_link; fastlivo: fastlivo_odom_bridge does"),
         # Gazebo transport ignores ROS_DOMAIN_ID: the partition keeps people's sims apart on a shared box.
         SetEnvironmentVariable("IGN_PARTITION", f"gappler_sim_{domain or 'default'}"),
         SetEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", resources),
+        DeclareLaunchArgument("arm", default_value="false", choices=["true", "false"],
+                              description="true: add the RM65 arm and wrist camera (needs ./build.sh arm)"),
         OpaqueFunction(function=start_sim, args=[share, settings]),
     ])

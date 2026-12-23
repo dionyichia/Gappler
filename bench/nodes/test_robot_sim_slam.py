@@ -2,7 +2,11 @@
 
 Cloud on /livox/lidar, through qos_relay and pointcloud_to_laserscan to /scan, into slam_toolbox, which publishes /map and
 map -> odom. The robot then drives, and the mapped position must follow it. The real lab map in ~/maps must not be written.
+
+--odom-source fastlivo (T0.25g): the sim runs odom_source:=fastlivo. /livox/lidar is then CustomMsg, the launch starts the real
+fastlivo_odom_bridge and livox_custom_to_cloud, and the bench stand-in plays FAST-LIVO2. The same 0.15 m limit holds.
 """
+import argparse
 import math
 import os
 from pathlib import Path
@@ -31,7 +35,7 @@ from test_robot_sim_drive import Probe as DriveProbe, stop_process
 REPO = Path(__file__).resolve().parents[2]
 REAL_MAP = Path("~/maps/current_map.yaml").expanduser()
 SIM_MAP = Path("~/maps_sim/room/current_map.yaml").expanduser()
-LOG = REPO / "log/robot_sim_slam.log"
+LOG = REPO / "log/robot_sim_slam.log"  # main() points it at robot_sim_slam_fastlivo.log in fastlivo mode
 
 
 def mtime(path: Path):
@@ -42,7 +46,7 @@ class Probe:
     spin_sim = DriveProbe.spin_sim
     _on_truth = DriveProbe._on_truth
 
-    def __init__(self):
+    def __init__(self, cloud_topic: bool = True):
         self.node = rclpy.create_node("_robot_sim_slam_probe")
         self.launch = None  # the ros2 launch process, set by main(); fail fast if it dies
         self.sim_time = None
@@ -55,7 +59,8 @@ class Probe:
         self.node.create_subscription(TFMessage, "/sim/ground_truth/poses", self._on_truth, 10)
         self.map_at = None  # simulation time when the first /map arrived
         self.node.create_subscription(Clock, "/clock", self._on_clock, qos_profile_sensor_data)
-        self.node.create_subscription(PointCloud2, "/livox/lidar", self._on_cloud, qos_profile_sensor_data)
+        if cloud_topic:  # in fastlivo mode /livox/lidar is CustomMsg: one topic, one type
+            self.node.create_subscription(PointCloud2, "/livox/lidar", self._on_cloud, qos_profile_sensor_data)
         self.node.create_subscription(LaserScan, "/scan", self.scans.append, qos_profile_sensor_data)
         self.node.create_subscription(OccupancyGrid, "/map", self._on_map,
                                       QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
@@ -175,6 +180,10 @@ def test_real_map_untouched(probe: Probe, started: float, real_before) -> None:
 
 
 def main() -> None:
+    global LOG
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--odom-source", choices=["wheel", "fastlivo"], default="wheel")
+    fastlivo = parser.parse_args().odom_source == "fastlivo"
     if sys.flags.optimize:
         raise RuntimeError("REFUSED: Python optimization disables test assertions")
     if shutil.which("ign") is None:
@@ -184,23 +193,40 @@ def main() -> None:
         raise RuntimeError("REFUSED: needs ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1")
     real_before = mtime(REAL_MAP)
     rclpy.init()
-    probe = Probe()
+    probe = Probe(cloud_topic=not fastlivo)
     process = None
+    standin, logs = None, []
+    if fastlivo:
+        from test_robot_sim_fastlivo import start_standin  # imported here: it needs numpy and the Livox messages
+        LOG = REPO / "log/robot_sim_slam_fastlivo.log"
     LOG.parent.mkdir(exist_ok=True)
     try:
         with LOG.open("w") as log:
             started = time.time()
-            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", "slam:=true"],
+            arguments = ["slam:=true"] + (["odom_source:=fastlivo"] if fastlivo else [])
+            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py"] + arguments,
                                        stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             probe.launch = process
             probe.wait_until(lambda: probe.sim_time is not None, 60, f"/clock (launch log: {LOG})")
-            test_cloud_frame_and_rate(probe)
-            test_scan_sees_box_ahead(probe)
-            test_slam_publishes_map_and_tf(probe)
-            test_map_position_follows_a_drive(probe)
-            test_self_hits_like_real_robot(probe)
-            test_real_map_untouched(probe, started, real_before)
+            if fastlivo:
+                # The stand-in plays FAST-LIVO2. The launch starts the real bridge, so none is started here.
+                standin = start_standin("none", "robot_sim_slam_fastlivo_standin.log", logs)
+                test_scan_sees_box_ahead(probe)
+                test_slam_publishes_map_and_tf(probe)
+                test_map_position_follows_a_drive(probe)
+                test_real_map_untouched(probe, started, real_before)
+            else:
+                test_cloud_frame_and_rate(probe)
+                test_scan_sees_box_ahead(probe)
+                test_slam_publishes_map_and_tf(probe)
+                test_map_position_follows_a_drive(probe)
+                test_self_hits_like_real_robot(probe)
+                test_real_map_untouched(probe, started, real_before)
     finally:
+        if standin is not None:
+            stop_process(standin)
+        for log in logs:
+            log.close()
         if process is not None:
             stop_process(process)
         probe.node.destroy_node()

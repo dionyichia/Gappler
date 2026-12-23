@@ -87,10 +87,24 @@ s=$(step "L0  T3.4 command ownership" python3 bench/test_command_ownership.py)
 row L0 "T3.4 command ownership" "$s" ""
 s=$(step "L0  Bench suite coverage" python3 bench/test_bench_coverage.py)
 row L0 "Bench suite coverage" "$s" ""
+s=$(step "L0  Roadmap matches the task log" python3 bench/test_roadmap.py)
+row L0 "Roadmap matches the task log" "$s" ""
 s=$(step "L0  pre-commit hook" python3 bench/test_pre_commit_hook.py)
 row L0 "pre-commit hook" "$s" ""
 s=$(step "L0  Simulated robot collision check" python3 bench/test_sim_footprint.py)
 row L0 "Simulated robot collision check" "$s" ""
+s=$(step "L0  Simulated robot launch guards" python3 bench/test_robot_sim_launch.py)
+row L0 "Simulated robot launch guards" "$s" ""
+s=$(step "L0  Simulated robot description" python3 bench/test_robot_sim_model.py)
+row L0 "Simulated robot description" "$s" ""
+s=$(step "L0  Simulated LiDAR CustomMsg encoder" python3 bench/test_robot_sim_converter.py)
+row L0 "Simulated LiDAR CustomMsg encoder" "$s" ""
+s=$(step "L0  Simulated HDB flat world" python3 bench/test_robot_sim_hdb5_world.py)
+row L0 "Simulated HDB flat world" "$s" ""
+s=$(step "L0  FAST-LIVO2 stand-in" python3 bench/test_fastlivo_standin.py)
+row L0 "FAST-LIVO2 stand-in" "$s" ""
+s=$(step "L0  Installed nav scripts executable" python3 bench/test_installed_scripts_executable.py)
+row L0 "Installed nav scripts executable" "$s" ""
 s=$(step "L0  Navigation launch wiring" python3 bench/test_navigation_launches.py)
 row L0 "Navigation launch wiring" "$s" ""
 s=$(step "L0  Synthetic cloud fixtures" python3 bench/test_cloud_scan.py)
