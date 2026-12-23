@@ -1682,6 +1682,22 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome: T3.5h DONE, `deskew` stays `false`. Live run dropped.
 - Next: retest before turning it on, or if the base turns faster than 0.6 rad/s. PR 174 needs box verification before merge.
 
+## [2026-12-23] T0.25k | Sim frame matched to photos, arm mount found 8 cm off
+
+- Evidence: `nav/robot_sim/config/sim_config.yaml` (`frame`, `posts`, `arm: mount_x_m`), checks in `bench/test_robot_sim_model.py`
+- Method: camera poses of three photos solved from known sizes. Accuracy about 2 cm, nothing taped.
+
+| Mount from `robot_base_link` | Config x, y, z (m) | Photos x, y, z (m) |
+|---|---|---|
+| Arm (`arm_mount`) | 0.18, 0, 0.558 | 0.10, about 0, height not independent |
+| LiDAR (`lidar_mount`) | 0.18, 0, 0.20 | 0.170, 0.005, 0.207 |
+| Base camera (`d455_bottom_screw`) | 0.208, 0, 0.528 | outline matches within about 1 cm |
+
+- Verified: L0 and L1 pass on the Mac, and Gazebo's parser accepts the model. No simulation was run: both machines were in use.
+- Outcome: sim uses arm x 0.10 for now. `shared/global_config.yaml`, so the real robot, is unchanged.
+- Next: run `./bench/robot_sim.sh`. In January tape the arm foot to the plate front edge (arm x = 195 - reading - 55 mm),
+  the plate size, middle plate height, battery lid height, top rail spacing and tall post height.
+
 ## Record Template
 
 

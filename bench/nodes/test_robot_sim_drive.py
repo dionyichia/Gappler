@@ -29,7 +29,9 @@ LOG = REPO / "log/robot_sim_drive.log"
 LINKS = {"robot_base_link", "lw_Link", "rw_link", "livox_frame", "livox_imu", "frc_Link", "flc_Link", "brc_Link", "blc_Link",
          "cage_post_front_left", "cage_post_front_right", "cage_post_rear_left", "cage_post_rear_right",
          "middle_plate", "top_plate", "battery_box", "computer_box", "post_left", "post_right",
-         "rail_bottom_left", "rail_bottom_right", "rail_top_left", "rail_top_right"}
+         "rail_bottom_left", "rail_bottom_right", "rail_top_left", "rail_top_right",
+         "arm_post", "rear_post_left", "rear_post_right", "cross_beam", "middle_beam_left", "middle_beam_right",
+         "deck_beam_front", "deck_beam_rear", "deck_beam_centre"}
 
 
 def stop_process(process: subprocess.Popen) -> None:
