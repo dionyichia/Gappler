@@ -1700,6 +1700,8 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Later the same day: D recommended. In C the unbraked wrist drops the gripper onto the arm if power is cut (calculation).
 - Corrected in the evening: D withdrawn, its gripper sits 14 mm from its own shoulder. F recommended, D2 if the wall stays.
 - Last check: 776,000 random poses with all six joints free. 552 pass every rule and none matches F on everything.
+- Night: F and LOOK adjusted for tables from 65 to 85 cm (F 0 -78 78 0 112 90, LOOK 0 -60 70 0 110 90), clear in MoveIt on
+  a simulated arm with the wall moved. The grasp code assumes one 68 cm table height, which must become per table.
 - Next: choose F or D2 with Dion, tape the arm base in January, correct the arm weight in the model.
 
 ## Record Template

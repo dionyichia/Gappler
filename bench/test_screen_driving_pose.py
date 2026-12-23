@@ -60,16 +60,19 @@ class Screen(unittest.TestCase):
         self.assertFalse(result["walls"], result)
 
     def test_recommended_poses_with_the_arm_at_the_photo_position(self):
-        # T1.18_DRIVING_POSE.md: F needs the front wall moved, D2 fits today's walls.
+        # T1.18_DRIVING_POSE.md: F and LOOK need the front wall moved, D2 fits today's walls.
         with mock.patch.object(screen, "MOUNT_X", 0.10):
-            f = screen.evaluate([math.radians(a) for a in (0, -73, 78, 0, 110, 90)])
+            f = screen.evaluate([math.radians(a) for a in (0, -78, 78, 0, 112, 90)])
+            look = screen.evaluate([math.radians(a) for a in (0, -60, 70, 0, 110, 90)])
             d2 = screen.evaluate([math.radians(a) for a in (-116, -18, 99, 0, 99, 150)])
-        self.assertAlmostEqual(f["clearance_mm"], 40.8, delta=0.5)
+        self.assertAlmostEqual(f["clearance_mm"], 37.9, delta=0.5)
         self.assertTrue(f["full"])
         self.assertFalse(f["walls"])
+        self.assertTrue(look["full"])
+        self.assertFalse(look["walls"])
         self.assertAlmostEqual(d2["clearance_mm"], 28.9, delta=0.5)
         self.assertTrue(d2["walls"])
-        self.assertEqual(screen.self_hits(f["q"]) + screen.self_hits(d2["q"]), [])
+        self.assertEqual(screen.self_hits(f["q"]) + screen.self_hits(look["q"]) + screen.self_hits(d2["q"]), [])
 
     def test_deck_floor(self):
         result = screen.evaluate((0.0, 1.9, 1.5, 0.0, 0.0, 0.0))
