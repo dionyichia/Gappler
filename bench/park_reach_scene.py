@@ -9,7 +9,7 @@ from typing import NamedTuple
 
 import parking_pose as pp
 
-TABLE_TOP_Z, TABLE_THICK = 0.68, 0.03  # the lab table's height (T12.2 note in docs/task-tree.html)
+TABLE_TOP_Z, TABLE_THICK = 0.68, 0.03  # the lab table's height (T12.2 note in docs/task-log.html)
 BOX_SIDE, BOX_HEIGHT = 0.06, 0.12      # the box used in the real grasps is 6 cm wide (T1.35)
 TIP_FROM_LINK6 = 0.1475                # grasp_frame in rm_65_w_gripper.urdf.xacro
 PALM_BACK, PALM_HALF_THICK = 0.0355, 0.0125  # palm front behind the fingertips, half its height: gripper_base_link.STL

@@ -92,7 +92,7 @@ Both held files are now on `main`, so T0.0 is closed.
 
 **Work items live in the task tree, not here** (since 2026-09-21). This page records what the bench
 is, what it found and the evidence. Every open item it found is a task in
-[`task-tree.html`](task-tree.html), so it can be
+[`task-log.html`](task-log.html), so it can be
 seen, owned and ticked off in one place. Bench and CI tasks: **T0.11** (CI on the lab box, done 2026-09-22) and **T0.12** (AnyGrasp replay, was W6). Ownership is one rule, `is_owned` in `bench/_common.py` (since 2026-09-22): our code is everything except what sits under a folder named `vendor/`. Put third-party code under its subsystem's `vendor/`, and nothing in the bench needs editing when code moves. The refactor (target layout, config levels, env files) is **done and verified on the box, 2026-09-22**:
 [`NEXT_STEPS.md`](NEXT_STEPS.md) §2.15, which also has the old-to-new path table. Build with `./build.sh`, set up a
 shell with `source global_env.sh` (or one `<subsystem>/<subsystem>_env.sh`).
