@@ -131,16 +131,23 @@ class StopShift(unittest.TestCase):
 
     def test_front_face_seen_from_the_arm(self):
         # Perfect stop: 0.055 + 0.405 ahead of the arm axis, straight ahead.
-        ahead, left = pp.front_face_from_arm(0.405, 0.055, 0.03, pp.Stop(0.0, 0.0))
+        ahead, left = pp.front_face_from_arm(0.405, 0.18, 0.055, 0.03, pp.Stop(0.0, 0.0))
         self.assertAlmostEqual(ahead, 0.46)
         self.assertAlmostEqual(left, 0.0)
         # 10 cm short: 10 cm further ahead.
-        ahead, _ = pp.front_face_from_arm(0.405, 0.055, 0.03, pp.Stop(0.10, 0.0))
+        ahead, _ = pp.front_face_from_arm(0.405, 0.18, 0.055, 0.03, pp.Stop(0.10, 0.0))
         self.assertAlmostEqual(ahead, 0.56)
         # Robot 12 cm too far left: the object is on its right.
-        ahead, left = pp.front_face_from_arm(0.405, 0.055, 0.03, pp.Stop(0.0, 0.12))
+        ahead, left = pp.front_face_from_arm(0.405, 0.18, 0.055, 0.03, pp.Stop(0.0, 0.12))
         self.assertLess(left, 0)
         self.assertAlmostEqual(math.hypot(ahead, left), math.hypot(0.49, 0.12) - 0.03)
+
+    def test_a_left_turn_swings_the_object_to_the_right(self):
+        # The robot turns about its own centre, 0.67 m from the object. The arm axis is 0.18 m ahead.
+        turn = math.radians(5)
+        ahead, left = pp.front_face_from_arm(0.405, 0.18, 0.055, 0.0, pp.Stop(0.0, 0.0, turn))
+        self.assertAlmostEqual(ahead, 0.64 * math.cos(turn) - 0.18)
+        self.assertAlmostEqual(left, -0.64 * math.sin(turn))
 
 
 SMALL_STOPS = (pp.Stop(0.02, 0.01), pp.Stop(0.02, -0.01))
@@ -161,15 +168,15 @@ class Picker(unittest.TestCase):
                                      mask, settings(**changes), real_robot=real_robot)
 
     def test_every_pose_is_either_ranked_or_rejected_with_a_reason(self):
-        ranked, rejected = self.pick(room=paint(empty_room(), 0.4, -3, 0.5, 3))
-        self.assertEqual(len(ranked) + len(rejected), 108)
+        ranked, risky, rejected = self.pick(room=paint(empty_room(), 0.4, -3, 0.5, 3))
+        self.assertEqual(len(ranked) + len(risky) + len(rejected), 108)
         self.assertTrue(ranked)
         self.assertTrue(rejected)
         self.assertTrue(all(r.reason for r in rejected))
 
     def test_blocked_side_gives_poses_only_on_the_open_sides(self):
         # A wall right of the object, from x = 0.4: nobody can stand over there.
-        ranked, rejected = self.pick(room=paint(empty_room(), 0.4, -3, 0.5, 3))
+        ranked, risky, rejected = self.pick(room=paint(empty_room(), 0.4, -3, 0.5, 3))
         self.assertTrue(all(r.pose.x < 0.4 for r in ranked))
         east = [r for r in rejected if r.pose.yaw == math.pi]  # stands at +x, faces -x
         self.assertEqual(len(east), 3)
@@ -194,21 +201,55 @@ class Picker(unittest.TestCase):
         best = self.pick(room=room, gaps=(0.405,), weights=weights)[0][0].pose
         self.assertLess(best.y, 0.3)
 
-    def test_stop_error_out_of_reach_rejects_with_that_reason(self):
-        ranked, rejected = self.pick(stops=(pp.Stop(0.13, 0.0),))
+    def test_a_turn_turns_the_outline_and_does_not_slide_it(self):
+        # Robot at (-0.67, 0) facing +x, padded side at y = 0.22. Something starts at y = 0.25, level
+        # with the robot's centre. An 8 cm slide hits it, a 4.6 degree turn does not.
+        room = paint(empty_room(), -0.70, 0.25, -0.65, 0.35)
+        only = dict(room=room, gaps=(0.405,), n_angles=1)
+        self.assertEqual(self.pick(stops=(pp.Stop(0.0, 0.08),), **only)[0], [])
+        self.assertEqual(len(self.pick(stops=(pp.Stop(0.0, 0.0, 0.08),), **only)[0]), 1)
+        # A 0.3 rad turn swings the front corner to (-0.49, 0.29), into this one.
+        room = paint(empty_room(), -0.50, 0.25, -0.45, 0.35)
+        only["room"] = room
+        self.assertEqual(len(self.pick(stops=(), **only)[0]), 1)
+        ranked, risky, _ = self.pick(stops=(pp.Stop(0.0, 0.0, 0.3),), **only)
+        self.assertEqual(ranked, [])
+        self.assertEqual(risky[0].reason, "outline hits an obstacle if it stops turned 17.2 degrees left")
+
+    def test_risky_poses_work_on_a_perfect_stop_and_say_what_goes_wrong(self):
+        ranked, risky, rejected = self.pick(stops=(pp.Stop(0.13, 0.0),))
+        self.assertEqual((ranked, rejected), ([], []))
+        self.assertEqual(len(risky), 108)
+        self.assertTrue(all(r.survived == 0 for r in risky))
+
+    def test_risky_pose_that_survives_more_stops_comes_first(self):
+        # Gap 0.43 leaves 3.5 cm before the far limit, gap 0.38 leaves 3.5 cm before the near one.
+        stops = (pp.Stop(0.05, 0.0), pp.Stop(0.04, 0.0), pp.Stop(-0.05, 0.0))
+        risky = self.pick(stops=stops, gaps=(0.38, 0.43), n_angles=1)[1]
+        self.assertEqual([r.pose.gap for r in risky], [0.38, 0.43])
+        self.assertAlmostEqual(risky[0].survived, 2 / 3)
+        self.assertAlmostEqual(risky[1].survived, 1 / 3)
+
+    def test_blocked_on_a_perfect_stop_is_rejected_not_risky(self):
+        _, risky, rejected = self.pick(room=paint(empty_room(), 0.4, -3, 0.5, 3))
+        self.assertFalse([r for r in risky if r.pose.yaw == math.pi])
+        self.assertTrue(all("if it stops" not in r.reason for r in rejected))
+
+    def test_stop_error_out_of_reach_makes_it_risky_with_that_reason(self):
+        ranked, risky, rejected = self.pick(stops=(pp.Stop(0.13, 0.0),))
         self.assertEqual(ranked, [])
         self.assertTrue(all(r.reason == "out of arm reach if it stops 13 cm short"
-                            for r in rejected), {r.reason for r in rejected})
+                            for r in risky), {r.reason for r in risky})
 
-    def test_stop_error_into_an_obstacle_rejects(self):
+    def test_stop_error_into_an_obstacle_is_risky(self):
         # Pose facing +x stands at x = -0.67, its padded back at -0.96. Something is at -1.0:
         # clear on a perfect stop, hit when it stops 6 cm short.
         room = paint(empty_room(), -1.05, -0.05, -1.0, 0.05)
         only = dict(room=room, gaps=(0.405,), n_angles=1)
         self.assertEqual(len(self.pick(stops=(), **only)[0]), 1)
-        ranked, rejected = self.pick(stops=(pp.Stop(0.06, 0.0),), **only)
+        ranked, risky, rejected = self.pick(stops=(pp.Stop(0.06, 0.0),), **only)
         self.assertEqual(ranked, [])
-        self.assertEqual(rejected[0].reason, "outline hits an obstacle if it stops 6 cm short")
+        self.assertEqual(risky[0].reason, "outline hits an obstacle if it stops 6 cm short")
 
     def test_clearance_is_the_worst_over_all_stops(self):
         # The padded back is at -0.96. A post ends at -1.10: 14 cm free, 8 cm when 6 cm short.
@@ -220,13 +261,13 @@ class Picker(unittest.TestCase):
 
     def test_furniture_mask_blocks_what_the_map_misses(self):
         mask = paint(empty_room(), 0.4, -3, 0.5, 3)
-        ranked, rejected = self.pick(mask=mask)
+        ranked, risky, rejected = self.pick(mask=mask)
         self.assertTrue(all(r.pose.x < 0.4 for r in ranked))
         self.assertTrue(any("furniture" in r.reason for r in rejected))
 
     def test_real_robot_without_a_furniture_mask_gets_no_pose(self):
-        ranked, rejected = self.pick(real_robot=True)
-        self.assertEqual(ranked, [])
+        ranked, risky, rejected = self.pick(real_robot=True)
+        self.assertEqual((ranked, risky), ([], []))  # a risky pose needs the mask too
         self.assertEqual({r.reason for r in rejected}, {"no furniture mask"})
         self.assertTrue(self.pick(real_robot=True, mask=empty_room())[0])
 
@@ -257,15 +298,16 @@ class Config(unittest.TestCase):
         self.assertTrue(all(near < far for near, far in zip(t.nearest, t.farthest)))
 
     def test_a_perfect_stop_leaves_poses_in_an_empty_room(self):
-        ranked, _ = pp.pick_parking_poses((0.0, 0.0), HALF_DEPTH, (-2.0, 0.0), empty_room(), None,
+        ranked, _, _ = pp.pick_parking_poses((0.0, 0.0), HALF_DEPTH, (-2.0, 0.0), empty_room(), None,
                                           self.cfg._replace(stops=()), real_robot=False)
         self.assertEqual(len(ranked), 108)
 
     def test_the_configured_stop_errors_leave_poses_in_an_empty_room(self):
         self.assertTrue(self.cfg.stops)
-        ranked, rejected = pp.pick_parking_poses((0.0, 0.0), HALF_DEPTH, (-2.0, 0.0), empty_room(), None,
+        ranked, risky, rejected = pp.pick_parking_poses((0.0, 0.0), HALF_DEPTH, (-2.0, 0.0), empty_room(), None,
                                                  self.cfg, real_robot=False)
-        self.assertTrue(ranked, rejected[:1])
+        self.assertTrue(ranked, (risky + rejected)[:1])
+        self.assertTrue(any(stop.turn for stop in self.cfg.stops))
 
 
 if __name__ == "__main__":
