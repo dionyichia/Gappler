@@ -4,6 +4,7 @@ Each scene is a 6 x 6 m room, a table and a red box to grasp on it. The robot st
 so the map frame and the world frame are the same. It backs up BACK_UP before anything is chosen.
 """
 import math
+import os
 from typing import NamedTuple
 
 import parking_pose as pp
@@ -12,11 +13,17 @@ TABLE_TOP_Z, TABLE_THICK = 0.68, 0.03  # the lab table's height (T12.2 note in d
 BOX_SIDE, BOX_HEIGHT = 0.06, 0.12      # the box used in the real grasps is 6 cm wide (T1.35)
 TIP_FROM_LINK6 = 0.1475                # grasp_frame in rm_65_w_gripper.urdf.xacro
 BACK_UP = 1.2                          # metres, so the point 1 m before a pose is ahead of the robot, not beside it
-# Poses C and "look" of T1.18 (docs/sherman_docs/setup/T1.18_DRIVING_POSE.md at fd521e2 on t1.18-driving-pose-screen).
-# PROVISIONAL: not agreed with Dion, and today's MoveIt front wall (safety_wall_front_x_m 0.15) refuses C. This test does not
-# load the safety walls. Fallback for driving is A: (0, 0, -0.215, -1.087, 0.678, 1.216).
-# Change a pose and its name together. The names go into every row of results.csv.
-DRIVING_POSE_NAME, DRIVING_POSE = "T1.18 C (provisional)", (0.0, -1.676, 1.676, 0.0, 1.850, 1.571)
+# Driving and look poses of T1.18 (docs/sherman_docs/setup/T1.18_DRIVING_POSE.md at 7e4afbc on t1.18-driving-pose-screen).
+# PROVISIONAL: not agreed with Dion. This test does not load the MoveIt safety walls: today's front wall
+# (safety_wall_front_x_m 0.15) refuses C and accepts D. Use D only with the arm at x 0.10 m.
+# PARK_REACH_POSE=D picks another one. The names go into every row of results.csv.
+DRIVING_POSES = {
+    "A": (0.0, 0.0, -0.215, -1.087, 0.678, 1.216),     # upright, 1.51 m tall
+    "C": (0.0, -1.676, 1.676, 0.0, 1.850, 1.571),      # folded over the deck, 1.02 m
+    "D": (-1.571, -0.419, 1.972, 0.0, 1.745, 1.571),   # folded to the side, 1.08 m
+}
+_POSE = os.environ.get("PARK_REACH_POSE", "C")
+DRIVING_POSE_NAME, DRIVING_POSE = f"T1.18 {_POSE} (provisional)", DRIVING_POSES[_POSE]
 LOOK_POSE_NAME, LOOK_POSE = "T1.18 look (provisional)", (0.0, -0.349, 0.785, 0.0, 1.920, 1.571)
 PREGRASP = 0.10                        # pregrasp_distance_m in grasp/grasp_config.yaml
 
