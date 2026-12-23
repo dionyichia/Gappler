@@ -1,0 +1,9 @@
+PASS: every package built. Overlay: /home/rcp2026/rcp-Gappler/log/t025a-build/install_nav/setup.bash
+exit 1
+status room: 4, true end (2.43, -0.11), 0.13 m from the goal, closest approach 0.054 m to test_box, 2631 poses checked
+PASS test_reaches_goal room: 0.13 m from the goal, closest approach 0.054 m to test_box
+status pillars: 4, true end (2.31, -0.04), 0.10 m from the goal, closest approach 0.000 m to pillar_middle, 2513 poses checked
+FAIL pillars: the robot hit pillar_middle
+status doorway: 4, true end (2.50, -0.44), 0.19 m from the goal, closest approach 0.000 m to divider_right, 4749 poses checked
+FAIL doorway: the robot hit divider_right
+AssertionError: failed worlds: ['pillars', 'doorway']

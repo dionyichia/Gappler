@@ -1,5 +1,7 @@
+#include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <climits>
 #include <condition_variable>
 #include <deque>
 #include <future>
@@ -144,8 +146,28 @@ private:
     USE_SIMPLE_EXECUTE = param("use_simple_execute").as_bool();
     USE_SLERP_EXECUTE = param("use_slerp_execute").as_bool();
     STABILITY_N_FRAMES = static_cast<int>(param("stability_n_frames").as_int());
+    STABILITY_TOP_K = static_cast<int>(param("stability_top_k").as_int());
     STABILITY_TRANS_MM = param("stability_trans_mm").as_double();
     STABILITY_ROT_DEG = param("stability_rot_deg").as_double();
+    MAX_GRASP_ATTEMPTS = static_cast<int>(param("max_grasp_attempts").as_int());
+    LOCK_TIMEOUT_S = param("lock_timeout_s").as_double();
+    CANDIDATE_TIMEOUT_S = param("candidate_timeout_s").as_double();
+    STARTUP_WAIT_S = param("startup_wait_s").as_double();
+    SAFETY_WALL_RETRY_S = param("safety_wall_retry_s").as_double();
+    MOVE_RETRY_S = param("move_retry_s").as_double();
+    TF_WAIT_STEP_S = param("tf_wait_step_s").as_double();
+    TF_WAIT_GRASP_S = param("tf_wait_grasp_s").as_double();
+    GRIPPER_MOVE_WAIT_S = param("gripper_move_wait_s").as_double();
+    GRIPPER_OPEN_POSITION = static_cast<int>(param("gripper_open_position").as_int());
+    GRIPPER_CLOSE_SPEED = static_cast<int>(param("gripper_close_speed").as_int());
+    GRIPPER_CLOSE_FORCE = static_cast<int>(param("gripper_close_force").as_int());
+    WALL_THICKNESS_M = param("safety_wall_thickness_m").as_double();
+    WALL_FRONT_X_M = param("safety_wall_front_x_m").as_double();
+    WALL_SIDE_Y_M = param("safety_wall_side_y_m").as_double();
+    WALL_SIDE_LENGTH_M = param("safety_wall_side_length_m").as_double();
+    WALL_HEIGHT_M = param("safety_wall_height_m").as_double();
+    TABLE_BOX_CENTRE_X_M = param("table_box_centre_x_m").as_double();
+    TABLE_BOX_SIZE_M = param("table_box_size_m").as_double();
 
     camera_info_sub_ = this->create_subscription<sensor_msgs::msg::CameraInfo>(
         topic("wrist_camera_info"), 1,
@@ -154,6 +176,15 @@ private:
     grasp_sub_ = this->create_subscription<grasp_interfaces::msg::GraspCandidateArray>(
         topic("grasp_candidates"), 10,
         std::bind(&GraspStateMachine::graspCallback, this, std::placeholders::_1));
+
+    // The detector's measured box around the object, added to MoveIt's scene on lock (T1.48)
+    target_sub_ = this->create_subscription<moveit_msgs::msg::CollisionObject>(
+        topic("grasp_target_object"), 10,
+        [this](const moveit_msgs::msg::CollisionObject::SharedPtr msg)
+        {
+          std::lock_guard<std::mutex> lock(target_mutex_);
+          latest_target_ = msg;
+        });
 
     centroid_sub_ = this->create_subscription<geometry_msgs::msg::PointStamped>(
         topic("object_centroid_2d"), 10,
@@ -355,10 +386,10 @@ private:
     if (gripperRefused("open"))
       return;
     rm_ros_interfaces::msg::Gripperset msg;
-    msg.position = 1000;
+    msg.position = GRIPPER_OPEN_POSITION;
     msg.block = false;
     gripper_position_pub_->publish(msg);
-    std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+    std::this_thread::sleep_for(std::chrono::duration<double>(GRIPPER_MOVE_WAIT_S));
     RCLCPP_INFO(this->get_logger(), "Gripper opened");
   }
 
@@ -376,8 +407,8 @@ private:
     if (gripperRefused("close"))
       return;
     rm_ros_interfaces::msg::Gripperpick msg;
-    msg.speed = 200;
-    msg.force = 150;
+    msg.speed = GRIPPER_CLOSE_SPEED;
+    msg.force = GRIPPER_CLOSE_FORCE;
     msg.block = false;
     gripper_pick_on_pub_->publish(msg);
     {
@@ -385,7 +416,7 @@ private:
       std::lock_guard<std::mutex> lock(centroid_mutex_);
       accepting_release_ = true;
     }
-    std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+    std::this_thread::sleep_for(std::chrono::duration<double>(GRIPPER_MOVE_WAIT_S));
     RCLCPP_INFO(this->get_logger(), "Gripper closed");
   }
 
@@ -401,7 +432,7 @@ private:
     stamped_in.pose = pose_in;
     try
     {
-      tf_buffer_.transform(stamped_in, stamped_out, "base_link", tf2::durationFromSec(1.0));
+      tf_buffer_.transform(stamped_in, stamped_out, "base_link", tf2::durationFromSec(TF_WAIT_GRASP_S));
       pose_out = stamped_out.pose;
       return true;
     }
@@ -417,24 +448,49 @@ private:
   // =========================================================================
   void resetStability() { stability_window_.clear(); }
 
-  bool checkStability(const geometry_msgs::msg::Pose &candidate,
+  // Within the lock limits of each other. A grasp and its twin count as one grasp (T1.61)
+  bool sameGrasp(const geometry_msgs::msg::Pose &a, const geometry_msgs::msg::Pose &b) const
+  {
+    return transDist(a.position, b.position) <= STABILITY_TRANS_MM &&
+           std::min(angleBetweenQuats(a.orientation, b.orientation),
+                    angleBetweenQuats(twinPose(a).orientation, b.orientation)) <= STABILITY_ROT_DEG;
+  }
+
+  // Rank-sum lock (T1.62, Dion 2026-11-03). top: this frame's best grasps, best first. A grasp in
+  // the newest frame counts only if the same grasp is in each older frame's list. Lock the one with
+  // the lowest sum of ranks: 1,2,1,1,1 (6) beats 2,1,2,2,2 (9). A tie goes to the better rank now.
+  bool checkStability(const std::vector<geometry_msgs::msg::Pose> &top,
                       geometry_msgs::msg::Pose &stable_pose)
   {
-    stability_window_.push_back(candidate);
+    stability_window_.push_back(top);
     if ((int)stability_window_.size() > STABILITY_N_FRAMES)
       stability_window_.pop_front();
     if ((int)stability_window_.size() < STABILITY_N_FRAMES)
       return false;
 
-    const auto &ref = stability_window_.front();
-    for (int i = 1; i < STABILITY_N_FRAMES; ++i)
+    int best_sum = INT_MAX;
+    size_t best_rank = 0;
+    for (size_t r = 0; r < top.size(); ++r)
     {
-      if (transDist(stability_window_[i].position, ref.position) > STABILITY_TRANS_MM)
-        return false;
-      if (angleBetweenQuats(stability_window_[i].orientation, ref.orientation) > STABILITY_ROT_DEG)
-        return false;
+      int sum = static_cast<int>(r) + 1;
+      for (int f = 0; f + 1 < STABILITY_N_FRAMES && sum; ++f)
+      {
+        const auto &frame = stability_window_[f];
+        auto it = std::find_if(frame.begin(), frame.end(), [&](const geometry_msgs::msg::Pose &g)
+                               { return sameGrasp(g, top[r]); });
+        sum = it == frame.end() ? 0 : sum + static_cast<int>(it - frame.begin()) + 1;
+      }
+      if (sum && sum < best_sum) // strict: a tie keeps the better rank now
+      {
+        best_sum = sum;
+        best_rank = r;
+      }
     }
-    stable_pose = stability_window_.back();
+    if (best_sum == INT_MAX)
+      return false;
+    stable_pose = top[best_rank];
+    RCLCPP_INFO(this->get_logger(), "EXECUTING: rank sum %d over %d frames, rank %zu now",
+                best_sum, STABILITY_N_FRAMES, best_rank + 1);
     return true;
   }
 
@@ -443,7 +499,6 @@ private:
   // =========================================================================
   void addSafetyWalls()
   {
-    std::this_thread::sleep_for(std::chrono::seconds(3));
     moveit::planning_interface::PlanningSceneInterface psi;
 
     struct Wall
@@ -451,12 +506,16 @@ private:
       std::string id;
       double cx, cy, cz, sx, sy, sz;
     };
-    const double T = 0.03;
+    // In base_link, from the safety_wall_* and table_box_* values in grasp/grasp_config.yaml.
+    // Each wall's inner face sits at the configured x or y, so the wall's centre is half a
+    // thickness further out. The walls stand on z = 0 and the +x wall spans the gap between
+    // the two side walls.
+    const double T = WALL_THICKNESS_M, H = WALL_HEIGHT_M;
     const std::vector<Wall> walls = {
-        {"+x_wall", 0.15 + T / 2, 0.0, 0.5, T, 0.60 + T, 1.0},
-        {"+y_wall", 0.0, 0.30 + T / 2, 0.5, 2.0, T, 1.0},
-        {"-y_wall", 0.0, -0.30 - T / 2, 0.5, 2.0, T, 1.0},
-        {"table", -0.425, 0.0, TABLE_TOP_Z_M - T / 2, 0.75, 0.75, T},
+        {"+x_wall", WALL_FRONT_X_M + T / 2, 0.0, H / 2, T, 2 * WALL_SIDE_Y_M + T, H},
+        {"+y_wall", 0.0, WALL_SIDE_Y_M + T / 2, H / 2, WALL_SIDE_LENGTH_M, T, H},
+        {"-y_wall", 0.0, -WALL_SIDE_Y_M - T / 2, H / 2, WALL_SIDE_LENGTH_M, T, H},
+        {"table", TABLE_BOX_CENTRE_X_M, 0.0, TABLE_TOP_Z_M - T / 2, TABLE_BOX_SIZE_M, TABLE_BOX_SIZE_M, T},
     };
 
     std::vector<moveit_msgs::msg::CollisionObject> objs;
@@ -491,7 +550,7 @@ private:
         break;
       }
       RCLCPP_WARN(this->get_logger(), "Waiting for planning scene to accept safety walls...");
-      std::this_thread::sleep_for(std::chrono::milliseconds(500));
+      std::this_thread::sleep_for(std::chrono::duration<double>(SAFETY_WALL_RETRY_S));
     }
   }
 
@@ -502,7 +561,7 @@ private:
       if (shutdown_ || stopped_)
         return;
       RCLCPP_WARN(this->get_logger(), "Homing failed, retrying...");
-      std::this_thread::sleep_for(std::chrono::seconds(1));
+      std::this_thread::sleep_for(std::chrono::duration<double>(MOVE_RETRY_S));
     }
   }
 
@@ -513,7 +572,7 @@ private:
       if (shutdown_ || stopped_)
         return;
       RCLCPP_WARN(this->get_logger(), "Return failed, retrying...");
-      std::this_thread::sleep_for(std::chrono::seconds(1));
+      std::this_thread::sleep_for(std::chrono::duration<double>(MOVE_RETRY_S));
     }
   }
 
@@ -540,6 +599,7 @@ private:
     if (shutdown_ || stopped_)
       return;
     openGripper();
+    mtc_planner_->removeTarget();
   }
   // =========================================================================
   // SELECTING — iterative approach step (called once per loop iteration)
@@ -555,7 +615,7 @@ private:
     try
     {
       tf_buffer_.transform(current_pose_stamped, current_pose_cam,
-                           "camera_color_optical_frame", tf2::durationFromSec(0.1));
+                           "camera_color_optical_frame", tf2::durationFromSec(TF_WAIT_STEP_S));
     }
     catch (const tf2::TransformException &ex)
     {
@@ -585,7 +645,7 @@ private:
     geometry_msgs::msg::PoseStamped goal_pose_base;
     try
     {
-      tf_buffer_.transform(goal_pose_cam, goal_pose_base, "base_link", tf2::durationFromSec(0.1));
+      tf_buffer_.transform(goal_pose_cam, goal_pose_base, "base_link", tf2::durationFromSec(TF_WAIT_STEP_S));
     }
     catch (const tf2::TransformException &ex)
     {
@@ -639,18 +699,29 @@ private:
   // =========================================================================
   bool executingStep(bool &pose_locked, geometry_msgs::msg::Pose &stable_pose_base)
   {
-    // --- Wait for a detection candidate (3s timeout) ---
+    // Lower-ranked grasps can jump between frames and never pass the stability check. That waited
+    // 86 s in silence on 2026-10-26 (T1.48)
+    double waited_s = std::chrono::duration<double>(std::chrono::steady_clock::now() - lock_wait_start_).count();
+    if (!pose_locked && waited_s > LOCK_TIMEOUT_S)
+    {
+      RCLCPP_WARN(this->get_logger(), "EXECUTING: no grasp locked in %.0f s (%zu failed to plan), back to IDLE",
+                  LOCK_TIMEOUT_S, failed_poses_.size());
+      return true;
+    }
+
+    // --- Wait for a detection candidate (candidate_timeout_s) ---
     grasp_interfaces::msg::GraspCandidateArray::SharedPtr msg;
     {
       std::unique_lock<std::mutex> lock(queue_mutex_);
-      bool got = queue_cv_.wait_for(lock, std::chrono::seconds(3),
+      bool got = queue_cv_.wait_for(lock, std::chrono::duration<double>(CANDIDATE_TIMEOUT_S),
                                     [this]
                                     { return !candidate_queue_.empty() || shutdown_ || stopped_; });
       if (shutdown_ || stopped_)
         return true;
       if (!got || candidate_queue_.empty())
       {
-        RCLCPP_WARN(this->get_logger(), "EXECUTING: no candidates in 3 s, back to IDLE. The AnyGrasp node log says why (T1.37)");
+        RCLCPP_WARN(this->get_logger(), "EXECUTING: no candidates in %.1f s, back to IDLE. The AnyGrasp node log says why (T1.37)",
+                    CANDIDATE_TIMEOUT_S);
         return true; // signal done, return to IDLE
       }
       // Drain stale candidates, keep latest
@@ -661,29 +732,43 @@ private:
       }
     }
 
-    // --- Pick best candidate passing approach angle check ---
-    geometry_msgs::msg::Pose best_pose_cam;
-    geometry_msgs::msg::Pose best_pose_base;
-    bool found_valid = false;
+    // --- This frame's best grasps that pass S1 to S3, best first (the lock ranks them, T1.62) ---
+    std::vector<geometry_msgs::msg::Pose> top;
+    // Each guard's drops this frame, logged by stage tag (T1.51)
+    int no_tf = 0, too_flat = 0, failed_before = 0;
     for (const auto &candidate : msg->grasps)
     {
       geometry_msgs::msg::Pose pose_base;
       if (!transformToBase(candidate.pose, pose_base))
-        continue;
-      if (approachAngleDeg(pose_base.orientation) < MIN_APPROACH_ANGLE_DEG)
       {
-        RCLCPP_DEBUG(this->get_logger(), "Candidate rejected: angle %.1f° < %.1f°",
-                     approachAngleDeg(pose_base.orientation), MIN_APPROACH_ANGLE_DEG);
+        ++no_tf;
         continue;
       }
-      found_valid = true;
-      best_pose_base = pose_base;
-      break;
+      if (approachAngleDeg(pose_base.orientation) < MIN_APPROACH_ANGLE_DEG)
+      {
+        ++too_flat;
+        continue;
+      }
+      // A grasp that already failed to plan fails again: take the next one (T1.48). It used to
+      // retry the same grasp forever (2026-10-26)
+      if (std::any_of(failed_poses_.begin(), failed_poses_.end(), [&](const geometry_msgs::msg::Pose &f)
+                      { return sameGrasp(f, pose_base); }))
+      {
+        ++failed_before;
+        continue;
+      }
+      top.push_back(pose_base);
+      if ((int)top.size() >= STABILITY_TOP_K)
+        break;
     }
+    if (no_tf + too_flat + failed_before > 0)
+      RCLCPP_INFO(this->get_logger(), "EXECUTING: of %zu candidates, [S1 TF] dropped %d, [S2 angle] %d (under %.0f deg), "
+                                      "[S3 failed before] %d",
+                  msg->grasps.size(), no_tf, too_flat, MIN_APPROACH_ANGLE_DEG, failed_before);
 
-    if (!found_valid)
+    if (top.empty())
     {
-      RCLCPP_WARN(this->get_logger(), "EXECUTING: no candidate passed approach angle check");
+      RCLCPP_WARN(this->get_logger(), "EXECUTING: no candidate left after S1 to S3");
       resetStability();
       return false; // keep looping
     }
@@ -697,7 +782,7 @@ private:
     // }
 
     // --- Stability check ---
-    if (!pose_locked && checkStability(best_pose_base, stable_pose_base))
+    if (!pose_locked && checkStability(top, stable_pose_base))
     {
       RCLCPP_INFO(this->get_logger(), "EXECUTING: pose stable — locking target");
       pose_locked = true;
@@ -729,31 +814,50 @@ private:
         exec_pose.orientation = slerpQuat(cur.pose.orientation, stable_pose_base.orientation, t);
       }
 
-      RCLCPP_INFO(this->get_logger(),
-                  "EXECUTING: pose locked, depth=%.3fm — executing final Cartesian move%s",
-                  object_depth, USE_SLERP_EXECUTE ? " (slerp)" : "");
-      bool moved = mtc_planner_->moveToPose(exec_pose);
-      if (stopped_)
-        return true; // the stop cancelled or refused the move: no retreat, no retry
-      if (moved)
+      // MoveIt must know where the object is, or its path goes through it (CODE_AUDIT A4)
+      moveit_msgs::msg::CollisionObject::SharedPtr target;
       {
-        RCLCPP_INFO(this->get_logger(), "EXECUTING: Cartesian move succeeded");
-        closeGripper();
-        grasped_ = true;
+        std::lock_guard<std::mutex> lock(target_mutex_);
+        target = latest_target_;
       }
-      else
+      if (!target || !mtc_planner_->addTarget(*target))
       {
-        RCLCPP_WARN(this->get_logger(), "EXECUTING: Cartesian move failed — retreating");
-        auto cur = mtc_planner_->getCurrentPose();
-        geometry_msgs::msg::Pose fallback = cur.pose;
-        fallback.position.z += APPROACH_STEP_M;
-        fallback.position.x += APPROACH_STEP_M;
-        mtc_planner_->moveCartesianStep(fallback);
+        RCLCPP_WARN(this->get_logger(), "EXECUTING: no target box in the planning scene, not moving. "
+                                        "The AnyGrasp node log says why (T1.48)");
         resetStability();
         pose_locked = false;
-        return false; // retry
+        return false;
       }
-      return true; // done
+
+      RCLCPP_INFO(this->get_logger(),
+                  "EXECUTING: pose locked, depth=%.3fm — approaching the grasp%s",
+                  object_depth, USE_SLERP_EXECUTE ? " (slerp)" : "");
+      bool moved = mtc_planner_->approachGrasp(exec_pose);
+      if (stopped_)
+        return true; // the stop cancelled or refused the move: no retry
+      if (moved)
+      {
+        RCLCPP_INFO(this->get_logger(), "EXECUTING: approach succeeded");
+        closeGripper();
+        // So the move to the return pose plans with the object in hand
+        if (!stopped_ && !mtc_planner_->attachTarget())
+          RCLCPP_WARN(this->get_logger(), "EXECUTING: could not attach the target in the planning scene");
+        grasped_ = true;
+        return true; // done
+      }
+      // Planning failed, so the arm has not moved: no retreat needed
+      failed_poses_.push_back(stable_pose_base);
+      if (static_cast<int>(failed_poses_.size()) >= MAX_GRASP_ATTEMPTS)
+      {
+        RCLCPP_WARN(this->get_logger(), "EXECUTING: %d grasps failed to plan, back to IDLE", MAX_GRASP_ATTEMPTS);
+        return true;
+      }
+      RCLCPP_WARN(this->get_logger(), "EXECUTING: approach failed, trying the next grasp (%zu of %d failed)",
+                  failed_poses_.size(), MAX_GRASP_ATTEMPTS);
+      resetStability();
+      pose_locked = false;
+      lock_wait_start_ = std::chrono::steady_clock::now();
+      return false; // next candidate
     }
 
     return false; // keep looping
@@ -775,7 +879,7 @@ private:
   void workerLoop()
   {
     // --- Startup ---
-    std::this_thread::sleep_for(std::chrono::seconds(2));
+    std::this_thread::sleep_for(std::chrono::duration<double>(STARTUP_WAIT_S));
     addSafetyWalls();
     homeWithRetry();
     publishState(State::IDLE);
@@ -836,6 +940,9 @@ private:
           continue;
       }
 
+      // A target left by the last cycle (failed, stopped, or this node restarted: move_group keeps
+      // the scene) would block the arm around where the object used to be (T1.48)
+      mtc_planner_->removeTarget();
       // Re-home beore each approach cycle
       homeWithRetry();
       if (stopped_)
@@ -912,7 +1019,7 @@ private:
         // tf2::TransformException but is unguarded here, unlike selectingStep()
         // which wraps the same call in try/catch
         tf_buffer_.transform(current_pose_stamped, current_pose_cam,
-                             "camera_color_optical_frame", tf2::durationFromSec(0.1));
+                             "camera_color_optical_frame", tf2::durationFromSec(TF_WAIT_STEP_S));
 
         double px_err_x = centroid_snapshot_.point.x - (image_cx_ + CENTROID_TARGET_OFFSET_X);
         double px_err_y = centroid_snapshot_.point.y - (image_cy_ + CENTROID_TARGET_OFFSET_Y);
@@ -931,7 +1038,7 @@ private:
         geometry_msgs::msg::PoseStamped goal_pose_base;
 
         // LOGICAL ERROR: same issue — unguarded transform, should be try/catch
-        tf_buffer_.transform(goal_pose_cam, goal_pose_base, "base_link", tf2::durationFromSec(0.1));
+        tf_buffer_.transform(goal_pose_cam, goal_pose_base, "base_link", tf2::durationFromSec(TF_WAIT_STEP_S));
 
         // HARDCODING BRITTLE FIX: overwrite goal pose z value with current z value
         // to prevent the planner from trying to move down into the table
@@ -956,6 +1063,13 @@ private:
         bool pose_locked = false;
         geometry_msgs::msg::Pose stable_pose_base;
         resetStability();
+        failed_poses_.clear();
+        lock_wait_start_ = std::chrono::steady_clock::now();
+        {
+          // Only a box measured this cycle: last cycle's may be where the object used to be
+          std::lock_guard<std::mutex> lock(target_mutex_);
+          latest_target_.reset();
+        }
 
         bool executing_done = false;
         while (!executing_done && !stopped_)
@@ -985,6 +1099,7 @@ private:
   rclcpp::Subscription<sensor_msgs::msg::CameraInfo>::SharedPtr camera_info_sub_;
   rclcpp::Subscription<grasp_interfaces::msg::GraspCandidateArray>::SharedPtr grasp_sub_;
   rclcpp::Subscription<geometry_msgs::msg::PointStamped>::SharedPtr centroid_sub_;
+  rclcpp::Subscription<moveit_msgs::msg::CollisionObject>::SharedPtr target_sub_;
   rclcpp::Subscription<std_msgs::msg::Empty>::SharedPtr grasp_request_sub_;
   rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr release_sub_;
   rclcpp::Subscription<rm_ros_interfaces::msg::Stop>::SharedPtr estop_sub_;
@@ -1035,7 +1150,15 @@ private:
   std::atomic<bool> stopped_{false};
 
   // Stability window
-  std::deque<geometry_msgs::msg::Pose> stability_window_;
+  std::deque<std::vector<geometry_msgs::msg::Pose>> stability_window_;
+  // Grasps that failed to plan this cycle, skipped from then on (worker thread only, T1.48)
+  std::vector<geometry_msgs::msg::Pose> failed_poses_;
+  // When the wait for the current grasp to lock began (worker thread only)
+  std::chrono::steady_clock::time_point lock_wait_start_;
+
+  // The newest target box from the detector (T1.48)
+  moveit_msgs::msg::CollisionObject::SharedPtr latest_target_;
+  std::mutex target_mutex_;
 
   // Flags
   bool debug_flag_ = false;
@@ -1059,8 +1182,29 @@ private:
   bool USE_SLERP_EXECUTE;
   // Stability criterion
   int STABILITY_N_FRAMES;
+  int STABILITY_TOP_K;
   double STABILITY_TRANS_MM;
   double STABILITY_ROT_DEG;
+  int MAX_GRASP_ATTEMPTS; // grasps tried per cycle before giving up (T1.48)
+  double LOCK_TIMEOUT_S;  // longest wait for a grasp to lock (T1.48)
+  double CANDIDATE_TIMEOUT_S; // longest wait for the next candidate list while EXECUTING (T1.37, T1.61)
+  // Waits, gripper commands and the safety walls (T0.22): the keys of the same name, lower case
+  double STARTUP_WAIT_S;
+  double SAFETY_WALL_RETRY_S;
+  double MOVE_RETRY_S;
+  double TF_WAIT_STEP_S;
+  double TF_WAIT_GRASP_S;
+  double GRIPPER_MOVE_WAIT_S;
+  int GRIPPER_OPEN_POSITION;
+  int GRIPPER_CLOSE_SPEED;
+  int GRIPPER_CLOSE_FORCE;
+  double WALL_THICKNESS_M;
+  double WALL_FRONT_X_M;
+  double WALL_SIDE_Y_M;
+  double WALL_SIDE_LENGTH_M;
+  double WALL_HEIGHT_M;
+  double TABLE_BOX_CENTRE_X_M;
+  double TABLE_BOX_SIZE_M;
 };
 
 // ===========================================================================

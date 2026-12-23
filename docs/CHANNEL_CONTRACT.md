@@ -70,18 +70,18 @@ These cross a subsystem boundary. They are the contract.
 | # | Channel | Type and frame | From | To | Owner | State |
 |---|---|---|---|---|---|---|
 | H1 | `/aria/audio/prompt` | `String`, the object word | Aria, `audio_streaming_pipeline.py:49` | Nav, `object_approach_node.py:80` and `goto_glasses.py:59` | Dion | works. Two nav consumers race for Nav2 (E5). Segmentation never listens (L1). Becomes one message per finished sentence (A-5, `T2.10`) |
-| H2 | `/manipulation/goal_pose` | `PoseStamped`, `base_link` | Grasp, `object_recognition_pipeline.py:204` | Nav, `object_approach_node.py:74` | Dion | works. From M7 the graph writes it through `T7.1` |
+| H2 | `/manipulation/goal_pose` | `PoseStamped`, `base_link` | Grasp, `object_recognition_pipeline.py:501`, inside `_publish_mask_and_centroid`, whose only call (line 420) is commented out | Nav, `object_approach_node.py:74` | Dion | **no live publisher**. The call was already commented out in the inherited code (`2d36a89`, 2026-09-09). Untested end to end, fix with `T7.1`, which writes it from the graph in M7 |
 | H3 | `/manipulation/start` | `Bool` | Nav, `object_approach_node.py:97` | Bot, `orchestrator.py:56` | Zongzhe | works. Today it launches a process. Becomes an arm and disarm gate, see B-4 in §6 |
-| H4 | `/goal_pose` | `PoseStamped`, `map` | Nav, `object_approach_node.py:90` | Nav2, via `goal_reached_publisher.py:29` | Zongzhe | works. Becomes a handover when the frontier layer writes it (M9) |
+| H4 | `/goal_pose` | `PoseStamped`, `map` | Nav, `object_approach_node.py:90` | Nav2, via `goal_reached_publisher.py:29` | Zongzhe | works. Becomes a handover when the explorer (T7.5c, core since 2026-10-27) sends exploration goals, if T7.5a chooses this topic over the NavigateToPose action |
 | H5 | `/object_centroid_2d` | `PointStamped`, but x = pixel column, y = pixel row, z = depth in metres | Grasp, `grasp_segmentation_client.py` only (since 2026-10-08, `T2.1`). `object_recognition_pipeline.py:192` creates a publisher but its call site stays commented out. Stand-ins `dummy_mask_publisher.py` and the parked `grasp/tools/sam3_ros_node.py` are never run alongside | Bot, `grasp_state_machine.cpp:146` | Dion | works on the replay bench. One live publisher. Rename pending, §7 |
-| H5a | `/grasp/target` | `segmentation_interfaces/Target`: the prompt, plus an optional reference crop | Aria, `aria_segmentation_client.py` | Grasp, `grasp_segmentation_client.py`. Aria, `object_recognition_pipeline.py` (the cross-camera matcher, since `T8.5`) | Dion | new 2026-10-08 (`T2.1`). An empty prompt stops segmentation. Since `T2.9` (PR #76): the word at once, then a second Target with the crop and mask of the object under the gaze. The reference is the mask's box plus `crop_margin_px` (20, aria_config.yaml). The matcher matches it to the wrist masks with CLIP (`T8.5`), for checking only: the grasp client still ignores the reference and takes the best score |
+| H5a | `/grasp/target` | `segmentation_interfaces/Target`: the prompt, plus an optional reference crop | Aria, `aria_segmentation_client.py` | Grasp, `grasp_segmentation_client.py`. Aria, `object_recognition_pipeline.py` (replay view of the same matcher, since `T8.5`) | Dion | new 2026-10-08 (`T2.1`). An empty prompt stops segmentation. Since `T8.9a` (2026-10-24): each word sends an empty Target at once (clears the old target, so the grasp request cannot catch a last centroid of the old object), then one Target after the gaze pick, with the word, the crop and the mask of the object under the gaze. No pick, no second Target. The reference is the mask's box plus `crop_margin_px` (20, global_config.yaml). The grasp client embeds it with CLIP and takes the wrist mask that `cross_camera_mask_match_rule.py` picks (cutoff 0.56, a tie within 0.01 refused). None passes: no mask, the arm waits. A Target without a reference: the grasp client waits. Box replay: 600 of 602 centroids on the target. The 2 wrong ones came from a wrong reference (gaze on the mat), which `T2.24` is to refuse (`bench-runs/2026-10-24-labbox-t8.9a-grasp-matches-reference.txt`) |
 | H5b | `/segmentation/segment` (service) | `segmentation_interfaces/Segment` request/reply | Shared services, `segmentation_service.py`, one per channel (it refuses to start twice) | Grasp, `grasp_segmentation_client.py`. Aria, `aria_segmentation_client.py` after `T2.2`. Nav later | Dion | new 2026-10-08 (`T2.1`). PASS on the box with the real SAM 3 |
 | H6 | `/grasp_candidates` | `GraspCandidateArray` | Grasp, `anygrasp_detection_node.py:81`. The second publisher, the tracker `anygrasp_node.py`, is parked in `grasp/tools/to-delete-after-anygrasp-is-up/` (`T1.10`, 2026-10-13) | Bot, `grasp_state_machine.cpp:142` | Dion | works, one publisher. Each pose is in `camera_color_optical_frame` with `grasp_frame`'s axes (approach along -z, fingers close along y) and its position where the fingertips go (`anygrasp_to_grasp_frame.py`, T1.17, PR #82 and #83). Reached the real arm 2026-10-14 (T1.17 step 7d). `width` is AnyGrasp's wanted opening, the state machine does not read it |
 | H7 | `/pipeline_state` | `String`: `IDLE`, `SELECTING`, `EXECUTING`, `STOPPED` (after E or S until R, T1.38) | Bot, `grasp_state_machine.cpp:156` | Grasp, `anygrasp_detection_node.py:65`, `anygrasp_node.py:55`, `grasp_viz.py:61` | Dion | works. The gate that reads it is inverted, see G-4 in §6 |
 | H8 | `/camera/camera/color/image_raw`, `/camera/camera/aligned_depth_to_color/image_raw`, `/camera/camera/color/camera_info` | `Image`, `Image`, `CameraInfo`. `BEST_EFFORT` | Wrist RealSense driver | Grasp, 5 nodes. Bot, `grasp_state_machine.cpp:138` | Dion | the wrist D435i is faulty. Replacement decided, T-3 in §6 |
 | H9 | `/manipulation/done` | `Empty` | Bot, `grasp_state_machine.cpp` `holdUntilRelease()`, at the return pose, before release (`T1.14`, branch `t1.14-multi-grasp-loop`) | Nav, `object_approach_node.py:93` | Dion | built 2026-10-13 `[code]`, sim run owed. Closes F1 once merged |
 | H10 | `/manipulator/release` | `Bool` | Aria, `audio_streaming_pipeline.py` (`T2.6`, 2026-10-13) | Nav, `object_approach_node.py:86`. Bot, `orchestrator.py:65` | Dion | live, ungated (see A-1 in §6). The state machine acts on `true` from the gripper closing until it opens, and ignores it otherwise (`T1.14`, branch `t1.14-multi-grasp-loop`) |
-| H10a | `/manipulator/grasp_request` | `Empty` | Aria, `aria_segmentation_client.py`, on every object word, a repeat too, never on the stop word (`T2.6`, 2026-10-13). By hand still works: `ros2 topic pub --once` | Bot, `grasp_state_machine.cpp:156` | Dion | new 2026-10-13 (`T1.25`). Opens the trigger gate: centroids count only from a request until EXECUTING takes its snapshot. A request lapses after `grasp_request_timeout_s` (10 s) with no centroid, and is refused outside IDLE. Simulated arm PASS, `bench-runs/2026-10-13-labbox-t1.25-grasp-request-gate.txt` |
+| H10a | `/manipulator/grasp_request` | `Empty` | Aria, `aria_segmentation_client.py`, right after each Target it sends: one per object word whose gaze pick worked, a repeat too, never on the stop word (`T2.6`, 2026-10-13, after the pick since `T8.9a`). By hand still works: `ros2 topic pub --once` | Bot, `grasp_state_machine.cpp:156` | Dion | new 2026-10-13 (`T1.25`). Opens the trigger gate: centroids count only from a request until EXECUTING takes its snapshot. A request lapses after `grasp_request_timeout_s` (10 s) with no centroid, and is refused outside IDLE. Simulated arm PASS, `bench-runs/2026-10-13-labbox-t1.25-grasp-request-gate.txt` |
 | H11 | `/aria/eye_tracking/gaze_estimate` | `PointStamped`, stamped with the eye frame's capture time on the glasses clock (`T2.19`) | Aria, `image_streaming_pipeline.py:155` | Aria, `aria_segmentation_client.py`. The recognition pipeline stopped reading it in `T8.5` | Dion | switched off. M2 and M8 need it, `T2.2`. Was `Point` until `T2.19`. The glasses images (`/aria/rgb_camera/*`, `/aria/eye_tracking/raw`) carry the same capture-time stamps |
 | H12 | `/aria/rgb_camera/undistorted` | `CompressedImage`, `BEST_EFFORT` | Aria, `image_streaming_pipeline.py:85` | Nav, `aria_image_relay.py:27`, which decompresses to `/aria/rgb_camera/view` for viewing | Dion | switched off. The relay is kept, see A-4 in §6 |
 
@@ -109,31 +109,127 @@ therefore have **no owner** until that changes. They are not deleted, they are p
 | # | What passes | From | To | Owner | Decided |
 |---|---|---|---|---|---|
 | P1 | Base camera stream, `/base_camera/...` | D455 driver on the base | Nav, the memory graph. Dion, calibration | Dion | Dion brings it up first for the calibration in `T5.5`. Sherman owns the mount and the hardware |
-| P2 | Graph query: sentence in, object position out | Nav, the memory graph, `T6.8` | Dion's C++ node, `T7.1`, which then writes H2 | Zongzhe | A ROS service, see N-3 in §6. Shape drafted below (`T6.8b`), waiting for Dion |
-| P3 | Gaze image feature into the graph query | Aria, `T8.1` | Nav, the graph query, `T8.2` | Dion | Can ride inside P2's request |
+| P2 | Graph services: a sentence in, ranked objects out. An object id in, its position out. Reject an object | Nav, the memory graph, `T6.8` | The orchestrator side (`T11.3`, `T11.5`, Dion), `ApproachObject` (`T7.1`, Sherman), the clarification node (`T11.8`, Zongzhe) | Zongzhe | ROS services, see N-3 in §6. Shape drafted below (`T6.8b`), waiting for Dion and Sherman |
+| P3 | Gaze image feature to the graph: the trigger from exploring to approaching (2026-10-24, T10.5) | Aria, `T8.1` | Nav, the graph, `T8.2` | Dion | Can ride inside P2's request |
 | P4 | Segmentation trigger | Phase logic | the segmentation service, `shared_services/` (G-1, G-2) | Dion | Dion owns the service and the trigger, see G-5 in §6 |
 
-### P2 in detail: the graph query (proposed, `T6.8b`)
+### P2 in detail: the graph services (proposed, `T6.8b`)
 
-**Status: proposed by Zongzhe on 2026-10-23, not yet agreed with Dion. Nothing is built.** The
-names and the package are proposals too. Once Dion agrees, this section is the contract `T7.1`
-codes against, and `T6.8` builds the Python side to match.
+**Status: proposed by Zongzhe, first on 2026-10-23, revised 2026-12-23. Not yet agreed with Dion and
+Sherman. Nothing is built.** The names and the package are proposals too. Once agreed, this section is
+the contract that `T7.1`, `T11.3`, `T11.5` and `T11.8` code against, and `T6.8` builds the Python side
+of the query to match.
 
-**Two services, both served by the memory graph (Zongzhe), both called by `T7.1` (Dion).**
+**Why it was revised.** The first draft had one caller, Dion's node, which would ask a sentence and
+drive to the answer. On 2026-10-26 the plan changed (`NEXT_STEPS` §2.16). `T7.1` is now Sherman's
+`ApproachObject` action. It is given a graph object id and looks up where that object is. The
+orchestrator (Dion) decides which object to try. So asking and looking up are now separate services.
 
-1. **Query**, proposed name `/memory_graph/query`. A sentence in, a ranked list of objects out.
-   Called once per task, at the start (N-3).
-2. **Reject**, proposed name `/memory_graph/reject`. The robot went to an object and close-range
-   perception says it is not the one. The graph leaves it out of later answers for the same
-   instruction. Without it the robot goes back to the same wrong object forever (`T6.8a`).
+**Three services, all served by the memory graph (Zongzhe).**
 
-**Proposed types**, in a new package `memory_graph_interfaces` (where it lives is Nav's call):
+| Service, proposed name | In, out | Who calls it |
+|---|---|---|
+| **Query**, `/memory_graph/query` | a sentence in, a ranked list of objects out | `ExploreForTarget` (`T11.3`, Dion) when a task starts. The clarification node (`T11.8`, Zongzhe) to search by text |
+| **Get object**, `/memory_graph/get_object` | an object id in, that object's position and size out | `ApproachObject` (`T7.1`, Sherman), when it gets its goal |
+| **Reject**, `/memory_graph/reject` | an object id in | The orchestrator (`T11.5`, Dion), when the wrist camera says it is the wrong object |
+
+**Proposed types**, in a new package `memory_graph_interfaces`, next to the graph's code, the same
+pattern as `grasp/grasp_interfaces`:
 
 ```
+# msg/GraphObject.msg
+uint64 object_id                # the graph's id. The id ApproachObject, Get object and Reject take
+string label                    # the object's class
+geometry_msgs/Point position    # centre of the object's 3D box, metres, in the response's header.frame_id
+geometry_msgs/Vector3 size      # full side lengths of that box, metres, along the box's own axes
+uint32 sightings                # how many sightings were merged into the object
+
+# msg/GraphHit.msg
+GraphObject object
+string kind                     # "target" or "related"
+float32 task_score              # how well the object's photos match the sentence, -1 to 1
+
 # srv/QueryGraph.srv
-string instruction          # the sentence, as spoken: "find the small wooden chair"
-bool include_related        # false (default): target objects only. true: related objects after them
-uint32 max_hits             # 0 means all
+string instruction              # the sentence, as spoken: "find the small wooden chair"
+bool start_task                 # true: this becomes the graph's current task. false: a one-off search
+bool include_related            # false (default): target objects only. true: related objects after them
+uint32 max_hits                 # 0 means all
+---
+bool ok                         # false: the graph could not answer (message says why)
+string message
+std_msgs/Header header          # frame_id: the frame every position is in. stamp: when answered
+string source                   # "model" or "fallback": who chose the classes
+string[] targets                # the classes searched for, after synonyms ("couch" comes back as sofa)
+string[] related
+GraphHit[] hits                 # best first
+
+# srv/GetObject.srv
+uint64 object_id
+---
+bool ok                         # false: no object with that id
+string message
+std_msgs/Header header          # as in QueryGraph
+GraphObject object              # as it is now, which may be better than when it was queried
+
+# srv/RejectObject.srv
+uint64 object_id
+---
+bool ok                         # false: no object with that id
+string message
+```
+
+**What the query's answer means.**
+
+- **Ranked, best first.** Target objects come first, ordered by task score. When several objects
+  share a class (seven chairs), the one whose photos best match the sentence ("the small wooden
+  chair") leads. The list is `TargetFinder.find` (`memory_graph/target_finder.py`) `[code]`.
+- **Targets only by default.** A related object (a desk, for "find the cup") is a place to look,
+  not the answer. The orchestrator should not send it to `ApproachObject` as if it were the cup.
+- **An empty list with `ok: true`** means the graph holds nothing of that class, or only rejected
+  objects. What happens then (explore more, ask the user, give up) is the orchestrator's call.
+- **`start_task` protects the current task.** The graph holds one task at a time, and a new sentence
+  replaces it and clears the rejected list (`_follow_task` in `target_finder.py`) `[code]`. Without
+  the flag, a clarification search in the middle of a task would make the robot forget which objects
+  it had already ruled out. With `start_task: false` the current task and its rejected list are not
+  changed, and rejected objects stay out of the answer. One-off search is **not in the code yet**.
+- **Time.** The query may wait up to `reasoning_timeout_s` (10 s, `memory_graph/config.py`) for the
+  class model, then falls back to CLIP. A client timeout under about 12 s would give up on answers
+  the graph is still able to give `[inferred]`. The other two services do not run a model.
+
+**What the position means.**
+
+- **It is the object's centre, not a goal pose.** Where the base parks is `T12.2`'s job, inside
+  `ApproachObject`.
+- **Look it up at the start of each approach.** The position moves as new sightings are merged in,
+  so do not reuse one from an old query. Changing the goal during a drive is not proposed.
+- **The frame.** `header.frame_id` is the frame the graph's camera poses were in. On the recorded
+  drive that is FAST-LIVO's `camera_init`. On the robot it must be the frame Nav2 drives in, `map`.
+  Making that true when the graph is built live is `T7.2` `[inferred]`. `ApproachObject` should
+  refuse an object whose frame it cannot transform to `map`.
+
+**What an id means.** It stays the same while the graph runs. It does not survive a restart, because
+the graph is not saved (D-MG5 in `MEMORY_GRAPH_DESIGN.md`). No stage folds two stored objects together
+today: `ObjectStore.merge_objects` exists but only tests call it `[code]`. If one does later, the
+old id must keep answering with the surviving object, which is Zongzhe's to build with that stage.
+
+**Rejects** last for one task: starting a new one clears them.
+
+**Not in this version:** the stored photo of each hit, and the objects' CLIP features.
+
+**To agree.**
+
+| # | Question | Who | Proposed answer |
+|---|---|---|---|
+| 1 | Is id in, position and size out enough for `ApproachObject`? | Sherman | Yes. `T12.2` scores parking poses from the centre and size |
+| 2 | Who sends the task's sentence to the graph? | Dion | `ExploreForTarget`, once, with `start_task: true` |
+| 3 | `T11.5` keeps a skip list in the orchestrator and `T8.2` rejects in the graph. Which one counts? | Dion | The graph's. The orchestrator calls Reject, so there is one list |
+| 4 | How does the `T8.2` trigger read each new object's CLIP feature? No service here returns it | Dion | Run the comparison inside the graph's node. Otherwise add a feature topic with `T8.2` |
+| 5 | Service names and the package | Dion, Sherman | As above |
+
+**Older lines this would change, if agreed.** They are Dion's, so they are not edited here. H2 (§3)
+and N-2 (§6) say `T7.1` writes `/manipulation/goal_pose`, but `T7.1` now calls Nav2 directly. N-3 (§6)
+says the query is called once per task, and clarification searches would add more calls.
+
 ---
 bool ok                     # false: the graph could not answer (message says why)
 string message
@@ -202,11 +298,16 @@ One subsystem writes these down and the others depend on them. Sherman owns the 
 | M2 | LiDAR on the base, `robot_base_link` → `livox_frame`: 0.18 m forward, 0.2 m up | both SLAM launch files | Sherman |
 | M3 | Forward offset `CAMERA_X_OFFSET = 0.18` | `object_approach_node.py:51`, `goto_glasses.py:35`, and the robot model. `T5.4` makes it one source | Sherman |
 | M4 | Base camera pose relative to the LiDAR | not measured. `T5.5` | Dion, with Sherman's rig |
-| M5 | Footprint radius: 0.20 m configured, 0.265 m in the chassis manual | `nav2_params.yaml` | Sherman |
+| M5 | Footprint: local rectangle (front 0.23, rear 0.26, half width 0.19 m) and a 0.28 m global circle on the T3.10 branch (was a 0.20 m circle); 0.265 m turning radius in the chassis manual | `nav2_params.yaml` | Sherman |
 
 ⚠️ **M5 is an explicit open check, not a closed decision.** The configured radius is smaller than
 the manufacturer's stated turning radius. Do not change it until the integrated robot is measured,
 and do not treat the current value as verified.
+
+`[inferred]` 2026-12-16: the T3.10 branch (not merged) changes the footprint anyway, because the sim showed the 0.20 m
+circle left about 1 cm of margin and the robot touched obstacles. The 0.28 m circle is a sim tuning choice and the
+rectangle comes from the sim model. Task T3.11 checks both against the fitted robot. The merge waits for that
+and for Sherman's box test.
 
 ---
 
@@ -317,8 +418,9 @@ All of these were decided by Dion. Each names where the detail lives.
 - **N-1. `goto_glasses` comes out of the launch file, commented out with the reason**, not deleted.
   The same applies to every other out-of-scope item: comment with a note saying it was scoped out,
   so it can come back. Removes the `navigate_to_pose` race, `CODE_AUDIT` E5.
-- **N-2. The graph answers queries. It does not drive.** Dion's `T7.1` node writes H2. The frontier
-  layer, if M9 happens, writes H4. Answers `NEXT_STEPS` §1.3 for the contract topics.
+- **N-2. The graph answers queries. It does not drive.** Dion's `T7.1` node writes H2. The explorer
+  (T7.5c) reads the graph to score frontiers (T7.8) and sends the goals, through H4 or the
+  NavigateToPose action (decided in T7.5a), started by the orchestrator (T11.4). Answers `NEXT_STEPS` §1.3 for the contract topics.
 - **N-3. The graph query is a ROS service.** Request and response, called once per task.
 - **N-4. The base camera is `/base_camera/...`.** The wrist camera becomes `/arm_camera/...` in the
   naming pass. Neither keeps the driver default, which is the same for both cameras.
@@ -399,7 +501,7 @@ Channels that a topic list does not show. Each says whether it is assigned.
 | Edge | Published by | Owner |
 |---|---|---|
 | `map` → `odom` | SLAM Toolbox | Sherman |
-| `odom` → `robot_base_link` | base driver, `ros2_interface.cpp:165` | Sherman |
+| `odom` → `robot_base_link` | `odom_source:=wheel` (default): base driver, `ros2_interface.cpp:165`. `odom_source:=fastlivo`: `nav/robot_slam/scripts/fastlivo_odom_bridge.py`, with the driver's `pub_tf` set false (`slam_localization.launch.py:57-65`, `T3.5f`) | Sherman |
 | `robot_base_link` → `base_link` | static, both SLAM launch files (`T3.3` DONE 2026-09-26) | Sherman |
 | `robot_base_link` → `livox_frame` | static, both SLAM launch files | Sherman |
 | `base_link` → `Link1…Link6` → `camera_link` | the arm's robot model | Dion |
@@ -464,3 +566,9 @@ Known problems inside subsystems, so they are not lost:
 | 2026-10-20 | Claude Opus 5.5 + Dion | H7: `/pipeline_state` gains `STOPPED` (T1.38). Both readers handle it: AnyGrasp only acts on IDLE and EXECUTING, grasp_viz shows the text. |
 | 2026-10-20 | Claude Opus 5.5 + Dion | `T8.5`: the matcher reads H5a's reference instead of the glasses image, the word and the gaze. H5a reference crop gains a `crop_margin_px` margin. H11 reader updated. Re-baselined with `contracts.py snapshot`. |
 | 2026-10-23 | Claude Opus 5.5 + Zongzhe | `T6.8b`: P2 drafted in §4, the query and reject services with proposed types, for Dion to agree. Nothing built. |
+| 2026-10-24 | Claude Opus 5.5 + Dion | TF table: `odom` → `robot_base_link` names both publishers, the base driver in wheel mode and `fastlivo_odom_bridge.py` in fastlivo mode (`T3.5f`). Doc only, no contract change. |
+| 2026-10-24 | Claude Opus 5.5 + Dion | H2: no live publisher (the call site was commented out in the inherited code), found while combining the T10.4 reports. N-1 carried out: `goto_glasses` commented out of `slam_localization.launch.py` with the reason. |
+| 2026-10-24 | Claude Opus 5.5 + Dion | `T8.9a`: H5a is a clear at each word, then one Target after the gaze pick, and the grasp client picks its mask by CLIP against the reference. H10a follows the Target. `crop_margin_px` moved to global_config.yaml. |
+| 2026-10-24 | Claude Opus 5.5 + Dion | P3 reworded (T10.5): the gaze feature is the trigger from exploring to approaching, not a query term for a research claim. |
+| 2026-12-16 | Claude (Sonnet 5.5) + Sherman | M5 updated: the T3.10 branch (not merged) replaces the 0.20 m circle with a local rectangle and a 0.28 m global circle. Still an open check, now through T3.11. |
+| 2026-12-23 | Claude Opus 5.6 + Zongzhe | `T6.8b`: P2 redrafted for the orchestrator plan (`NEXT_STEPS` §2.16). Three services: query, get object by id (for Sherman's `T7.1`) and reject. `start_task` keeps clarification searches from clearing the rejected list. Five questions for Dion and Sherman. Nothing built. |

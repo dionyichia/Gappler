@@ -1,0 +1,23 @@
+=== rectangle
+>       footprint: "[[0.23, 0.19], [0.23, -0.19], [-0.26, -0.19], [-0.26, 0.19]]"
+>       footprint: "[[0.23, 0.19], [0.23, -0.19], [-0.26, -0.19], [-0.26, 0.19]]"
+exit 1
+status room: 4, true end (2.41, -0.09), 0.13 m from the goal, closest approach 0.070 m to test_box, 2593 poses checked
+PASS test_reaches_goal room: 0.13 m from the goal, closest approach 0.070 m to test_box
+status pillars: 4, true end (2.31, -0.05), 0.11 m from the goal, closest approach 0.000 m to pillar_middle, 2578 poses checked
+FAIL pillars: the robot hit pillar_middle
+FAIL doorway: no result after 120 s of simulation time
+AssertionError: failed worlds: ['pillars', 'doorway']
+=== big_circle
+>       robot_radius: 0.33
+>         inflation_radius: 0.4
+>       robot_radius: 0.33
+>         inflation_radius: 0.4
+exit 0
+status room: 4, true end (2.47, -0.10), 0.10 m from the goal, closest approach 0.207 m to test_box, 2715 poses checked
+PASS test_reaches_goal room: 0.10 m from the goal, closest approach 0.207 m to test_box
+status pillars: 4, true end (2.44, 0.10), 0.11 m from the goal, closest approach 0.165 m to pillar_thin, 3278 poses checked
+PASS test_reaches_goal pillars: 0.11 m from the goal, closest approach 0.165 m to pillar_thin
+status doorway: 4, true end (2.50, -0.44), 0.19 m from the goal, closest approach 0.113 m to tilted_box, 3084 poses checked
+PASS test_reaches_goal doorway: 0.19 m from the goal, closest approach 0.113 m to tilted_box
+restored

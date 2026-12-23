@@ -1,0 +1,24 @@
+=== baseline
+LEG at (-1.50, 0.00) wheels 0.00 m, slam 0.66 m 0.2 deg
+LEG at (-1.75, 1.47) wheels 0.26 m, slam 1.14 m 11.7 deg
+LEG at (-0.27, 1.64) wheels 0.31 m, slam 0.79 m 16.8 deg
+LEG at (-0.04,-1.34) wheels 0.17 m, slam 3.22 m 4.5 deg
+LEG at (-1.52,-1.53) wheels 0.03 m, slam 3.41 m 8.9 deg
+LEG at (-1.59,-0.04) wheels 0.10 m, slam 2.56 m 17.6 deg
+LEG worst 3.41 m, final 2.56 m, odom final 0.10 m
+=== fewer_updates
+LEG at (-1.50, 0.00) wheels 0.00 m, slam 0.01 m 0.2 deg
+LEG at (-1.76, 1.47) wheels 0.26 m, slam 0.01 m 0.1 deg
+LEG at (-0.27, 1.64) wheels 0.31 m, slam 0.00 m 0.3 deg
+LEG at (-0.20,-1.35) wheels 0.25 m, slam 0.01 m 0.3 deg
+LEG at (-1.70,-1.42) wheels 0.21 m, slam 0.01 m 0.1 deg
+LEG at (-1.49, 0.07) wheels 0.07 m, slam 0.00 m 0.8 deg
+LEG worst 0.01 m, final 0.00 m, odom final 0.07 m
+=== fewer_and_trust
+LEG at (-1.50, 0.00) wheels 0.00 m, slam 0.01 m 0.0 deg
+LEG at (-1.76, 1.47) wheels 0.26 m, slam 0.10 m 0.1 deg
+LEG at (-0.27, 1.64) wheels 0.31 m, slam 0.10 m 1.1 deg
+LEG at (-0.00,-1.33) wheels 0.17 m, slam 0.09 m 0.5 deg
+LEG at (-1.50,-1.46) wheels 0.04 m, slam 0.10 m 0.2 deg
+LEG at (-1.35, 0.04) wheels 0.15 m, slam 0.04 m 0.2 deg
+LEG worst 0.10 m, final 0.04 m, odom final 0.15 m
