@@ -1653,6 +1653,16 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome: T0.25a stays open. Nothing here was measured on the real robot, and `nav2_params.yaml` is unchanged.
 - Next: try `SmacPlannerLattice` with the rectangle footprint in the sim. Tell the T0.9 owner about the radius.
 
+## [2026-12-23] T3.10 | Door stalls: recovery fix, slow speed, and a map error at the door
+
+- Evidence: [`T0.25a_SIM_FINDINGS.md`](t0.25a/T0.25a_SIM_FINDINGS.md) sections 2.9 to 2.15, logs 19 to 23
+- Verified (sim only, no contact in any drive): PathAlignCritic weight 5 and 2 s pauses before a retry free most MPPI stalls (2.9). A 10 s
+  progress limit is too short at 0.05 m/s, so it is 30 s again (2.12). At 0.05 m/s MPPI needs T3.6's longer look-ahead (2.14).
+- Outcome: likely cause of the remaining stuck and corner-cutting drives is the wheel odometry drift, which puts the door 4 to 10 cm off on
+  the map. With the FAST-LIVO2 stand-in, 12 of 12 MPPI drives reached bedroom 3 (2.15). Not proven, and not measured on the robot.
+  Rotation Shim dropped. T3.10 stays open, branch `t3.10-mppi-stall-recovery`, not merged.
+- Next: remaining worlds and round trips in fastlivo mode, MPPI load on the lab box beside FAST-LIVO2, the switch-back trigger, the attended test.
+
 ## Record Template
 
 
