@@ -31,7 +31,10 @@ CANDIDATES AGAINST THE TRUE BOX (run 2, final grasp pose only, not the path in, 
   neither: 846. The stand-in would attach 376 of those (20 % of all).
   The top-scored grasp of each of the 94 sets: no palm or finger hit, but the stand-in would attach NONE.
     All 94 fail only across_tol_m (box centre within 20 mm across the pads): their median is 24 mm, along the
-    box's 10 cm height, where the 18 mm pads are still fully on the box. NOT changed. To decide.
+    box's 10 cm height, where the 18 mm pads are still fully on the box. Not changed in these runs.
+  AFTER THE RUNS: across_tol_m removed, because the robot has no such limit (anygrasp_to_grasp_frame.py
+    fits_gripper). The same 1880 saved candidates replayed through the new check, no Gazebo: it attaches 658 (35 %),
+    none with a palm or finger hit, and 94 of the 94 top-scored grasps. Gazebo not rerun with it yet.
   Bench grasp (3 cm short, 45 deg): no palm or finger overlap, 16.0 of 16 mm of pad on the box.
   Stand-in change 963b900: it compared the whole box with the opening, so 0 of 1880 would have attached. It now
     compares only the part of the box between the two pads.

@@ -1711,13 +1711,13 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   state machine bench all pass.
 - Outcome: T0.25j stays open. `grasp_state_machine` has not been run in Gazebo: that needs a safety
   exception from Dion, and the bench refuses without it.
-- Open before that run: the stand-in would count none of AnyGrasp's top-scored grasps as held, because of its
-  20 mm `across_tol_m` limit (they sit 24 mm off along the box's height). Half of all candidates put a finger
-  link into the box.
+- Stand-in's 20 mm `across_tol_m` limit removed (Sherman: follow the real robot, which has no such limit). It
+  refused all 94 top AnyGrasp grasps, 24 mm off along the box's height. Replayed on the saved candidates, the new
+  check attaches all 94. Not rerun in Gazebo yet. Half of all candidates put a finger link into the box.
 - Arm position: stacked on T0.25k (`origin/t0.25k-sim-frame-photos`, `57e08fd`). The sim arm base is at
   x = 0.10 m (from photos, about 2 cm, not taped). Table and box moved 8 cm towards the robot to keep
   the same reach. No Gazebo grasp result exists at 0.18 m, and older real-arm results are not affected.
-- Next: decide `across_tol_m`, then ask Dion about the exception.
+- Next: rerun grasp and perception on the lab box, and ask Dion about the exception.
 
 
 ## Record Template

@@ -132,7 +132,6 @@ gripper_standin:
   size_m_box: [0.06, 0.06, 0.10] # its x, y, z size, as in worlds/grasp.sdf; read by scripts/gripper_standin.py
   open_width_m: 0.071            # the real gripper's opening. Gazebo draws the fingers this far apart, and the box must fit inside it; read by robot_sim.launch.py and scripts/gripper_standin.py
   close_margin_m: 0.0            # extra reach of the box past the open pads still counted as between them; raise if a good grasp is logged as a miss; read by scripts/gripper_standin.py
-  across_tol_m: 0.02             # box centre from the gripper centre, across the pads (pads 17 mm wide); read by scripts/gripper_standin.py
   pad_tip_m: 0.0149              # how far the open pads' tips reach past grasp_frame, along the approach. From the opened finger mesh (bench/test_robot_sim_grasp.py checks it); read by scripts/gripper_standin.py
   pad_length_m: 0.016            # rubber pad length back from the tip (grasp_config.yaml, gripper measured by Dion); read by scripts/gripper_standin.py
   pad_half_width_m: 0.009        # half the width of a pad, across it (finger mesh). Only the box between the two pads must fit the opening; read by scripts/gripper_standin.py

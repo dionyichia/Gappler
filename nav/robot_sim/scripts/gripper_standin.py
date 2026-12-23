@@ -60,15 +60,15 @@ def reach_between_pads(centre, rotation, size, pad_tip_m, pad_length_m, pad_half
     return reach
 
 
-def between(centre, rotation, size, *, open_width_m, close_margin_m, across_tol_m, pad_tip_m, pad_length_m,
+def between(centre, rotation, size, *, open_width_m, close_margin_m, pad_tip_m, pad_length_m,
             pad_half_width_m, min_pad_overlap_m):
     """Is the box between the open fingertips? centre and rotation (rows) are the box in grasp_frame,
     whose y is the closing axis, x runs across the pads and z runs back along the approach.
+    Off-centre along the box is fine, as on the robot (anygrasp_to_grasp_frame.py fits_gripper).
     Returns (yes, a sentence saying the numbers)."""
     reach = reach_between_pads(centre, rotation, size, pad_tip_m, pad_length_m, pad_half_width_m)
     overlap = pad_overlap(centre, rotation, size, pad_tip_m, pad_length_m)
-    ok = (reach <= open_width_m / 2 + close_margin_m and abs(centre[0]) <= across_tol_m
-          and overlap >= min_pad_overlap_m)
+    ok = (reach <= open_width_m / 2 + close_margin_m and overlap >= min_pad_overlap_m)
     return ok, (f"box centre in grasp_frame {[round(v, 3) for v in centre]} m, reaches {reach:.3f} m "
                 f"from the middle of the jaws (open pads at {open_width_m / 2:.4f} m), "
                 f"{overlap * 1000:.1f} of {pad_length_m * 1000:.0f} mm of pad beside it")
@@ -118,7 +118,7 @@ def main():
             super().__init__("gripper_standin")
             p = {name: self.declare_parameter(name, value).value for name, value in (
                 ("model", ""), ("size_m_box", [0.0]), ("open_width_m", 0.0), ("close_margin_m", 0.0),
-                ("across_tol_m", 0.0), ("pad_tip_m", 0.0), ("pad_length_m", 0.0), ("pad_half_width_m", 0.0),
+                ("pad_tip_m", 0.0), ("pad_length_m", 0.0), ("pad_half_width_m", 0.0),
                 ("min_pad_overlap_m", 0.0),
                 ("release_position_min", 0))}
             self.p = p
@@ -171,7 +171,7 @@ def main():
                 return
             centre, rotation = box_in_frame(self.box, self.base, frame)
             ok, why = between(centre, rotation, list(self.p["size_m_box"]), **{
-                key: self.p[key] for key in ("open_width_m", "close_margin_m", "across_tol_m", "pad_tip_m",
+                key: self.p[key] for key in ("open_width_m", "close_margin_m", "pad_tip_m",
                                              "pad_length_m", "pad_half_width_m",
                                              "min_pad_overlap_m")})
             if ok:

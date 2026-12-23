@@ -88,7 +88,7 @@ class GraspWorldTests(unittest.TestCase):
 class GripperStandinTests(unittest.TestCase):
     """Pure geometry: grasp_frame y is the closing axis, x across the pads, z back along the approach."""
     LIMITS = {key: float(number(text("nav/robot_sim/config/sim_config.yaml"), key)) for key in
-              ("open_width_m", "close_margin_m", "across_tol_m", "pad_tip_m", "pad_length_m", "pad_half_width_m",
+              ("open_width_m", "close_margin_m", "pad_tip_m", "pad_length_m", "pad_half_width_m",
                "min_pad_overlap_m")}
     SIZE = [0.06, 0.06, 0.10]
     I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
@@ -144,6 +144,13 @@ class GripperStandinTests(unittest.TestCase):
         # 8 deg: the far top corner is 37 mm to the side, but beside the 18 mm wide pads the box reaches 31 mm
         self.assertTrue(self.between((0, 0, 0), rolled(8)))
         self.assertFalse(self.between((0, 0, 0), rolled(30)), "40 mm at the pads")
+
+    def test_off_centre_along_the_box_is_still_between(self):
+        # the robot has no limit on this (fits_gripper only measures the slice at the pads). 10 cm side across the pads
+        upright = [[0, 0, 1], [1, 0, 0], [0, 1, 0]]
+        self.assertTrue(self.between((0.024, 0, 0), upright), "AnyGrasp's usual top grasp")
+        self.assertTrue(self.between((-0.040, 0, 0), upright), "whole pad on the box, near its edge")
+        self.assertFalse(self.between((0.055, 0, 0), upright), "middle of the pad past the box")
 
     def test_box_pose_is_expressed_in_grasp_frame(self):
         module = load(SIM / "scripts/gripper_standin.py")
