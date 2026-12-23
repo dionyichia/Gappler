@@ -75,6 +75,8 @@ row L0 "Segmentation logic" "$s" "$([ "$s" = SKIPPED ] && echo "needs .venv")"
 
 s=$(step "L0  Geometry wiring" python3 bench/test_geometry.py --wiring)
 row L0 "Geometry wiring" "$s" ""
+s=$(step "L0  Driving pose screen" python3 bench/test_screen_driving_pose.py)
+row L0 "Driving pose screen" "$s" ""
 s=$(step "L0  Camera navigation geometry" python3 bench/test_camera_navigation.py)
 row L0 "Camera navigation geometry" "$s" ""
 s=$(step "L0  Parking pose picker" python3 bench/test_parking_pose.py)
@@ -89,6 +91,8 @@ s=$(step "L0  T3.4 command ownership" python3 bench/test_command_ownership.py)
 row L0 "T3.4 command ownership" "$s" ""
 s=$(step "L0  Bench suite coverage" python3 bench/test_bench_coverage.py)
 row L0 "Bench suite coverage" "$s" ""
+s=$(step "L0  Roadmap matches the task log" python3 bench/test_roadmap.py)
+row L0 "Roadmap matches the task log" "$s" ""
 s=$(step "L0  pre-commit hook" python3 bench/test_pre_commit_hook.py)
 row L0 "pre-commit hook" "$s" ""
 s=$(step "L0  Simulated robot collision check" python3 bench/test_sim_footprint.py)
@@ -99,6 +103,8 @@ s=$(step "L0  Simulated robot description" python3 bench/test_robot_sim_model.py
 row L0 "Simulated robot description" "$s" ""
 s=$(step "L0  Simulated LiDAR CustomMsg encoder" python3 bench/test_robot_sim_converter.py)
 row L0 "Simulated LiDAR CustomMsg encoder" "$s" ""
+s=$(step "L0  Simulated HDB flat world" python3 bench/test_robot_sim_hdb5_world.py)
+row L0 "Simulated HDB flat world" "$s" ""
 s=$(step "L0  FAST-LIVO2 stand-in" python3 bench/test_fastlivo_standin.py)
 row L0 "FAST-LIVO2 stand-in" "$s" ""
 s=$(step "L0  Installed nav scripts executable" python3 bench/test_installed_scripts_executable.py)

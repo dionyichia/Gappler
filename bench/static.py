@@ -49,7 +49,7 @@ KNOWN_EXTERNAL = {
     "nav2_bringup", "nav2_common", "nav2_map_server", "nav2_util", "nav2_bt_navigator",
     "slam_toolbox", "robot_state_publisher", "joint_state_publisher",
     "joint_state_publisher_gui", "rviz2", "tf2_ros", "xacro", "gazebo_ros",
-    "controller_manager", "realsense2_camera", "realsense2_description",
+    "controller_manager", "gz_ros2_control", "realsense2_camera", "realsense2_description",
     "pointcloud_to_laserscan", "moveit_ros_move_group", "moveit_configs_utils",
     "moveit_ros_visualization", "moveit_task_constructor_capabilities",
     "moveit_task_constructor_core", "moveit_task_constructor_demo",

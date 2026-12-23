@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gappler roadmap</title>
+<meta name="claude:search" content="Team roadmap for a voice and gaze robot project. A timeline of thirteen milestones sits above a flowchart with eight zones and one column per person. Each box explains a piece of work, where it stands and how much is left. Click a box to see its tasks, what it waits for and what it unlocks. Also called project plan, overview or flowchart.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f7f8fa,#14171c);--card:light-dark(#fff,#1f242b);--zone:light-dark(#eceff4,#1a1e24);
+  --ink:light-dark(#16191f,#e8ebef);--ink2:light-dark(#495261,#b0b8c4);--line:light-dark(#c3cad6,#3d444f);
+  --D:light-dark(#1f5fa8,#6aa6e8);--Z:light-dark(#6f3d9e,#b189e6);--S:light-dark(#0d6a66,#4fb5ad);--A:light-dark(#5b6472,#9aa4b2);
+  --done:light-dark(#1c7048,#5fb98a);--now:light-dark(#1f5fa8,#6aa6e8);--nowbg:light-dark(#e3eefb,#1a2c42);--warn:light-dark(#96620d,#d9a353);
+  --needs:light-dark(#fdf0d8,#3a2c14);--opens:light-dark(#dff3e8,#17342a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans',-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+.page{max-width:1240px;margin:auto;padding:28px 16px 64px}
+h1,h2{font-family:Archivo,'Helvetica Neue',Arial,sans-serif;margin:0;line-height:1.15}h1{font-size:34px}h2{font-size:22px}
+p{margin:0}a{color:var(--D)}.lead{color:var(--ink2);margin:8px 0 26px;max-width:75ch}.small{font-size:14px;color:var(--ink2)}
+
+/* milestones */
+#miles{position:relative;margin:12px 0 38px;padding-top:42px}
+.ms{border-top:1px solid var(--zone)}
+.ms>button,.marks{display:grid;grid-template-columns:minmax(0,310px) 1fr 86px;gap:12px}
+.ms>button{width:100%;font:inherit;font-size:15px;color:inherit;text-align:left;background:none;border:0;padding:0;min-height:32px;align-items:center;cursor:pointer}
+.ms>button:hover{background:var(--zone)}
+.ms>button b{display:inline-block;width:42px;text-indent:0}.ms>button>span:first-child{padding-left:42px;text-indent:-42px}.ms .n{font-size:14px;color:var(--ink2);text-align:right}
+.track{position:relative;height:32px}
+.bar{position:absolute;top:8px;height:16px;border-radius:3px;background:var(--c)}.bar.ahead{opacity:.38}
+.marks{position:absolute;inset:0;pointer-events:none}.marks>div{grid-column:2;position:relative}
+.mark{position:absolute;top:42px;bottom:0;border-left:2px dashed var(--line)}
+.mark span{position:absolute;bottom:100%;transform:translateX(-50%);white-space:nowrap;font-size:13px;line-height:1.25;text-align:center;color:var(--ink2);padding-bottom:3px}
+.mark.before span{transform:translateX(-100%)}.mark.after span{transform:none}
+.mark.today{border-left:2px solid var(--ink)}.mark.today span{color:var(--ink);font-weight:600}
+.off{position:absolute;top:42px;bottom:0;background:var(--zone);z-index:-1}.off span{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--ink2)}
+.off.oral{background:var(--needs)}
+.msmore{padding:4px 12px 14px 50px;font-size:15px;max-width:90ch;position:relative;z-index:1;background:var(--bg)}.msmore p{margin-top:4px}
+
+/* controls */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px}
+.tools button{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools i{width:1px;height:26px;background:var(--line);margin:0 6px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+
+/* flowchart */
+#flow{position:relative}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}#wires path{fill:none;stroke-width:2.5}
+.heads,.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+.heads{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 16px}
+.heads b{border-bottom:4px solid var(--c);padding-bottom:4px;font-size:17px}.heads small{display:block;font-weight:400;font-size:13px;color:var(--ink2)}
+.zone{background:var(--zone);border-radius:10px;padding:16px 16px 18px;margin-bottom:34px;position:relative;scroll-margin-top:70px}
+.zone:not(:last-of-type)::after{content:"";position:absolute;left:50%;top:calc(100% + 8px);border:11px solid transparent;border-top:15px solid var(--line);transform:translateX(-50%)}
+.zone header{position:relative;z-index:2;margin-bottom:14px}.zone header p{font-size:15px;color:var(--ink2);max-width:95ch;margin-top:4px}
+.zone header .ms-list{font-size:14px}.zone header .ask{color:var(--warn);font-weight:500}
+.col{display:flex;flex-direction:column;gap:14px}.all{grid-column:1/-1}
+.box{position:relative;z-index:2;background:var(--card);border:1.5px solid var(--line);border-radius:8px}
+.box>button{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:11px 13px;cursor:pointer;border-radius:8px}
+.box .st{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:var(--ink2)}.box .st span:last-child{font-weight:400;white-space:nowrap}
+.box strong{display:block;font-weight:600;font-size:17px;line-height:1.3;margin:1px 0 3px}
+.box .what,.box .status{display:block;font-size:14.5px;line-height:1.42}.box .what{color:var(--ink2)}
+.box .status{margin-top:7px;padding-top:7px;border-top:1px solid var(--line)}
+.meter{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;font-size:13px;color:var(--ink2);margin-top:8px}
+.meter i{height:5px;border-radius:3px;background:var(--line);overflow:hidden}.meter i::before{content:"";display:block;height:100%;width:var(--w);background:var(--done)}
+.done{border-color:transparent;background:light-dark(#f7faf8,#1b2422)}.done .st b{color:var(--done)}
+.now{background:var(--nowbg);border:2px solid var(--now)}.now .st b{color:var(--now)}
+.next{border-color:var(--now)}.next .st b{color:var(--now)}
+.later{border-style:dashed;background:transparent}
+.box.needs{background:var(--needs);border-color:var(--warn)}.box.opens{background:var(--opens);border-color:var(--done)}
+.box.sel{outline:3px solid var(--ink);outline-offset:2px}
+.more{padding:0 13px 13px;font-size:14.5px;line-height:1.45}.more p{margin-top:7px}
+.more ul{list-style:none;margin:8px 0 0;padding:0}.more li{display:grid;grid-template-columns:52px 1fr auto;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
+.more li span:last-child{color:var(--ink2);font-size:13px}.more li.ok{color:var(--done)}
+[hidden]{display:none!important}
+.who{display:none}
+@media(max-width:820px){
+  .heads,#wires{display:none}.cols{grid-template-columns:minmax(0,1fr)}.who{display:inline}.cols>.col:empty{display:none}h1{font-size:28px}
+  .ms>button{grid-template-columns:minmax(0,1fr) 80px;padding:4px 0}.ms .track,.marks{display:none}#miles{padding-top:0}.msmore{padding-left:38px}
+  .ms .when{display:block}}
+.when{display:none;font-size:13px;color:var(--ink2);text-indent:0}
+</style>
+</head>
+<body><div class="page">
+<h1>Gappler roadmap</h1>
+<p class="lead">You ask for an object by voice and look at it. The robot finds you, finds the object, drives over and picks it up. This page shows what is done, what each person does next and what is blocking.</p>
+
+<h2>Milestones</h2>
+<p class="small">Solid is up to today, pale is the forecast of 30 November. Blue is led by Dion, purple by Zongzhe, green by Sherman, grey by all three. Click a milestone to see what counts as done.</p>
+<div id="miles"></div>
+
+<h2>What to build</h2>
+<div class="tools" role="group" aria-label="Filters">
+  <button data-who="" aria-pressed="true">Everyone</button><button data-who="D" aria-pressed="false">Dion</button><button data-who="Z" aria-pressed="false">Zongzhe</button><button data-who="S" aria-pressed="false">Sherman</button>
+  <i></i><button id="active" aria-pressed="false">Only now and next</button>
+</div>
+<p class="small" style="margin-bottom:10px"><b>Now</b> is being worked on, <b>Next</b> can start, <b>Waits</b> is blocked. Click a box for its tasks, what it waits for (yellow) and what it unlocks (green). Full notes are in the <a class="log" href="task-log.html">task log</a>.</p>
+
+<div id="flow"></div>
+</div>
+
+<!-- The roadmap data. bench/test_roadmap.py checks it against docs/task-log.html.
+     boxes: who D/Z/S/A (all three), with = helper. state is done, now, todo or later.
+     A todo box shows as "Next" when every box in needs is done, otherwise as "Waits".
+     what = the work and why. status = where it stands. end = what counts as done. One to three short
+     sentences each, progress notes go in the task log. tasks = task ID and a short name.
+     Every open task must sit in exactly one box. -->
+<script type="application/json" id="data">
+{
+"dates": [{"on": "2026-10-28", "name": "Interim"}, {"on": "2027-03-28", "name": "Report due"}, {"on": "2027-04-05", "to": "2027-04-16", "name": "Oral"}],
+"breaks": [{"on": "2026-09-28", "to": "2026-10-04", "name": "Recess"}, {"on": "2026-11-09", "to": "2026-12-17", "name": "Exams and break"}],
+"zones": [
+  {"id": "prep", "name": "Prep", "about": "Everyone can build the code, test it and practise in a simulator before touching the robot."},
+  {"id": "grasp", "name": "Grasping", "about": "The wrist camera sees an object, AnyGrasp proposes ways to hold it, and the arm picks it up. Everything later depends on this working."},
+  {"id": "gaze", "name": "Voice and gaze", "about": "You say what you want while wearing the glasses. Where you look decides which one you mean when there are several."},
+  {"id": "nav", "name": "Navigation", "about": "The base maps the room, knows where it is and drives to a point. The base camera has to be calibrated so that what it sees lands in the right place on the map."},
+  {"id": "explore", "name": "Memory and exploration", "about": "The object is usually out of sight at first. The robot explores, remembers every object it sees in a memory graph, and searches the likely places first."},
+  {"id": "park", "name": "Drive up and grasp", "about": "The arm can only reach about half a metre. So the base has to stop in a spot where the object is within reach, then the arm looks again and grasps.", "ask": "Dion to decide: keep or cut the parking work (M12)? It is what stops the base within the arm's reach. Without it the base stops 0.6 m from the object and nothing checks that the arm can reach."},
+  {"id": "system", "name": "Orchestrator and full runs", "about": "One program runs every phase in order: find the user, find the object, park, look, grasp. When a phase fails, it tries another way or asks the user."},
+  {"id": "finish", "name": "Demo and report", "about": "The recorded run and the report. The report is due 28 March, the oral is 5 to 16 April."}
+],
+"boxes": [
+  {"id": "bench", "zone": "prep", "who": "D", "state": "done", "title": "Test bench and channel contract",
+   "what": "Automatic tests run on every pull request. One document says which program owns which message.",
+   "tasks": {
+     "T0.7": "Channel contract",
+     "T0.8": "Navigation build and node tests",
+     "T0.10": "Tests on every pull request",
+     "T0.11": "Full tests on the lab box"},
+   "needs": []},
+
+  {"id": "setup", "zone": "prep", "who": "D", "state": "todo", "title": "Small setup jobs",
+   "what": "Leftovers that make daily work easier. None of them blocks anyone.",
+   "status": "The session script is in use. The ROS 2 practice is for all three people.",
+   "tasks": {
+     "T0.6": "ROS 2 practice, all three",
+     "T0.16": "One command to start a robot session",
+     "T0.17": "Backup computer (Jetson Orin)",
+     "T0.26": "This roadmap and the task log"},
+   "needs": []},
+
+  {"id": "clone", "zone": "prep", "who": "Z", "state": "done", "title": "Builds from a fresh clone",
+   "what": "Anyone can clone the repo, build it and run the tests without fixing paths.",
+   "tasks": {
+     "T0.3": "No hardcoded paths",
+     "T0.4": "Missing navigation packages added",
+     "T0.5": "Checked on two other machines"},
+   "needs": []},
+
+  {"id": "sim", "zone": "prep", "who": "S", "state": "done", "title": "Robot simulator",
+   "what": "The base, arm and cameras run in Gazebo, inside a five-room flat, with the real mapping software.",
+   "tasks": {
+     "T0.25a": "Simulated base and navigation",
+     "T0.25b": "Simulated arm and wrist camera",
+     "T0.25c": "Five-room flat",
+     "T0.25g": "Real mapping software in the simulator",
+     "T0.25i": "Simulated base camera"},
+   "needs": []},
+
+  {"id": "simruns", "zone": "prep", "who": "S", "state": "todo", "title": "Practice runs in the simulator",
+   "what": "Rehearse the lab sessions first, so robot time is not spent finding simple bugs.",
+   "status": "The grasp test in the simulator needs Dion's OK, because it starts the grasp state machine.",
+   "end": "The ten drives, the approach and the handover each pass in the simulator.",
+   "tasks": {
+     "T0.25": "Simulator, overall",
+     "T0.25d": "Rehearse the ten drives",
+     "T0.25e": "Approach an object, go to the user",
+     "T0.25f": "Handover from base to arm",
+     "T0.25h": "Why some worlds make it give up",
+     "T0.25j": "Grasping in the simulator"},
+   "needs": ["sim"]},
+
+  {"id": "armsafe", "zone": "grasp", "who": "D", "state": "done", "title": "Arm moves safely, first simple grasps",
+   "what": "The arm connects, holds a checked home pose and grasped a box in 5 of 8 voice-started tries.",
+   "tasks": {
+     "T1.2": "Safety fixes in the stop program",
+     "T1.3": "Home pose chosen",
+     "T1.6": "First power-on",
+     "T1.7": "Home pose checked on the arm",
+     "T1.11": "First voice-started grasp",
+     "T1.12": "Eight attempts recorded"},
+   "needs": []},
+
+  {"id": "choose", "zone": "grasp", "who": "D", "state": "done", "title": "Choose good grasps",
+   "what": "AnyGrasp proposes grasps, GraRe ranks them, and the arm waits until the same grasp wins several frames in a row.",
+   "tasks": {
+     "T1.17": "AnyGrasp on the real arm",
+     "T1.45": "AnyGrasp 3",
+     "T1.48": "Arm no longer pushes the box",
+     "T1.54": "Check that the gripper fits",
+     "T1.61": "Rank grasps with GraRe",
+     "T1.62": "Lock onto a steady grasp"},
+   "needs": ["armsafe"]},
+
+  {"id": "onebox", "zone": "grasp", "who": "D", "state": "now", "title": "Pick one box reliably",
+   "what": "Join the good grasp choice to a grasp the arm can actually reach. This is the main open problem in grasping.",
+   "status": "The new viewing pose works on the arm, but picks are 0 of 2. The arm ran the first grasp it could plan, and those were poor. 35 of 50 chosen grasps were out of reach. Next: replay the recordings, no robot needed.",
+   "end": "Five attempts on a box, success rate written down.",
+   "tasks": {
+     "T1.63": "Move to one good viewing pose",
+     "T1.64": "Why most grasps are out of reach",
+     "T1.51": "Check reach before choosing a grasp",
+     "T1.52": "Drop the slow creep forward (part of T1.63)",
+     "T1.53": "Grasps landing near the box edge",
+     "T1.55": "Try the grasp turned 180 degrees",
+     "T1.57": "Save the grasp grader in the repo",
+     "T1.58": "Which box positions are reachable",
+     "T1.59": "Is the depth picture good enough",
+     "T1.60": "Clean the object mask, camera check left",
+     "T1.35": "Twelve box positions, paused",
+     "T1.47": "Combine several camera views"},
+   "needs": ["choose"]},
+
+  {"id": "obstacles", "zone": "grasp", "who": "D", "state": "todo", "title": "MoveIt avoids live obstacles",
+   "what": "MoveIt plans the arm's path. Today it only knows about the target, so it could hit a bottle standing next to it.",
+   "status": "Not finished. An early branch exists (T1.56).",
+   "end": "The arm plans around an object it was not told about.",
+   "tasks": {
+     "T1.49": "Map the whole scene for MoveIt",
+     "T1.56": "Keep the obstacle map live"},
+   "needs": ["armsafe"]},
+
+  {"id": "graspfix", "zone": "grasp", "who": "D", "state": "todo", "title": "Small arm and safety fixes",
+   "what": "Known faults from the robot sessions. Most take 1 to 3 hours.",
+   "status": "Do T1.42 first: the arm controller rejects our emergency stop message, so only the power switch stops the arm without our code.",
+   "tasks": {
+     "T1.42": "Arm controller rejects the emergency stop",
+     "T1.26": "Notice when an arm move fails",
+     "T1.39": "Limit the endless retry",
+     "T1.40": "Large wrist twist",
+     "T1.43": "Pause and continue",
+     "T1.9": "Thread safety in the state machine",
+     "T1.29": "Joint-flip check is skipped",
+     "T1.28": "Late position message ends a grasp",
+     "T1.30": "Old object position ends a grasp",
+     "T1.50": "Object position stalls 2 to 4 seconds",
+     "T1.32": "Tell AnyGrasp the real gripper width",
+     "T1.31": "Report when the arm is holding",
+     "T1.36": "Replay test fails one check",
+     "T1.41": "Old grasps stay on screen",
+     "T1.19": "Rename the home pose",
+     "T1.27": "Delete the old tracker"},
+   "needs": ["armsafe"]},
+
+  {"id": "drivepose", "zone": "grasp", "who": "S", "with": "D", "state": "now", "title": "Arm pose for driving",
+   "what": "The arm has to fold inside the base's outline, so it hits nothing while the robot drives.",
+   "status": "Pose F, folded back with the camera forward, passes on the simulated arm. It needs Dion's OK to move one MoveIt safety wall and add the rear posts as obstacles. Then tape the arm's position, and the real arm.",
+   "end": "The pose is checked on the real arm and used before every drive.",
+   "tasks": {
+     "T1.18": "Driving pose",
+     "T1.20": "Pose for handing the object over, later"},
+   "needs": ["armsafe"]},
+
+  {"id": "voice", "zone": "gaze", "who": "D", "state": "done", "title": "Voice picks the object",
+   "what": "You say \"grab the box\", and SAM 3 finds the box in the wrist camera picture.",
+   "tasks": {
+     "T2.1": "One shared SAM 3 service",
+     "T2.8": "Test voice from recordings"},
+   "needs": []},
+
+  {"id": "gazerec", "zone": "gaze", "who": "D", "state": "done", "title": "Gaze picks the object, on recordings",
+   "what": "The object you looked at in the glasses is matched to the same object in the wrist camera. 600 of 602 frames were right in a replay.",
+   "tasks": {
+     "T2.9": "Gaze picks the object",
+     "T2.19": "Time stamps from the glasses",
+     "T2.20": "Vote over several gaze points",
+     "T8.5": "Match glasses to wrist camera",
+     "T8.9a": "Arm target follows your gaze"},
+   "needs": ["voice"]},
+
+  {"id": "stream", "zone": "gaze", "who": "D", "state": "todo", "title": "Live glasses on the lab box",
+   "what": "So far gaze only runs on recordings. The glasses must stream live to the lab computer.",
+   "status": "Cause found: the glasses stop sending when the computer has more than two other network addresses. The fix is a small launcher that hides them.",
+   "end": "Live picture and gaze arrive, and we know the largest distance at which gaze is right.",
+   "tasks": {
+     "T2.12": "Network launcher for the glasses",
+     "T2.2": "Switch the picture stream on",
+     "T2.3": "Measure gaze error by distance",
+     "T2.13": "Fix a 12 pixel shift in the picture",
+     "T2.15": "Speed up the glasses programs",
+     "T2.21": "Time stamp for the spoken word",
+     "T2.16": "Better replay tool"},
+   "needs": ["gazerec"]},
+
+  {"id": "lookat", "zone": "gaze", "who": "D", "state": "todo", "title": "Arm picks the box you looked at",
+   "what": "The first test with everything live: two boxes on a table, your voice, your gaze, the real arm.",
+   "end": "The right box, three times out of four.",
+   "tasks": {
+     "T2.24": "Set the largest gaze distance",
+     "T8.9": "Refuse a doubtful match",
+     "T2.5": "The two-box test",
+     "T2.4": "Never move to an old position, paused",
+     "T2.17": "Tell the user why a grasp failed"},
+   "needs": ["stream", "onebox"]},
+
+  {"id": "twins", "zone": "gaze", "who": "D", "state": "todo", "title": "Tell look-alike boxes apart",
+   "what": "Matching by looks picked the right one of two similar boxes only 6 times in 12. Use where the object is as well.",
+   "status": "Design first.",
+   "tasks": {
+     "T8.8": "Pick by position, not only looks",
+     "T8.10": "Keep the target's details together",
+     "T8.6": "Old matcher tests, parked"},
+   "needs": ["gazerec"]},
+
+  {"id": "segment", "zone": "gaze", "who": "Z", "state": "todo", "title": "Compare segmentation models",
+   "what": "SAM 3 finds the objects in every picture. Measure where it fails before trying another model.",
+   "end": "The failures are counted, and the model can be switched in a config file.",
+   "tasks": {
+     "T2.22": "Measure where SAM 3 fails",
+     "T2.23": "Make the model a setting"},
+   "needs": ["voice"]},
+
+  {"id": "calib", "zone": "nav", "who": "D", "with": "S", "state": "todo", "title": "Calibrate the base camera",
+   "what": "Find exactly where the base camera sits relative to the LiDAR. If this is off, every remembered object is in the wrong place.",
+   "status": "Ready to start: the camera is mounted. Sherman makes the target, Dion runs the procedure.",
+   "end": "LiDAR points drawn on the camera picture land on the right objects.",
+   "tasks": {
+     "T5.5": "Calibrate camera to LiDAR",
+     "T5.6": "Check it with a picture"},
+   "needs": ["mount"]},
+
+  {"id": "drift", "zone": "nav", "who": "D", "state": "todo", "title": "Measure position drift",
+   "what": "The robot's idea of where it is slips during a drive. Measure how much, and whether it makes the graph store one object twice.",
+   "end": "The drift is a number, and we have chosen the position source.",
+   "tasks": {
+     "T5.7": "Drift and duplicate objects"},
+   "needs": ["calib", "map"]},
+
+  {"id": "bridge", "zone": "nav", "who": "Z", "state": "now", "title": "Fix the drive goal nodes",
+   "what": "These small programs turn an object position into a drive goal. After one failed drive they ignored the next object.",
+   "status": "Fixes are written. The test on the lab box is left.",
+   "end": "All five known faults pass on the lab box.",
+   "tasks": {
+     "T3.8": "Fix the drive goal nodes"},
+   "needs": []},
+
+  {"id": "map", "zone": "nav", "who": "S", "state": "done", "title": "Mapping and localisation",
+   "what": "The robot builds a map from LiDAR as it moves and knows where it is in it. A hand-driven loop closed within 12 mm.",
+   "tasks": {
+     "T3.4": "Keyboard driving",
+     "T3.5": "Mapping chosen and working",
+     "T3.5d": "Live mapping",
+     "T3.5f": "Position feeds navigation",
+     "T3.5h": "Correct for turning"},
+   "needs": []},
+
+  {"id": "mount", "zone": "nav", "who": "S", "state": "done", "title": "Base camera mounted",
+   "what": "A RealSense D455 faces forward on the base, and its position is measured.",
+   "tasks": {
+     "T5.1": "Camera received",
+     "T5.2": "Mount designed",
+     "T5.3": "Mount fitted",
+     "T5.4": "Positions measured",
+     "T5.10": "Arm height corrected"},
+   "needs": []},
+
+  {"id": "drive", "zone": "nav", "who": "S", "state": "now", "title": "Drive to a point, ten times",
+   "what": "The first real drives where the robot steers itself.",
+   "status": "Slow settings passed 6 of 6 simulated drives. Still to do on the robot: the timed stopping test, then the ten drives.",
+   "end": "Ten drives, with the position error of each written down.",
+   "tasks": {
+     "T3.6": "Ten drives",
+     "T3.10": "Driving settings that do not get stuck",
+     "T3.9": "Launch files leave the network alone",
+     "T3.11": "Check the robot's outline"},
+   "needs": ["map"]},
+
+  {"id": "finduser", "zone": "explore", "who": "D", "state": "todo", "title": "Find the user",
+   "what": "Spot the person in the base camera and mark where they are. The object is somewhere they can see, so the robot searches near them first.",
+   "status": "Design first.",
+   "tasks": {
+     "T7.6": "Find the user"},
+   "needs": ["explorer", "live"]},
+
+  {"id": "surround", "zone": "explore", "who": "D", "state": "later", "title": "Idea: search by surroundings",
+   "what": "Use what is around the object you see. A cup near a chair and a window points to one part of the house, a cup alone does not.",
+   "status": "Idea only. A first test needs one glasses recording and no robot.",
+   "tasks": {
+     "T7.10": "Search by surroundings"},
+   "needs": ["ask", "finduser"]},
+
+  {"id": "graph", "zone": "explore", "who": "Z", "state": "done", "title": "Memory graph from a recording",
+   "what": "From a recorded drive the robot lists each object once, with its position and what it looks like.",
+   "tasks": {
+     "T6.3": "Build object entries",
+     "T6.4": "Merge the same object seen twice",
+     "T6.5": "Only look when the view changes",
+     "T6.7": "Expand a request to related objects"},
+   "needs": []},
+
+  {"id": "ask", "zone": "explore", "who": "Z", "with": "D", "state": "now", "title": "Ask the graph with a sentence",
+   "what": "\"Find the mug\" returns the best matching objects and their positions.",
+   "status": "The search is built. Left: test it with the real models. Dion and Sherman each have questions to answer in the channel contract.",
+   "end": "A written set of sentences returns the right objects.",
+   "tasks": {
+     "T6.8": "Search with a sentence",
+     "T6.8b": "Agree the format of the answer",
+     "T6.5b": "Time a cheaper detector",
+     "T6.10": "Is the cheaper detector needed",
+     "T6.12": "How to name a TV to SAM 3",
+     "T6.11": "May lab photos leave the lab"},
+   "needs": ["graph"]},
+
+  {"id": "explorer", "zone": "explore", "who": "Z", "state": "todo", "title": "Explore unknown areas",
+   "what": "The robot drives to the nearest unexplored spot, again and again, until it has seen the room.",
+   "status": "First decision: use the existing package m-explore-ros2 or write our own. The robot test needs Sherman's ten drives done.",
+   "end": "The robot covers a room by itself, and can be paused and stopped.",
+   "tasks": {
+     "T7.5a": "Use a package or write our own",
+     "T7.5b": "Drive while the map is growing",
+     "T7.5c": "The explorer",
+     "T7.5": "Test on the robot"},
+   "needs": ["map"]},
+
+  {"id": "live", "zone": "explore", "who": "Z", "state": "todo", "title": "Build the graph while driving",
+   "what": "Today the graph is built afterwards from a recording. The search needs it live.",
+   "tasks": {
+     "T7.2": "Live memory graph"},
+   "needs": ["graph", "depth", "drift"]},
+
+  {"id": "steer", "zone": "explore", "who": "Z", "state": "todo", "title": "Search the likely places first",
+   "what": "Objects related to the request pull the search towards them. This is the main idea from the HiCo-Nav paper.",
+   "status": "The first scoring step (T7.8b) can already start.",
+   "end": "The robot goes to a related area before a closer unrelated one.",
+   "tasks": {
+     "T7.8a": "Link each unexplored spot to a photo",
+     "T7.8b": "Score by nearby objects",
+     "T7.8c": "Score by photo",
+     "T7.8d": "Combine the scores",
+     "T7.8e": "Pull towards the user or a hint",
+     "T7.8": "Check on a recording",
+     "T7.9": "Test on the robot"},
+   "needs": ["explorer", "live"]},
+
+  {"id": "depth", "zone": "explore", "who": "S", "state": "todo", "title": "Live depth image",
+   "what": "The graph needs the distance to each object to place it on the map.",
+   "end": "The same wall seen in two pictures lands in the same place.",
+   "tasks": {
+     "T7.7": "Live depth image"},
+   "needs": ["map", "graph"]},
+
+  {"id": "record", "zone": "explore", "who": "S", "with": "Z", "state": "todo", "title": "Record the lab again, with depth",
+   "what": "The final test data for the memory graph. The first recording had too little depth.",
+   "status": "Zongzhe's checker for the recording is built and needs a 30 second trial.",
+   "end": "The recording passes the checker before anyone leaves the lab.",
+   "tasks": {
+     "T6.2": "Record the lab",
+     "T6.2a": "Checker for the recording"},
+   "needs": ["calib"]},
+
+  {"id": "reach", "zone": "park", "who": "D", "state": "todo", "title": "Map where the arm can reach",
+   "what": "Turn the grasp trials into a table of positions the arm can reach. 44.5 cm worked 4 of 4 times, 54.5 cm failed.",
+   "status": "Can start now. Sherman's parking code uses placeholder numbers until this is done.",
+   "tasks": {
+     "T12.1": "Reach table"},
+   "needs": ["armsafe"]},
+
+  {"id": "wrist", "zone": "park", "who": "D", "with": "S", "state": "todo", "title": "Wrist camera finds the object again",
+   "what": "Once parked, the arm looks from above, checks it is the right object and measures its position again.",
+   "status": "Sherman suggests the arm corrects small errors first and the base second. Dion to agree.",
+   "tasks": {
+     "T12.3": "Look again and correct"},
+   "needs": ["approach", "drivepose", "lookat"]},
+
+  {"id": "parkpose", "zone": "park", "who": "S", "state": "now", "title": "Choose the parking spot",
+   "what": "Try 108 spots around the object. Drop those out of reach or blocked, then rank the rest.",
+   "status": "A first version is built (draft PR 173), and Sherman is still comparing methods. Parking stops within about 3 cm in the simulator.",
+   "tasks": {
+     "T12.2": "Choose the spot",
+     "T12.6": "How accurately the base stops"},
+   "needs": ["reach"]},
+
+  {"id": "handover", "zone": "park", "who": "S", "with": "D", "state": "todo", "title": "First handover from driving to the arm",
+   "what": "Test the step between driving and grasping. The object position is typed in by hand and the arm does not grasp yet.",
+   "status": "Sherman rewrote the steps on 23 December. Dion to confirm.",
+   "end": "All 5 runs are recorded, and both parts pass.",
+   "tasks": {
+     "T3.7": "Handover test"},
+   "needs": ["drive", "bridge"]},
+
+  {"id": "approach", "zone": "park", "who": "S", "state": "todo", "title": "Drive to an object in the graph",
+   "what": "Give the robot an object from its memory. It looks up the position, picks a parking spot and drives there.",
+   "end": "It reports arrived, unreachable or cancelled.",
+   "tasks": {
+     "T7.1": "Drive to an object"},
+   "needs": ["handover", "ask", "parkpose", "results"]},
+
+  {"id": "parktest", "zone": "park", "who": "S", "with": "D", "state": "todo", "title": "Parking trials",
+   "what": "Many approaches from different starts, compared with always using one fixed spot.",
+   "end": "Parking error and grasp success are written down.",
+   "tasks": {
+     "T12.5": "The trials",
+     "T12.4": "Move to a second spot"},
+   "needs": ["wrist"]},
+
+  {"id": "results", "zone": "system", "who": "D", "state": "todo", "title": "Orchestrator, part 1: how phases report",
+   "what": "Today a phase says \"finished\" or says nothing. Each one should say what happened and why, such as found, no match or timed out.",
+   "status": "Can start now, no robot needed.",
+   "end": "The five phase messages build and are listed in the channel contract.",
+   "tasks": {
+     "T11.1": "Result messages for every phase"},
+   "needs": []},
+
+  {"id": "orch", "zone": "system", "who": "D", "state": "todo", "title": "Orchestrator, part 2: run the phases",
+   "what": "A state machine that starts each phase and has a fixed answer to every failure: try the next object, look again, move the base, or ask the user.",
+   "status": "Can be built against fake phases first, so it does not wait for the robot.",
+   "end": "Every failure is triggered once on the simulated arm, and the right response follows.",
+   "tasks": {
+     "T11.4": "The orchestrator",
+     "T11.2": "Grasping reports its result",
+     "T11.3": "Connect the other phases",
+     "T11.5": "Try the next object",
+     "T11.6": "Look from a second angle",
+     "T7.4": "Follow the user's line of sight"},
+   "needs": ["results"]},
+
+  {"id": "trigger", "zone": "system", "who": "D", "state": "todo", "title": "Gaze match stops the search",
+   "what": "While exploring, the robot compares each new object with the one you looked at. A good match ends the search.",
+   "tasks": {
+     "T8.1": "Describe the object you looked at",
+     "T8.2": "Stop when it is found"},
+   "needs": ["stream", "ask", "explorer"]},
+
+  {"id": "clarify", "zone": "system", "who": "Z", "with": "D", "state": "todo", "title": "Talk to the user",
+   "what": "When the request is unclear, or the robot cannot find you or the object, it asks: \"The yellow box on the table?\" It uses the answer to choose an object or a place to search.",
+   "status": "Zongzhe builds the conversation. The speaker is here: USB for now, Bluetooth or a phone also work.",
+   "end": "Test conversations end with one object or a hint within three questions.",
+   "tasks": {
+     "T11.8": "The conversation",
+     "T11.7": "Play questions on the speaker or phone",
+     "T11.9": "Where the language model runs",
+     "T2.18": "Older version of this idea"},
+   "needs": ["results"]},
+
+  {"id": "fixture", "zone": "system", "who": "S", "state": "todo", "title": "Trial fixture",
+   "what": "Marked positions for the objects and the robot, so each trial starts the same way.",
+   "status": "Can start now.",
+   "tasks": {
+     "T5.8": "Marked positions"},
+   "needs": ["mount"]},
+
+  {"id": "firstrun", "zone": "system", "who": "A", "state": "todo", "title": "First full run: speak, look, drive, grasp",
+   "what": "The first time everything runs in one go. The object is in view, so there is no searching yet.",
+   "end": "One recorded run, with the time each step takes.",
+   "tasks": {
+     "T4.1": "The recorded run",
+     "T4.2": "Time each step",
+     "T4.3": "Keep the fault log"},
+   "needs": ["lookat", "handover"]},
+
+  {"id": "trials", "zone": "system", "who": "A", "state": "todo", "title": "Full-system trials",
+   "what": "The object starts out of sight. The robot has to find you, find the object, park and grasp. This gives the main results table of the report.",
+   "end": "Success rate for each phase over repeated runs, including failures caused on purpose.",
+   "tasks": {
+     "T8.3": "Repeated full trials",
+     "T7.3": "Search and arrive at the right object",
+     "T11.10": "Failures caused on purpose"},
+   "needs": ["steer", "finduser", "wrist", "orch", "trigger", "clarify", "fixture"]},
+
+  {"id": "demo", "zone": "finish", "who": "A", "state": "todo", "title": "Recorded demo and report",
+   "what": "The final recorded run, the report draft and the material others need to repeat our results.",
+   "end": "The report is handed in by 28 March.",
+   "tasks": {
+     "T10.1": "Recorded demo",
+     "T10.2": "Report draft",
+     "T10.3": "Material to repeat the results"},
+   "needs": ["trials"]},
+
+  {"id": "extras", "zone": "finish", "who": "A", "state": "later", "title": "Only if there is time",
+   "what": "Worth having, but nothing else depends on it. First to be cut.",
+   "tasks": {
+     "T9.1": "Run the paper's simulator",
+     "T9.2": "Compare smart and simple search",
+     "T9.3": "Smarter visiting order",
+     "T8.11": "Trials without gaze",
+     "T5.9": "A second position source",
+     "T3.5e": "Reload a saved map"},
+   "needs": []}
+]
+}
+</script>
+<!-- Copied from docs/task-log.html by: python3 bench/test_roadmap.py sync. Do not edit by hand. -->
+<script type="application/json" id="facts">
+{"milestones": [
+["M0", "Everyone can build and run", "Done. 14 Sep to 24 Sep 2026", "Z", "Two people who are not Dion can clone, build and run the bench, and the arm and the LiDAR answer together"],
+["M1", "The arm picks something up", "Started 21 Sep. Forecast end 24 Jan 2027", "D", "Five grasp attempts on a box, success rate recorded, with the stop verified first"],
+["M2", "Voice and gaze reach the arm", "Started 8 Oct. Forecast end 14 Feb 2027", "D", "Two boxes on the table, the arm picks the one you looked at, three times in four"],
+["M3", "The base navigates", "Started 14 Sep. Forecast end 10 Jan 2027", "S", "A map exists, the robot localises, and ten drives to a point have their error recorded"],
+["M4", "The current system, closed loop", "Forecast start 15 Feb 2027. Forecast end 21 Feb 2027", "D", "One recorded run: speak, look, drive, grasp, with per-stage timing"],
+["M5", "A calibrated camera on the base", "Started 16 Sep. Forecast end 31 Jan 2027", "SD", "LiDAR points projected into the camera image land on the right objects, and the camera-pose error is written down as a number. Sherman owns the mount, Dion owns the calibration"],
+["M6", "The memory graph, offline", "Started 21 Sep. Forecast end 31 Jan 2027", "Z", "Object entries from a recorded drive, no duplicates, and a sentence query returns the right one"],
+["M7", "HiCo-Nav steers the search", "Forecast start 18 Jan 2027. Forecast end 28 Feb 2027", "D", "With the object out of view, HiCo-Nav's semantics decide where the robot explores: frontiers are scored by graph objects related to the task, the user's position and any lead (T7.8), and w = 0 is plain nearest-first. The robot builds the graph as it drives, finds the user and drives to the object the gaze target matched, then close-range perception takes over"],
+["M8", "Gaze picks the instance", "Started 19 Oct. Forecast end 14 Mar 2027", "D", "While exploring, the robot matches what it sees against the gaze target and stops to approach the object the user looked at. N end-to-end trials, success per phase"],
+["M9", "Semantic exploration, assessed", "Forecast start 1 Feb 2027. Forecast end 21 Feb 2027", "Z", "Semantic exploration (w > 0, T7.8) beats nearest-first (w = 0) on the lab on a measured metric (T9.2, baseline from T7.5). Optional extras: WTRP visit ordering (T9.3) and the upstream simulator baseline (T9.1)"],
+["M10", "Demonstration and paper", "Forecast start 1 Mar 2027. Forecast end 21 Mar 2027", "A", "A recorded end-to-end run and a draft whose central table is the end-to-end trials"],
+["M11", "The orchestrator runs every phase", "Forecast start 18 Jan 2027. Forecast end 14 Mar 2027", "DZ", "Every phase is an action that reports an outcome and a reason, the orchestrator runs them in order and answers each failure in its table, and the clarification node turns an unclear request into one object or a lead. Dion owns the orchestrator, Zongzhe the clarification node"],
+["M12", "The base parks where the arm can grasp", "Forecast start 8 Feb 2027. Forecast end 21 Mar 2027", "SD", "The base parks inside the arm's measured reach, the wrist camera re-finds the object from above, and the arm grasps from there, with parking error and grasp success recorded. Sherman owns the parking, Dion the wrist look"]
+],
+"tasks": {
+"T0.0": ["M0", 1, 3],
+"T0.1": ["M0", 1, 2],
+"T0.2": ["M0", 1, 5],
+"T0.3": ["M0", 1, 12],
+"T0.4": ["M0", 1, 6],
+"T0.5": ["M0", 1, 8],
+"T0.6": ["M0", 0, 24],
+"T0.7": ["M0", 1, 4],
+"T0.8": ["M0", 1, 5],
+"T0.9": ["M0", 1, 3],
+"T0.10": ["M0", 1, 6],
+"T0.11": ["M0", 1, 8],
+"T0.12": ["M0", 1, 6],
+"T0.13": ["M0", 1, 1],
+"T0.14": ["M0", 1, 3],
+"T0.15": ["M0", 1, 1],
+"T0.16": ["M0", 0, 1],
+"T0.17": ["M0", 0, 1],
+"T0.18": ["M0", 1, 1],
+"T0.19": ["M0", 1, 1],
+"T0.20": ["M0", 1, 1],
+"T0.21": ["M0", 1, 1],
+"T0.22": ["M0", 1, 2],
+"T0.23": ["M0", 1, 1],
+"T0.26": ["M0", 1, 2],
+"T0.21b": ["M0", 1, 1],
+"T0.25": ["M0", 0, 2],
+"T0.25a": ["M0", 1, 12],
+"T0.25g": ["M0", 1, 64],
+"T0.25h": ["M0", 0, 6],
+"T0.25i": ["M0", 1, 16],
+"T0.25j": ["M0", 0, 16],
+"T0.25b": ["M0", 1, 8],
+"T0.25c": ["M0", 1, 24],
+"T0.25d": ["M0", 0, 28],
+"T0.25e": ["M0", 0, 24],
+"T0.25f": ["M0", 0, 40],
+"T1.1": ["M1", 1, 3],
+"T1.2": ["M1", 1, 8],
+"T1.3": ["M1", 1, 4],
+"T1.4": ["M1", 1, 3],
+"T1.5": ["M1", 1, 8],
+"T1.6": ["M1", 1, 3],
+"T1.7": ["M1", 1, 3],
+"T1.8": ["M1", 1, 10],
+"T1.9": ["M1", 0, 8],
+"T1.10": ["M1", 1, 6],
+"T1.11": ["M1", 1, 4],
+"T1.12": ["M1", 1, 4],
+"T1.13": ["M1", 1, 1],
+"T1.18": ["M1", 0, 4],
+"T1.19": ["M1", 0, 2],
+"T1.20": ["M1", 0, 4],
+"T1.21": ["M1", 1, 1],
+"T1.22": ["M1", 1, 2],
+"T1.23": ["M1", 1, 1],
+"T1.24": ["M1", 1, 2],
+"T1.25": ["M1", 1, 4],
+"T1.26": ["M1", 0, 3],
+"T1.27": ["M1", 0, 1],
+"T1.28": ["M1", 0, 1],
+"T2.0": ["M2", 1, 2],
+"T1.14": ["M1", 1, 4],
+"T1.29": ["M1", 0, 1],
+"T1.30": ["M1", 0, 2],
+"T1.31": ["M1", 0, 1],
+"T1.32": ["M1", 0, 2],
+"T1.36": ["M1", 0, 1],
+"T1.33": ["M1", 1, 2],
+"T1.34": ["M1", 1, 1],
+"T1.35": ["M1", 0, 4],
+"T1.37": ["M1", 1, 2],
+"T1.38": ["M1", 1, 2],
+"T1.42": ["M1", 0, 1],
+"T1.43": ["M1", 0, 3],
+"T1.47": ["M1", 0, 3],
+"T1.45": ["M1", 1, 2],
+"T1.48": ["M1", 1, 2],
+"T1.49": ["M1", 0, 4],
+"T1.50": ["M1", 0, 2],
+"T1.51": ["M1", 0, 20],
+"T1.52": ["M1", 0, 2],
+"T1.53": ["M1", 0, 2],
+"T1.54": ["M1", 1, 2],
+"T1.55": ["M1", 0, 2],
+"T1.56": ["M1", 0, 3],
+"T1.57": ["M1", 0, 2],
+"T1.58": ["M1", 0, 4],
+"T1.59": ["M1", 0, 6],
+"T1.60": ["M1", 0, 4],
+"T1.61": ["M1", 1, 4],
+"T1.62": ["M1", 1, 2],
+"T1.63": ["M1", 0, 12],
+"T1.64": ["M1", 0, 2],
+"T1.39": ["M1", 0, 1],
+"T1.40": ["M1", 0, 2],
+"T1.41": ["M1", 0, 1],
+"T1.16": ["M1", 1, 1],
+"T1.17": ["M1", 1, 2],
+"T2.1": ["M2", 1, 12],
+"T2.2": ["M2", 0, 6],
+"T2.3": ["M2", 0, 6],
+"T2.4": ["M2", 0, 8],
+"T2.5": ["M2", 0, 5],
+"T2.6": ["M2", 1, 2],
+"T2.7": ["M2", 1, 1],
+"T2.8": ["M2", 1, 3],
+"T2.9": ["M2", 1, 12],
+"T2.10": ["M2", 1, 3],
+"T2.11": ["M2", 1, 2],
+"T2.12": ["M2", 0, 4],
+"T2.13": ["M2", 0, 1],
+"T2.14": ["M2", 1, 1],
+"T2.15": ["M2", 0, 3],
+"T2.16": ["M2", 0, 1],
+"T2.17": ["M2", 0, 2],
+"T2.18": ["M2", 0, 3],
+"T2.19": ["M2", 1, 4],
+"T2.20": ["M2", 1, 4],
+"T2.21": ["M2", 0, 5],
+"T2.22": ["M2", 0, 4],
+"T2.23": ["M2", 0, 4],
+"T2.24": ["M2", 0, 4],
+"T3.1": ["M3", 1, 4],
+"T3.2": ["M3", 1, 5],
+"T3.3": ["M3", 1, 2],
+"T3.4": ["M3", 1, 4],
+"T3.5": ["M3", 1, 6],
+"T3.5a": ["M3", 1, 2],
+"T3.5b": ["M3", 1, 3],
+"T3.5c": ["M3", 1, 4],
+"T3.5d": ["M3", 1, 4],
+"T3.5e": ["M3", 0, 4],
+"T3.5f": ["M3", 1, 4],
+"T3.5h": ["M3", 1, 4],
+"T3.6": ["M3", 0, 5],
+"T3.7": ["M3", 0, 6],
+"T3.8": ["M3", 0, 6],
+"T3.9": ["M3", 0, 2],
+"T3.10": ["M3", 0, 6],
+"T3.11": ["M3", 0, 1],
+"T4.1": ["M4", 0, 8],
+"T4.2": ["M4", 0, 6],
+"T4.3": ["M4", 0, 0],
+"T5.1": ["M5", 1, 2],
+"T5.2": ["M5", 1, 10],
+"T5.3": ["M5", 1, 8],
+"T5.4": ["M5", 1, 5],
+"T5.5": ["M5", 0, 12],
+"T5.6": ["M5", 0, 4],
+"T5.7": ["M5", 0, 12],
+"T5.8": ["M5", 0, 8],
+"T5.10": ["M5", 1, 2],
+"T5.9": ["M5", 0, 24],
+"T6.1": ["M6", 1, 4],
+"T6.2": ["M6", 0, 4],
+"T6.2a": ["M6", 0, 2],
+"T6.3a": ["M6", 1, 2],
+"T6.3b": ["M6", 1, 2],
+"T6.3c": ["M6", 1, 2],
+"T6.3d": ["M6", 1, 3],
+"T6.3e": ["M6", 1, 3],
+"T6.3f": ["M6", 1, 1],
+"T6.3": ["M6", 1, 1],
+"T6.4a": ["M6", 1, 2],
+"T6.4b": ["M6", 1, 1],
+"T6.4c": ["M6", 1, 2],
+"T6.4d": ["M6", 1, 1],
+"T6.4e": ["M6", 1, 1],
+"T6.4f": ["M6", 1, 2],
+"T6.4": ["M6", 1, 3],
+"T6.5a": ["M6", 1, 2],
+"T6.5b": ["M6", 0, 3],
+"T6.5": ["M6", 1, 3],
+"T6.6": ["M6", 1, 4],
+"T6.11": ["M6", 0, 1],
+"T6.12": ["M6", 0, 1],
+"T6.7a": ["M6", 1, 2],
+"T6.7c": ["M6", 1, 2],
+"T6.7b": ["M6", 1, 3],
+"T6.7d": ["M6", 1, 2],
+"T6.7": ["M6", 1, 3],
+"T6.8a": ["M6", 1, 2],
+"T6.9": ["M6", 1, 2],
+"T6.10": ["M6", 0, 1],
+"T6.8b": ["M6", 0, 2],
+"T6.8": ["M6", 0, 4],
+"T7.1": ["M7", 0, 16],
+"T7.2": ["M7", 0, 10],
+"T7.3": ["M7", 0, 8],
+"T7.5a": ["M7", 0, 2],
+"T7.5b": ["M7", 0, 4],
+"T7.5c": ["M7", 0, 8],
+"T7.5": ["M7", 0, 4],
+"T7.6": ["M7", 0, 8],
+"T7.10": ["M7", 0, 10],
+"T7.4": ["M7", 0, 10],
+"T7.7": ["M7", 0, 6],
+"T7.8a": ["M7", 0, 2],
+"T7.8b": ["M7", 0, 2],
+"T7.8c": ["M7", 0, 1],
+"T7.8d": ["M7", 0, 2],
+"T7.8e": ["M7", 0, 1],
+"T7.8": ["M7", 0, 2],
+"T7.9": ["M7", 0, 3],
+"T8.1": ["M8", 0, 8],
+"T8.6": ["M8", 0, 4],
+"T8.7": ["M8", 1, 4],
+"T8.5": ["M8", 1, 6],
+"T8.8": ["M8", 0, 16],
+"T8.9": ["M8", 0, 6],
+"T8.9a": ["M8", 1, 4],
+"T8.10": ["M8", 0, 8],
+"T8.2": ["M8", 0, 10],
+"T8.3": ["M8", 0, 18],
+"T8.11": ["M8", 0, 8],
+"T8.4": ["M8", 1, 4],
+"T9.1": ["M9", 0, 8],
+"T9.2": ["M9", 0, 6],
+"T9.3": ["M9", 0, 10],
+"T10.1": ["M10", 0, 8],
+"T10.5": ["M10", 1, 2],
+"T10.2": ["M10", 0, 24],
+"T10.3": ["M10", 0, 6],
+"T10.4": ["M10", 1, 2],
+"T10.6": ["M10", 1, 3],
+"T11.1": ["M11", 0, 6],
+"T11.2": ["M11", 0, 6],
+"T11.3": ["M11", 0, 12],
+"T11.4": ["M11", 0, 12],
+"T11.5": ["M11", 0, 3],
+"T11.6": ["M11", 0, 8],
+"T11.7": ["M11", 0, 6],
+"T11.8": ["M11", 0, 10],
+"T11.9": ["M11", 0, 4],
+"T11.10": ["M11", 0, 8],
+"T12.1": ["M12", 0, 3],
+"T12.2": ["M12", 0, 10],
+"T12.3": ["M12", 0, 8],
+"T12.4": ["M12", 0, 10],
+"T12.5": ["M12", 0, 8],
+"T12.6": ["M12", 0, 4]
+}}
+</script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const {dates, breaks, zones, boxes} = JSON.parse($("#data").textContent), {milestones, tasks} = JSON.parse($("#facts").textContent);
+const NAME = {D: "Dion", Z: "Zongzhe", S: "Sherman", A: "All three"};
+const LABEL = {done: "Done", now: "Now", next: "Next", waits: "Waits", later: "Later"};
+const byId = Object.fromEntries(boxes.map(b => [b.id, b]));
+// Published pages cannot reach each other by file name, so use the task log's own link there.
+const LOG = location.protocol === "https:" ? "https://claude.ai/artifact/DZxBPhT86Wzf5irSGTNDtq" : "task-log.html";
+$("a.log").href = LOG;
+
+const statusOf = b => b.state !== "todo" ? b.state : b.needs.every(n => byId[n].state === "done") ? "next" : "waits";
+const openNeeds = b => b.state === "done" ? [] : b.needs.filter(n => byId[n].state !== "done");
+const unlocks = b => boxes.filter(o => o.needs.includes(b.id));
+const names = list => list.map(b => b.title).join(", ");
+const count = ids => { const open = ids.filter(t => !tasks[t][1]); return {all: ids.length, done: ids.length - open.length, hours: open.reduce((n, t) => n + tasks[t][2], 0)}; };
+const msSort = list => [...new Set(list)].sort((x, y) => x.slice(1) - y.slice(1));
+const msOf = b => msSort(Object.keys(b.tasks).map(t => tasks[t][0]));
+// The milestone most of a box's tasks belong to. Used for its label, so one stray task does not add a second.
+const mainMs = b => { const all = Object.keys(b.tasks).map(t => tasks[t][0]), n = m => all.filter(x => x === m).length; return all.reduce((a, m) => n(m) > n(a) ? m : a); };
+const msName = Object.fromEntries(milestones.map(m => [m[0], m[1]]));
+
+// Milestones
+const day = s => new Date(s + "T00:00"), T0 = day("2026-09-14"), T1 = day("2027-04-18");
+const pct = d => (d - T0) / (T1 - T0) * 100, wide = (a, b) => `left:${pct(a)}%;width:${pct(b) - pct(a)}%`;
+const fmt = d => d.toLocaleDateString("en-GB", {day: "numeric", month: "short"});
+// The task log writes "Started 21 Sep. Forecast end 24 Jan 2027". The first and last dates are the bar.
+const span = text => { const d = [...text.matchAll(/(\d+) (\w{3})\w*( \d{4})?/g)].map(m => new Date(`${m[1]} ${m[2]} ${m[3] || (/Sep|Oct|Nov|Dec/.test(m[2]) ? 2026 : 2027)}`)); return [d[0], d[d.length - 1]]; };
+const now = new Date();
+$("#miles").innerHTML = `<div class="marks"><div>` +
+  breaks.map(b => `<div class="off" style="${wide(day(b.on), day(b.to))}"><span>${b.name}</span></div>`).join("") +
+  dates.map(d => d.to ? `<div class="off oral" style="${wide(day(d.on), day(d.to))}"></div><div class="mark after" style="border:0;left:${pct(day(d.on))}%"><span>${d.name}<br>${day(d.on).getDate()} to ${fmt(day(d.to))}</span></div>`
+    : `<div class="mark${d.name === "Report due" ? " before" : ""}" style="left:${pct(day(d.on))}%"><span>${d.name}<br>${fmt(day(d.on))}</span></div>`).join("") +
+  (now > T0 && now < T1 ? `<div class="mark today" style="left:${pct(now)}%"><span>Today<br>${fmt(now)}</span></div>` : "") + `</div></div>` +
+  milestones.map(([id, name, when, who, means]) => {
+    const [a, b] = span(when), c = count(Object.keys(tasks).filter(t => tasks[t][0] === id)), split = new Date(Math.max(a, Math.min(b, now)));
+    const inside = boxes.filter(x => x.state !== "done" && msOf(x).includes(id));
+    return `<div class="ms" style="--c:var(--${who[0]})"><button aria-expanded="false"><span><b>${id}</b>${name}<span class="when">${when}</span></span>
+      <span class="track"><span class="bar" style="${wide(a, split)}"></span><span class="bar ahead" style="${wide(split, b)}"></span></span><span class="n">${c.done} of ${c.all}</span></button>
+      <div class="msmore" hidden><p><b>Done means:</b> ${means}.</p><p><b>When:</b> ${when}. <b>Lead:</b> ${who === "A" ? NAME.A : [...who].map(w => NAME[w]).join(" and ")}. <b>Tasks:</b> ${c.done} of ${c.all} done${c.hours ? `, about ${c.hours} h left` : ""}.</p>
+      ${inside.length ? `<p><b>Still open:</b> ${inside.map(x => `<a href="#box-${x.id}">${x.title}</a>`).join(", ")}</p>` : ""}</div></div>`;
+  }).join("");
+
+// Flowchart
+const boxHtml = b => {
+  const s = statusOf(b), wait = openNeeds(b).map(n => byId[n]), next = unlocks(b), ids = Object.keys(b.tasks), c = count(ids);
+  return `<div class="box ${s}" id="box-${b.id}" data-id="${b.id}">
+    <button aria-expanded="false"><span class="st"><span><b>${LABEL[s]}</b><span class="who"> · ${NAME[b.who]}</span>${b.with ? " · with " + NAME[b.with] : ""}</span><span>${mainMs(b)}</span></span>
+    <strong>${b.title}</strong><span class="what">${b.what}</span>${b.status ? `<span class="status">${b.status}</span>` : ""}
+    ${s === "done" ? "" : `<span class="meter"><i style="--w:${c.done / c.all * 100}%"></i>${c.done} of ${c.all} tasks${c.hours ? `, ${c.hours} h left` : ""}</span>`}</button>
+    <div class="more" hidden>${b.end ? `<p><b>Done when:</b> ${b.end}</p>` : ""}${wait.length ? `<p><b>Waits for:</b> ${names(wait)}</p>` : ""}${next.length ? `<p><b>Unlocks:</b> ${names(next)}</p>` : ""}
+      <ul>${ids.map(t => `<li class="${tasks[t][1] ? "ok" : ""}"><a href="${LOG}#${t.toLowerCase().replace(".", "-")}">${t}</a><span>${b.tasks[t]}</span><span>${tasks[t][1] ? "done" : tasks[t][2] ? tasks[t][2] + " h" : ""}</span></li>`).join("")}</ul></div></div>`;
+};
+$("#flow").innerHTML = `<svg id="wires" aria-hidden="true"></svg>
+  <div class="heads">${[["D", "arm, gaze, orchestrator"], ["Z", "memory graph, search, conversation"], ["S", "base, mapping, parking"]].map(([k, r]) => `<b style="--c:var(--${k})">${NAME[k]}<small>${r}</small></b>`).join("")}</div>` +
+  zones.map(z => {
+    const mine = boxes.filter(b => b.zone === z.id), ms = msSort(mine.filter(b => b.state !== "later").map(mainMs));
+    return `<section class="zone" id="${z.id}"><header><h2>${z.name}</h2><p>${z.about}</p><p class="ms-list">${ms.length > 1 ? "Milestones" : "Milestone"}: ${ms.map(m => `<b>${m}</b> ${msName[m]}`).join(", ")}</p>${z.ask ? `<p class="ask">${z.ask}</p>` : ""}</header>
+      <div class="cols">${["D", "Z", "S"].map(w => `<div class="col">${mine.filter(b => b.who === w).map(boxHtml).join("")}</div>`).join("")}
+      ${mine.filter(b => b.who === "A").map(b => `<div class="all">${boxHtml(b)}</div>`).join("")}</div></section>`;
+  }).join("");
+
+let who = "", active = false, sel = null;
+function wires() {
+  const svg = $("#wires"), o = $("#flow").getBoundingClientRect();
+  svg.innerHTML = "";
+  if (!sel) return;
+  const line = (a, b, colour) => {
+    const p = $("#box-" + a), q = $("#box-" + b);
+    if (!p.offsetParent || !q.offsetParent) return;
+    const r = p.getBoundingClientRect(), s = q.getBoundingClientRect(), mid = c => c.left + c.width / 2, half = c => c.top + c.height / 2 - o.top;
+    let d;
+    if (r.right < s.left || s.right < r.left) {  // different columns: side to side
+      const right = r.right < s.left, x1 = (right ? r.right : r.left) - o.left, x2 = (right ? s.left : s.right) - o.left, m = (x1 + x2) / 2;
+      d = `M${x1} ${half(r)}C${m} ${half(r)} ${m} ${half(s)} ${x2} ${half(s)}`;
+    } else {  // same column: top to bottom
+      const down = r.top < s.top;
+      d = `M${mid(r) - o.left} ${(down ? r.bottom : r.top) - o.top}L${mid(s) - o.left} ${(down ? s.top : s.bottom) - o.top}`;
+    }
+    svg.insertAdjacentHTML("beforeend", `<path d="${d}" style="stroke:var(${colour})"/>`);
+  };
+  openNeeds(byId[sel]).forEach(n => line(n, sel, "--warn"));
+  unlocks(byId[sel]).forEach(b => line(sel, b.id, "--done"));
+}
+function paint() {
+  const need = sel ? openNeeds(byId[sel]) : [], open = sel ? unlocks(byId[sel]).map(b => b.id) : [];
+  $$(".box").forEach(el => {
+    const b = byId[el.dataset.id], on = b.id === sel;
+    el.hidden = !((!who || b.who === "A" || b.who === who || b.with === who) && (!active || ["now", "next"].includes(statusOf(b))));
+    el.classList.toggle("sel", on); el.classList.toggle("needs", need.includes(b.id)); el.classList.toggle("opens", open.includes(b.id));
+    $("button", el).setAttribute("aria-expanded", on); $(".more", el).hidden = !on;
+  });
+  $$(".zone").forEach(z => z.hidden = !$(".box:not([hidden])", z));
+  wires();
+}
+$("#flow").addEventListener("click", e => {
+  const b = e.target.closest(".box>button");
+  if (b) { const id = b.parentNode.dataset.id; sel = sel === id ? null : id; paint(); }
+});
+function buttons() { $$("[data-who]").forEach(o => o.setAttribute("aria-pressed", o.dataset.who === who)); $("#active").setAttribute("aria-pressed", active); }
+$$("[data-who]").forEach(b => b.onclick = () => { who = b.dataset.who; sel = null; buttons(); paint(); });
+$("#active").onclick = () => { active = !active; sel = null; buttons(); paint(); };
+$("#miles").addEventListener("click", e => {
+  const b = e.target.closest(".ms>button"), a = e.target.closest("a");
+  if (b) { const m = b.nextElementSibling; m.hidden = !m.hidden; b.setAttribute("aria-expanded", !m.hidden); }
+  if (a) { e.preventDefault(); who = ""; active = false; sel = a.hash.slice(5); buttons(); paint(); $(a.hash).scrollIntoView({block: "center"}); }
+});
+new ResizeObserver(wires).observe($("#flow"));
+paint();
+}
+</script>
+</body></html>

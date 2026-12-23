@@ -29,7 +29,7 @@ say — see `docs/START_HERE.md` rule 4 and the root `CLAUDE.md`.
 - [`../NEXT_STEPS.md`](../NEXT_STEPS.md) — open work register and decisions.
 - [`../ORIENTATION.md`](../ORIENTATION.md) — system facts, network contract, and safety constraints.
 - [`../TESTBENCH_PLAN.md`](../TESTBENCH_PLAN.md) — lab test evidence and safe bench procedures.
-- [`../task-tree.html`](../task-tree.html) — the one task list (73 tasks). Edit tasks there, in
+- [`../task-log.html`](../task-log.html) — the one task list (73 tasks). Edit tasks there, in
   the `T` array, and republish it after a change.
 - [`grasp-pipeline-explainer.html`](grasp-pipeline-explainer.html): how the arm grasps, end to end:
   the six programs, the state machine step by step, the simple path versus AnyGrasp, and the open

@@ -32,10 +32,9 @@ this plan comes to roughly 406 hours excluding the optional milestone, which is 
 capacity — more slack than the original 79 percent, because the real deadline is mid-April, not the
 end of January. Section 8 says what we drop first if that slack does not hold.
 
-**The visual version** of this plan is [`task-tree.html`](task-tree.html), published at
-<https://claude.ai/code/artifact/65c7784d-1284-4ebd-a481-43951f8ce676>. It carries the milestone
-schedule as a picture and the task tree as something you can click through to see who is waiting on
-whom. Republish it to the same link after any change here.
+**The plan at a glance** is [`roadmap.html`](roadmap.html): a timeline and a flowchart with one column
+per person. Every task and its notes are in [`task-log.html`](task-log.html), published at
+<https://claude.ai/code/artifact/65c7784d-1284-4ebd-a481-43951f8ce676>. Republish both after any change here.
 
 **Reading order.** Section 1 for the answer. Section 3 if you doubt the split. Section 5 for the
 milestones. Section 6 for your own tasks. Section 8 before you panic about the schedule.
@@ -495,6 +494,32 @@ Against the September plan: M2, M6 and M8 started early. M1 ends one week late (
 M3, M4 and M5 slip one to two weeks into January. M6 ends a week early. M8, M10 and the fixed
 dates hold. M11 and M12 were added on 2026-10-26 with first-estimate forecasts.
 
+#### Re-plan of 30 November 2026
+
+Moved here on 2026-12-23 from the old task tree page. It replaces the chart above where the two differ.
+
+Work stopped on 8 November and restarted on 18 December. M1 did not finish on 8 November (29 of 61
+tasks, 93 of 203 hours). The university's dates did not move.
+
+**New forecast ends.** M1 24 January, M2 14 February, M4 15 to 21 February, M5 31 January. M9 starts
+1 February. M11 runs 18 January to 14 March, M12 runs 8 February to 21 March. M3, M6, M7, M8 and M10
+keep their dates.
+
+| Person | Open hours on 30 Nov | Closed per working week (October) | Weeks needed after 18 Dec | Finishes |
+|---|---|---|---|---|
+| Dion | 364 | about 28 | 13.0 | about 27 March |
+| Zongzhe | 129 (24 is optional M9) | about 13 | 9.9 | about 5 March |
+| Sherman | 158 | about 12 | 13.2 | about 28 March |
+
+**There is no slack.** The rate is hours of estimate closed per week, not hours worked. At the hours
+people expect to put in (7.2), about 395 are available from 18 December to 28 March against 651 open,
+and the plan does not fit. Dion's stream breaks first: 364 against about 160.
+
+**M11 stays in the plan (Dion, 2026-12-23).** The orchestrator is mandatory and Dion builds it. The
+30 November proposal was to decide by 24 December whether M11 and M12 (114 open hours, 67 of them
+Dion's) stay, and to cut both down if M1 has not closed by 15 January. **M12 is still open.** Keeping
+M11 adds no slack, so something else has to give if the schedule slips.
+
 ### 5.4 Milestone detail
 
 Each entry gives the acceptance test, the main risk, and what it depends on.
@@ -574,12 +599,12 @@ central table is the end-to-end trials.
 
 ### 6.1 How to read it
 
-**The tasks themselves live in one place: [`task-tree.html`](task-tree.html), section 4**
+**The tasks themselves live in one place: [`task-log.html`](task-log.html)**
 (published at <https://claude.ai/code/artifact/65c7784d-1284-4ebd-a481-43951f8ce676>). Until
 2026-09-22 this section also held every task as a table row, a second copy that had to be kept in
 step by hand. The full text of those rows moved into the page as each task's notes, shown when you
 click the task. The source is the `T` array near the bottom of the file, one line per task, so
-`grep '"T1.1"' docs/task-tree.html` still finds a task from the terminal. This section keeps what
+`grep '"T1.1"' docs/task-log.html` still finds a task from the terminal. This section keeps what
 the tasks alone do not say: how to read them, the longer write-ups under some milestones, and the
 critical path.
 
@@ -617,7 +642,7 @@ and cannot be compressed by working harder.
 
 ### 6.2 M0. Everyone can build and run (14–27 Sep 2026)
 
-The tasks for this milestone are in [`task-tree.html`](task-tree.html), section 4. Click a task there for its full notes.
+The tasks for this milestone are in [`task-log.html`](task-log.html). Click a task there for its full notes.
 
 **T0.0 in detail. Done 2026-09-21, kept as the record.** `origin/realman_manip` shares no commit history
 with `main`, so this is a file copy, not a merge `[code]` `ORIENTATION` 7. **Exactly 15 files exist
@@ -645,11 +670,11 @@ now means the startup guide and `SETUP.md` are on `main` before Zongzhe and Sher
 
 ### 6.3 M1. The arm picks something up (5 Oct – 1 Nov 2026)
 
-The tasks for this milestone are in [`task-tree.html`](task-tree.html), section 4. Click a task there for its full notes.
+The tasks for this milestone are in [`task-log.html`](task-log.html). Click a task there for its full notes.
 
 ### 6.4 M2. Voice and gaze reach the arm (26 Oct 2026 – 3 Jan 2027)
 
-The tasks for this milestone are in [`task-tree.html`](task-tree.html), section 4. Click a task there for its full notes.
+The tasks for this milestone are in [`task-log.html`](task-log.html). Click a task there for its full notes.
 
 **Recommendation on T2.0: option 2, retire the arm-side program.** The reasoning is that M2's
 acceptance test needs gaze, and gaze disambiguation exists only in the pipeline, not in the arm-side
@@ -661,44 +686,44 @@ local and reversible. Evidence for both is `CODE_AUDIT` L1 and `NEXT_STEPS` 2.2.
 
 ### 6.5 M3. The base navigates (12 Oct – 27 Dec 2026)
 
-The tasks for this milestone are in [`task-tree.html`](task-tree.html), section 4. Click a task there for its full notes.
+The tasks for this milestone are in [`task-log.html`](task-log.html). Click a task there for its full notes.
 
 ### 6.6 M4. The current system, closed loop (28 Dec 2026 – 17 Jan 2027)
 
-The tasks for this milestone are in [`task-tree.html`](task-tree.html), section 4. Click a task there for its full notes.
+The tasks for this milestone are in [`task-log.html`](task-log.html). Click a task there for its full notes.
 
 ### 6.7 M5. The base has a calibrated forward camera (5 Oct 2026 – 17 Jan 2027)
 
-The tasks for this milestone are in [`task-tree.html`](task-tree.html), section 4. Click a task there for its full notes.
+The tasks for this milestone are in [`task-log.html`](task-log.html). Click a task there for its full notes.
 
 ### 6.8 M6. The memory graph, offline (28 Dec 2026 – 7 Feb 2027)
 
-The tasks for this milestone are in [`task-tree.html`](task-tree.html), section 4. Click a task there for its full notes.
+The tasks for this milestone are in [`task-log.html`](task-log.html). Click a task there for its full notes.
 
 ### 6.9 M7. HiCo-Nav steers the search (1–28 Feb 2027)
 
-The tasks for this milestone are in [`task-tree.html`](task-tree.html), section 4. Click a task there for its full notes.
+The tasks for this milestone are in [`task-log.html`](task-log.html). Click a task there for its full notes.
 
 ### 6.10 M8. Gaze picks the instance (8 Feb – 14 Mar 2027)
 
-The tasks for this milestone are in [`task-tree.html`](task-tree.html), section 4. Click a task there for its full notes.
+The tasks for this milestone are in [`task-log.html`](task-log.html). Click a task there for its full notes.
 
 ### 6.11 M9. Semantic exploration, assessed (2 Nov 2026 – 21 Feb 2027). Optional
 
-The tasks for this milestone are in [`task-tree.html`](task-tree.html), section 4. Click a task there for its full notes.
+The tasks for this milestone are in [`task-log.html`](task-log.html). Click a task there for its full notes.
 
 ### 6.12 M10. Demonstration and paper (1–21 Mar 2027)
 
-The tasks for this milestone are in [`task-tree.html`](task-tree.html), section 4. Click a task there for its full notes.
+The tasks for this milestone are in [`task-log.html`](task-log.html). Click a task there for its full notes.
 
 ### 6.12a M11. The orchestrator runs every phase (21 Dec 2026 – 21 Feb 2027)
 
-The tasks for this milestone are in [`task-tree.html`](task-tree.html), section 4 (T11.1 to T11.10).
+The tasks for this milestone are in [`task-log.html`](task-log.html) (T11.1 to T11.10).
 The design is in [`NEXT_STEPS.md`](NEXT_STEPS.md) §2.16.
 
 ### 6.12b M12. The base parks where the arm can grasp (11 Jan – 28 Feb 2027)
 
-The tasks for this milestone are in [`task-tree.html`](task-tree.html), section 4 (T12.1 to T12.5).
+The tasks for this milestone are in [`task-log.html`](task-log.html) (T12.1 to T12.5).
 T7.1, the ApproachObject action, sits in M7 but is Sherman's and feeds this milestone.
 
 ### 6.13 The critical path
@@ -868,6 +893,7 @@ March, with the final report due.
 | 3 | The reasoning layer, T6.7 | Instruction expansion into related objects | The target word goes straight into the graph's vocabulary |
 | 4 | Graph pruning and the solver work | The graph grows without bound over a long run | Correctness over a lab-sized run |
 | 5 | The two-stage trigger, T6.5 | Speed | Correctness, provided the age limit from T2.4 stays |
+| Proposed 2026-11-30, not confirmed by Dion | M12, down to T12.3 (M11 was confirmed on 2026-12-23) | Moving the base for a second view, and the parking trials | Parking with one wrist look |
 | 6 | Reduce N in the end-to-end trials, T8.3 | Statistical strength | A number, which is better than no number |
 
 **Not on the cut list:** exploration and live graph building (T7.2, T7.5), semantic exploration (T7.8), finding the user (T7.6)
@@ -986,6 +1012,7 @@ take from the top of this list, and say so in the weekly note so the others know
 | S7 | **Replay a recording as a regression test** | Dion | The bench catches renamed channels but nothing catches a perception regression. A recorded drive replayed through the graph would. It is also the cheapest way to make the results reproducible by someone else | A recorded run from T6.2 |
 | S9 | **Pick the gazed object by geometry** | Dion | Two identical objects defeat appearance matching. Casting the gaze ray in the robot's frame does not care what the objects look like. Three methods, cheapest first: map the gaze point by the whole-scene matches, then solve the glasses pose from the shared scene against robot depth, then full pose fusion. Could strengthen M8 for look-alikes, per D9 | An identical pair included in T2.5, so the failure of today's method is measured first. `NEXT_STEPS` §2.13 |
 | S8 | **One configuration tree** | anyone with a spare week | Channel names declared as parameters rather than constants, so they stay overridable at launch. Today 38 of 54 owned channel names are declared outside `shared/global_config.yaml` `[code]` `CODE_AUDIT` K1 | The naming pass, and `TESTBENCH_PLAN` C1 fixed so the bench can still read them |
+| S10 | **Save the SLAM map and the memory graph, and reload both after a restart** | Sherman map, Zongzhe graph | Skips the mapping lap at the start of each session. Deferred 2026-10-20 (Sherman). Reload error becomes base stopping error, so the working target is 10 cm or better. Evidence so far (T3.5e): the 3D prototype was 7 cm off a tape measurement, FAST-LIVO2 plus SLAM Toolbox 25 to 35 cm on the same bags | M7 working with per-session maps, D-MG5 answered with Zongzhe, and floor marks from T5.8 to score the reload |
 | S11 | **An LLM chooses the recovery, measured against the table** | Dion | Swap the failure table in the orchestrator's `decide` function (T11.4) for an LLM that picks among the same recovery skills from the outcome and evidence, with the table as the fallback when it answers badly or too slowly. Run the planted failures of T11.10 with both and compare. The most agentic version of M11. Optional: Dion thinks the base case does not need it | M11 done, with at least three recovery skills (T11.5, T11.6, T12.4) |
 
 **How to use this list.** If a milestone lands early, the default is not to start the next one early.
@@ -1050,3 +1077,4 @@ schedule can still absorb it, and it means an early finish produces something ra
 | 2026-10-26 | Claude (Opus 5.5) + Dion | **M11 and M12 added** from the supervisor's agentic-layer idea. M11: outcome contract, phase wrappers, `phase_orchestrator_node`, recovery skills, phone speaker page and the agentic clarification node (Zongzhe). M12: parking where the arm can grasp (Sherman), with the wrist look (Dion). T7.7 added (live depth from FAST-LIVO2). T7.1 moved to Sherman as the ApproachObject action. S11 added. §5.1, §5.3, §6.12a, §6.12b, §6.13 and §12 updated. About 126 hours of new work, named work now about 530 of about 620 hours. Design record in `NEXT_STEPS` §2.16. |
 | 2026-10-26 | Claude (Opus 5.5) + Sherman | **T7.5 split** into T7.5a (build or adopt `m-explore-ros2`), T7.5b (Nav2 on a growing map), T7.5c (nearest-first explorer with pause, cancel, skip list and the M9 baseline metrics), with T7.5 itself as the attended hardware run. T7.5 no longer waits on T7.2. T11.3 now after T7.5c. Hours 12 to 18. Owners and hours to confirm with Zongzhe and Dion. |
 | 2026-10-27 | Claude (Opus 5.5) + Sherman | **Semantic exploration made core (T7.8).** HiCo-Nav's frontier scoring moved from optional M9 into M7 as T7.8 (T7.8a to T7.8e) plus T7.9, the attended `w > 0` run. M7 renamed "HiCo-Nav steers the search", M9 renamed "Semantic exploration, assessed" (T9.2 now the lab comparison, T9.4 dropped). §1 paragraph, §5.1 milestone table, §5.4 M7 and M9 acceptance, §6.9 and §6.11 headings, §7.1 Zongzhe's ownership, §8.1 cut list and §12 S6 updated. Dependency fixes in the task tree (T7.2, T7.5, T7.5c, T7.6, T8.2, T8.3). Owners and hours to confirm with Zongzhe and Dion. |
+| 2026-12-23 | Claude (Opus 5.6) + Dion | `task-tree.html` split into `roadmap.html` (timeline and flowchart) and `task-log.html` (every task), T0.26. The 30 November re-plan, the M11 and M12 cut proposal and stretch goal S10 moved here from the old page. M11 confirmed in the plan (Dion). New idea T7.10, search by the user's surroundings. Republish owed. |

@@ -38,6 +38,7 @@ evidence into the shared documents.
 | [`T1.2_SAFETY_FIXES.md`](setup/T1.2_SAFETY_FIXES.md) | B1 launcher wording + I1 double-launch deletion evidence | When reviewing M1 pre-power safety |
 | [`T1.3_HOME_POSE.md`](setup/T1.3_HOME_POSE.md) | Final T1.3 sim verdicts; original row retained; replacement pose still owed | When reviewing the arm home pose |
 | [`T1.4_PHYSICAL_SETUP.md`](setup/T1.4_PHYSICAL_SETUP.md) | T1.4 physical visit and no-motion power-on verdict; cell and motion checks remain downstream | Before the attended T1.6 session |
+| [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md) | Arm poses for driving and for the look after parking, why F is recommended, how the search was done, not agreed yet | Before choosing the driving pose |
 | [`T3.4_BASE_BRINGUP.md`](t3.4/T3.4_BASE_BRINGUP.md) | T3.4 DONE for attended keyboard/LiDAR scope, verified process shutdown and explicit unmeasured safety/calibration residuals | Before planning T3.5 or reviewing base evidence |
 | [`T3.4_REMOTE_CHECKS.md`](t3.4/T3.4_REMOTE_CHECKS.md) | Maintained isolated keyboard/smoother tests, LiDAR-only launch and gated attended handoff | Re-running remote T3.4 checks |
 | [`T3.5_LAUNCH_PREP.md`](t3.5/T3.5_LAUNCH_PREP.md) | Network-preserving SLAM launch preparation and shared PointCloud2 includes; source-only verification | Before T3.5 mapping/localization setup |
@@ -47,6 +48,9 @@ evidence into the shared documents.
 | [`T3.5_MAP_SAVING.md`](t3.5/T3.5_MAP_SAVING.md) | Explicit non-overwriting graph/image snapshot tool and operator handoff | Saving current-session maps after attended mapping |
 | [`T3.5_FASTLIVO_REPLAY.md`](t3.5/T3.5_FASTLIVO_REPLAY.md) | T3.5 FAST-LIVO2 record: isolated build, verified public-data replay and four findings (remap fix, republisher bypass, LIO heartbeats, mapper teardown crash) | Before T3.5a close-out or any FAST-LIVO2 source patch |
 | [`T3.5_MANUAL_CONTROL.md`](t3.5/T3.5_MANUAL_CONTROL.md) | Minimal manual-control runbook: T1-T6 terminals, command-path ownership checks, record sheet and gates; unvalidated | Before attended keyboard-driving session |
+| [`T0.25a_SIM_FINDINGS.md`](t0.25a/T0.25a_SIM_FINDINGS.md) | What the simulator showed about SLAM, Nav2 settings and door stalls | Before changing Nav2 settings |
+| [`nav/robot_sim/README.md`](../../nav/robot_sim/README.md) | How to run the simulated robot, its options and limits | Before starting the simulator |
+| [`T3.5h_DESKEW.md`](t3.5/T3.5h_DESKEW.md) | Gyro deskew for the `/scan` path: method, 3-bag results, how to turn it on; stays off | Before turning deskew on or turning faster than 0.6 rad/s |
 | [`T5.2_D455_MOUNT.md`](t5/T5.2_D455_MOUNT.md) | Reported D455 mount design and remaining fabrication evidence | Before fabricating the camera mount |
 
 The shared, unvalidated T1.5 procedure is in [`../ARM_BRINGUP.md`](../ARM_BRINGUP.md). This
@@ -98,3 +102,4 @@ From [`../START_HERE.md`](../START_HERE.md) and the root `CLAUDE.md`:
 | 2026-10-07 | OpenCode + Sherman | Indexed explicit map snapshots and tested pause/interruption handling. |
 | 2026-10-07 | OpenCode + Sherman | Indexed minimal manual-control runbook (unvalidated procedure, no hardware run). |
 | 2026-10-13 | OpenCode + Sherman | Updated T3.4 index after attended driving/LiDAR and verified shutdown close-out; measured braking/watchdog/calibration remain unproven. |
+| 2026-12-23 | Claude + Sherman | Indexed the T3.5h deskew record. |

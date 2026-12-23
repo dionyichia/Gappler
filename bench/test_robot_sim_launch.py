@@ -31,6 +31,19 @@ class SimGuardTests(unittest.TestCase):
         paths.check_domain("131")
         paths.check_domain(None)
 
+    def test_arm_mode_refuses_beside_a_real_arm_driver(self):
+        paths = load_sim_paths()
+        with self.assertRaises(ValueError):
+            paths.check_no_arm_driver("4242 /home/u/install/rm_driver/lib/rm_driver/rm_driver --ros-args\n")
+        paths.check_no_arm_driver("4243 ign gazebo -s -r room.sdf\n")
+
+    def test_arm_argument_defaults_off(self):
+        tree = ast.parse((LAUNCH_DIR / "robot_sim.launch.py").read_text())
+        arg = next(n for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, "id", "") ==
+                   "DeclareLaunchArgument" and n.args[0].value == "arm")
+        keywords = {k.arg: ast.literal_eval(k.value) for k in arg.keywords if k.arg != "description"}
+        self.assertEqual(keywords, {"default_value": "false", "choices": ["true", "false"]})
+
     def test_launch_calls_both_guards(self):
         tree = ast.parse((LAUNCH_DIR / "robot_sim.launch.py").read_text())
         names = {n.func.id for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
@@ -123,6 +136,20 @@ class SimGuardTests(unittest.TestCase):
         value = float(text.split("\nscan_range_min_m:", 1)[1].split()[0])
         self.assertGreater(value, 0.15)
         self.assertLessEqual(value, 0.5)
+
+    def test_spawn_for_picks_world_entry_or_default(self):
+        paths = load_sim_paths()
+        spawn = {"default": {"x_m": 0.0, "y_m": 0.0, "yaw_rad": 0.0},
+                 "lab": {"x_m": 2.1, "y_m": 0.0, "yaw_rad": 0.0}}
+        self.assertEqual(paths.spawn_for("lab", spawn)["x_m"], 2.1)
+        self.assertEqual(paths.spawn_for("room", spawn), spawn["default"])
+
+    def test_spawn_for_raises_on_missing_key(self):
+        with self.assertRaises(ValueError):
+            load_sim_paths().spawn_for("lab", {"default": {"x_m": 0.0, "y_m": 0.0}})
+        with self.assertRaises(ValueError):
+            load_sim_paths().spawn_for("lab", {"default": {"x_m": 0.0, "y_m": 0.0, "yaw_rad": 0.0},
+                                               "lab": {"x_m": 1.0, "yaw_rad": 0.0}})
 
 
 if __name__ == "__main__":
