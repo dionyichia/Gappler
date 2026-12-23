@@ -1,0 +1,28 @@
+=== no_rails: boxes=10 spacing=0.1
+SCAN used=468 blind_deg=[(-180, -129), (-90, -79), (79, 90), (129, 180)]
+after slam  x= -0.83 y=  0.00 yaw=   -0.0  err=0.67 m +0.0 deg
+=== no_plates: boxes=12 spacing=0.1
+SCAN used=497 blind_deg=[(-180, -137), (-90, -79), (79, 90), (135, 180)]
+after slam  x= -0.89 y=  0.00 yaw=   -0.0  err=0.61 m +0.0 deg
+=== no_battery: boxes=13 spacing=0.1
+SCAN used=468 blind_deg=[(-180, -129), (-90, -79), (79, 90), (129, 180)]
+after slam  x= -0.88 y=  0.00 yaw=   -0.0  err=0.62 m +0.0 deg
+=== no_computer: boxes=13 spacing=0.1
+SCAN used=468 blind_deg=[(-180, -129), (-90, -79), (79, 90), (129, 180)]
+after slam  x= -0.83 y=  0.00 yaw=   -0.0  err=0.67 m +0.4 deg
+=== only_rails: boxes=4 spacing=0.1
+SCAN used=629 blind_deg=[(-160, -138), (137, 159)]
+after slam  x= -1.49 y= -0.00 yaw=    0.0  err=0.01 m -0.0 deg
+=== only_plates: boxes=2 spacing=0.1
+SCAN used=514 blind_deg=[(-180, -129), (129, 180)]
+after slam  x= -0.85 y=  0.00 yaw=   -0.0  err=0.65 m +0.0 deg
+=== only_battery: boxes=1 spacing=0.1
+SCAN used=643 blind_deg=[(-175, -137)]
+after slam  x= -1.49 y=  0.05 yaw=   -0.2  err=0.05 m -0.2 deg
+=== only_computer: boxes=1 spacing=0.1
+SCAN used=606 blind_deg=[(-180, -169), (135, 180)]
+after slam  x= -1.14 y=  0.01 yaw=   -0.8  err=0.36 m -0.8 deg
+=== only_posts: boxes=6 spacing=0.1
+SCAN used=621 blind_deg=[(-156, -152), (-150, -142), (-90, -79), (79, 90), (141, 149), (152, 156)]
+after slam  x= -1.47 y=  0.06 yaw=   -0.8  err=0.06 m -0.5 deg
+restored: spacing=0.5 boxes=14

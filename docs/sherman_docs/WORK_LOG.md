@@ -1644,6 +1644,15 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Evidence `EVIDENCE_t35d-attended-session-20261020.sha256` (74 files, SHA `7dd6dadc...`). Not
   pushed; no PR until all of T3.5 is finished. T3.5d DONE 2026-10-20 (Sherman approved), residuals stated in the task text.
 
+## [2026-12-14] T0.25a | Sim robot: SLAM drift fixed, Nav2 clips obstacles
+
+- Evidence: [`T0.25a_SIM_FINDINGS.md`](t0.25a/T0.25a_SIM_FINDINGS.md)
+- Verified (sim only): the robot's own frame in `/scan` made SLAM read a 1.5 m drive as 0.84 m; cutting it below
+  0.3 m gives 0.01 m (`a6b01c7`). With the real Nav2 settings the robot touched obstacles in two of three worlds
+  while Nav2 reported SUCCEEDED; a 0.33 m radius with 0.4 m inflation passed all three.
+- Outcome: T0.25a stays open. Nothing here was measured on the real robot, and `nav2_params.yaml` is unchanged.
+- Next: try `SmacPlannerLattice` with the rectangle footprint in the sim. Tell the T0.9 owner about the radius.
+
 ## Record Template
 
 
