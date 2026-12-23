@@ -8,7 +8,8 @@
 One row per run goes to log/park_reach/results.csv. A named run already there is done again and added.
 What is real: the SLAM map, Nav2, the parking mode, the wrist camera images and MoveIt.
 What is given to it: where the box is before parking, the table (furniture mask and MoveIt obstacle), and the box's angle.
-The gripper does not close: the test ends with the open fingers around the box.
+The gripper does not close: the test ends with the open fingers around the box. The box is fixed in place and MoveIt does not
+know it, so a bad reach pushes the robot back. A run fails if the base moves more than MAX_PUSH during the reach.
 """
 import csv
 import json
@@ -57,11 +58,12 @@ HOME = yaml.safe_load((REPO / "grasp/grasp_config.yaml").read_text())["grasp_sta
 SIM = yaml.safe_load((REPO / "nav/robot_sim/config/sim_config.yaml").read_text())
 ARM_XYZ = (SIM["arm"]["mount_x_m"], 0.0, 0.558)  # turned by pi. x is the sim's own (T0.25k), not the shared arm_mount
 FIELDS = ["scene", "rule", "attempt", "arm_x_m", "driving_pose", "look_pose", "ok", "stopped_at", "note", "goal_x", "goal_y", "goal_yaw_deg", "gap_m", "off_square_deg",
-          "drive_m", "short_cm", "left_cm", "turn_deg", "map_short_cm", "map_left_cm", "closest_m", "closest_to", "seen_px", "seen_error_cm",
-          "tilt_deg", "arm_turn_deg", "tip_error_cm", "sim_s"]
+          "drive_m", "short_cm", "left_cm", "turn_deg", "map_short_cm", "map_left_cm", "map_age_s", "closest_m", "closest_to", "seen_px", "seen_error_cm",
+          "tilt_deg", "arm_turn_deg", "push_cm", "tip_error_cm", "sim_s"]
 
 
 REFUSED = 6  # exit code of a child whose launch was refused by a guard. The whole test stops
+MAX_PUSH = 0.01  # metres. On 2026-12-23 closed fingers pushed the base 4 cm and the test did not notice
 NEVER_DROVE = 5  # exit code of a child whose simulation never got as far as a goal
 
 
@@ -295,7 +297,9 @@ def run_steps(probe, scene, rule, name, row):
     row.update(short_cm=f"{-100 * (dx * math.cos(pose.yaw) + dy * math.sin(pose.yaw)):.1f}",
                left_cm=f"{100 * (dy * math.cos(pose.yaw) - dx * math.sin(pose.yaw)):.1f}",
                turn_deg=f"{math.degrees(math.remainder(yaw - pose.yaw, 2 * math.pi)):.1f}", sim_s=f"{probe.sim_time - began:.0f}")
-    believed = probe.tf.lookup_transform("map", "robot_base_link", Time()).transform.translation  # Nav2's own idea of the stop
+    believed = probe.tf.lookup_transform("map", "robot_base_link", Time())  # Nav2's own idea of the stop
+    row["map_age_s"] = f"{probe.sim_time - Time.from_msg(believed.header.stamp).nanoseconds * 1e-9:.2f}"
+    believed = believed.transform.translation
     bx, by = believed.x - pose.x, believed.y - pose.y
     row.update(map_short_cm=f"{-100 * (bx * math.cos(pose.yaw) + by * math.sin(pose.yaw)):.1f}",
                map_left_cm=f"{100 * (by * math.cos(pose.yaw) - bx * math.sin(pose.yaw)):.1f}")
@@ -318,9 +322,14 @@ def run_steps(probe, scene, rule, name, row):
     row["seen_error_cm"] = f"{100 * math.dist(world, scene.box[:2]):.1f}"
     centre = (ARM_XYZ[0] - seen[0], -seen[1], seen[2] - ARM_XYZ[2])
     reach(probe, centre, scene.box[2] - yaw - math.pi, row)
+    before, (x, y, yaw) = robot, probe.path[-1]  # read again: the reach can push the robot
+    push = math.dist(before[:2], (x, y))
+    row["push_cm"] = f"{100 * push:.1f}"
     tip = probe.tf.lookup_transform("robot_base_link", "grasp_frame", Time()).transform.translation
     world = (x + tip.x * math.cos(yaw) - tip.y * math.sin(yaw), y + tip.x * math.sin(yaw) + tip.y * math.cos(yaw))
     row.update(tip_error_cm=f"{100 * math.dist(world, scene.box[:2]):.1f}", sim_s=f"{probe.sim_time - began:.0f}")
+    if push > MAX_PUSH:
+        raise Stopped(f"reach: pushed the base {100 * push:.1f} cm")
     if float(row["tip_error_cm"]) > 2.0:
         raise Stopped("reach: the fingers missed the box")
 

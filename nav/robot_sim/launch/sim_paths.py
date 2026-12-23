@@ -1,5 +1,6 @@
 """Guards for the simulation launch (T0.25a). Stdlib only, so bench L0 can import it without ROS."""
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 REAL_ROBOT_DOMAIN = "91"  # quickstart_terminals.sh runs real robot sessions here
 
@@ -22,6 +23,19 @@ def check_no_arm_driver(process_list: str) -> None:
     """Refuse the simulated arm while a real arm driver runs on this machine."""
     if "rm_driver" in process_list:
         raise ValueError(f"REFUSED: a real arm driver is running: {process_list.strip()[:200]}")
+
+
+def open_fingers(urdf: str, width_m: float) -> str:
+    """The description with the gripper drawn open (T0.25j). The vendor model's fixed finger joints are
+    closed, which would push the box away. Moves the two pad joints apart by width_m in total."""
+    root = ET.fromstring(urdf)
+    for name, side in (("gripper_joint2", -1), ("gripper_joint4", 1)):
+        origin = root.find(f".//joint[@name='{name}']/origin")
+        if origin is None:
+            raise ValueError(f"no joint {name} with an origin in the robot description")
+        x, y, z = (float(v) for v in origin.get("xyz").split())
+        origin.set("xyz", f"{x} {y + side * width_m / 2} {z}")
+    return ET.tostring(root, encoding="unicode")
 
 
 def spawn_for(world: str, spawn: dict) -> dict:

@@ -1698,6 +1698,19 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Next: run `./bench/robot_sim.sh`. In January tape the arm foot to the plate front edge (arm x = 195 - reading - 55 mm),
   the plate size, middle plate height, battery lid height, top rail spacing and tall post height.
 
+## [2026-12-23] T0.25j | Grasp pipeline in the Gazebo sim, state machine run waiting on Dion
+
+- Evidence: `nav/robot_sim/worlds/grasp.sdf`, `bench/nodes/test_robot_sim_grasp.py`,
+  `bench/nodes/test_robot_sim_perception.py`; box results in `../bench-runs/` once run.
+- Verified (Mac only so far): `./bench/run.sh quick` and `bench/test_robot_sim_grasp.py` (L0).
+- Outcome: T0.25j stays open. `grasp_state_machine` has not been run in Gazebo: that needs a safety
+  exception from Dion, and the bench refuses without it.
+- Arm position: stacked on T0.25k (`origin/t0.25k-sim-frame-photos`, `57e08fd`). The sim arm base is at
+  x = 0.10 m (from photos, about 2 cm, not taped). Table and box moved 8 cm towards the robot to keep
+  the same reach. No Gazebo grasp result exists at 0.18 m, and older real-arm results are not affected.
+- Next: lab box runs of `./bench/robot_sim.sh grasp` and `perception`, then ask Dion about the exception.
+
+
 ## Record Template
 
 

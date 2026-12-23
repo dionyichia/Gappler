@@ -1,0 +1,13 @@
+# Gripper stand-in topics (T0.25j), bridged only in a world listed in sim_config.yaml gripper_standin.
+# Read by nav/robot_sim/launch/robot_sim.launch.py. Gazebo's DetachableJoint system listens.
+- ros_topic_name: /sim/gripper/attach
+  gz_topic_name: /sim/gripper/attach
+  ros_type_name: std_msgs/msg/Empty
+  gz_type_name: ignition.msgs.Empty
+  direction: ROS_TO_GZ
+
+- ros_topic_name: /sim/gripper/detach
+  gz_topic_name: /sim/gripper/detach
+  ros_type_name: std_msgs/msg/Empty
+  gz_type_name: ignition.msgs.Empty
+  direction: ROS_TO_GZ

@@ -2,7 +2,13 @@
 # L4 -- the simulated robot (T0.25a): drive, SLAM (wheel and fastlivo odometry), Nav2, fastlivo-mode and camera smoke tests, one after another.
 # Gazebo Fortress runs the nav/robot_sim package. Simulation only: nothing here reaches a real robot.
 #
-#   ./bench/robot_sim.sh              all nine runs: drive, slam, slam:fastlivo, nav2, fastlivo, camera, arm, wrist_camera, park_reach
+#   ./bench/robot_sim.sh              all ten runs: drive, slam, slam:fastlivo, nav2, fastlivo, camera, arm, wrist_camera, grasp, park_reach
+#   ./bench/robot_sim.sh grasp        only the grasp world: box on the table, MoveIt, gripper stand-in, dummy mask (T0.25j)
+#   ./bench/robot_sim.sh perception   real SAM 3 and AnyGrasp on the sim wrist images. Needs ./build.sh, .venv,
+#                                     grasp/anygrasp_venv/.venv and the weights. Uses the GPU.
+#   ./bench/robot_sim.sh state-machine  the whole grasp pipeline on the Gazebo arm. REFUSED: CLAUDE.md allows
+#                                     grasp_state_machine only on the mock arm (state_machine_sim.sh). Only after
+#                                     Dion agrees a Gazebo exception, set GAPPLER_SIM_STATE_MACHINE_OK=yes.
 #   ./bench/robot_sim.sh nav2 [world] only the Nav2 test (worlds: room, pillars, doorway, hdb5)
 #   ./bench/robot_sim.sh park_reach [all | scene:rule ...]  only the park-and-reach test (T12.5). all: 16 runs, about 20 minutes
 #   ./bench/robot_sim.sh real-mapper  manual, never in the default run: the real FAST-LIVO2 against the sim's true pose.
@@ -15,6 +21,12 @@
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DOMAIN=131
+
+# Refused before anything else is looked at or started: the exception for Gazebo is not agreed.
+if [ "${1:-}" = state-machine ] && [ "${GAPPLER_SIM_STATE_MACHINE_OK:-}" != yes ]; then
+  echo "REFUSED: grasp_state_machine in Gazebo needs a safety exception that is not agreed yet (CLAUDE.md)."
+  exit 1
+fi
 
 [ -f /opt/ros/humble/setup.bash ] || { echo "SKIP: no ROS 2 Humble here"; exit 3; }
 command -v ign >/dev/null 2>&1 || { echo "SKIP: ign (Gazebo Fortress) is not on PATH"; exit 3; }
@@ -52,10 +64,34 @@ if [ "${1:-}" = real-mapper ]; then
   timeout --signal=INT --kill-after=30 1200 python3 bench/nodes/test_robot_sim_real_mapper.py
   exit $?
 fi
-[ $# = 0 ] || { echo "usage: $0 [nav2 [world ...] | park_reach [all | scene:rule ...] | real-mapper]"; exit 2; }
+if [ "${1:-}" = grasp ]; then
+  timeout --signal=INT --kill-after=30 900 python3 bench/nodes/test_robot_sim_grasp.py
+  exit $?
+fi
+if [ "${1:-}" = perception ] || [ "${1:-}" = state-machine ]; then
+  for need in .venv/bin/python grasp/anygrasp_venv/.venv/bin/python grasp/anygrasp_node/log/checkpoint_detection.tar \
+              assets/models/sam3/sam3.pt install/setup.bash; do
+    [ -e "$REPO/$need" ] || { echo "SKIP: no $need"; exit 3; }
+  done
+  export PYTHONPATH="$PYTHONPATH:$REPO"  # memory_graph, for the grasp segmentation client's CLIP
+  if [ "$1" = state-machine ]; then
+    # the same network guard as state_machine_sim.sh: the real arm must not answer
+    python3 bench/preflight.py -g net --json 2>/dev/null | python3 -c '
+import json, sys
+cs = {c["name"]: c["status"] for c in json.load(sys.stdin)}
+sys.exit(0 if all(cs.get(k) not in (None, "PASS") for k in ("arm-ping", "arm-port")) else 1)' \
+      || refuse "the real arm answers on the network, or preflight could not check it"
+    pgrep -af rm_driver | grep -v pgrep >/dev/null && refuse "an rm_driver process is running"
+    timeout --signal=INT --kill-after=30 900 python3 bench/nodes/test_robot_sim_state_machine.py
+  else
+    timeout --signal=INT --kill-after=30 900 python3 bench/nodes/test_robot_sim_perception.py
+  fi
+  exit $?
+fi
+[ $# = 0 ] || { echo "usage: $0 [nav2 [world ...] | park_reach [all | scene:rule ...] | real-mapper | grasp | perception | state-machine]"; exit 2; }
 
 failed=0; skipped=0
-for t in drive slam slam:fastlivo nav2 fastlivo camera arm wrist_camera park_reach; do  # name:mode runs the test with --odom-source mode
+for t in drive slam slam:fastlivo nav2 fastlivo camera arm wrist_camera grasp park_reach; do  # name:mode runs the test with --odom-source mode
   name=${t%%:*}; args=()
   case $t in *:*) args=(--odom-source "${t#*:}") ;; esac
   echo "######## robot_sim: $t ########"
