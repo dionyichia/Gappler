@@ -231,62 +231,6 @@ and N-2 (§6) say `T7.1` writes `/manipulation/goal_pose`, but `T7.1` now calls 
 says the query is called once per task, and clarification searches would add more calls.
 
 ---
-bool ok                     # false: the graph could not answer (message says why)
-string message
-std_msgs/Header header      # frame_id: the frame every position is in. stamp: when answered
-string source               # "model" or "fallback": who chose the classes
-string[] targets            # the classes searched for, after synonyms ("couch" comes back as sofa)
-string[] related
-GraphHit[] hits             # best first
-
-# msg/GraphHit.msg
-uint64 object_id            # the graph's id. Stable while the graph runs. The id Reject takes
-string label                # the object's class
-string kind                 # "target" or "related"
-float32 task_score          # how well the object's photos match the sentence, -1 to 1
-geometry_msgs/Point position    # centre of the object's 3D box, metres, in header.frame_id
-geometry_msgs/Vector3 size      # full side lengths of that box, metres
-uint32 sightings            # how many photos the object was seen in
-
-# srv/RejectObject.srv
-uint64 object_id
----
-bool ok                     # false: no object with that id
-string message
-```
-
-**What the answer means.**
-
-- **Ranked, best first.** Target objects come first, ordered by task score, so when several
-  objects share a class (seven chairs), the one whose photos best match the sentence ("the small
-  wooden chair") leads. If the first is wrong, `T7.1` rejects it and takes the next, without a new
-  query. The list is `TargetFinder.find` (`memory_graph/target_finder.py`).
-- **Targets only by default.** A related object (a desk, for "find the cup") is a place to look,
-  not the answer. `T7.1` should not drive to it as if it were the cup. `include_related` asks for
-  them after the targets, each marked `kind: related`.
-- **An empty list with `ok: true`** means the graph holds nothing of that class yet, for example
-  "find a plant" when no plant was ever seen. What `T7.1` does then (explore, ask, give up) is
-  `T7.1`'s and M9's call, not the graph's.
-- **The position is the object's centre, not a goal pose.** Turning it into a pose the base can
-  reach, standing off from the object and facing it, is `T7.1`'s job, as
-  `object_approach_node.py` does today for H2.
-- **The frame.** `header.frame_id` is the frame the graph's camera poses were in. Offline, on the
-  recorded drive, that is FAST-LIVO's `camera_init`. On the robot it must be the frame Nav2 drives
-  in, `map`. Making that true when the graph is built live is `T7.2`. `[inferred]`
-- **Time.** The query may wait up to `reasoning_timeout_s` (10 s, `memory_graph/config.py`) for
-  the class model, then falls back to CLIP. A client timeout under about 12 s would give up on
-  answers the graph is still able to give. `[inferred]`
-- **Rejects** last for one instruction: a new instruction clears them. A rejected object stays
-  rejected if the graph later merges it with another entry (`T6.8a`).
-- **Not in this version:** the stored photo of each hit, and P3's gaze image feature. P3 can add a
-  field to the request later without changing the meaning of the rest.
-
-**Open for Dion:** the service names and the package, whether `uint64` ids suit the C++ side,
-whether `T7.1` wants a hard cap on `max_hits`, and the frame of H2. H2 carries the object in
-`base_link` today (§3), while the graph answers in `map`. Either `T7.1` converts through TF before
-writing H2, or H2's frame changes, which is Dion's call as its owner (rule 1, §2).
-
----
 
 ## 5. Measurements
 
@@ -572,3 +516,4 @@ Known problems inside subsystems, so they are not lost:
 | 2026-10-24 | Claude Opus 5.5 + Dion | P3 reworded (T10.5): the gaze feature is the trigger from exploring to approaching, not a query term for a research claim. |
 | 2026-12-16 | Claude (Sonnet 5.5) + Sherman | M5 updated: the T3.10 branch (not merged) replaces the 0.20 m circle with a local rectangle and a 0.28 m global circle. Still an open check, now through T3.11. |
 | 2026-12-23 | Claude Opus 5.6 + Zongzhe | `T6.8b`: P2 redrafted for the orchestrator plan (`NEXT_STEPS` §2.16). Three services: query, get object by id (for Sherman's `T7.1`) and reject. `start_task` keeps clarification searches from clearing the rejected list. Five questions for Dion and Sherman. Nothing built. |
+| 2026-12-23 | Claude Opus 5.6 + Zongzhe | §4, P2: removed the leftover second half of the October draft, which the same day's redraft had left below the new text by mistake. No change to the new text. |
