@@ -1,0 +1,24 @@
+<!--
+  T12.6: the last stretch to a parking pose beside an object. Name this file in a NavigateToPose goal's behavior_tree field.
+  Slow pure pursuit (ParkingPath) and a 3 cm goal checker, both in nav2_params.yaml. Drive to a point about 1 m before the
+  parking pose, already facing the same way, with an ordinary goal first.
+  A failed try clears the costmaps, waits and tries again, twice. There is no spin and no backing up: the robot is beside furniture
+  the LiDAR may not see. After that the goal fails and the sender decides.
+-->
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="2" name="ParkRecovery">
+      <PipelineSequence name="ParkWithReplanning">
+        <RateController hz="1.0">
+          <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+        </RateController>
+        <FollowPath path="{path}" controller_id="ParkingPath" goal_checker_id="parking_goal_checker"/>
+      </PipelineSequence>
+      <Sequence name="ClearAndPause">
+        <ClearEntireCostmap name="ClearLocalCostmap" service_name="local_costmap/clear_entirely_local_costmap"/>
+        <ClearEntireCostmap name="ClearGlobalCostmap" service_name="global_costmap/clear_entirely_global_costmap"/>
+        <Wait wait_duration="2"/>
+      </Sequence>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>
