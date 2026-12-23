@@ -1693,9 +1693,13 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 | LiDAR (`lidar_mount`) | 0.18, 0, 0.20 | 0.170, 0.005, 0.207 |
 | Base camera (`d455_bottom_screw`) | 0.208, 0, 0.528 | outline matches within about 1 cm |
 
-- Verified: L0 and L1 pass on the Mac, and Gazebo's parser accepts the model. No simulation was run: both machines were in use.
+- Verified in simulation (`docs/bench-runs/2026-12-23-pluto-t0.25k-frame-from-photos.txt`): all `robot_sim` tests pass on pluto,
+  arm and wrist camera also on the lab box. `hdb5` passed once, not shown to be reliable.
+- Found on the way: the new frame let the LiDAR see the cross beam 0.34 m behind it, which pulled SLAM 0.15 m off a 1.5 m
+  drive (5 of 5). Fixed with `scan_range_min_m` 0.45 (`93bd5d9`). Cost: Nav2 sees no new obstacle within 0.40 m of the front.
+- The wrist camera test aimed at the box's bottom edge at arm x 0.10. Aim raised (`0ac444f`).
 - Outcome: sim uses arm x 0.10 for now. `shared/global_config.yaml`, so the real robot, is unchanged.
-- Next: run `./bench/robot_sim.sh`. In January tape the arm foot to the plate front edge (arm x = 195 - reading - 55 mm),
+- Next: check in a real bag whether the real LiDAR sees the cross beam (real cut-off is 0.1 m). In January tape the arm foot to the plate front edge (arm x = 195 - reading - 55 mm),
   the plate size, middle plate height, battery lid height, top rail spacing and tall post height.
 
 ## Record Template
