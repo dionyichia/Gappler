@@ -1,4 +1,4 @@
-"""L4 (box only, GPU): the whole grasp pipeline on the Gazebo arm (T0.25j). NEVER RUN YET.
+"""L4 (box only, GPU): the whole grasp pipeline on the Gazebo arm (T0.25j).
 
 Run only by ./bench/robot_sim.sh state-machine, behind its guards (exception in CLAUDE.md, safety).
 Starts SAM 3, the grasp client, AnyGrasp and grasp_state_machine on sim time, sends one
@@ -47,12 +47,13 @@ def test_box_is_picked_up(probe):
         probe.spin_sim(30.0)  # it adds the safety walls, homes and opens the gripper
         request.publish(Empty())
         probe.wait_until(lambda: probe.box()[2, 3] - start_z >= RISE_M, WALL_S,
-                         f"the box to rise {RISE_M} m (states so far: {states})")
+                         f"the box to rise {RISE_M} m")
         probe.spin_sim(10.0)
         rise = probe.box()[2, 3] - start_z
         assert rise >= RISE_M, f"the box fell back: {rise:.3f} m"
         print(f"PASS the box rose {rise:.3f} m. States: {states}", flush=True)
     finally:
+        print(f"states seen: {states}", flush=True)
         perception.stop()
 
 

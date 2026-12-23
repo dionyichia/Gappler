@@ -1702,22 +1702,24 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Next: check in a real bag whether the real LiDAR sees the cross beam (real cut-off is 0.1 m). In January tape the arm foot to the plate front edge (arm x = 195 - reading - 55 mm),
   the plate size, middle plate height, battery lid height, top rail spacing and tall post height.
 
-## [2026-12-23] T0.25j | Grasp pipeline in the Gazebo sim, state machine run owed
+## [2026-12-23] T0.25j | Grasp pipeline in the Gazebo sim, state machine runs but does not lift the box yet
 
 - Evidence: `nav/robot_sim/worlds/grasp.sdf`, `bench/nodes/test_robot_sim_grasp.py`,
   `bench/nodes/test_robot_sim_perception.py`; box results in `../bench-runs/` once run.
 - Verified (lab box, sim only, `../bench-runs/2026-12-23-labbox-t0.25j-grasp-sim.txt`): grasp world,
   MoveIt, gripper stand-in, dummy mask, real SAM 3 and AnyGrasp 3, drive, arm, wrist camera and the mock-arm
   state machine bench all pass.
-- Outcome: T0.25j stays open. `grasp_state_machine` has not been run in Gazebo: the exception
-  for it is in `CLAUDE.md` since 2026-12-23 (added by Sherman, Dion to see it in the PR).
+- Outcome: T0.25j stays open. `grasp_state_machine` ran in Gazebo in both modes (exception in `CLAUDE.md`, added
+  by Sherman 2026-12-23, Dion to see it in the PR) and neither lifted the box. Simple mode closes 13 cm short:
+  `execute_depth_thresh_m` was raised to 0.30 (T1.45) but `approach_step_final_m` stayed 0.12, so the real arm
+  should fall short too. AnyGrasp mode: 5 of 5 grasps failed to plan with the box centre 0.55 m from the arm base.
 - Stand-in's 20 mm `across_tol_m` limit removed (Sherman: follow the real robot, which has no such limit). It
   refused all 94 top AnyGrasp grasps, 24 mm off along the box's height. Replayed on the saved candidates, the new
-  check attaches all 94. Not rerun in Gazebo yet. Half of all candidates put a finger link into the box.
+  check attaches all 94. Grasp and perception pass in Gazebo with it. Half of all candidates put a finger link into the box.
 - Arm position: stacked on T0.25k (`origin/t0.25k-sim-frame-photos`, `57e08fd`). The sim arm base is at
   x = 0.10 m (from photos, about 2 cm, not taped). Table and box moved 8 cm towards the robot to keep
   the same reach. No Gazebo grasp result exists at 0.18 m, and older real-arm results are not affected.
-- Next: rerun grasp and perception on the lab box, then the state machine in both modes.
+- Next: Dion to decide the simple mode distances. Try AnyGrasp mode with the box nearer.
 
 
 ## Record Template

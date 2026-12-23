@@ -10,7 +10,7 @@ RESULTS
   g       drive, arm   PASS
   g       wrist_camera FAIL 5 of 5, then PASS 3 of 3 after aiming the check at the box face (6ae5679)
   g       state_machine_sim.sh and candidates (mock arm)  PASS. Arm network checks read SKIP, not PASS.
-  grasp_state_machine in Gazebo: NOT RUN. It waits for a safety exception from Dion.
+  grasp_state_machine in Gazebo: not run in this session. See SECOND SESSION at the end.
 
 FAILURES AND FIXES
   grasp run 1 (commit fbeb604): MoveIt error -4 on the first move, "Action client not connected to action server".
@@ -34,7 +34,7 @@ CANDIDATES AGAINST THE TRUE BOX (run 2, final grasp pose only, not the path in, 
     box's 10 cm height, where the 18 mm pads are still fully on the box. Not changed in these runs.
   AFTER THE RUNS: across_tol_m removed, because the robot has no such limit (anygrasp_to_grasp_frame.py
     fits_gripper). The same 1880 saved candidates replayed through the new check, no Gazebo: it attaches 658 (35 %),
-    none with a palm or finger hit, and 94 of the 94 top-scored grasps. Gazebo not rerun with it yet.
+    none with a palm or finger hit, and 94 of the 94 top-scored grasps. Rerun in Gazebo: see SECOND SESSION.
   Bench grasp (3 cm short, 45 deg): no palm or finger overlap, 16.0 of 16 mm of pad on the box.
   Stand-in change 963b900: it compared the whole box with the opening, so 0 of 1880 would have attached. It now
     compares only the part of the box between the two pads.
@@ -210,3 +210,20 @@ guards ok: mock_components, no rm_driver, arm unreachable (arm-ping=SKIP arm-por
   [PASS ] R: back to IDLE, no motion, old request dropped                IDLE seen; joints moved 0.0000 rad over 3 s
   [PASS ] S mid-approach stops it the same way                           STOPPED seen; joints moved 0.0000 rad over 3 s
 RESULT: PASS (XFAIL = known finding reproduced)
+
+SECOND SESSION, 23:28 to 23:48 box time. Without across_tol_m, with T0.25k merged.
+  Commits 6d38cf9 (grasp, perception) and 1383aa6 (state machine). Raw logs: log/evidence2/ in the box worktree.
+  grasp        PASS, all 8 checks. perception PASS: SAM 3 0.926, 86 AnyGrasp sets of 15, all on the box.
+  state-machine, first try, both modes: REFUSED by its own guard. The guard took preflight's exit code, which is
+    1 whenever any check fails, here the unplugged arm cable. Fixed in 1383aa6: it reads the two arm checks.
+  state-machine, simple mode (use_simple_execute true, the robot's default): FAIL, the box did not rise.
+    The whole cycle ran: home, IDLE, SELECTING, "object at 0.291m", EXECUTING, open, final step, close, return,
+    "Object grasped successfully", holding. The gripper closed with the box centre 0.130 m ahead of grasp_frame.
+    Likely cause [inferred from the config and its history]: execute_depth_thresh_m went from 0.21 to 0.30 for the
+    AnyGrasp path (T1.45), and approach_step_final_m, which only the simple path uses, stayed 0.12. The stop is now
+    about 9 cm further back. This is a robot setting, so the real arm should fall short too. NOT changed.
+  state-machine, AnyGrasp mode (candidates): FAIL, no move to a grasp. SELECTING and EXECUTING ran, 5 grasps
+    locked and all 5 failed to plan, then back to IDLE. 1 to 4: no IK for the pre-grasp 0.10 m back. 5: straight-in
+    line only 80 % planned, and its twin needed 361 deg of joint 6 (limit 360). Box centre is 0.55 m ahead of
+    base_link. Whether a nearer box works has not been tried.
+  CPU 85 to 98 C during these runs.
