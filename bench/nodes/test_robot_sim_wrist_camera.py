@@ -17,7 +17,7 @@ import yaml
 LOG = REPO / "log/robot_sim_wrist_camera.log"
 CAMERA = yaml.safe_load((REPO / "nav/robot_sim/config/sim_config.yaml").read_text())["wrist_camera"]
 FRAME = "camera_color_optical_frame"
-LOOK_AT_BOX = [0, 0.5, 1.0, 0, 0.85, 0]
+LOOK_AT_BOX = [0, 0.5, 1.0, 0, 0.80, 0]  # centre row meets the box face well above the floor at arm z 0.558
 GRIPPER_REACH_MM = 300  # anything nearer than this at the start pose is the gripper
 BOX_FACE_X_M = 1.25  # front face of test_box in worlds/room.sdf
 
