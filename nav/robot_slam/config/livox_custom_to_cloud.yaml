@@ -2,8 +2,8 @@
 # Read by nav/robot_slam/scripts/livox_custom_to_cloud.py. Passed by both SLAM launches.
 livox_custom_to_cloud:
   ros__parameters:
-    input_topic: "/livox/lidar"
-    output_topic: "/cloud_relay"
+    livox_topic: "/livox/lidar"
+    cloud_topic: "/cloud_relay"
     # T3.5h: rotate every point back to the sensor pose at scan start, from the gyro. A turning base smears a 0.1 s scan (about 11 cm
     # at the far wall of a 6 x 4 m room at 0.4 rad/s, simulated) and the fastlivo map has scan matching off, so the smear would stay in
     # the map. OFF: replay of 3 bags (2026-12-23) confirmed the gyro sign, but walls thin by only 1-2 mm at up to 0.6 rad/s. Retest above that.

@@ -145,8 +145,8 @@ def main():
     class Converter(Node):
         def __init__(self):
             super().__init__("livox_custom_to_cloud")
-            self.declare_parameter("input_topic", "/livox/lidar")
-            self.declare_parameter("output_topic", "/cloud_relay")
+            self.declare_parameter("livox_topic", "/livox/lidar")
+            self.declare_parameter("cloud_topic", "/cloud_relay")
             try:
                 import numpy  # noqa: F401
                 self._fast = True
@@ -154,12 +154,12 @@ def main():
                 self._fast = False
                 self.get_logger().warning("numpy not found: using the slow decoder, which cannot keep up with 10 Hz")
             qos = lambda rel: QoSProfile(reliability=rel, durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST, depth=10)
-            self._pub = self.create_publisher(PointCloud2, self.get_parameter("output_topic").value, qos(ReliabilityPolicy.BEST_EFFORT))
-            self.create_subscription(CustomMsg, self.get_parameter("input_topic").value, self._on_raw, qos(ReliabilityPolicy.RELIABLE), raw=True)
+            self._pub = self.create_publisher(PointCloud2, self.get_parameter("cloud_topic").value, qos(ReliabilityPolicy.BEST_EFFORT))
+            self.create_subscription(CustomMsg, self.get_parameter("livox_topic").value, self._on_raw, qos(ReliabilityPolicy.RELIABLE), raw=True)
             self._count = 0
             self._fields = [PointField(name=n, offset=off, datatype=PointField.FLOAT32, count=1) for n, off in FIELDS]
             self.get_logger().info("CustomMsg %s -> PointCloud2 %s (%s decoder)" % (
-                self.get_parameter("input_topic").value, self.get_parameter("output_topic").value, "numpy" if self._fast else "stdlib"))
+                self.get_parameter("livox_topic").value, self.get_parameter("cloud_topic").value, "numpy" if self._fast else "stdlib"))
             # T3.5h: gyro deskew of the cloud, off by default (sign confirmed on bags, gain under one map cell at up to 0.6 rad/s).
             self.declare_parameter("deskew", False)
             self.declare_parameter("imu_topic", "/livox/imu")

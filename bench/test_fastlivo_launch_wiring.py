@@ -104,8 +104,8 @@ class LaunchWiringTests(unittest.TestCase):
                 node = assigned(parse(relative), "custom_to_cloud_node")
                 self.assertEqual(const(kw(node, "executable")), "livox_custom_to_cloud.py")
         script = (REPO / "nav/robot_slam/scripts/livox_custom_to_cloud.py").read_text()
-        self.assertIn('declare_parameter("input_topic", "/livox/lidar")', script)
-        self.assertIn('declare_parameter("output_topic", "/cloud_relay")', script)  # what pointcloud_to_laserscan reads
+        self.assertIn('declare_parameter("livox_topic", "/livox/lidar")', script)
+        self.assertIn('declare_parameter("cloud_topic", "/cloud_relay")', script)  # what pointcloud_to_laserscan reads
 
     def test_converter_reads_its_parameter_file_and_deskew_defaults_off(self):
         """T3.5h: every tunable lives in the yaml. Deskew stays off: on the bags it thins walls by far less than one 5 cm cell."""
