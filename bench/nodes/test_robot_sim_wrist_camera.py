@@ -17,7 +17,7 @@ import yaml
 LOG = REPO / "log/robot_sim_wrist_camera.log"
 CAMERA = yaml.safe_load((REPO / "nav/robot_sim/config/sim_config.yaml").read_text())["wrist_camera"]
 FRAME = "camera_color_optical_frame"
-LOOK_AT_BOX = [0, 0.5, 1.0, 0, 0.80, 0]  # centre row meets the box face well above the floor at arm z 0.558
+LOOK_AT_BOX = [0, 0.5, 1.0, 0, 0.75, 0]  # both rays meet the 0.5 m box face 0.17 to 0.36 m up, with the arm at x 0.10
 GRIPPER_REACH_MM = 300  # anything nearer than this at the start pose is the gripper
 BOX_FACE_X_M = 1.25  # front face of test_box in worlds/room.sdf
 
@@ -74,7 +74,7 @@ def expected_depth_m(probe, u, v):
     depth = (BOX_FACE_X_M - origin[0]) / ray[0]  # ray has optical z = 1, so the scale factor is the depth
     hit = origin + depth * ray
     assert abs(hit[1]) < 0.25 and 0 < hit[2] < 0.5, f"pixel {(u, v)} ray misses the box face at {hit}"
-    return depth
+    return depth, hit[2]
 
 
 def test_depth_to_known_box(probe):
@@ -82,9 +82,10 @@ def test_depth_to_known_box(probe):
     depth = fresh_depth(probe)
     v = round(CAMERA["cy"])
     for u in (round(CAMERA["cx"]), round(CAMERA["cx"]) - 80):
-        want, got = expected_depth_m(probe, u, v), depth[v, u] * 0.001
+        (want, height), got = expected_depth_m(probe, u, v), depth[v, u] * 0.001
         assert abs(got - want) <= 0.015, f"pixel {(u, v)}: depth {got:.3f} m, expected {want:.3f} m"
-        print(f"PASS test_depth_to_known_box {(u, v)}: {got:.3f} m, expected {want:.3f} m", flush=True)
+        print(f"PASS test_depth_to_known_box {(u, v)}: {got:.3f} m, expected {want:.3f} m, "
+              f"{height:.3f} m up the box", flush=True)
 
 
 def test_view_follows_the_arm(probe):

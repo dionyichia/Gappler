@@ -374,6 +374,7 @@ class FrameTests(unittest.TestCase):
         cls.frame_parts = load_frame_parts()
         cls.chassis = settings["chassis"]
         cls.arm_x = settings["arm"]["mount_x_m"]
+        cls.settings = settings
         cls.boxes = cls.frame_parts.frame_boxes(settings["frame"], settings["posts"], settings["chassis"],
                                                 cls.geometry["arm_mount"]["xyz_m"][2])
 
@@ -423,6 +424,40 @@ class FrameTests(unittest.TestCase):
                     self.assertLessEqual(box[5], lidar[2] - 0.033)
                 else:
                     self.assertGreaterEqual(self.frame_parts.distance_to_box(lidar, box), 0.05)
+
+    def test_scan_leaves_out_the_robots_own_frame(self):
+        # T0.25k: parts of the robot in /scan move with it and pull SLAM off. With 26 deg of them (the cross beam) a
+        # 1.5 m drive was 0.15 m off in 5 of 5 runs, with 10 deg of them it was 0.02 m off or better.
+        lidar, cut = self.settings["lidar"], self.settings["scan_range_min_m"]
+        origin = self.geometry["lidar_mount"]["xyz_m"]
+        low, high, rings = lidar["vertical_min_deg"], lidar["vertical_max_deg"], 32
+
+        def hit(direction):
+            nearest, part = math.inf, None
+            for name, box in self.boxes.items():
+                enter, leave = lidar["range_min_m"], math.inf
+                for axis in range(3):
+                    near, far = box[2 * axis] - origin[axis], box[2 * axis + 1] - origin[axis]
+                    if abs(direction[axis]) < 1e-9:
+                        if not near <= 0 <= far:
+                            leave = -math.inf
+                        continue
+                    ends = sorted((near / direction[axis], far / direction[axis]))
+                    enter, leave = max(enter, ends[0]), min(leave, ends[1])
+                if enter <= leave and enter < nearest:
+                    nearest, part = enter, name
+            return nearest, part
+
+        seen = {}
+        for bearing in range(0, 720):  # 0.5 deg apart, like the simulated LiDAR
+            turn = math.radians(bearing / 2)
+            for ring in range(rings):
+                tilt = math.radians(low + (high - low) * ring / (rings - 1))
+                reach, part = hit((math.cos(turn) * math.cos(tilt), math.sin(turn) * math.cos(tilt), math.sin(tilt)))
+                # slam_mapping.launch.py builds /scan from heights -0.1 to 0.5 m around the LiDAR
+                if part and -0.1 <= reach * math.sin(tilt) <= 0.5 and reach * math.cos(tilt) >= cut:
+                    seen[bearing] = part
+        self.assertLessEqual(len(seen) / 2, 2, f"degrees of /scan showing the robot itself: {sorted(set(seen.values()))}")
 
     def test_rails_stick_out_behind_by_measured_overhang(self):
         # T1.4 B1/B2: the extrusion bar ends cross the chassis back edge by 0.03 m.
