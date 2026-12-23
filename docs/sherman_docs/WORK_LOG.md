@@ -1653,6 +1653,16 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome: T0.25a stays open. Nothing here was measured on the real robot, and `nav2_params.yaml` is unchanged.
 - Next: try `SmacPlannerLattice` with the rectangle footprint in the sim. Tell the T0.9 owner about the radius.
 
+## [2026-12-23] T12.6 | Parking mode for Nav2, simulation part
+
+- Evidence: [`2026-12-23-labbox-t12.6-parking.txt`](../bench-runs/2026-12-23-labbox-t12.6-parking.txt), every row in
+  [`t12.6/`](t12.6/)
+- Verified (sim only): commit `8bbb831`, 5 parks from 3 directions within 1.9 cm along, 2.2 cm sideways, 2.4 degrees. The
+  commit message says 2.2 cm along, which is wrong. An earlier overnight search at 0.3 rad/s gave the 1.6 cm, 2.7 cm and
+  4.6 degrees that T12.2 uses.
+- Outcome: T12.6 stays open. Nothing was measured on the real base.
+- Next: repeat on the real base after T3.6. T7.1 must send the drive goal and then the parking goal.
+
 ## Record Template
 
 

@@ -48,6 +48,7 @@ evidence into the shared documents.
 | [`T3.5_FASTLIVO_REPLAY.md`](t3.5/T3.5_FASTLIVO_REPLAY.md) | T3.5 FAST-LIVO2 record: isolated build, verified public-data replay and four findings (remap fix, republisher bypass, LIO heartbeats, mapper teardown crash) | Before T3.5a close-out or any FAST-LIVO2 source patch |
 | [`T3.5_MANUAL_CONTROL.md`](t3.5/T3.5_MANUAL_CONTROL.md) | Minimal manual-control runbook: T1-T6 terminals, command-path ownership checks, record sheet and gates; unvalidated | Before attended keyboard-driving session |
 | [`T5.2_D455_MOUNT.md`](t5/T5.2_D455_MOUNT.md) | Reported D455 mount design and remaining fabrication evidence | Before fabricating the camera mount |
+| [`2026-12-23-labbox-t12.6-parking.txt`](../bench-runs/2026-12-23-labbox-t12.6-parking.txt) | T12.6 parking error in simulation, two sets of runs kept apart, raw rows in [`t12.6/`](t12.6/); real base not checked | Before the real-base parking check, or before changing T12.2's stop errors |
 
 The shared, unvalidated T1.5 procedure is in [`../ARM_BRINGUP.md`](../ARM_BRINGUP.md). This
 personal folder holds Sherman's session evidence, not a second copy of the operating procedure.
@@ -98,3 +99,4 @@ From [`../START_HERE.md`](../START_HERE.md) and the root `CLAUDE.md`:
 | 2026-10-07 | OpenCode + Sherman | Indexed explicit map snapshots and tested pause/interruption handling. |
 | 2026-10-07 | OpenCode + Sherman | Indexed minimal manual-control runbook (unvalidated procedure, no hardware run). |
 | 2026-10-13 | OpenCode + Sherman | Updated T3.4 index after attended driving/LiDAR and verified shutdown close-out; measured braking/watchdog/calibration remain unproven. |
+| 2026-12-23 | Claude Opus 5.6 + Sherman | Indexed the T12.6 parking record (simulation only). |

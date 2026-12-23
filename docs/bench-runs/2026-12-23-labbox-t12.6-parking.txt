@@ -1,0 +1,58 @@
+T12.6 parking error in simulation. 2026-12-23, lab box, Gazebo only (ROS domain 131, localhost only).
+Claude Opus 5.6 for Sherman. Nothing run on the robot.
+
+Two separate sets of runs. They used different turn rates and different starts, so do not mix their numbers.
+Errors are the simulator's true pose against the goal: along (+ is short), sideways (+ is left), turn (+ is left).
+
+SET A, overnight search for a setting. Code: the T3.10 build in log/t310-nav plus trial settings files. Not a commit.
+Each run drove all the way to the goal with the trial setting. World: parking.sdf, object at (2.4, 0).
+Worst of the successful runs per setting. All are pure pursuit (RPP) except n_mppi20. Tolerance is xy_goal_tolerance.
+   setting          runs  along  sideways  turn     what differs from n_base
+   n_base             6   2.5cm    3.7cm    5.3deg  0.05 m/s, tolerance 0.05 m, turn 0.3 rad/s
+   n_turn05           5   2.4cm    4.5cm   10.5deg  turn 0.5 rad/s
+   n_tol03            5   1.6cm    2.7cm    4.6deg  tolerance 0.03 m
+   n_look35           5   2.4cm    4.9cm    3.7deg  lookahead 0.35 m
+   n_look35_tol03     5   2.7cm    2.2cm    7.4deg  lookahead 0.35 m, tolerance 0.03 m
+   n_fast20           5   3.5cm    4.2cm    5.0deg  0.2 m/s
+   n_fast20_look35    5   3.3cm    4.5cm    5.0deg  0.2 m/s, lookahead 0.35 m
+   n_mppi20           5   3.0cm    3.9cm   15.7deg  MPPI, 0.2 m/s
+
+   Chosen: n_tol03. rotate_to_heading_angular_vel 0.3, worst 1.6 cm along, 2.7 cm sideways, 4.6 degrees:
+   heading   along  sideways   turn
+   h0         1.4      -0.2    1.3
+   h90       -1.6       2.7    4.4
+   h-90       1.3      -0.1    4.6
+   h45        0.2       2.4   -2.6
+   h-45      -1.6      -0.1   -3.4
+   These are the numbers behind stop_short_m, stop_left_m and the 4.6 degrees in T12.2's nav_config.yaml.
+   n_base also has one run at heading 20, the only round 1 run there: the script froze after it.
+   3 launches failed before driving (Nav2 or TF never came up) and were repeated: n_base h90, n_base h45, n_look35 h45.
+   Planned second round (random directions, best two settings) never ran.
+
+SET B, the committed mode. Code: commit 8bbb831. The box ran a copy whose Nav2 settings and tree files match it by md5
+(checked 2026-12-23 after the runs). rotate_to_heading_angular_vel 0.15, tolerance 0.03 m and 0.05 rad.
+Each run: an ordinary goal 1 m before the pose ("drive"), then the parking goal ("park").
+   settings file          heading  along  sideways   turn   peak m/s  peak rad/s  closest to an object in the whole run
+   nav2_params_slow.yaml       0     0.1      0.9    -2.4     0.050      0.075       0.293 m
+   nav2_params_slow.yaml      90     0.2     -1.8     0.1     0.050      0.038       0.266 m
+   nav2_params_slow.yaml     -45     1.9      2.2    -0.8     0.050      0.150       0.256 m
+   nav2_params.yaml           90    -0.2     -0.8    -1.7     0.050      0.150       0.111 m
+   nav2_params.yaml            0     0.6      0.2    -2.1     0.050      0.150       0.236 m
+   Worst: 1.9 cm along, 2.2 cm sideways, 2.4 degrees. By Nav2's own estimate: 2.6 cm, 0.3 cm, 2.4 degrees.
+   CORRECTION: the message of commit 8bbb831 says 2.2 cm along. The largest true value is 1.9 cm.
+   The 0.111 m gap was with the normal-speed file.
+
+   Multi-goal drive (nav_through_poses): ABORTED at heading 90 because the stock tree uses the frame base_link.
+   After fixing nav_through_poses.xml (the only Nav2 file changed between runs) it SUCCEEDED at heading 0.
+
+Set B is not shown to be better than Set A: 5 runs each, other starts, other headings.
+
+Commands, on the lab box. The scripts are not in this repo (~/rcp-Gappler/log/t126, copy on Sherman's Mac):
+   A: source ~/rcp-Gappler/log/t126/env.sh; cd ~/rcp-Gappler/log/t126; python3 night.py 2026-12-23T08:30
+   B: source ~/rcp-Gappler/log/t126-nav/env.sh; cd ~/rcp-Gappler/log/t126; python3 handover.py
+      That does the first four runs. The fifth: python3 handover.py '["nav2_params.yaml", 0]'
+Every row, unedited: docs/sherman_docs/t12.6/night.csv and handover.csv.
+
+Not proven: anything on the real base (needs T3.6). Repeatability: each direction was run once per setting, or twice for
+headings 0 and 90 in set B with different settings files. Random directions. The error left by the real map and sensors.
+nav2_params_rpp_fallback.yaml has no parking mode.
