@@ -1675,6 +1675,13 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   rerun after the lens fix and the merge of `dev`.
 - Next: rerun `./bench/robot_sim.sh` once T3.10 merges.
 
+## [2026-12-23] T3.5h | Gyro deskew built and checked on bags, stays off
+
+- Evidence: [`T3.5h_DESKEW.md`](t3.5/T3.5h_DESKEW.md)
+- Verified (replay only): gyro sign correct on 3 bags; walls thin by only 1 to 2 mm (median) at up to 0.6 rad/s.
+- Outcome: T3.5h DONE, `deskew` stays `false`. Live run dropped.
+- Next: retest before turning it on, or if the base turns faster than 0.6 rad/s. PR 174 needs box verification before merge.
+
 ## Record Template
 
 
