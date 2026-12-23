@@ -1,0 +1,110 @@
+"""L0: rooms and geometry of the park-and-reach simulation test (T12.5). No ROS."""
+import math
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "shared"), str(ROOT / "bench")]
+
+import park_reach_scene as ps  # noqa: E402
+import parking_pose as pp  # noqa: E402
+from sim_footprint import clearance, world_shapes  # noqa: E402
+
+ROOM = (ROOT / "nav/robot_sim/worlds/room.sdf").read_text()
+CFG = pp.Settings(36, (0.38, 0.405, 0.43), 0.18, 0.055, pp.Outline(0.23, 0.26, 0.19, 0.03),
+                  pp.ReachTable((-0.15, 0.0, 0.15), (0.377, 0.405, 0.377), (0.492, 0.515, 0.492)),
+                  (pp.Stop(0.02, 0.03, 0.08), pp.Stop(-0.02, -0.03, -0.08)), 0.5, 5.0, (3.0, 2.0, 1.0))
+
+
+def true_grid(scene):
+    """A perfect 5 cm map of a scene, from the same world file Gazebo loads."""
+    n, res = 130, 0.05
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "w.sdf"
+        path.write_text(ps.world_sdf(scene, ROOM))
+        shapes = [s for name, s in world_shapes(path).items() if name != "red_box"]
+    data = [0] * (n * n)
+    for shape in shapes:  # only the cells around each shape, not the whole room
+        cols, rows = ([range(max(0, int((min(v) + 3.25) / res) - 1), min(n, int((max(v) + 3.25) / res) + 2))
+                       for v in zip(*shape)])
+        for row in rows:
+            for col in cols:
+                x, y = -3.25 + (col + 0.5) * res, -3.25 + (row + 0.5) * res
+                if clearance((-0.025, 0.025, 0.025), (x, y, 0.0), shape) == 0:
+                    data[row * n + col] = 100
+    return pp.Grid(res, n, n, -3.25, -3.25, data)
+
+
+class Rooms(unittest.TestCase):
+    def test_every_scene_is_valid_and_starts_free(self):
+        for name, scene in ps.SCENES.items():
+            root = ET.fromstring(ps.world_sdf(scene, ROOM))
+            names = [m.get("name") for m in root.iter("model")]
+            self.assertEqual(len(names), len(set(names)))
+            self.assertIn("red_box", names)
+            self.assertNotIn("test_box", names)
+            robot = (-0.26 - ps.BACK_UP, 0.23, 0.19)  # everywhere it is while backing up
+            start = (0.0, 0.0, 0.0)
+            with tempfile.TemporaryDirectory() as d:
+                (Path(d) / "w.sdf").write_text(ps.world_sdf(scene, ROOM))
+                for thing, shape in world_shapes(Path(d) / "w.sdf").items():
+                    self.assertGreater(clearance(robot, start, shape), 0.2, (name, thing))
+
+    def test_box_stands_on_the_table(self):
+        for name, scene in ps.SCENES.items():
+            x, y, yaw, length, width = scene.table
+            dx, dy = scene.box[0] - x, scene.box[1] - y
+            self.assertLess(abs(dx * math.cos(yaw) + dy * math.sin(yaw)), length / 2 - 0.05, name)
+            self.assertLess(abs(dy * math.cos(yaw) - dx * math.sin(yaw)), width / 2 - 0.05, name)
+
+    def test_both_rules_find_a_pose_in_every_scene(self):
+        for name, scene in ps.SCENES.items():
+            grid = true_grid(scene)
+            for rule in ("picker", "nearest"):
+                pose, note = ps.choose(rule, scene, (-ps.BACK_UP, 0.0), grid, CFG)
+                self.assertIsNotNone(pose, (name, rule, note))
+                # On 2026-12-23 rooms where the point 1 m before the pose was beside the robot stalled Nav2.
+                ahead = pose.x - math.cos(pose.yaw) + ps.BACK_UP
+                aside = abs(pose.y - math.sin(pose.yaw))
+                self.assertGreater(ahead, 1.2 * aside, (name, rule))
+
+    def test_the_mask_keeps_the_robot_out_from_under_the_table(self):
+        scene = ps.SCENES["plain"]
+        grid = pp.Grid(0.05, 130, 130, -3.25, -3.25, [0] * 130 * 130)  # a map that missed the table
+        pose, _ = ps.choose("nearest", scene, (0.0, 0.0), grid, CFG)
+        self.assertLess(pose.x + 0.23 * math.cos(pose.yaw), 2.2 - 0.35)  # the table's near edge
+
+
+class Grasps(unittest.TestCase):
+    def test_square_grasp_from_the_front(self):
+        tilt, turn, position, rows, z = ps.grasps((1.0, 0.0, 0.7), 0.0, 0.0)[0]
+        self.assertEqual((tilt, turn), (0, 0.0))
+        for got, want in zip(position, (1 - 0.1475, 0.0, 0.7)):
+            self.assertAlmostEqual(got, want)
+        for got, want in zip(z, (1.0, 0.0, 0.0)):
+            self.assertAlmostEqual(got, want)
+        self.assertAlmostEqual(rows[2][1], 1.0)  # Link6 y, where the camera sits, points up
+
+    def test_rotations_are_right_handed_and_match_their_quaternion(self):
+        for _, _, _, r, _ in ps.grasps((0.3, 0.2, 0.7), 0.7, 0.5):
+            (a, b, c), (d, e, f), (g, h, i) = r
+            self.assertAlmostEqual(a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g), 1.0)
+            x, y, z, w = ps.quaternion(r)
+            self.assertAlmostEqual(x * x + y * y + z * z + w * w, 1.0)
+            back = ((1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)),
+                    (2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)),
+                    (2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)))
+            for got, want in zip(sum(back, ()), sum(r, ())):
+                self.assertAlmostEqual(got, want)
+
+    def test_turned_from_square(self):
+        self.assertAlmostEqual(ps.turned_from_square(math.radians(10), 0.0), 10)
+        self.assertAlmostEqual(ps.turned_from_square(math.radians(-100), 0.0), 10)
+        self.assertAlmostEqual(ps.turned_from_square(0.0, math.radians(45)), 45)
+
+
+if __name__ == "__main__":
+    unittest.main()

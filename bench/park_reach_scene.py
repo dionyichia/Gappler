@@ -1,0 +1,149 @@
+"""Rooms and geometry for the park-and-reach simulation test (T12.5). Plain Python, no ROS.
+
+Each scene is a 6 x 6 m room, a table and a red box to grasp on it. The robot starts at (0, 0) facing +x,
+so the map frame and the world frame are the same. It backs up BACK_UP before anything is chosen.
+"""
+import math
+from typing import NamedTuple
+
+import parking_pose as pp
+
+TABLE_TOP_Z, TABLE_THICK = 0.68, 0.03  # the lab table's height (T12.2 note in docs/task-tree.html)
+BOX_SIDE, BOX_HEIGHT = 0.06, 0.12      # the box used in the real grasps is 6 cm wide (T1.35)
+TIP_FROM_LINK6 = 0.1475                # grasp_frame in rm_65_w_gripper.urdf.xacro
+BACK_UP = 1.2                          # metres, so the point 1 m before a pose is ahead of the robot, not beside it
+# Poses C and "look" of T1.18 (docs/sherman_docs/setup/T1.18_DRIVING_POSE.md at fd521e2 on t1.18-driving-pose-screen).
+# PROVISIONAL: not agreed with Dion, and today's MoveIt front wall (safety_wall_front_x_m 0.15) refuses C. This test does not
+# load the safety walls. Fallback for driving is A: (0, 0, -0.215, -1.087, 0.678, 1.216).
+# Change a pose and its name together. The names go into every row of results.csv.
+DRIVING_POSE_NAME, DRIVING_POSE = "T1.18 C (provisional)", (0.0, -1.676, 1.676, 0.0, 1.850, 1.571)
+LOOK_POSE_NAME, LOOK_POSE = "T1.18 look (provisional)", (0.0, -0.349, 0.785, 0.0, 1.920, 1.571)
+PREGRASP = 0.10                        # pregrasp_distance_m in grasp/grasp_config.yaml
+
+
+class Scene(NamedTuple):
+    table: tuple          # centre x, y, yaw (rad), length, width
+    box: tuple            # the red box's centre x, y and yaw (rad)
+    clutter: tuple = ()   # floor boxes: centre x, y, size x, size y
+
+
+def _scene(table_xy, table_yaw_deg, along, inset, box_turn_deg, clutter=(), size=(1.2, 0.7)):
+    """The box stands `inset` in from the middle of the table's near long side, shifted `along` it."""
+    yaw = math.radians(table_yaw_deg)
+    u, v = along, -size[1] / 2 + inset
+    x = table_xy[0] + u * math.cos(yaw) - v * math.sin(yaw)
+    y = table_xy[1] + u * math.sin(yaw) + v * math.cos(yaw)
+    return Scene((*table_xy, yaw, *size), (x, y, yaw + math.radians(box_turn_deg)), tuple(clutter))
+
+
+# Table yaw -90 puts the near long side towards the robot's start.
+SCENES = {
+    "plain": _scene((2.2, 0.0), -90, 0.0, 0.12, 0),
+    "corner": _scene((2.0, 0.9), -90, 0.45, 0.12, 0),
+    "side_blocked": _scene((2.1, -0.3), -90, 0.2, 0.12, 0, [(1.0, 0.45, 0.3, 0.3)]),
+    "front_blocked": _scene((2.0, 0.0), -90, 0.3, 0.12, 0, [(1.0, -0.35, 0.3, 0.3)]),
+    "two_chairs": _scene((2.1, 0.2), -90, 0.0, 0.12, 0, [(1.35, 0.95, 0.35, 0.35), (1.35, -0.6, 0.35, 0.35)]),
+    "turned_box": _scene((2.2, 0.0), -90, 0.0, 0.14, 45),
+    "turned_table": _scene((1.9, 0.9), -60, 0.0, 0.12, 0),
+    "deep_box": _scene((2.2, 0.3), -90, -0.2, 0.22, 0),
+}
+
+
+def _box_model(name, x, y, z, yaw, size, colour):
+    geometry = f"<geometry><box><size>{size[0]} {size[1]} {size[2]}</size></box></geometry>"
+    return (f'<model name="{name}"><static>true</static><pose>{x:.4f} {y:.4f} {z:.4f} 0 0 {yaw:.5f}</pose><link name="link">'
+            f'<collision name="collision">{geometry}</collision><visual name="visual">{geometry}'
+            f"<material><ambient>{colour} 1</ambient><diffuse>{colour} 1</diffuse></material></visual></link></model>\n")
+
+
+def world_sdf(scene, room_sdf):
+    """worlds/room.sdf without its test box and walls, plus this scene in colours that can be told apart."""
+    head, tail = room_sdf.split('<model name="wall_front">')[0], "</world>\n</sdf>\n"
+    grey, wood = "0.75 0.75 0.8", "0.65 0.45 0.25"
+    size = "<size>20 20</size></plane></geometry></visual>"
+    assert size in head
+    head = head.replace(size, size.replace("</visual>", "<material><ambient>0.5 0.5 0.5 1</ambient>"
+                                           "<diffuse>0.5 0.5 0.5 1</diffuse></material></visual>"))
+    out = [head]
+    for name, x, y, size in (("wall_front", 3.05, 0, (0.1, 6.2, 1.0)), ("wall_back", -3.05, 0, (0.1, 6.2, 1.0)),
+                             ("wall_left", 0, 3.05, (6.0, 0.1, 1.0)), ("wall_right", 0, -3.05, (6.0, 0.1, 1.0))):
+        out.append(_box_model(name, x, y, 0.5, 0, size, grey))
+    x, y, yaw, length, width = scene.table
+    out.append(_box_model("table_top", x, y, TABLE_TOP_Z - TABLE_THICK / 2, yaw, (length, width, TABLE_THICK), wood))
+    leg = TABLE_TOP_Z - TABLE_THICK
+    for i, (a, b) in enumerate(((1, 1), (1, -1), (-1, -1), (-1, 1))):
+        u, v = a * (length / 2 - 0.04), b * (width / 2 - 0.04)
+        out.append(_box_model(f"table_leg_{i}", x + u * math.cos(yaw) - v * math.sin(yaw),
+                              y + u * math.sin(yaw) + v * math.cos(yaw), leg / 2, yaw, (0.05, 0.05, leg), wood))
+    bx, by, byaw = scene.box
+    out.append(_box_model("red_box", bx, by, TABLE_TOP_Z + BOX_HEIGHT / 2, byaw, (BOX_SIDE, BOX_SIDE, BOX_HEIGHT), "0.9 0.05 0.05"))
+    for i, (cx, cy, sx, sy) in enumerate(scene.clutter):
+        out.append(_box_model(f"clutter_{i}", cx, cy, 0.4, 0, (sx, sy, 0.8), "0.2 0.4 0.7"))
+    return "".join(out) + tail
+
+
+def table_mask(scene, grid):
+    """The furniture mask: every cell of this map that the table top can touch. The real one must come from 3D points."""
+    x0, y0, yaw, length, width = scene.table
+    c, s, reach = math.cos(yaw), math.sin(yaw), grid.resolution * math.sqrt(0.5)
+    data = []
+    for row in range(grid.height):
+        for col in range(grid.width):
+            dx = grid.origin_x + (col + 0.5) * grid.resolution - x0
+            dy = grid.origin_y + (row + 0.5) * grid.resolution - y0
+            inside = abs(dx * c + dy * s) <= length / 2 + reach and abs(dy * c - dx * s) <= width / 2 + reach
+            data.append(100 if inside else 0)
+    return grid._replace(data=data)
+
+
+def choose(rule, scene, robot_xy, grid, cfg):
+    """(pose, note) for one rule. Both rules see the same ring, map and mask.
+    picker: the best safe pose, else the best risky one. nearest: the closest pose that is free on a perfect stop."""
+    if rule == "nearest":
+        cfg = cfg._replace(stops=(), weights=(0.0, 0.0, 1.0))
+    elif rule != "picker":
+        raise ValueError(f"unknown rule {rule!r}")
+    ranked, risky, _ = pp.pick_parking_poses(scene.box[:2], BOX_SIDE / 2, robot_xy, grid, table_mask(scene, grid), cfg,
+                                             real_robot=False)
+    if ranked:
+        return ranked[0].pose, "safe" if rule == "picker" else "free"
+    return (risky[0].pose, "risky") if risky else (None, "no pose")
+
+
+def turned_from_square(heading, box_yaw):
+    """How far this heading is from looking straight at a face of the box, 0 to 45 degrees."""
+    off = math.degrees(heading - box_yaw) % 90
+    return min(off, 90 - off)
+
+
+def grasps(centre, box_yaw, heading):
+    """Link6 goals that grasp the box square to a face, easiest first: (tilt_deg, turn_deg, position, rotation, direction).
+
+    centre, box_yaw and heading are in one frame, and so is everything returned. Rotation is three rows.
+    Link6 z points along the approach and the fingers close along Link6 x (grasp_frame in the arm model).
+    """
+    found = []
+    for quarter in range(4):
+        yaw = box_yaw + quarter * math.pi / 2
+        turn = math.degrees(math.remainder(yaw - heading, 2 * math.pi))
+        if abs(turn) > 60:
+            continue
+        for tilt in (0, 30, 60, 90):
+            t = math.radians(tilt)
+            z = (math.cos(yaw) * math.cos(t), math.sin(yaw) * math.cos(t), -math.sin(t))
+            for side in (1, -1):  # the gripper is the same turned by half a turn; +1 keeps the camera on top
+                x = (-side * math.sin(yaw), side * math.cos(yaw), 0.0)
+                y = (z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0])
+                position = tuple(p - TIP_FROM_LINK6 * d for p, d in zip(centre, z))
+                found.append((tilt, turn, position, tuple(zip(x, y, z)), z))
+    return sorted(found, key=lambda g: (abs(g[1]) > 45, g[0], abs(g[1])))
+
+
+def quaternion(rows):
+    """(x, y, z, w) of a rotation given as three rows."""
+    (a, b, c), (d, e, f), (g, h, i) = rows
+    w = math.sqrt(max(0.0, 1 + a + e + i)) / 2
+    x = math.copysign(math.sqrt(max(0.0, 1 + a - e - i)) / 2, h - f)
+    y = math.copysign(math.sqrt(max(0.0, 1 - a + e - i)) / 2, c - g)
+    z = math.copysign(math.sqrt(max(0.0, 1 - a - e + i)) / 2, d - b)
+    return x, y, z, w
