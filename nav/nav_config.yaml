@@ -49,3 +49,39 @@ goto_glasses:
   ros__parameters:
     side_offset_m: 0.6         # outbound: stop this far to the left of the user
     return_clearance_m: 0.5    # return: horizontal distance from the D455 depth origin to the user
+
+# shared/parking_pose.py (T12.2), which reads every value below. A library, not a node yet:
+# T7.1 will call it. "Gap" is the arm's black base front edge to the object's front face.
+parking_pose:
+  ros__parameters:
+    ring_angles: 36                     # headings tried around the object, one every 10 degrees
+    ring_gaps_m: [0.38, 0.405, 0.43]    # starting guess. The nearest real grasp was at 0.445 (T1.12)
+    arm_axis_to_edge_m: 0.055           # from the arm's 3D model, TO BE CONFIRMED by tape
+    # The robot on the floor, from robot_base_link. Same numbers as footprint and footprint_padding
+    # in robot_slam/config/nav2_params.yaml (bench/test_parking_pose.py compares them).
+    outline_front_m: 0.23
+    outline_rear_m: 0.26
+    outline_half_width_m: 0.19
+    outline_padding_m: 0.03
+    # Where the arm can grasp: the object's front face, metres from the arm axis. One column per
+    # sideways offset. PLACEHOLDER until the T12.1 sweep: gaps of 0.35 to 0.46 m in every direction,
+    # rounded inwards. The near end has never been tried with a real grasp.
+    reach_is_placeholder: true
+    reach_sideways_m: [-0.15, -0.10, -0.05, 0.0, 0.05, 0.10, 0.15]
+    reach_nearest_m: [0.377, 0.393, 0.402, 0.405, 0.402, 0.393, 0.377]
+    reach_farthest_m: [0.492, 0.505, 0.512, 0.515, 0.512, 0.505, 0.492]
+    # Bad stops a pose must survive to count as safe, one per column: every mix of short/far,
+    # left/right and turned left/right. PROVISIONAL, simulation only (T12.6): one run from each of
+    # 5 directions, real base not checked (T3.6). Worst seen: 1.6 cm along, 2.7 cm sideways and
+    # 4.6 degrees, rounded up here. They hold only for the slow parking mode on the branch
+    # t12.6-parking-controller. Without it the base stops up to 14 cm short.
+    stop_short_m: [0.02, 0.02, 0.02, 0.02, -0.02, -0.02, -0.02, -0.02]
+    stop_left_m: [0.03, 0.03, -0.03, -0.03, 0.03, 0.03, -0.03, -0.03]
+    stop_turn_rad: [0.081, -0.081, 0.081, -0.081, 0.081, -0.081, 0.081, -0.081]
+    # Score: each term runs 0 to 1, times its weight. The weights are a guess, no source tested any.
+    # They keep the agreed order: room for a bad stop, then free space, then a short drive.
+    weight_reach_margin: 3.0
+    weight_clearance: 2.0
+    weight_travel: 1.0
+    clearance_cap_m: 0.5                # free space beyond this earns nothing more
+    travel_scale_m: 5.0                 # a drive this long or longer scores 0 for travel
