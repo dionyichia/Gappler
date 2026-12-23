@@ -1705,6 +1705,14 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Random check of the adjusted F: 1.46 million poses, 153 pass, none equals F on everything.
 - Next: choose F or D2 with Dion, tape the arm base in January, correct the arm weight in the model.
 
+## [2026-12-24] T1.18 | Driving pose F decided, MoveIt wall moved and rear posts added
+
+- Evidence: [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md)
+- Verified (simulated arm only): the grasp program passes on both paths, F and LOOK are accepted, a pose through a post is
+  refused.
+- Outcome: on a branch. Not for the real arm until the arm base and posts are taped.
+- Next: Dion reviews the posts and deck as obstacles. Tape in January, then correct the boxes.
+
 ## Record Template
 
 
