@@ -1702,6 +1702,7 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Last check: 776,000 random poses with all six joints free. 552 pass every rule and none matches F on everything.
 - Night: F and LOOK adjusted for tables from 65 to 85 cm (F 0 -78 78 0 112 90, LOOK 0 -60 70 0 110 90), clear in MoveIt on
   a simulated arm with the wall moved. The grasp code assumes one 68 cm table height, which must become per table.
+- Random check of the adjusted F: 1.46 million poses, 153 pass, none equals F on everything.
 - Next: choose F or D2 with Dion, tape the arm base in January, correct the arm weight in the model.
 
 ## Record Template

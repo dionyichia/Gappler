@@ -111,3 +111,10 @@ today's front wall 0.15: F3 False [('+x_wall', 'Link2'), ('+x_wall', 'Link5'), (
   to F3 code 1
   to LOOK2: code 1, worst joint error 0.0048 rad
   to F3: code 1, worst joint error 0.0041 rad
+
+##### 6. Random check against F, all six joints free (Mac, 65 s on 7 processes, time-limited so not repeatable to the pose)
+Rules: 20 mm to the edges and deck, 50 mm to the posts, 0.20 rad to the joint limits, 1.25 m tall at most, no contact with
+itself, power cut check, 20 pixels to spare at every table height. Walls ignored.
+Tried 1371225 poses anywhere and 86217 near F. Passing: 0 and 153.
+At least equal to F on everything (ties: 3 px, 5 mm height, 2 mm gaps, 0.01 rad, 0.05 rad travel): 0.
+Better view on the worst table (F 47 px): 0. Closest: 44 px, -11.5 -79.6 80.6 6.5 110.6 86.1 deg.
