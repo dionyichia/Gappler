@@ -4,7 +4,7 @@
 step. No step depends on anything that has not already been shown to work. Written 2026-10-06 for
 the session at the machine on 2026-10-07.
 
-**Tasks:** steps 1 to 7 are tasks in [`../task-tree.html`](../task-tree.html). That page is
+**Tasks:** steps 1 to 7 are tasks in [`../task-log.html`](../task-log.html). That page is
 authoritative for status. This file holds the reasoning, the commands and the pass criteria.
 
 **Read with:** `adb5466:docs/dion_docs/T1.6_FIRST_POWERED_SESSION.md` for the cold start

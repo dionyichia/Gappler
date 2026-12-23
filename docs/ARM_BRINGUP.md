@@ -5,7 +5,7 @@
 > and the required independent UDP packet capture overlapping ROS feedback was
 > observed on 2026-10-13 ([evidence](bench-runs/2026-10-13-labbox-t1.5-validation.txt)):
 > 23,043 wire packets spanning the joint-feedback observation. T1.6 and T1.5 are
-> DONE in [`task-tree.html`](task-tree.html). This is the shared operating
+> DONE in [`task-log.html`](task-log.html). This is the shared operating
 > procedure for driver-only bring-up.
 
 ## Goal and boundary
@@ -33,7 +33,7 @@ Neither Ctrl+C in a launch terminal nor the spoken word "stop" is an arm emergen
 ## Before controller power
 
 1. **Physical setup, led by Sherman.** `[reported]` T1.4 was marked DONE on 2026-09-23 for
-   *power-on with no motion* ([`task-tree.html`](task-tree.html), T1.4;
+   *power-on with no motion* ([`task-log.html`](task-log.html), T1.4;
    `sherman_docs/setup/T1.4_PHYSICAL_SETUP.md:235-272`). Read its accepted visit record rather than
    reopening its measurements: the 0.03 m rear overhang is recorded, D1 area figures were waived,
    and the physical-stop reach was confirmed verbally with its D3 number still owed. There is no

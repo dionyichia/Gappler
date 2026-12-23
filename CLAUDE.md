@@ -8,8 +8,8 @@ refactored toward one-folder-per-node modular code.
 
 - **Global docs live directly in `docs/`** and describe state shared by everyone: `ORIENTATION`,
   `ARCHITECTURE`, `READING_GUIDE`, `CODE_AUDIT`, `ASSETS`, `CHANNEL_CONTRACT`, `MEMORY_GRAPH_DESIGN`,
-  `NEXT_STEPS`, `PROJECT_PLAN`, `TESTBENCH_PLAN`, `hico-nav/`, `bench-runs/`, and the three published
-  HTML pages (`task-tree.html`, `wiring-map.html`, `testbench-map.html`).
+  `NEXT_STEPS`, `PROJECT_PLAN`, `TESTBENCH_PLAN`, `hico-nav/`, `bench-runs/`, and the four published
+  HTML pages (`roadmap.html`, `task-log.html`, `wiring-map.html`, `testbench-map.html`).
 - **Personal docs live in `docs/<firstname>_docs/`**: report material and evidence not yet folded
   into the global docs. Write only in your own folder (ask the user's name if unknown). Never edit
   another person's folder: write the correction in yours and tell them.
@@ -26,7 +26,15 @@ refactored toward one-folder-per-node modular code.
 - **Keep the global docs current, in the same session.** If your work changes what a global doc says
   (a task is done, a finding is confirmed, a decision is settled), update that doc directly,
   following its citation, tag and changelog conventions.
-- **Tasks live in one place: the `T` array in `docs/task-tree.html`.** Add new tasks there. Other
+- **For the plan, read `docs/roadmap.html`** (what is done, now, next and blocked, per person). When a
+  task starts, finishes or changes the plan, update its box there: `state`, and one to three short
+  sentences in `status`, never progress notes. Then run `python3 bench/test_roadmap.py sync`, which copies
+  milestones, done marks and hours from the task log. The bench fails if the two pages disagree.
+- **Tasks live in one place: the `T` array in `docs/task-log.html`.** Never read that whole file. One
+  task is one line: `grep '"T1.63"' docs/task-log.html`. Add new tasks there, and list each one in a
+  roadmap box. Progress notes go in the task's row. A branch
+  from before 2026-12-23 still has `docs/task-tree.html`: merge `origin/dev`, then run
+  `python3 bench/test_roadmap.py port`, which moves its task edits into the new log. Other
   docs hold status and evidence and point at task IDs, never their own to-do lists. A task's optional
   9th field holds long notes. When a task is done, start its description with `"DONE <date>. ..."`:
   the page derives the done mark from that prefix.
@@ -68,11 +76,11 @@ Rule history and the incidents behind these rules: TESTBENCH_PLAN §3.
 - **Fixes land through a PR into `dev`** (the default branch), where CI runs the bench. `dev` is
   promoted to `main` by PR.
 - **Branch names start with the task ID**, lower case: `t1.8-anygrasp-gate`. The PR title starts
-  with the same ID: `T1.8: ...`. If no task covers the work, add one to the task tree first.
+  with the same ID: `T1.8: ...`. If no task covers the work, add one to the task log first.
 - Bring a branch up to date by merging `origin/dev` into it. Never rebase and force-push a shared
   branch.
 - **Ship each task with `/ship`** ([`.claude/skills/ship/SKILL.md`](.claude/skills/ship/SKILL.md)).
-  It runs the task tree update, quick bench, commit, merge of `dev`, PR, CI watch and merge for one
+  It runs the task log and roadmap update, quick bench, commit, merge of `dev`, PR, CI watch and merge for one
   task. If your tool doesn't load project skills, read that file and follow its steps.
 
 ## The lab machine

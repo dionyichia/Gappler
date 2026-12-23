@@ -5,7 +5,7 @@ wrist camera. It lets you test SLAM, Nav2 and MoveIt with the real robot switche
 "allowed to try on the robot with the e-stop", never "safe".
 
 Tasks: T0.25a (base and Nav2), T0.25g (fastlivo mode), T0.25c (HDB flat), T0.25i (base camera), T0.25b (arm
-and wrist camera). Status and limits are in [`docs/task-tree.html`](../../docs/task-tree.html).
+and wrist camera). Status and limits are in [`docs/task-log.html`](../../docs/task-log.html).
 
 ## Run the tests
 
