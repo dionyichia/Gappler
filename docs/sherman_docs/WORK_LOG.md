@@ -1653,6 +1653,18 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome: T0.25a stays open. Nothing here was measured on the real robot, and `nav2_params.yaml` is unchanged.
 - Next: try `SmacPlannerLattice` with the rectangle footprint in the sim. Tell the T0.9 owner about the radius.
 
+## [2026-12-23] T3.6 | Ready in simulation for the first real drive, stopping test still to run
+
+- Evidence: stopping test guide [`T3.6_STOP_TEST.html`](t3.6/T3.6_STOP_TEST.html); bench records
+  [slow Nav2](../bench-runs/2026-12-22-pluto-t3.6-slow-nav2.txt), [recovery smoother](../bench-runs/2026-12-22-pluto-t3.6-recovery-smoother.txt),
+  [startup hang](../bench-runs/2026-12-22-pluto-nav2-startup-hang.txt), [with T3.10](../bench-runs/2026-12-23-labbox-t3.6-with-t3.10.txt)
+- Verified (sim only): recovery moves now pass the velocity smoother, Nav2 started in all 302 simulated starts, and
+  `nav2_params_slow.yaml` reached the goal in 6 of 6 drives in three worlds. In the HDB flat it reached bedroom 3 in 4 of 5
+  drives on wheel odometry and 4 of 4 with the FAST-LIVO2 stand-in, with no contact (T3.10 findings 2.14 and 2.15, commit
+  `410a6a9` on `t3.10-mppi-stall-recovery`, not merged here yet).
+- Outcome: T3.6 stays open. Nothing here ran on the real robot.
+- Next: run the stopping test at the robot, check the bridge's `stamp_offset_s`, then the ten drives.
+
 ## Record Template
 
 
