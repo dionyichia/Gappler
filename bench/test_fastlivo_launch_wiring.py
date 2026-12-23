@@ -41,6 +41,12 @@ def returned_names(tree):
 
 
 class LaunchWiringTests(unittest.TestCase):
+    def test_launch_files_compile(self):
+        """ast.parse accepts a repeated keyword argument (a merge can create one); compile does not."""
+        for path in sorted((REPO / "nav/robot_slam/launch").glob("*.py")):
+            with self.subTest(launch=path.name):
+                compile(path.read_text(), str(path), "exec")
+
     def test_odom_source_argument_defaults_to_wheel_and_only_allows_two_values(self):
         for relative in LAUNCHES:
             with self.subTest(launch=relative):
