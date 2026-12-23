@@ -6,6 +6,7 @@ plan view. A pose passing here is a candidate for the simulated arm, never for t
 """
 import json
 import math
+import os
 import re
 import struct
 import time
@@ -42,6 +43,9 @@ TABLE = ((_TABLE_X - _TABLE_HALF, _TABLE_X + _TABLE_HALF), (-_TABLE_HALF, _TABLE
 
 _MOUNT = _value("shared/global_config.yaml", "arm_mount")
 MOUNT_X, MOUNT_Y, MOUNT_Z = _MOUNT["xyz_m"]
+# The shared value (0.18) is what the real robot reads. Photos put the arm at 0.10 (T0.25k), to be
+# taped in January 2027, so ARM_MOUNT_X=0.10 screens that position without changing the shared value.
+MOUNT_X = float(os.environ.get("ARM_MOUNT_X", MOUNT_X))
 if _MOUNT["rpy_rad"][:2] != [0.0, 0.0]:
     raise ValueError("this screen assumes the arm is mounted level (roll and pitch 0)")
 MOUNT_C, MOUNT_S = math.cos(_MOUNT["rpy_rad"][2]), math.sin(_MOUNT["rpy_rad"][2])
@@ -323,9 +327,9 @@ HEADER = ("pose     | joints 1-6 (rad)                          | joints 1-6 (de
 
 def main():
     start = time.time()
-    print(f"Footprint x +-{HALF_X} m, y +-{HALF_Y} m. Joint limit margin {MARGIN} rad. Deck z {MOUNT_Z} m.")
+    print(f"Arm base x {MOUNT_X} m. Footprint x +-{HALF_X} m, y +-{HALF_Y} m. Joint limit margin {MARGIN} rad. Deck z {MOUNT_Z} m.")
     print("Checked: Link1-Link6, gripper, wrist camera (a box around each part). "
-          "Exempt: the fixed arm base_link (5 mm over the front edge in the model).\n")
+          "Exempt: the fixed arm base_link.\n")
     print("Reference poses (negative clearance = outside the footprint)")
     print(HEADER)
     for label, q in (("HOME", HOME), ("zero", (0.0,) * 6)):

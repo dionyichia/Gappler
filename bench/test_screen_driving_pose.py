@@ -15,7 +15,9 @@ class ForwardKinematics(unittest.TestCase):
         # T1.3_HOME_POSE.md quotes grasp z 0.922 from another run, 3 mm above this FK. The
         # simulated arm settles within about 0.005 rad of HOME, so runs differ by 1 to 2 mm.
         link6 = screen.fk(screen.HOME)["Link6"]
-        for offset, want in ((0.0, (0.430, -0.001, 1.102)), (0.1475, (0.535, -0.002, 0.998))):
+        # x is measured from the arm base, which stood at 0.18 in that record.
+        for offset, want in ((0.0, (screen.MOUNT_X + 0.250, -0.001, 1.102)),
+                             (0.1475, (screen.MOUNT_X + 0.355, -0.002, 0.998))):
             got = screen.to_robot(screen.apply(link6, (0, 0, offset)))
             for g, w in zip(got, want):
                 self.assertAlmostEqual(g, w, delta=0.002)
@@ -29,10 +31,10 @@ class ForwardKinematics(unittest.TestCase):
 
     def test_hand_derived_elbow_position(self):
         # q2 = 90 deg lays the 0.256 m upper arm flat, q1 = 90 deg turns it sideways.
-        # Shoulder is 0.2405 above the arm base, mounted at (0.18, 0, 0.558) with yaw pi.
+        # Shoulder is 0.2405 above the arm base, mounted at (MOUNT_X, 0, 0.558) with yaw pi.
         q = (math.pi / 2, math.pi / 2, 0, 0, 0, 0)
         elbow = screen.to_robot(screen.apply(screen.fk(q)["Link3"], (0, 0, 0)))
-        for got, want in zip(elbow, (0.18, 0.256, 0.7985)):
+        for got, want in zip(elbow, (screen.MOUNT_X, 0.256, 0.7985)):
             self.assertAlmostEqual(got, want, places=4)
 
 
@@ -51,7 +53,8 @@ class Screen(unittest.TestCase):
         self.assertTrue(screen.evaluate(near, margin=0.05)["margin_ok"])
 
     def test_wall_splits_a_rear_deck_pose(self):
-        result = screen.evaluate((0.0, -0.2, -2.0, 0.0, -0.6, 0.0))
+        # Pose C of T1.18: folded over the rear deck, inside the base with the arm at 0.18 or 0.10.
+        result = screen.evaluate((0.0, -1.676, 1.676, 0.0, 1.85, 1.571))
         self.assertTrue(result["full"], result)
         self.assertFalse(result["walls"], result)
 

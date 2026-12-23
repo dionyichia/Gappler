@@ -1658,7 +1658,8 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Verified (MoveIt, simulated arm only): C and LOOK are free of collision and plan both ways with the front wall at
   arm x 0.35. Today's wall at 0.15 refuses C.
 - Outcome: replaces A and B. T1.18 stays open.
-- Next: Dion's answer on the wall, then a Gazebo run while driving.
+- Recheck with the arm base at 0.10 m (T0.25k photos, not taped): new pose D works with today's wall, C still needs it moved.
+- Next: choose D or C with Dion, then a Gazebo run while driving. Tape the arm base in January.
 
 ## Record Template
 
