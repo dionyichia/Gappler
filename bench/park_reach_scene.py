@@ -116,8 +116,14 @@ def table_mask(scene, grid):
 
 
 def choose(rule, scene, robot_xy, grid, cfg):
-    """(pose, note) for one rule. Both rules see the same ring, map and mask.
+    """(pose, note) for one rule. All rules see the same map and mask.
+    time: least expected time (rank_by_time).
     picker: the best safe pose, else the best risky one. nearest: the closest pose that is free on a perfect stop."""
+    if rule == "time":
+        ranked, risky, _ = pp.rank_by_time(scene.box[:2], TABLE_TOP_Z + BOX_HEIGHT / 2, BOX_SIDE / 2, robot_xy, grid,
+                                           table_mask(scene, grid), cfg, pp.time_settings_from_config(), real_robot=False)
+        best = ranked or risky
+        return (best[0].pose, "safe" if ranked else "risky") if best else (None, "no pose")
     if rule == "nearest":
         cfg = cfg._replace(stops=(), weights=(0.0, 0.0, 1.0))
     elif rule != "picker":

@@ -3,7 +3,9 @@
 Joints 4 to 6 meet in one point, and so do joints 1 and 2. So every solution follows from a formula: an empty list
 means the arm cannot get there, not that a search gave up. Collisions are MoveIt's job (nodes/run_reach_sweep.py).
 """
+import csv
 import math
+import sys
 
 H = math.pi / 2
 # One row per joint of rm_65.urdf.xacro: where it sits on the link before (xyz, rpy) and its limit, both ways, in rad.
@@ -127,3 +129,25 @@ def ways_in(point, tilt_deg, yaw_deg, approach=APPROACHES[0]):
             else:
                 ways.append((min(map(margin, steps)), steps[::-1]))
     return sorted(ways, key=lambda way: -way[0])
+
+
+def write_table(sweep_csv, table_csv):
+    """The table the parking pose picker reads: the share of directions within 60 deg of ahead, all tilts, that work with
+    the full straight way in. One row per grasp height and distance, one column per sideways place."""
+    count = {}
+    with open(sweep_csv, newline="") as f:
+        for r in csv.DictReader(f):
+            if abs(int(r["yaw_deg"])) <= 60:
+                n = count.setdefault((round(float(r["table_m"]) + ABOVE_TABLE, 3), float(r["ahead_m"]), float(r["left_m"])), [0, 0])
+                n[0] += r["result"] == "ok" and float(r["approach_m"]) == APPROACHES[0]
+                n[1] += 1
+    lefts = sorted({k[2] for k in count})
+    with open(table_csv, "w", newline="") as f:
+        out = csv.writer(f)
+        out.writerow(["grasp_height_m", "ahead_m", *lefts])
+        for h, a in sorted({k[:2] for k in count}):
+            out.writerow([h, a, *(round(count[h, a, left][0] / count[h, a, left][1], 2) for left in lefts)])
+
+
+if __name__ == "__main__":  # python3 bench/reach_sweep.py SWEEP.csv nav/reach_table.csv
+    write_table(*sys.argv[1:3])

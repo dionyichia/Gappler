@@ -1,5 +1,7 @@
 """Choose where the base parks so the arm can reach an object (T12.2). Plain Python, no ROS."""
+import csv
 import math
+import random
 import warnings
 from bisect import bisect_left, bisect_right
 from typing import NamedTuple
@@ -229,6 +231,135 @@ def pick_parking_poses(object_xy, half_depth, robot_xy, grid, mask, cfg, *, real
     ranked.sort(key=lambda r: r.score, reverse=True)
     risky.sort(key=lambda r: (r.survived, r.score), reverse=True)
     return ranked, risky, rejected
+
+
+# The second ranking: by expected time, with the grasps counted from the T12.1 reach sweep.
+
+class GraspShares(NamedTuple):
+    """Share (0 to 1) of the grasp directions the arm can do, per place of the object's middle around the arm axis."""
+    heights: tuple  # of the grasp above the floor, metres, rising
+    aheads: tuple   # metres ahead of the arm axis, rising, evenly spaced
+    lefts: tuple    # metres to the robot's left, rising, evenly spaced
+    cells: dict     # (height, ahead, left) to share
+
+    def at(self, height, ahead, left):
+        """The nearest swept place. 0 outside the sweep, an error for a height that was not swept."""
+        found = []
+        for value, steps, name in ((height, self.heights, "height"), (ahead, self.aheads, "ahead"), (left, self.lefts, "left")):
+            near = min(steps, key=lambda step: abs(step - value))
+            room = (steps[1] - steps[0]) / 2 if len(steps) > 1 else 0.025
+            if abs(near - value) > room + 1e-9:
+                if name == "height":
+                    raise ValueError(f"no reach sweep for a grasp {value:.2f} m above the floor")
+                return 0.0
+            found.append(near)
+        return self.cells[tuple(found)]
+
+
+def read_grasp_shares(path):
+    """nav/reach_table.csv: one row per height and distance, one column per sideways place."""
+    with open(path, newline="") as f:
+        rows = list(csv.reader(f))
+    lefts = tuple(float(v) for v in rows[0][2:])
+    cells = {(float(h), float(a), left): float(share) for h, a, *line in rows[1:] for left, share in zip(lefts, line, strict=True)}
+    return GraspShares(tuple(sorted({k[0] for k in cells})), tuple(sorted({k[1] for k in cells})), lefts, cells)
+
+
+class TimeSettings(NamedTuple):
+    gaps: tuple          # as in Settings, but measured along the line from the arm axis to the object
+    turns: tuple         # headings tried at each place, radians from facing the object
+    shares: GraspShares
+    draws: tuple         # stops drawn from the measured spread, to average the grasps over
+    tries: int           # grasps tried before the robot gives up on this parking pose
+    retry_s: float       # what giving up costs
+    speed: float         # driving speed, m/s
+    shortlist: int       # stop looking after this many safe poses
+
+
+class Timed(NamedTuple):
+    pose: Pose
+    seconds: float  # expected: the drive, plus the chance of failing times retry_s
+    fails: float    # chance that none of the tried grasps works, 0 to 1
+
+
+def make_turned_ring(object_x, object_y, cfg, half_depth, t):
+    """Every place of the arm axis around the object, with several headings at each."""
+    ring = []
+    for i in range(cfg.n_angles):
+        towards = 2 * math.pi * i / cfg.n_angles
+        for gap in t.gaps:
+            away = cfg.arm_edge + gap + half_depth
+            axis_x, axis_y = object_x - away * math.cos(towards), object_y - away * math.sin(towards)
+            for turn in t.turns:
+                yaw = towards + turn
+                ring.append(Pose(axis_x - cfg.arm_axis_x * math.cos(yaw), axis_y - cfg.arm_axis_x * math.sin(yaw), yaw, gap))
+    return ring
+
+
+def object_from_arm(object_xy, pose, stop, arm_axis_x):
+    """The object's middle seen from the arm axis after this stop: metres ahead, left."""
+    x, y = stopped_at(pose, stop)
+    dx, dy, yaw = object_xy[0] - x, object_xy[1] - y, pose.yaw + stop.turn
+    c, s = math.cos(yaw), math.sin(yaw)
+    return dx * c + dy * s - arm_axis_x, dy * c - dx * s
+
+
+def _outline_hit(pose, stop, layers, cfg):
+    """What the outline touches after this stop, or None."""
+    x, y = stopped_at(pose, stop)
+    for layer, name in layers:
+        if layer is not None and outline_clearance(x, y, pose.yaw + stop.turn, cfg.outline, layer, 0.01) <= 0:
+            return f"outline hits {name}" + _when(stop)
+    return None
+
+
+def rank_by_time(object_xy, grasp_height, half_depth, robot_xy, grid, mask, cfg, t, *, real_robot):
+    """Like pick_parking_poses, with the same three lists, but the ranked poses are Timed: least expected time first.
+
+    grasp_height is the object's middle above the floor. A pose is ranked if no bad stop makes it touch anything, and the
+    search ends after t.shortlist of them, so poses worse than those are in no list.
+    ponytail: a straight-line drive, and each tried grasp works or not on its own. Fit both to logged runs when there are some.
+    """
+    ring = make_turned_ring(*object_xy, cfg, half_depth, t)
+    if real_robot and mask is None:
+        return [], [], [Rejected(pose, "no furniture mask") for pose in ring]
+    layers = (grid, "an obstacle"), (mask, "furniture")
+    timed, ranked, risky, rejected = [], [], [], []
+    for pose in ring:
+        shares = [t.shares.at(grasp_height, *object_from_arm(object_xy, pose, stop, cfg.arm_axis_x)) for stop in t.draws]
+        fails = sum((1 - share) ** t.tries for share in shares) / len(shares)
+        if not any(shares):
+            rejected.append(Rejected(pose, "out of arm reach"))
+            continue
+        timed.append(Timed(pose, math.dist(robot_xy, pose[:2]) / t.speed + fails * t.retry_s, fails))
+    timed.sort(key=lambda r: r.seconds)
+    for r in timed:  # the outline check is the slow part, so it runs best first and stops early
+        if len(ranked) == t.shortlist:
+            break
+        hit = _outline_hit(r.pose, Stop(0.0, 0.0), layers, cfg)
+        if hit:
+            rejected.append(Rejected(r.pose, hit))
+            continue
+        hits = [h for h in (_outline_hit(r.pose, stop, layers, cfg) for stop in cfg.stops) if h]
+        if hits:
+            risky.append(Risky(r.pose, 1 - len(hits) / len(cfg.stops), -r.seconds, hits[0]))
+        else:
+            ranked.append(r)
+    risky.sort(key=lambda r: (r.survived, r.score), reverse=True)
+    return ranked, risky, rejected
+
+
+def time_settings_from_config():
+    """The time_ values in the parking_pose section of nav/nav_config.yaml."""
+    from gappler_common import ROOT, config
+    c = config("nav", "parking_pose")
+    dice = random.Random(0)  # the same draws every time, so the same room always gives the same pose
+    spread = [(c[f"time_stop_{name}_mean"], c[f"time_stop_{name}_spread"]) for name in ("short_m", "left_m", "turn_rad")]
+    return TimeSettings(
+        gaps=tuple(c["time_gaps_m"]), turns=tuple(math.radians(v) for v in c["time_turns_deg"]),
+        shares=read_grasp_shares(ROOT / c["time_reach_table"]),
+        draws=tuple(Stop(*(dice.gauss(*one) for one in spread)) for _ in range(c["time_draws"])),
+        tries=c["time_grasps_tried"], retry_s=c["time_retry_s"], speed=c["time_drive_speed_mps"], shortlist=c["time_shortlist"])
 
 
 def settings_from_config():

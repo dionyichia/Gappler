@@ -87,3 +87,21 @@ parking_pose:
     weight_travel: 1.0
     clearance_cap_m: 0.5                # free space beyond this earns nothing more
     travel_scale_m: 5.0                 # a drive this long or longer scores 0 for travel
+    # The second ranking, rank_by_time: expected seconds = drive + chance of failing * retry. Not the default yet.
+    time_reach_table: nav/reach_table.csv  # grasps the arm can do, from bench/reach_sweep.sh (T12.1). A model, no real grasps
+    # 0.32 because the base stops about 1 cm short on average, and Sherman chose 0.35 or closer (Dion's estimate).
+    # 0.41 is the farthest of ring_gaps_m: in room deep_box of the park-and-reach test nothing closer survives a bad stop.
+    time_gaps_m: [0.32, 0.36, 0.41]
+    time_turns_deg: [-30, -15, 0, 15, 30]  # headings tried at each place, from facing the object. Level grasps need an angle
+    time_draws: 50                      # stops averaged over. ARPlace-style, the numbers below are what they are drawn from
+    # Mean and spread of 29 stops in simulation, 2026-12-23 (T12.5). Real base not measured (T3.6).
+    time_stop_short_m_mean: 0.009
+    time_stop_short_m_spread: 0.018
+    time_stop_left_m_mean: 0.008
+    time_stop_left_m_spread: 0.007
+    time_stop_turn_rad_mean: -0.021
+    time_stop_turn_rad_spread: 0.037
+    time_grasps_tried: 5                # grasps the state machine tries before giving up (seen in T0.25j)
+    time_retry_s: 60.0                  # GUESS: one more drive and park took about 50 s in simulation, plus choosing again
+    time_drive_speed_mps: 0.2           # vx_max in robot_slam/config/nav2_params.yaml
+    time_shortlist: 20                  # safe poses to find before stopping. More only gives more fallbacks

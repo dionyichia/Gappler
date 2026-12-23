@@ -419,8 +419,8 @@ def main():
     names = [f"{s}:{r}" for s in ps.SCENES for r in ("picker", "nearest")] if args == ["all"] else args or ["plain:picker"]
     for name in names:
         scene, _, rule = name.partition(":")
-        if scene not in ps.SCENES or rule not in ("picker", "nearest"):
-            raise SystemExit(f"unknown run {name!r}: scenes {', '.join(ps.SCENES)}, rules picker and nearest")
+        if scene not in ps.SCENES or rule not in ("picker", "nearest", "time"):
+            raise SystemExit(f"unknown run {name!r}: scenes {', '.join(ps.SCENES)}, rules picker, nearest and time")
     failed = []
     for name in names:
         for attempt in ("1", "2"):  # Nav2 sometimes never starts (T3.6). Only a run that never drove is tried again.

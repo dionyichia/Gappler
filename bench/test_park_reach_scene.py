@@ -64,7 +64,7 @@ class Rooms(unittest.TestCase):
     def test_both_rules_find_a_pose_in_every_scene(self):
         for name, scene in ps.SCENES.items():
             grid = true_grid(scene)
-            for rule in ("picker", "nearest"):
+            for rule in ("picker", "nearest", "time"):
                 pose, note = ps.choose(rule, scene, (-ps.BACK_UP, 0.0), grid, CFG)
                 self.assertIsNotNone(pose, (name, rule, note))
                 # On 2026-12-23 rooms where the point 1 m before the pose was beside the robot stalled Nav2.
@@ -82,6 +82,11 @@ class Rooms(unittest.TestCase):
             if pose.gap > 0.35:
                 farther.add(name)
         self.assertEqual(farther, {"front_blocked", "deep_box"})  # no safe pose that close there
+
+    @unittest.skipUnless(YAML, "needs PyYAML")
+    def test_the_time_ranking_finds_a_safe_pose_in_every_scene(self):
+        for name, scene in ps.SCENES.items():
+            self.assertEqual(ps.choose("time", scene, (-ps.BACK_UP, 0.0), true_grid(scene), CFG)[1], "safe", name)
 
     @unittest.skipUnless(YAML, "needs PyYAML")
     def test_the_mask_keeps_the_robot_out_from_under_the_table(self):
