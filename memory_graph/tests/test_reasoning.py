@@ -123,6 +123,18 @@ class ParseReplyTest(unittest.TestCase):
         parsed, why = self.parse('{"targets": ["chair"]}')
         self.assertEqual((why, parsed.related), ("", ()))
 
+    def test_a_misplaced_bracket_or_a_cut_off_end_is_still_read(self):
+        """T6.8: the first is 1.5B's real reply to "find a plant"."""
+        for reply, targets, related in [
+            ('{"targets": ["plant"], "related": ["table"}]', ("plant",), ("table",)),
+            ('{"targets": ["cup"], "related": ["table", "de', ("cup",), ("table",)),
+            ('{"targets": ["cup", "fire ext', ("cup",), ()),
+        ]:
+            with self.subTest(reply=reply):
+                parsed, why = self.parse(reply)
+                self.assertEqual((parsed.targets, parsed.related, why), (targets, related, ""))
+        self.assertEqual(self.parse('{"targets": ["fire ext'), (None, "no JSON object in the reply"))
+
     def test_unusable_replies(self):
         for reply, why in [
             (None, "empty reply"),
@@ -277,6 +289,26 @@ class ClassExpanderTest(unittest.TestCase):
         self.assertEqual(result.ranked, ("chair",))
         self.assertEqual(result.ranked_related, ("sofa",))
 
+    def test_table_and_desk_are_searched_for_together(self):
+        """T6.8: SAM 3 called both real tables "desk"."""
+        for reply, ranked in [('{"targets": ["table"], "related": ["desk", "chair"]}', ("table", "desk")),
+                              ('{"targets": ["desk"], "related": ["chair"]}', ("desk", "table"))]:
+            result = self.expand(FakeModel(reply))
+            self.assertEqual(result.ranked, ranked)
+            self.assertEqual((result.task.targets, result.task.related), ({"table", "desk"}, {"chair"}))
+            self.assertEqual((result.ranked_related, result.added), (("chair",), ()))
+
+    def test_a_partner_class_not_in_the_vocabulary_is_not_added(self):
+        result = self.expand(FakeModel('{"targets": ["table"]}'), v=Vocabulary(["table", "chair"]))
+        self.assertEqual((result.ranked, len(self.vocab)), (("table",), 2))
+
+    def test_an_unsure_fall_back_gives_no_class(self):
+        """The sentence names both classes in the list, so neither stands out."""
+        result = self.expand(None, instruction="chair sofa", v=Vocabulary(["chair", "sofa"]))
+        self.assertEqual((result.source, result.ranked, result.ranked_related, result.added), ("fallback", (), (), ()))
+        self.assertEqual((result.task.targets, result.task.related), (frozenset(), frozenset()))
+        self.assertIn("no class is clearly close", result.why)
+
     def test_the_fall_backs_related_are_cut_to_the_maximum(self):
         from memory_graph.reasoning import ClassExpander
         from memory_graph.task import TaskContext
@@ -319,6 +351,11 @@ class FallbackTargetsTest(unittest.TestCase):
         # cos is -0.995 for a and -0.894 for b. Upstream's 0.95 * best would keep neither.
         self.assertEqual(fallback_targets(task, ["a", "b"], Flipped()), ["b"])
 
+    def test_the_best_class_must_stand_out_by_the_margin(self):
+        """Similarities 1 and 0, so the best is 0.5 above the average."""
+        self.assertEqual(self.fallback("chair", ["chair", "sofa"], min_margin=0.4), ["chair"])
+        self.assertEqual(self.fallback("chair", ["chair", "sofa"], min_margin=0.6), [])
+
     def test_an_empty_vocabulary(self):
         self.assertEqual(self.fallback("find a chair", []), [])
 
@@ -327,7 +364,7 @@ class ConfigTest(unittest.TestCase):
     def test_bad_reasoning_settings_are_refused(self):
         for bad in [{"reasoning_timeout_s": 0}, {"reasoning_max_targets": 0},
                     {"reasoning_max_related": -1}, {"fallback_ratio": 0.0},
-                    {"fallback_ratio": 1.5}, {"fallback_top_k": 0}]:
+                    {"fallback_ratio": 1.5}, {"fallback_top_k": 0}, {"fallback_min_margin": -0.1}]:
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 MemoryGraphConfig.from_dict(bad)
 
@@ -338,6 +375,12 @@ class ConfigTest(unittest.TestCase):
                     [("", "sofa")]]:
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 MemoryGraphConfig.from_dict({"class_synonyms": bad})
+
+    def test_same_kind_classes_are_real_classes_and_load_from_lists(self):
+        cfg = MemoryGraphConfig()
+        self.assertLessEqual({c for g in cfg.same_kind_classes for c in g}, set(cfg.base_vocabulary))
+        self.assertEqual(MemoryGraphConfig.from_dict({"same_kind_classes": [["shelf", "cabinet"]]}).same_kind_classes,
+                         (("shelf", "cabinet"),))
 
     def test_synonyms_load_from_a_mapping_or_pairs(self):
         a = MemoryGraphConfig.from_dict({"class_synonyms": {"couch": "sofa", "tv": "tv monitor"}})

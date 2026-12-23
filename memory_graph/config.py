@@ -181,6 +181,11 @@ class MemoryGraphConfig:
         ("tv", "tv_monitor"), ("television", "tv_monitor"), ("monitor", "tv_monitor"),
         ("screen", "tv_monitor"), ("pc", "computer tower"),
     )
+    # Classes the detector uses for the same thing, so a target brings the others in
+    # its group. SAM 3 called both marked tables "desk" on the handdriven1 drive, so
+    # "find the table" found nothing (T6.8). Not a synonym: both stay in the
+    # vocabulary, and an object keeps the label it got. Read by reasoning.py.
+    same_kind_classes: Tuple[Tuple[str, ...], ...] = (("table", "desk"),)
     # The fall-back when the reply is unusable, after upstream's rule (map/map.py:193):
     # the vocabulary classes within this fraction of the best text similarity to
     # the instruction, at most top_k of them, best first. Upstream makes them all
@@ -189,6 +194,12 @@ class MemoryGraphConfig:
     # the robot would have searched for windows too.
     fallback_ratio: float = 0.95
     fallback_top_k: int = 5
+    # The fall-back gives no class if its best is less than this above the average
+    # class in text similarity: better to say "not understood" than to send the robot
+    # to a guess. 0.07 from T6.7's 22 instructions with the fall-back alone: the ones it
+    # gets right are 0.091 or more, "find a plant" -> keyboard is 0.051. It stops 3
+    # guesses and no right answer. Wrong answers above it remain, up to 0.106 (T6.8).
+    fallback_min_margin: float = 0.07
 
     def __post_init__(self) -> None:
         if self.association_mode not in ("greedy", "one_to_one"):
@@ -222,6 +233,8 @@ class MemoryGraphConfig:
                              "reasoning_max_related at least 0")
         if not 0.0 < self.fallback_ratio <= 1.0:
             raise ValueError("fallback_ratio must be in (0, 1]")
+        if self.fallback_min_margin < 0:
+            raise ValueError("fallback_min_margin must be 0 or more")
         base_keys = set(keys)
         names = [name_key(name) for name, _ in self.class_synonyms]
         if any(not n for n in names) or len(set(names)) != len(names):
@@ -247,6 +260,8 @@ class MemoryGraphConfig:
         for name in ("bg_classes", "base_vocabulary"):
             if name in values:
                 values[name] = tuple(values[name])
+        if "same_kind_classes" in values:
+            values["same_kind_classes"] = tuple(tuple(group) for group in values["same_kind_classes"])
         if "class_synonyms" in values:  # a mapping or a list of pairs, as YAML gives either
             pairs = values["class_synonyms"]
             pairs = pairs.items() if isinstance(pairs, Mapping) else pairs

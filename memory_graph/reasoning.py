@@ -103,6 +103,18 @@ def _first_json_object(reply: str) -> Optional[dict]:
     return None
 
 
+def _salvage(reply: str) -> Optional[dict]:
+    """The "targets" and "related" lists from a reply that is not valid JSON, or
+    None without a target. For a misplaced bracket or a cut-off end: 1.5B answered
+    "find a plant" with {"targets": ["plant"], "related": ["window"}] (T6.8). Only
+    names inside closed quotes are taken, so a name cut in half is left out."""
+    out = {}
+    for key, pattern in (("targets", r'"targets?"'), ("related", r'"(?:related|relevant)"')):
+        found = re.search(pattern + r"\s*:\s*\[([^\]}]*)", reply)
+        out[key] = re.findall(r'"([^"]*)"', found.group(1)) if found else []
+    return out if out["targets"] else None
+
+
 def _names(value) -> List[str]:
     """A list of names from a JSON list, or from one comma-separated string."""
     if isinstance(value, str):
@@ -143,7 +155,7 @@ def parse_reply(
     """
     if not reply or not reply.strip():
         return None, "empty reply"
-    obj = _first_json_object(reply)
+    obj = _first_json_object(reply) or _salvage(reply)
     if obj is None:
         return None, "no JSON object in the reply"
     spelling = {name_key(p): p for p in vocab}
@@ -184,6 +196,7 @@ def fallback_targets(
     encoder: "TextEncoder",
     ratio: float = 0.95,
     top_k: int = 5,
+    min_margin: float = 0.0,
 ) -> List[str]:
     """Upstream's rule when the model gives nothing (map/map.py:193): the
     vocabulary classes whose text similarity to the instruction is within
@@ -192,6 +205,9 @@ def fallback_targets(
     The threshold is best - (1 - ratio) * |best|, which is upstream's
     ratio * best when best is positive and still keeps the best class when it
     is not.
+
+    Not upstream: an empty list if the best class is less than `min_margin` above
+    the average class. Then no class stands out, and the best one is a guess.
     """
     import numpy as np
 
@@ -202,6 +218,8 @@ def fallback_targets(
     norms = np.linalg.norm(feats, axis=1)
     sims = np.where(norms > 0, feats @ task.feature / np.where(norms > 0, norms, 1.0), 0.0)
     best = float(sims.max())
+    if best - float(sims.mean()) < min_margin:
+        return []
     threshold = best - (1.0 - ratio) * abs(best)
     order = sorted(range(len(phrases)), key=lambda i: (-sims[i], i))
     return [phrases[i] for i in order if sims[i] >= threshold][:top_k]
@@ -270,7 +288,8 @@ class ClassExpander:
     def expand(self, task: "TaskContext", vocab: Vocabulary) -> Expansion:
         """Fill in the task's targets and related classes and append new
         targets to the vocabulary (extend_for_task). The task's own classes,
-        if it had any, are replaced."""
+        if it had any, are replaced. No targets at all means the instruction was
+        not understood: the model gave nothing usable and CLIP was unsure."""
         reply, why, seconds = self._ask(build_messages(task.instruction, vocab))
         parsed = None
         if not why:
@@ -283,9 +302,16 @@ class ClassExpander:
             # classes the instruction is also close to in text, not classes found
             # near the target (config: fallback_ratio).
             source = "fallback"
-            ranked = fallback_targets(task, vocab, self.encoder,
-                                      self.cfg.fallback_ratio, self.cfg.fallback_top_k)
+            ranked = fallback_targets(task, vocab, self.encoder, self.cfg.fallback_ratio,
+                                      self.cfg.fallback_top_k, self.cfg.fallback_min_margin)
+            if not ranked:
+                why += ", and no class is clearly close to the instruction"
             targets, related = ranked[:1], ranked[1:1 + self.cfg.reasoning_max_related]
+        # The detector uses either name of a pair for one thing, so search for both.
+        targets = list(targets)
+        targets += [c for group in self.cfg.same_kind_classes if set(group) & set(targets)
+                    for c in group if c in vocab and c not in targets]
+        related = [r for r in related if r not in targets]
         new_task, added = extend_for_task(vocab, task.with_classes(targets, related))
         ranked = tuple(normalise(t) for t in targets)
         ranked_related = tuple(normalise(r) for r in related)
