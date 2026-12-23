@@ -1,3 +1,7 @@
+"""Older saved-map (AMCL) navigation route. Not used for T3.6, which uses robot_slam's slam_mapping.launch.py.
+
+Wheel odometry only: there is no fastlivo support. Do not point cloud_in at /cloud_relay without also starting a relay.
+"""
 from launch import LaunchDescription
 from launch_ros.actions import Node
 from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument

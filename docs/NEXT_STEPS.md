@@ -1343,15 +1343,20 @@ and manual-driving runbook remain open. See
   | Launch file | Localises with | Map it reads | Written by |
   |---|---|---|---|
   | `robot_slam/launch/slam_localization.launch.py` | SLAM Toolbox, and starts Nav2 itself (line 210) | `<map_dir>/completed_map` (`.posegraph`, `.data`), line 150 | no launch file, saved by hand `[inferred]` |
-  | `robot_navigation/launch/navigation.launch.py` | Nav2's own AMCL | `map:=` argument, default `<package>/maps/my_map.yaml` (line 16) | `slam_mapping.launch.py:39` writes `<map_dir>/current_map` (`.pgm`, `.yaml`) every 30 s |
+  | `robot_navigation/launch/navigation.launch.py` | Nav2's own AMCL | `map:=` argument, default `<package>/maps/my_map.yaml` (line 20) | `slam_mapping.launch.py:39` writes `<map_dir>/current_map` (`.pgm`, `.yaml`) every 30 s |
 
 - **`navigation.launch.py` fails without `map:=`**, because `my_map.yaml` does not exist
   (`robot_navigation/maps/README.md`). **Recommendation:** default it to
   `path("map_dir") / "current_map.yaml"` (from `gappler_common`), the image map the mapping launch
   writes, which is the format Nav2's map loader needs. It breaks no launch that works today, and
   `map:=` still overrides it.
-- **`[open]` Which of the two launch files the team drives with.** Not decided. Sherman starts after
-  the refactor.
+- **T3.6 drives with `robot_slam/launch/slam_mapping.launch.py`** (Sherman, 2026-12-22). It builds
+  the map each session (decision of 2026-10-20), starts Nav2 itself, and its scan converter already
+  reads `/cloud_relay` in both odometry modes. `navigation.launch.py` is the older saved-map (AMCL)
+  route: it is wheel mode only, its default map does not exist, and the file publishes no transform
+  from the robot base to `livox_frame`. This is from reading the code; nothing was run.
+- **`[open]` Whether `navigation.launch.py` is kept long term.** It involves Dion, like the package
+  merge below.
 - **`robot_slam` and `robot_navigation` stay two packages for now** (Dion, 2026-09-22). The plan was
   to merge them into one `nav_bringup`, but their `config/nav2_params.yaml` files differ: the SLAM
   one is 203 lines with `robot_base_link`, the AMCL one 105 lines with `base_link`. Merging would bake
@@ -1666,3 +1671,4 @@ tidiness item, and it does not need the lab machine. See §2.5.
 | 2026-10-20 | Claude Opus 5.5 + Dion | §2.13: T8.7 with several wrist boxes: three colours 29 of 29, two same-colour cardboard boxes 6 of 12. Gaze fix moved to T8.5. |
 | 2026-10-21 | Claude Opus 5.5 + Dion | §2.2: the grasp side using the reference is now `T8.9`. §2.13: the matcher's gaze fixed by `T8.5` (PR #100), with the box replay results. |
 | 2026-10-26 | Claude Opus 5.5 + Dion | §2.16 added: the orchestrator design (phases as actions with outcomes, who retries what, the agentic clarification node, parking where the arm can grasp). Tasks in M11 and M12. |
+| 2026-12-22 | Claude Sonnet 5.6 + Sherman | §2.15: T3.6 drives with `slam_mapping.launch.py`. Keeping `navigation.launch.py` stays open. |

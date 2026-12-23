@@ -1,0 +1,31 @@
+T3.6 prerequisite: Nav2 recovery moves through velocity_smoother. 2026-12-22, pluto, simulation only.
+Claude Opus 5.6 for Sherman. Nothing run on the lab box or the robot.
+
+Problem: Humble's nav2_bringup navigation_launch.py remaps only controller_server to cmd_vel_nav, the smoother's input.
+behavior_server (spin, back up) publishes /cmd_vel itself. The file is byte-identical on pluto and the lab box
+(md5 e7a5672586b4c8cdfa48aa2159206a18). Nav2 packages are 1.1.20 on both, different build dates.
+
+Fix: slam_mapping and slam_localization start Nav2 inside GroupAction([SetRemap(cmd_vel -> cmd_vel_nav), nav2]).
+behavior_server rotational_acc_lim 3.2 -> 0.7 in nav2_params.yaml and nav2_params_rpp_fallback.yaml.
+
+1. Real Nav2 through slam_mapping.launch.py with a stand-in base that follows /cmd_vel, private domains. Test copies only:
+   SLAM left out (the stand-in gives the map) and the 25 s Nav2 delay cut to 3 s. Spin 1.57 rad, back up 0.30 m, 10 s allowed.
+
+   wiring  smoother limits      acc_lim  /cmd_vel publishers         spin peak   spin turned  spin result  runs
+   old     0.3 m/s, 1.0 rad/s   3.2      behavior_server, smoother   1.00 rad/s  1.59 rad     ok           5
+   new     0.3 m/s, 1.0 rad/s   3.2      smoother only               1.00        2.00         ok, overshoot 1
+   new     0.3 m/s, 1.0 rad/s   1.0      smoother only               1.00        1.68         ok           1
+   new     0.3 m/s, 1.0 rad/s   0.7      smoother only               1.00        1.59 to 1.60 ok           8
+   new     0.05 m/s, 0.15 rad/s 3.2, 1.0 smoother only               0.15        1.50         timed out    2
+   Back up: 0.05 m/s peak and 0.30 to 0.31 m in every run.
+
+2. Full Gazebo drives, bench/nodes/test_robot_sim_nav2.py with this branch's robot_slam launch and config over the
+   existing pluto build. These drives do not force a recovery move.
+   room     PASS  0.04 m from the goal, closest approach 0.211 m
+   pillars  PASS  0.04 m, 0.244 m
+   doorway  FAIL on the first run: Nav2 never started. lifecycle_manager waited 66 s on "Configuring controller_server",
+            before any goal or speed command. PASS on the rerun: 0.07 m, 0.133 m.
+   Startup check after that failure: old launch 4 of 4 up, new launch 4 of 4 up. The hang did not recur. Cause not found.
+
+Not run: slam_localization.launch.py (same change, static test only), the drives with the RPP fallback settings.
+Not proven: anything on the robot. The committed smoother limits are still 0.3 m/s and 1.0 rad/s.

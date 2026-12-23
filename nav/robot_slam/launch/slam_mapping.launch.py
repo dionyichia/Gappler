@@ -6,7 +6,7 @@ from launch.actions import DeclareLaunchArgument, ExecuteProcess, GroupAction, I
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution, PythonExpression
-from launch_ros.actions import Node, SetParameter
+from launch_ros.actions import Node, SetParameter, SetRemap
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 
@@ -299,14 +299,24 @@ def generate_launch_description():
             ]
         ),
         launch_arguments={
+            "autostart": "false",  # start_nav2 below sends the start
             "use_sim_time": LaunchConfiguration("use_sim_time"),
             "params_file": LaunchConfiguration("nav2_params_file"),
         }.items(),
     )
+    # Every Nav2 speed command must pass velocity_smoother, which holds the speed limits. Humble's navigation_launch.py sends only the
+    # controller through it: behavior_server (spin, back up) publishes /cmd_vel straight to the wheels. This remap closes that gap.
+    nav2_smoothed = GroupAction([SetRemap(src="cmd_vel", dst="cmd_vel_nav"), nav2])
     # nav2:=false starts the chain without any Nav2 server (the live runbook: nothing can be sent a goal). Default true, as before.
     nav2_arg = DeclareLaunchArgument("nav2", default_value="true", choices=["true", "false"],
                                      description="false: do not start Nav2 (the 25 s delayed start is skipped)")
-    delayed_nav2 = TimerAction(period=25.0, actions=[nav2], condition=IfCondition(LaunchConfiguration("nav2")))
+    delayed_nav2 = TimerAction(period=25.0, actions=[nav2_smoothed], condition=IfCondition(LaunchConfiguration("nav2")))
+    # With autostart, Nav2's manager asks for the first step at once. If the reply comes before the programs have found each other it is
+    # lost ("client will not receive response") and the manager waits forever: docs/bench-runs/2026-12-22-pluto-nav2-startup-hang.txt.
+    # So load Nav2 first and send STARTUP (command 0) 5 s later.
+    start_nav2 = TimerAction(period=30.0, condition=IfCondition(LaunchConfiguration("nav2")), actions=[ExecuteProcess(
+        cmd=["ros2", "service", "call", "/lifecycle_manager_navigation/manage_nodes", "nav2_msgs/srv/ManageLifecycleNodes",
+             "{command: 0}"], output="screen")])
 
     return LaunchDescription(
         [
@@ -333,6 +343,7 @@ def generate_launch_description():
             pointcloud_to_laserscan,
             slam_toolbox,
             delayed_nav2,
+            start_nav2,
             pose_publisher_node,
             goal_reached_node,
             rviz,

@@ -1,0 +1,27 @@
+Nav2 sometimes never starts: cause and fix. 2026-12-22, pluto, simulation only.
+Claude Opus 5.6 for Sherman. Nothing run on the lab box or the robot.
+
+Symptom: lifecycle_manager logs "Configuring <program>" and then nothing. Goals are rejected or never accepted. No motion.
+
+Cause: with autostart, lifecycle_manager creates its service clients and calls the first program at once. ROS 2 matches the two
+directions of a service separately. If the program finishes its step before it has found the manager's reply reader, the
+middleware (Fast DDS, rmw_fastrtps) waits 0.1 s and drops the reply:
+  failed to send response to /smoother_server/change_state (timeout): client will not receive response
+The manager then waits for that reply with no limit.
+
+Fix: slam_mapping and slam_localization load Nav2 at 25 s with autostart false, then send STARTUP to
+/lifecycle_manager_navigation/manage_nodes at 30 s. By then the programs have had time to find each other.
+
+1. Nav2 alone, nav2_bringup navigation_launch.py started again and again on private domains, 25 s allowed per start.
+   First look, 4 at a time:                old  2 hangs in  98 starts. Lost-reply line in both hangs and in none of the 96 good starts.
+   Side by side, 10 at a time, 230 s:      old 13 hangs in 197 starts, new 0 hangs in 302 starts and no lost replies.
+   "New" used a 2 s wait, harder than the 5 s in the launch files.
+   Of the 13 hangs, 12 logged the lost reply. In the other one waypoint_follower never logged the request at all, so the request
+   seems to have been lost instead (inferred, same race in the other direction). At 1 in 197 it is too rare for the 302 good
+   starts to prove that form is gone.
+2. The changed slam_mapping.launch.py in Gazebo (bench/nodes/test_robot_sim_nav2.py): room, pillars, doorway PASS with
+   nav2_params.yaml, room PASS with nav2_params_slow.yaml. The start request returned success=True in all 4.
+
+Not run: slam_localization.launch.py (same change, static tests only). It refuses to load without a saved map, and pluto has none.
+Not proven: the lab box. It has rmw_fastrtps 6.2.9, pluto 6.2.11. nav2_lifecycle_manager is 1.1.20 on both, different build dates.
+Not changed: nav/robot_navigation/launch/navigation.launch.py, the older route, still uses autostart.

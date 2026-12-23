@@ -2,11 +2,14 @@
 import ast
 import os
 from pathlib import Path
+import re
 import runpy
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+
+from test_fastlivo_launch_wiring import LIDAR, assigned, calls, const, kw, parse, returned_names
 
 REPO = Path(__file__).resolve().parents[1]
 LAUNCHES = (
@@ -41,35 +44,112 @@ class NavigationLaunchTests(unittest.TestCase):
                 self.assertTrue(any(isinstance(node, ast.Name) and node.id == "livox_launch"
                                     for node in description.args[0].elts), "LiDAR include constructed but not returned")
 
-    def nav_scan_cloud_in_target(self):
-        """Where navigation.launch.py remaps pointcloud_to_laserscan's cloud_in, or None if it cannot be found."""
-        tree = ast.parse((REPO / "nav/robot_navigation/launch/navigation.launch.py").read_text())
-        for call in (n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "Node"):
-            given = {k.arg: k.value for k in call.keywords}
-            package = given.get("package")
-            if not (isinstance(package, ast.Constant) and package.value == "pointcloud_to_laserscan"):
-                continue
-            remappings = given.get("remappings")
-            for pair in (remappings.elts if isinstance(remappings, ast.List) else []):
-                names = [e.value for e in pair.elts if isinstance(e, ast.Constant)] if isinstance(pair, ast.Tuple) else []
-                if len(names) == 2 and names[0] in ("cloud_in", "/cloud_in"):
-                    return names[1]
-        return None
+    def test_nav_scan_input_has_a_pointcloud_source_in_its_own_launch(self):
+        for relative in LAUNCHES:
+            with self.subTest(launch=relative):
+                check_scan_source((REPO / relative).read_text())
 
-    def test_nav_scan_has_a_cloud_in_remap(self):
-        # Not an expected failure: if this breaks, the expected failure below would pass silently for the wrong reason.
-        target = self.nav_scan_cloud_in_target()
-        self.assertIsInstance(target, str, "no pointcloud_to_laserscan Node with a cloud_in remap in navigation.launch.py")
-        self.assertTrue(target)
+    def test_scan_source_check_rejects_broken_launches(self):
+        mapping, navigation = LAUNCHES[0], LAUNCHES[2]
+        include_end = "'lidar_only.launch.py'\n            ])\n        ])"
+        for name, relative, old, new, reason in (
+                ("remap only", navigation, "('cloud_in', '/livox/lidar')", "('cloud_in', '/cloud_relay')", "qos_relay_node"),
+                ("no fastlivo converter", mapping, "            custom_to_cloud_node,\n", "", "custom_to_cloud_node"),
+                ("CustomMsg driver", navigation, include_end,
+                 include_end + ", launch_arguments={'xfer_format': '1'}.items()", "launch arguments")):
+            with self.subTest(mutation=name):
+                source = (REPO / relative).read_text()
+                mutated = source.replace(old, new)
+                self.assertNotEqual(mutated, source, "mutation changed nothing")
+                with self.assertRaisesRegex(ValueError, reason):
+                    check_scan_source(mutated)
 
-    @unittest.expectedFailure
-    def test_nav_scan_reads_a_pointcloud_in_both_odometry_modes(self):
-        """T3.6 bug, recorded by T0.25g. With odom_source:=fastlivo, /livox/lidar carries livox_ros_driver2/CustomMsg, so
-        pointcloud_to_laserscan gets nothing and /livox/lidar_2d stays empty. /cloud_relay is a PointCloud2 in both modes
-        (qos_relay, or livox_custom_to_cloud in fastlivo mode), as slam_mapping.launch.py already reads it.
-        On an unexpected success T3.6 has fixed the remap: remove the decorator. If T3.6 picks a different PointCloud2
-        topic than /cloud_relay, change the expected value."""
-        self.assertEqual(self.nav_scan_cloud_in_target(), "/cloud_relay")
+    def test_every_nav2_speed_command_passes_the_velocity_smoother(self):
+        """behavior_server (spin, back up) publishes cmd_vel straight to the wheels in Humble's navigation_launch.py, past the limits."""
+        for relative in LAUNCHES[:2]:
+            with self.subTest(launch=relative):
+                source = (REPO / relative).read_text()
+                check_nav2_is_smoothed(source)
+                for old, new in (("actions=[nav2_smoothed]", "actions=[nav2]"), ('dst="cmd_vel_nav"', 'dst="cmd_vel"')):
+                    mutated = source.replace(old, new)
+                    self.assertNotEqual(mutated, source, "mutation changed nothing")
+                    with self.assertRaises(ValueError):
+                        check_nav2_is_smoothed(mutated)
+
+    def test_nav2_is_told_to_start_after_its_programs_have_connected(self):
+        """autostart asks for the first step at once. If the reply finds no reader yet it is lost, and the manager waits forever."""
+        for relative in LAUNCHES[:2]:
+            with self.subTest(launch=relative):
+                source = (REPO / relative).read_text()
+                check_nav2_starts_late(source)
+                for old, new in (('"autostart": "false"', '"autostart": "true"'), ("            start_nav2,\n", ""),
+                                 ("period=30.0", "period=25.0"), ("{command: 0}", "{command: 4}")):
+                    mutated = source.replace(old, new)
+                    self.assertNotEqual(mutated, source, "mutation changed nothing")
+                    with self.subTest(mutation=new), self.assertRaises(ValueError):
+                        check_nav2_starts_late(mutated)
+
+    def test_recovery_spin_brakes_no_harder_than_the_smoother_allows(self):
+        """Otherwise the smoother stretches the stop and the spin overshoots: 2.00 rad for 1.57 asked, measured 2026-12-22."""
+        for name in ("nav2_params.yaml", "nav2_params_rpp_fallback.yaml", "nav2_params_slow.yaml"):
+            with self.subTest(config=name):
+                text = (REPO / "nav/robot_slam/config" / name).read_text()
+                spin = float(re.search(r"^    rotational_acc_lim: ([\d.]+)", text, re.M)[1])
+                smoother = abs(float(re.search(r"^    max_decel: \[.*, (-[\d.]+)\]", text, re.M)[1]))
+                self.assertLessEqual(spin, 0.8 * smoother)  # at 1.0 of it the spin still ran 0.11 rad over
+
+
+def check_nav2_is_smoothed(source: str) -> None:
+    """Nav2 starts only inside a group that remaps cmd_vel to the smoother's input."""
+    tree = ast.parse(source)
+    group = ast.unparse(assigned(tree, "nav2_smoothed"))
+    if group != "GroupAction([SetRemap(src='cmd_vel', dst='cmd_vel_nav'), nav2])":
+        raise ValueError(f"unexpected Nav2 group: {group}")
+    if ast.unparse(kw(assigned(tree, "delayed_nav2"), "actions")) != "[nav2_smoothed]" or "nav2" in returned_names(tree):
+        raise ValueError("Nav2 is started outside the remapped group")
+
+
+def check_nav2_starts_late(source: str) -> None:
+    """Raise ValueError unless Nav2 loads with autostart off and gets STARTUP (command 0) at least 5 s later, under the same switch."""
+    tree = ast.parse(source)
+    if not {"start_nav2", "delayed_nav2"} <= set(returned_names(tree)):
+        raise ValueError("start_nav2 or delayed_nav2 is not returned")
+    nav2, load, start = (assigned(tree, name) for name in ("nav2", "delayed_nav2", "start_nav2"))
+    if '"autostart": "false"' not in ast.unparse(nav2).replace("'", '"'):
+        raise ValueError("Nav2 still starts itself")
+    if const(kw(start, "period")) - const(kw(load, "period")) < 5:
+        raise ValueError("less than 5 s between loading and starting Nav2")
+    words = [n.value for n in ast.walk(start) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
+    if not {"/lifecycle_manager_navigation/manage_nodes", "{command: 0}"} <= set(words):
+        raise ValueError("start_nav2 does not send STARTUP to Nav2's manager")
+    if ast.dump(kw(start, "condition")) != ast.dump(kw(load, "condition")):
+        raise ValueError("start_nav2 and delayed_nav2 have different switches")
+
+
+def check_scan_source(source: str) -> None:
+    """The scan converter's cloud input needs a running PointCloud2 publisher in that same launch (static, from source)."""
+    tree = ast.parse(source)
+    returned = returned_names(tree)
+    if "pointcloud_to_laserscan" not in returned:
+        raise ValueError("converter not returned")
+    remappings = ast.literal_eval(kw(assigned(tree, "pointcloud_to_laserscan"), "remappings"))
+    cloud = {key.lstrip("/"): value for key, value in remappings}.get("cloud_in")
+    if cloud == "/cloud_relay":
+        if "qos_relay_node" not in returned:
+            raise ValueError("reads /cloud_relay but qos_relay_node is not returned")
+        fastlivo = any(const(c.args[0]) == "odom_source" for c in calls(tree, "DeclareLaunchArgument"))
+        if fastlivo and "custom_to_cloud_node" not in returned:
+            raise ValueError("declares odom_source but custom_to_cloud_node is not returned")
+    elif cloud == "/livox/lidar":
+        # The driver's own topic is PointCloud2 only while lidar_only's default stands, so no launch arguments at all.
+        if "livox_launch" not in returned or kw(assigned(tree, "livox_launch"), "launch_arguments") is not None:
+            raise ValueError("reads /livox/lidar: livox_launch must be returned with no launch arguments")
+        default = next(const(kw(c, "default_value")) for c in calls(parse(LIDAR), "DeclareLaunchArgument")
+                       if const(c.args[0]) == "xfer_format")
+        if default != "0":
+            raise ValueError(f"lidar_only xfer_format defaults to {default}, not PointCloud2")
+    else:
+        raise ValueError(f"unsupported scan input: {cloud}")
 
 
 def runtime_check() -> None:

@@ -123,12 +123,20 @@ s=$(step "L0  FAST-LIVO2 mapper /tf remap" python3 bench/test_fastlivo_mapper_re
 row L0 "FAST-LIVO2 mapper /tf remap" "$s" ""
 s=$(step "L0  FAST-LIVO2 mode SLAM config" python3 bench/test_fastlivo_slam_config.py)
 row L0 "FAST-LIVO2 mode SLAM config" "$s" ""
+s=$(step "L0  Nav2 stall recovery" python3 bench/test_nav2_stall_recovery.py)
+row L0 "Nav2 stall recovery" "$s" ""
+s=$(step "L0  Nav2 parking" python3 bench/test_nav2_parking.py)
+row L0 "Nav2 parking" "$s" ""
 s=$(step "L0  FAST-LIVO2 live mapper config" python3 bench/test_fastlivo_live_config.py)
 row L0 "FAST-LIVO2 live mapper config" "$s" ""
 s=$(step "L0  FAST-LIVO2 live TF edge check" python3 bench/test_tf_edge_check.py)
 row L0 "FAST-LIVO2 live TF edge check" "$s" ""
 s=$(step "L0  T3.5f live runbook" python3 bench/test_fastlivo_runbook.py)
 row L0 "T3.5f live runbook" "$s" ""
+s=$(step "L0  T3.6 stopping test guide" python3 bench/test_stop_test_runbook.py)
+row L0 "T3.6 stopping test guide" "$s" ""
+s=$(step "L0  T3.6 slow Nav2 settings" python3 bench/test_nav2_slow_params.py)
+row L0 "T3.6 slow Nav2 settings" "$s" ""
 s=$(step "L0  T3.4 bench coverage" python3 bench/test_t34_bench_coverage.py)
 row L0 "T3.4 bench coverage" "$s" ""
 s=$(step "L0  FAST-LIVO diagnostic patch" python3 docs/sherman_docs/tools/fastlivo/recipe/test_diagnostics.py)
