@@ -79,10 +79,10 @@ class GraspWorldTests(unittest.TestCase):
 
 
     def test_box_is_where_the_grasp_was_planned_from_the_sim_arm(self):
-        # In the arm's base_link (turned by pi): 0.55 m ahead, centred, centre 0.17 m above the arm base.
+        # In the arm's base_link (turned by pi): 0.50 m ahead, centred, centre 0.17 m above the arm base.
         arm_x = float(number(text("nav/robot_sim/config/sim_config.yaml"), "mount_x_m"))
         x, y, z = [float(v) for v in self.models["grasp_box"].findtext("pose").split()][:3]
-        for got, want in zip((arm_x - x, -y, z - self.arm_z), (-0.55, 0.0, 0.17)):
+        for got, want in zip((arm_x - x, -y, z - self.arm_z), (-0.50, 0.0, 0.17)):
             self.assertAlmostEqual(got, want, delta=0.002)
 
 
