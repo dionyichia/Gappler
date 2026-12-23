@@ -134,5 +134,6 @@ gripper_standin:
   across_tol_m: 0.02             # box centre from the gripper centre, across the pads (pads 17 mm wide); read by scripts/gripper_standin.py
   pad_tip_m: 0.0149              # how far the open pads' tips reach past grasp_frame, along the approach. From the opened finger mesh (bench/test_robot_sim_grasp.py checks it); read by scripts/gripper_standin.py
   pad_length_m: 0.016            # rubber pad length back from the tip (grasp_config.yaml, gripper measured by Dion); read by scripts/gripper_standin.py
+  pad_half_width_m: 0.009        # half the width of a pad, across it (finger mesh). Only the box between the two pads must fit the opening; read by scripts/gripper_standin.py
   min_pad_overlap_m: 0.010       # this much pad must lie beside the box, or the close is a miss. 10 of 16 mm: a tip that only catches an edge would likely slip on the real gripper. Raise to be stricter; read by scripts/gripper_standin.py
   release_position_min: 900      # Gripperset position (1 to 1000 = 0 to 70 mm) from which "open" releases; 900 = 63 mm, wider than the box; below it counts as closing; read by scripts/gripper_standin.py

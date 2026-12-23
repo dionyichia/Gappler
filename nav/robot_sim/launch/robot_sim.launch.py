@@ -176,7 +176,8 @@ def start_sim(context, share, settings):
                             output="screen", parameters=[{"config_file": str(share / "config/bridge_gripper.yaml"),
                                                           "use_sim_time": True}]))
         keys = ("model", "size_m_box", "open_width_m", "close_margin_m", "across_tol_m", "pad_tip_m",
-                "pad_length_m", "min_pad_overlap_m", "release_position_min")
+                "pad_length_m", "pad_half_width_m", "min_pad_overlap_m",
+                "release_position_min")
         actions.append(Node(package="robot_sim", executable="gripper_standin.py", output="screen",
                             parameters=[{**{key: standin[key] for key in keys}, "use_sim_time": True}]))
     return actions

@@ -88,7 +88,8 @@ class GraspWorldTests(unittest.TestCase):
 class GripperStandinTests(unittest.TestCase):
     """Pure geometry: grasp_frame y is the closing axis, x across the pads, z back along the approach."""
     LIMITS = {key: float(number(text("nav/robot_sim/config/sim_config.yaml"), key)) for key in
-              ("open_width_m", "close_margin_m", "across_tol_m", "pad_tip_m", "pad_length_m", "min_pad_overlap_m")}
+              ("open_width_m", "close_margin_m", "across_tol_m", "pad_tip_m", "pad_length_m", "pad_half_width_m",
+               "min_pad_overlap_m")}
     SIZE = [0.06, 0.06, 0.10]
     I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
 
@@ -134,6 +135,15 @@ class GripperStandinTests(unittest.TestCase):
         c, s = math.cos(math.pi / 4), math.sin(math.pi / 4)
         self.assertFalse(self.between((0, 0, 0), [[c, -s, 0], [s, c, 0], [0, 0, 1]]), "85 mm diagonal")
         self.assertFalse(self.between((0, 0, 0), [[1, 0, 0], [0, 0, -1], [0, 1, 0]]), "10 cm side")
+
+    def test_only_the_part_of_the_box_between_the_pads_has_to_fit(self):
+        # the 10 cm side standing across the pads (grasp_frame x), then the gripper rolled about its approach
+        def rolled(degrees):
+            c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+            return [[0 * c - s, 0, c], [0 * s + c, 0, s], [0, 1, 0]]
+        # 8 deg: the far top corner is 37 mm to the side, but beside the 18 mm wide pads the box reaches 31 mm
+        self.assertTrue(self.between((0, 0, 0), rolled(8)))
+        self.assertFalse(self.between((0, 0, 0), rolled(30)), "40 mm at the pads")
 
     def test_box_pose_is_expressed_in_grasp_frame(self):
         module = load(SIM / "scripts/gripper_standin.py")
