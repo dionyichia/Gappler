@@ -12,3 +12,11 @@
 estop:
   ros__parameters:
     ack_wait_s: 1.0   # how long to wait for the driver to confirm the last stop before exiting
+
+# bench/screen_driving_pose.py (offline, not a ROS node): T1.18 driving pose screen.
+screen_driving_pose:
+  ros__parameters:
+    joint_limit_margin_rad: 0.20   # least distance of every joint from its URDF limit, the T1.3 bar
+    # Grid values per joint over (limits minus margin), joint1 to joint6. Odd counts include 0.
+    # More is finer and slower. Joints 1 to 5 change the shape, joint 6 turns gripper and camera.
+    grid_points: [25, 21, 21, 17, 13, 16]
