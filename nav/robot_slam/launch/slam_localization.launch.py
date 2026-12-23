@@ -136,6 +136,7 @@ def generate_launch_description():
         package="robot_slam",
         executable="livox_custom_to_cloud.py",
         name="livox_custom_to_cloud",
+        parameters=[os.path.join(get_package_share_directory("robot_slam"), "config", "livox_custom_to_cloud.yaml")],
         output="screen",
         condition=IfCondition(odom_is_fastlivo),
     )

@@ -1,0 +1,21 @@
+# Parameters of the bench-only FAST-LIVO2 stand-in. ROS params file; the node name is fastlivo_standin.
+# Every key is read by bench/nodes/fastlivo_standin.py. Bench only: never add the stand-in to a launch file under nav/.
+fastlivo_standin:
+  ros__parameters:
+    # Which faults to inject: one of the profile_* names below. Override with -p profile:=corrected.
+    profile: "none"          # read by bench/nodes/fastlivo_standin.py
+    # Profiles are comma-separated fault names (a ROS params file cannot hold an empty list).
+    profile_none: ""                    # a perfect mapper
+    profile_corrected: "drift"          # 6.7 cm wander (T3.5f: within 6.7 cm of the reference map over the whole route)
+    profile_uncorrected: "drift,lag"    # 6.7 cm and 12.7 cm with the stamp lag left in (T3.5f)
+    profile_dropout: "dropout"          # silence longer than the bridge's 0.5 s freshness window
+    profile_jump: "jump"                # a step longer than the bridge's 0.5 m limit
+    # The real mapper in visual mode publishes a partial pose, then the final one, per scan. The bridge takes its origin
+    # from the very first pose it gets, partial or not, so the partial one is shifted a little along camera_init x.
+    partial_offset_m: 0.005  # read by bench/nodes/fastlivo_standin.py
+    drift_amplitude_m: 0.067 # peak of the drift along camera_init x (T3.5f, ended within 12 mm: a bounded wander); read by bench/nodes/fastlivo_standin.py
+    drift_period_s: 20.0     # period of the drift sinusoid; read by bench/nodes/fastlivo_standin.py
+    lag_s: 0.15              # the mapper's stamps run about 0.15 s later than the pose they carry (T3.5f, T3.5e); read by bench/nodes/fastlivo_standin.py
+    fault_after_s: 5.0       # sim seconds after the first published pose when dropout and jump begin; read by bench/nodes/fastlivo_standin.py
+    dropout_s: 0.8           # how long the dropout lasts; over the bridge's 0.5 s freshness window; read by bench/nodes/fastlivo_standin.py
+    jump_m: 0.8              # step added along x from fault_after_s on; over the bridge's 0.5 m limit; read by bench/nodes/fastlivo_standin.py

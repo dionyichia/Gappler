@@ -20,7 +20,7 @@ and the remaining links are scheduled milestones, not defects.
 | **PP** | `docs/PROJECT_PLAN.md` (milestones M0 to M10) | Shared |
 | **[code 10-24]** | Read from source on 2026-10-24 for this document, file and line given | |
 
-Task IDs (T1.17, T6.4) are rows in `docs/task-tree.html`. Run records are in `docs/bench-runs/`.
+Task IDs (T1.17, T6.4) are rows in `docs/task-log.html`. Run records are in `docs/bench-runs/`.
 
 **Status labels used throughout.**
 
@@ -85,7 +85,7 @@ drives to it, confirms it with the wrist camera and grasps it.
 - **Gaze is the base case.** A without-gaze version (voice only, the sentence query) is a stretch
   extension (T8.11). The evaluation is end-to-end trials of the base case, success per phase (T8.3).
 
-**Milestones.** Thirteen, from the task tree's milestone list (`docs/task-tree.html`, `MS`) and
+**Milestones.** Thirteen, from the task tree's milestone list (`docs/task-log.html`, `MS`) and
 PP §5.1. Row counts are from the task tree on `dev` at `1cde0ec` on 2026-10-24. The rows T1.44 to
 T1.46 exist only on PR #99's branch and are not counted. M11 and M12 were added on 2026-10-26 (T10.6),
 with T7.7 in M7 and T10.6 in M10, so their rows are counted on top (17 new rows, none done).

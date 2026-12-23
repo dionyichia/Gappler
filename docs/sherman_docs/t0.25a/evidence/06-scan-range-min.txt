@@ -1,0 +1,10 @@
+=== full frame, scan range_min=0.1: boxes=14 spacing=0.1
+SCAN used=468 close_hits=251 from 0.10 to 0.15 m
+after slam  x= -0.84 y=  0.00 yaw=   -0.2  err=0.66 m -0.2 deg
+=== full frame, scan range_min=0.3: boxes=14 spacing=0.1
+SCAN used=497 close_hits=20 from 0.32 to 0.46 m
+after slam  x= -1.48 y=  0.00 yaw=   -0.0  err=0.02 m +0.0 deg
+=== full frame, scan range_min=0.5: boxes=14 spacing=0.1
+SCAN used=497 close_hits=0 
+after slam  x= -1.49 y=  0.00 yaw=   -0.0  err=0.01 m +0.0 deg
+restored: spacing=0.5 boxes=14

@@ -1644,6 +1644,44 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Evidence `EVIDENCE_t35d-attended-session-20261020.sha256` (74 files, SHA `7dd6dadc...`). Not
   pushed; no PR until all of T3.5 is finished. T3.5d DONE 2026-10-20 (Sherman approved), residuals stated in the task text.
 
+## [2026-12-14] T0.25a | Sim robot: SLAM drift fixed, Nav2 clips obstacles
+
+- Evidence: [`T0.25a_SIM_FINDINGS.md`](t0.25a/T0.25a_SIM_FINDINGS.md)
+- Verified (sim only): the robot's own frame in `/scan` made SLAM read a 1.5 m drive as 0.84 m; cutting it below
+  0.3 m gives 0.01 m (`a6b01c7`). With the real Nav2 settings the robot touched obstacles in two of three worlds
+  while Nav2 reported SUCCEEDED; a 0.33 m radius with 0.4 m inflation passed all three.
+- Outcome: T0.25a stays open. Nothing here was measured on the real robot, and `nav2_params.yaml` is unchanged.
+- Next: try `SmacPlannerLattice` with the rectangle footprint in the sim. Tell the T0.9 owner about the radius.
+
+## [2026-12-16] T0.25a | DONE: simulated base, SLAM and Nav2
+
+- Evidence: [`T0.25a_SIM_FINDINGS.md`](t0.25a/T0.25a_SIM_FINDINGS.md), [`2026-12-16-pluto-t0.25a-robot-sim-l4.txt`](../bench-runs/2026-12-16-pluto-t0.25a-robot-sim-l4.txt)
+- Verified (sim only): drive, SLAM and Nav2 pass in `room`, `pillars` and `doorway` with the `mppi_r28` settings.
+- Outcome: merged into `dev` 2026-12-22 (PR 165). `nav2_params.yaml` now holds `mppi_r28`, which can stall at doors.
+- Next: T3.10 fixes the stall and measures the computer load before any attended test.
+
+## [2026-12-21] T0.25g | DONE: fastlivo mode checked against the real FAST-LIVO2
+
+- Evidence: [`2026-12-21-labbox-t0.25g-real-mapper-ac276ad7-l4.txt`](../bench-runs/2026-12-21-labbox-t0.25g-real-mapper-ac276ad7-l4.txt)
+- Verified (sim only): the robot's mapper image followed a 2.43 m, 200 degree drive within 0.025 m and 3.73 degrees.
+- Outcome: merged into `dev` 2026-12-22 (PR 166). Simulated sensors are perfect, so this is no accuracy claim.
+- Next: T0.25d, the M3 scenarios.
+
+## [2026-12-23] T0.25b, T0.25c, T0.25i | DONE: arm, HDB flat and cameras
+
+- Evidence: [`2026-12-22-lab-t0.25b-sim-arm.txt`](../bench-runs/2026-12-22-lab-t0.25b-sim-arm.txt), guide [`nav/robot_sim/README.md`](../../nav/robot_sim/README.md)
+- Verified (sim only): MoveIt moves the arm, and the base and wrist camera checks pass after the lens fix.
+- Outcome: merged into `dev` 2026-12-23 (PR 168). Nav2 to bedroom 3 in `hdb5` failed 3 of 3 runs. The full suite was not
+  rerun after the lens fix and the merge of `dev`.
+- Next: rerun `./bench/robot_sim.sh` once T3.10 merges.
+
+## [2026-12-23] T3.5h | Gyro deskew built and checked on bags, stays off
+
+- Evidence: [`T3.5h_DESKEW.md`](t3.5/T3.5h_DESKEW.md)
+- Verified (replay only): gyro sign correct on 3 bags; walls thin by only 1 to 2 mm (median) at up to 0.6 rad/s.
+- Outcome: T3.5h DONE, `deskew` stays `false`. Live run dropped.
+- Next: retest before turning it on, or if the base turns faster than 0.6 rad/s. PR 174 needs box verification before merge.
+
 ## [2026-12-22] T1.18 | Offline screen for arm driving poses
 
 - Evidence: [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md)
@@ -1661,6 +1699,7 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Recheck with the arm base at 0.10 m (T0.25k photos, not taped): new pose D works with today's wall, C still needs it moved.
 - Later the same day: D recommended. In C the unbraked wrist drops the gripper onto the arm if power is cut (calculation).
 - Corrected in the evening: D withdrawn, its gripper sits 14 mm from its own shoulder. F recommended, D2 if the wall stays.
+- Last check: 776,000 random poses with all six joints free. 552 pass every rule and none matches F on everything.
 - Next: choose F or D2 with Dion, tape the arm base in January, correct the arm weight in the model.
 
 ## Record Template

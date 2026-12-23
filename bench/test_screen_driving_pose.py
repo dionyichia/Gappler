@@ -1,6 +1,7 @@
 """T1.18: the FK screen for driving poses (bench/screen_driving_pose.py). Offline, stdlib only."""
 import math
 import unittest
+from unittest import mock
 
 import screen_driving_pose as screen
 
@@ -23,7 +24,7 @@ class ForwardKinematics(unittest.TestCase):
                 self.assertAlmostEqual(g, w, delta=0.002)
 
     def test_zero_pose_tip_height(self):
-        # docs/task-tree.html T5.10: "zero-pose tip at 1.556 m" is the grasp_frame point. The
+        # docs/task-log.html T5.10: "zero-pose tip at 1.556 m" is the grasp_frame point. The
         # finger meshes reach further, to the taped 1.57 m overall height.
         tip = screen.to_robot(screen.apply(screen.fk(ZERO)["Link6"], (0, 0, 0.1475)))
         self.assertAlmostEqual(tip[2], 1.556, delta=0.001)
@@ -57,6 +58,18 @@ class Screen(unittest.TestCase):
         result = screen.evaluate((0.0, -1.676, 1.676, 0.0, 1.85, 1.571))
         self.assertTrue(result["full"], result)
         self.assertFalse(result["walls"], result)
+
+    def test_recommended_poses_with_the_arm_at_the_photo_position(self):
+        # T1.18_DRIVING_POSE.md: F needs the front wall moved, D2 fits today's walls.
+        with mock.patch.object(screen, "MOUNT_X", 0.10):
+            f = screen.evaluate([math.radians(a) for a in (0, -73, 78, 0, 110, 90)])
+            d2 = screen.evaluate([math.radians(a) for a in (-116, -18, 99, 0, 99, 150)])
+        self.assertAlmostEqual(f["clearance_mm"], 40.8, delta=0.5)
+        self.assertTrue(f["full"])
+        self.assertFalse(f["walls"])
+        self.assertAlmostEqual(d2["clearance_mm"], 28.9, delta=0.5)
+        self.assertTrue(d2["walls"])
+        self.assertEqual(screen.self_hits(f["q"]) + screen.self_hits(d2["q"]), [])
 
     def test_deck_floor(self):
         result = screen.evaluate((0.0, 1.9, 1.5, 0.0, 0.0, 0.0))

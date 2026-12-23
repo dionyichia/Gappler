@@ -460,3 +460,12 @@ Gap to base edge, all six joints off by 0.02 / 0.05 rad: D 27 / 11 mm, D2 16 / -
 D2 power cut check: no contact with any of the weights used above. D2 with the arm at x 0.18: 48 mm outside the base.
 Whole-robot weight centre with arm 7.2 kg and gripper about 1 kg: within 2.1 cm of the base centre in x for D, C, F,
 LOOK and FAR LOOK, 0.33 to 0.36 m high (base and frame weights are estimates).
+
+##### LAST SEARCH: can anything beat F? (calculation, Mac, 45 s on 7 processes, not repeatable to the pose: time-limited)
+Rules: 20 mm to the base edges, 20 mm to the deck, 50 mm to the posts, 0.20 rad to the joint limits, 1.25 m tall at
+most, whole box in view with 20 pixels to spare, no contact with itself, power cut check passes. Walls ignored.
+Tried 717855 poses anywhere and 58491 near F. Passing: 1 and 551.
+None is at least equal to F on height, unfold distance, edge, post, joint limit and view together
+(ties allowed: 5 mm height, 0.05 rad travel, 2 mm gaps, 0.01 rad, 3 pixels).
+F: top 1.121 m, edge 41 mm, post 93 mm, limit 0.31 rad, 83 px, travel 1.50 rad, own arm 71 mm.
+Lowest passing: -2.3 -81.7 82.0 2.1 111.3 70.0 deg, top 1.082 m, edge 35, post 91, limit 0.29, 34 px, travel 2.17, own arm 69 mm.
