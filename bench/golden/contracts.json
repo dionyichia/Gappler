@@ -350,6 +350,15 @@
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/simplified_model.xacro(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/simplified_model.xacro(urdf)"
     ],
+    "base_d455_color_optical_frame": [
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)"
+    ],
+    "base_d455_link": [
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)"
+    ],
     "base_footprint": [
       "arm/vendor/eg2_4b_description/launch/gazebo.launch.py(static_tf)"
     ],
@@ -385,6 +394,7 @@
       "nav/robot_navigation/config/nav2_params.yaml:4",
       "nav/robot_navigation/config/nav2_params.yaml:63",
       "nav/robot_navigation/config/nav2_params.yaml:99",
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)",
       "nav/robot_slam/launch/slam_localization.launch.py(static_tf)",
       "nav/robot_slam/launch/slam_mapping.launch.py(static_tf)",
       "nav/vendor/drivers/xpkg_vehicle/src/ROS_INF/ros1_interface.cpp:176",
@@ -406,6 +416,11 @@
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)",
       "nav/vendor/urdf/xpkg_urdf_echo_plus/urdf/model.urdf(urdf)"
     ],
+    "camera_color_frame": [
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)"
+    ],
     "camera_color_optical_frame": [
       "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:460",
       "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:469",
@@ -414,7 +429,12 @@
       "grasp/grasp_segmentation_client/test_grasp_segmentation_client.py:83",
       "grasp/grasp_state_machine/src/grasp_state_machine.cpp:430",
       "grasp/tools/dummy_mask_publisher.py:79",
-      "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:168"
+      "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:168",
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)"
+    ],
+    "camera_link": [
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)"
     ],
     "camera_rgb": [
       "aria/aria_app/services/aria_device/stream/image_streaming_pipeline.py:61"
@@ -481,6 +501,7 @@
       "aria/aria_app/services/aria_device/stream/pose_streaming_pipeline.py:269"
     ],
     "livox_frame": [
+      "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
@@ -575,6 +596,7 @@
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
+      "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)",
       "nav/robot_slam/config/fastlivo_bridge.yaml:13",
       "nav/robot_slam/config/nav2_params.yaml:13",
       "nav/robot_slam/config/nav2_params.yaml:131",
@@ -631,7 +653,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "aed9879",
+  "git": "c6598d6-dirty",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -1195,6 +1217,36 @@
       ]
     },
     {
+      "executable": "spawner",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "controller_manager",
+      "remappings": []
+    },
+    {
+      "executable": "convert_metric_node",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "depth_image_proc",
+      "remappings": [
+        [
+          "image_raw",
+          "/sim/wrist_camera/depth_m"
+        ],
+        [
+          "image",
+          "/camera/camera/aligned_depth_to_color/image_raw"
+        ]
+      ]
+    },
+    {
+      "executable": "move_group",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "moveit_ros_move_group",
+      "remappings": []
+    },
+    {
       "executable": "cloud_to_livox_custom.py",
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "name": "",
@@ -1212,6 +1264,13 @@
       "executable": "parameter_bridge",
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "name": "",
+      "package": "ros_gz_bridge",
+      "remappings": []
+    },
+    {
+      "executable": "parameter_bridge",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "wrist_camera_bridge",
       "package": "ros_gz_bridge",
       "remappings": []
     },
