@@ -3,6 +3,7 @@ import importlib.util
 import math
 import os
 from pathlib import Path
+from types import SimpleNamespace as NS
 import subprocess
 import sys
 import unittest
@@ -98,6 +99,20 @@ class GripperStandinTests(unittest.TestCase):
         c, s = math.cos(math.pi / 4), math.sin(math.pi / 4)
         self.assertFalse(self.between((0, 0, 0), [[c, -s, 0], [s, c, 0], [0, 0, 1]]), "85 mm diagonal")
         self.assertFalse(self.between((0, 0, 0), [[1, 0, 0], [0, 0, -1], [0, 1, 0]]), "10 cm side")
+
+    def test_box_pose_is_expressed_in_grasp_frame(self):
+        module = load(SIM / "scripts/gripper_standin.py")
+        tf = lambda x, y, z, yaw=0.0: NS(translation=NS(x=x, y=y, z=z),
+                                         rotation=NS(x=0.0, y=0.0, z=math.sin(yaw / 2), w=math.cos(yaw / 2)))
+        # robot at (1, 2) facing +y; grasp_frame 0.5 m ahead of it and 0.3 up, not turned
+        base, frame = tf(1, 2, 0, math.pi / 2), tf(0.5, 0.0, 0.3)
+        # box 1 cm to the frame's +y (world -x) and turned with the robot
+        centre, rotation = module.box_in_frame(tf(0.99, 2.5, 0.3, math.pi / 2), base, frame)
+        for got, want in zip(centre, (0.0, 0.01, 0.0)):
+            self.assertAlmostEqual(got, want)
+        for row, want_row in zip(rotation, self.I):
+            for got, want in zip(row, want_row):
+                self.assertAlmostEqual(got, want)
 
     def test_fingers_are_drawn_open(self):
         paths = load(SIM / "launch/sim_paths.py")

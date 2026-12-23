@@ -1660,6 +1660,15 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome: T3.5h DONE, `deskew` stays `false`. Live run dropped.
 - Next: retest before turning it on, or if the base turns faster than 0.6 rad/s. PR 174 needs box verification before merge.
 
+## [2026-12-23] T0.25j | Grasp pipeline in the Gazebo sim, state machine run waiting on Dion
+
+- Evidence: `nav/robot_sim/worlds/grasp.sdf`, `bench/nodes/test_robot_sim_grasp.py`,
+  `bench/nodes/test_robot_sim_perception.py`; box results in `../bench-runs/` once run.
+- Verified (Mac only so far): `./bench/run.sh quick` and `bench/test_robot_sim_grasp.py` (L0).
+- Outcome: T0.25j stays open. `grasp_state_machine` has not been run in Gazebo: that needs a safety
+  exception from Dion, and the bench refuses without it.
+- Next: lab box runs of `./bench/robot_sim.sh grasp` and `perception`, then ask Dion about the exception.
+
 ## Record Template
 
 
