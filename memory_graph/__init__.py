@@ -20,6 +20,7 @@ docs/hico-nav/hico-nav-github-docs/cmg_construction_pipeline.md:
     cleanup.py             S13 every N photos: denoise the objects, prune redundant anchors
     task.py                the task: its text feature, target and related classes, the score
     target_finder.py       the query: objects that answer the task, their best photo, rejections
+    query.py               ask the graph: a sentence in, ranked objects with positions out (T6.8)
     anchor_object_graph.py the graph: anchors, objects, the edges between them
     run_photo.py           S0 to S11 on recorded photos, a 3D view (Rerun), and test fixtures
     run_drive.py           a whole drive through S3 and S1 to S6 once on the GPU, saved for T6.4's tuning
