@@ -166,6 +166,11 @@ def test_sam_and_anygrasp(probe):
             return float(np.linalg.norm(np.maximum(np.abs(local[:3]) - SIZE / 2, 0))), \
                 float(np.linalg.norm(world[:3] - box[:3, 3]))
 
+        # every candidate and the true box, both in the camera frame, to check offline where the palm would go
+        np.savez_compressed(REPO / "log/robot_sim_perception_grasps.npz", box=np.linalg.inv(camera) @ box, grasps=np.array(
+            [[i, g.pose.position.x, g.pose.position.y, g.pose.position.z, g.pose.orientation.x, g.pose.orientation.y,
+              g.pose.orientation.z, g.pose.orientation.w, g.width, g.score] for i, m in enumerate(sets) for g in m.grasps]))
+
         counts = [len(m.grasps) for m in sets]
         everything = [off_box(g.pose) + (g.score,) for m in sets for g in m.grasps]
         firsts = [off_box(m.grasps[0].pose) + (m.grasps[0].score,) for m in sets if m.grasps]
