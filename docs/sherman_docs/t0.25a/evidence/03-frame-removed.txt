@@ -1,0 +1,13 @@
+=== full_frame: boxes=14 spacing=0.1
+after truth x= -1.50 y=  0.00 yaw=   -0.0  err=0.00 m +0.0 deg
+after odom  x= -1.50 y=  0.00 yaw=   -0.0  err=0.00 m +0.0 deg
+after slam  x= -0.88 y=  0.01 yaw=   -0.2  err=0.62 m -0.2 deg
+=== no_posts: boxes=8 spacing=0.1
+after truth x= -1.50 y=  0.00 yaw=   -0.0  err=0.00 m +0.0 deg
+after odom  x= -1.50 y=  0.00 yaw=    0.0  err=0.00 m +0.0 deg
+after slam  x= -0.80 y= -0.00 yaw=    0.0  err=0.70 m +0.0 deg
+=== no_frame: boxes=0 spacing=0.1
+after truth x= -1.50 y= -0.00 yaw=    0.1  err=0.00 m +0.0 deg
+after odom  x= -1.50 y= -0.00 yaw=    0.0  err=0.00 m -0.1 deg
+after slam  x= -1.50 y= -0.00 yaw=    0.0  err=0.00 m -0.1 deg
+restored: spacing=0.5 boxes=14

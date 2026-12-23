@@ -109,9 +109,182 @@ therefore have **no owner** until that changes. They are not deleted, they are p
 | # | What passes | From | To | Owner | Decided |
 |---|---|---|---|---|---|
 | P1 | Base camera stream, `/base_camera/...` | D455 driver on the base | Nav, the memory graph. Dion, calibration | Dion | Dion brings it up first for the calibration in `T5.5`. Sherman owns the mount and the hardware |
-| P2 | Graph query: sentence in, object position out | Nav, the memory graph, `T6.8` | Dion's C++ node, `T7.1`, which then writes H2 | Zongzhe | A ROS service, see N-3 in §6 |
+| P2 | Graph services: a sentence in, ranked objects out. An object id in, its position out. Reject an object | Nav, the memory graph, `T6.8` | The orchestrator side (`T11.3`, `T11.5`, Dion), `ApproachObject` (`T7.1`, Sherman), the clarification node (`T11.8`, Zongzhe) | Zongzhe | ROS services, see N-3 in §6. Shape drafted below (`T6.8b`), waiting for Dion and Sherman |
 | P3 | Gaze image feature to the graph: the trigger from exploring to approaching (2026-10-24, T10.5) | Aria, `T8.1` | Nav, the graph, `T8.2` | Dion | Can ride inside P2's request |
 | P4 | Segmentation trigger | Phase logic | the segmentation service, `shared_services/` (G-1, G-2) | Dion | Dion owns the service and the trigger, see G-5 in §6 |
+
+### P2 in detail: the graph services (proposed, `T6.8b`)
+
+**Status: proposed by Zongzhe, first on 2026-10-23, revised 2026-12-23. Not yet agreed with Dion and
+Sherman. Nothing is built.** The names and the package are proposals too. Once agreed, this section is
+the contract that `T7.1`, `T11.3`, `T11.5` and `T11.8` code against, and `T6.8` builds the Python side
+of the query to match.
+
+**Why it was revised.** The first draft had one caller, Dion's node, which would ask a sentence and
+drive to the answer. On 2026-10-26 the plan changed (`NEXT_STEPS` §2.16). `T7.1` is now Sherman's
+`ApproachObject` action. It is given a graph object id and looks up where that object is. The
+orchestrator (Dion) decides which object to try. So asking and looking up are now separate services.
+
+**Three services, all served by the memory graph (Zongzhe).**
+
+| Service, proposed name | In, out | Who calls it |
+|---|---|---|
+| **Query**, `/memory_graph/query` | a sentence in, a ranked list of objects out | `ExploreForTarget` (`T11.3`, Dion) when a task starts. The clarification node (`T11.8`, Zongzhe) to search by text |
+| **Get object**, `/memory_graph/get_object` | an object id in, that object's position and size out | `ApproachObject` (`T7.1`, Sherman), when it gets its goal |
+| **Reject**, `/memory_graph/reject` | an object id in | The orchestrator (`T11.5`, Dion), when the wrist camera says it is the wrong object |
+
+**Proposed types**, in a new package `memory_graph_interfaces`, next to the graph's code, the same
+pattern as `grasp/grasp_interfaces`:
+
+```
+# msg/GraphObject.msg
+uint64 object_id                # the graph's id. The id ApproachObject, Get object and Reject take
+string label                    # the object's class
+geometry_msgs/Point position    # centre of the object's 3D box, metres, in the response's header.frame_id
+geometry_msgs/Vector3 size      # full side lengths of that box, metres, along the box's own axes
+uint32 sightings                # how many sightings were merged into the object
+
+# msg/GraphHit.msg
+GraphObject object
+string kind                     # "target" or "related"
+float32 task_score              # how well the object's photos match the sentence, -1 to 1
+
+# srv/QueryGraph.srv
+string instruction              # the sentence, as spoken: "find the small wooden chair"
+bool start_task                 # true: this becomes the graph's current task. false: a one-off search
+bool include_related            # false (default): target objects only. true: related objects after them
+uint32 max_hits                 # 0 means all
+---
+bool ok                         # false: the graph could not answer (message says why)
+string message
+std_msgs/Header header          # frame_id: the frame every position is in. stamp: when answered
+string source                   # "model" or "fallback": who chose the classes
+string[] targets                # the classes searched for, after synonyms ("couch" comes back as sofa)
+string[] related
+GraphHit[] hits                 # best first
+
+# srv/GetObject.srv
+uint64 object_id
+---
+bool ok                         # false: no object with that id
+string message
+std_msgs/Header header          # as in QueryGraph
+GraphObject object              # as it is now, which may be better than when it was queried
+
+# srv/RejectObject.srv
+uint64 object_id
+---
+bool ok                         # false: no object with that id
+string message
+```
+
+**What the query's answer means.**
+
+- **Ranked, best first.** Target objects come first, ordered by task score. When several objects
+  share a class (seven chairs), the one whose photos best match the sentence ("the small wooden
+  chair") leads. The list is `TargetFinder.find` (`memory_graph/target_finder.py`) `[code]`.
+- **Targets only by default.** A related object (a desk, for "find the cup") is a place to look,
+  not the answer. The orchestrator should not send it to `ApproachObject` as if it were the cup.
+- **An empty list with `ok: true`** means the graph holds nothing of that class, or only rejected
+  objects. What happens then (explore more, ask the user, give up) is the orchestrator's call.
+- **`start_task` protects the current task.** The graph holds one task at a time, and a new sentence
+  replaces it and clears the rejected list (`_follow_task` in `target_finder.py`) `[code]`. Without
+  the flag, a clarification search in the middle of a task would make the robot forget which objects
+  it had already ruled out. With `start_task: false` the current task and its rejected list are not
+  changed, and rejected objects stay out of the answer. One-off search is **not in the code yet**.
+- **Time.** The query may wait up to `reasoning_timeout_s` (10 s, `memory_graph/config.py`) for the
+  class model, then falls back to CLIP. A client timeout under about 12 s would give up on answers
+  the graph is still able to give `[inferred]`. The other two services do not run a model.
+
+**What the position means.**
+
+- **It is the object's centre, not a goal pose.** Where the base parks is `T12.2`'s job, inside
+  `ApproachObject`.
+- **Look it up at the start of each approach.** The position moves as new sightings are merged in,
+  so do not reuse one from an old query. Changing the goal during a drive is not proposed.
+- **The frame.** `header.frame_id` is the frame the graph's camera poses were in. On the recorded
+  drive that is FAST-LIVO's `camera_init`. On the robot it must be the frame Nav2 drives in, `map`.
+  Making that true when the graph is built live is `T7.2` `[inferred]`. `ApproachObject` should
+  refuse an object whose frame it cannot transform to `map`.
+
+**What an id means.** It stays the same while the graph runs. It does not survive a restart, because
+the graph is not saved (D-MG5 in `MEMORY_GRAPH_DESIGN.md`). No stage folds two stored objects together
+today: `ObjectStore.merge_objects` exists but only tests call it `[code]`. If one does later, the
+old id must keep answering with the surviving object, which is Zongzhe's to build with that stage.
+
+**Rejects** last for one task: starting a new one clears them.
+
+**Not in this version:** the stored photo of each hit, and the objects' CLIP features.
+
+**To agree.**
+
+| # | Question | Who | Proposed answer |
+|---|---|---|---|
+| 1 | Is id in, position and size out enough for `ApproachObject`? | Sherman | Yes. `T12.2` scores parking poses from the centre and size |
+| 2 | Who sends the task's sentence to the graph? | Dion | `ExploreForTarget`, once, with `start_task: true` |
+| 3 | `T11.5` keeps a skip list in the orchestrator and `T8.2` rejects in the graph. Which one counts? | Dion | The graph's. The orchestrator calls Reject, so there is one list |
+| 4 | How does the `T8.2` trigger read each new object's CLIP feature? No service here returns it | Dion | Run the comparison inside the graph's node. Otherwise add a feature topic with `T8.2` |
+| 5 | Service names and the package | Dion, Sherman | As above |
+
+**Older lines this would change, if agreed.** They are Dion's, so they are not edited here. H2 (§3)
+and N-2 (§6) say `T7.1` writes `/manipulation/goal_pose`, but `T7.1` now calls Nav2 directly. N-3 (§6)
+says the query is called once per task, and clarification searches would add more calls.
+
+---
+bool ok                     # false: the graph could not answer (message says why)
+string message
+std_msgs/Header header      # frame_id: the frame every position is in. stamp: when answered
+string source               # "model" or "fallback": who chose the classes
+string[] targets            # the classes searched for, after synonyms ("couch" comes back as sofa)
+string[] related
+GraphHit[] hits             # best first
+
+# msg/GraphHit.msg
+uint64 object_id            # the graph's id. Stable while the graph runs. The id Reject takes
+string label                # the object's class
+string kind                 # "target" or "related"
+float32 task_score          # how well the object's photos match the sentence, -1 to 1
+geometry_msgs/Point position    # centre of the object's 3D box, metres, in header.frame_id
+geometry_msgs/Vector3 size      # full side lengths of that box, metres
+uint32 sightings            # how many photos the object was seen in
+
+# srv/RejectObject.srv
+uint64 object_id
+---
+bool ok                     # false: no object with that id
+string message
+```
+
+**What the answer means.**
+
+- **Ranked, best first.** Target objects come first, ordered by task score, so when several
+  objects share a class (seven chairs), the one whose photos best match the sentence ("the small
+  wooden chair") leads. If the first is wrong, `T7.1` rejects it and takes the next, without a new
+  query. The list is `TargetFinder.find` (`memory_graph/target_finder.py`).
+- **Targets only by default.** A related object (a desk, for "find the cup") is a place to look,
+  not the answer. `T7.1` should not drive to it as if it were the cup. `include_related` asks for
+  them after the targets, each marked `kind: related`.
+- **An empty list with `ok: true`** means the graph holds nothing of that class yet, for example
+  "find a plant" when no plant was ever seen. What `T7.1` does then (explore, ask, give up) is
+  `T7.1`'s and M9's call, not the graph's.
+- **The position is the object's centre, not a goal pose.** Turning it into a pose the base can
+  reach, standing off from the object and facing it, is `T7.1`'s job, as
+  `object_approach_node.py` does today for H2.
+- **The frame.** `header.frame_id` is the frame the graph's camera poses were in. Offline, on the
+  recorded drive, that is FAST-LIVO's `camera_init`. On the robot it must be the frame Nav2 drives
+  in, `map`. Making that true when the graph is built live is `T7.2`. `[inferred]`
+- **Time.** The query may wait up to `reasoning_timeout_s` (10 s, `memory_graph/config.py`) for
+  the class model, then falls back to CLIP. A client timeout under about 12 s would give up on
+  answers the graph is still able to give. `[inferred]`
+- **Rejects** last for one instruction: a new instruction clears them. A rejected object stays
+  rejected if the graph later merges it with another entry (`T6.8a`).
+- **Not in this version:** the stored photo of each hit, and P3's gaze image feature. P3 can add a
+  field to the request later without changing the meaning of the rest.
+
+**Open for Dion:** the service names and the package, whether `uint64` ids suit the C++ side,
+whether `T7.1` wants a hard cap on `max_hits`, and the frame of H2. H2 carries the object in
+`base_link` today (§3), while the graph answers in `map`. Either `T7.1` converts through TF before
+writing H2, or H2's frame changes, which is Dion's call as its owner (rule 1, §2).
 
 ---
 
@@ -125,11 +298,16 @@ One subsystem writes these down and the others depend on them. Sherman owns the 
 | M2 | LiDAR on the base, `robot_base_link` → `livox_frame`: 0.18 m forward, 0.2 m up | both SLAM launch files | Sherman |
 | M3 | Forward offset `CAMERA_X_OFFSET = 0.18` | `object_approach_node.py:51`, `goto_glasses.py:35`, and the robot model. `T5.4` makes it one source | Sherman |
 | M4 | Base camera pose relative to the LiDAR | not measured. `T5.5` | Dion, with Sherman's rig |
-| M5 | Footprint radius: 0.20 m configured, 0.265 m in the chassis manual | `nav2_params.yaml` | Sherman |
+| M5 | Footprint: local rectangle (front 0.23, rear 0.26, half width 0.19 m) and a 0.28 m global circle on the T3.10 branch (was a 0.20 m circle); 0.265 m turning radius in the chassis manual | `nav2_params.yaml` | Sherman |
 
 ⚠️ **M5 is an explicit open check, not a closed decision.** The configured radius is smaller than
 the manufacturer's stated turning radius. Do not change it until the integrated robot is measured,
 and do not treat the current value as verified.
+
+`[inferred]` 2026-12-16: the T3.10 branch (not merged) changes the footprint anyway, because the sim showed the 0.20 m
+circle left about 1 cm of margin and the robot touched obstacles. The 0.28 m circle is a sim tuning choice and the
+rectangle comes from the sim model. Task T3.11 checks both against the fitted robot. The merge waits for that
+and for Sherman's box test.
 
 ---
 
@@ -387,7 +565,10 @@ Known problems inside subsystems, so they are not lost:
 | 2026-10-17 | Claude Opus 5.5 + Dion | H11: gaze is `PointStamped` with the glasses capture time, and the glasses images carry their capture time (`T2.19`). Re-baselined with `contracts.py snapshot`. |
 | 2026-10-20 | Claude Opus 5.5 + Dion | H7: `/pipeline_state` gains `STOPPED` (T1.38). Both readers handle it: AnyGrasp only acts on IDLE and EXECUTING, grasp_viz shows the text. |
 | 2026-10-20 | Claude Opus 5.5 + Dion | `T8.5`: the matcher reads H5a's reference instead of the glasses image, the word and the gaze. H5a reference crop gains a `crop_margin_px` margin. H11 reader updated. Re-baselined with `contracts.py snapshot`. |
+| 2026-10-23 | Claude Opus 5.5 + Zongzhe | `T6.8b`: P2 drafted in §4, the query and reject services with proposed types, for Dion to agree. Nothing built. |
 | 2026-10-24 | Claude Opus 5.5 + Dion | TF table: `odom` → `robot_base_link` names both publishers, the base driver in wheel mode and `fastlivo_odom_bridge.py` in fastlivo mode (`T3.5f`). Doc only, no contract change. |
 | 2026-10-24 | Claude Opus 5.5 + Dion | H2: no live publisher (the call site was commented out in the inherited code), found while combining the T10.4 reports. N-1 carried out: `goto_glasses` commented out of `slam_localization.launch.py` with the reason. |
 | 2026-10-24 | Claude Opus 5.5 + Dion | `T8.9a`: H5a is a clear at each word, then one Target after the gaze pick, and the grasp client picks its mask by CLIP against the reference. H10a follows the Target. `crop_margin_px` moved to global_config.yaml. |
 | 2026-10-24 | Claude Opus 5.5 + Dion | P3 reworded (T10.5): the gaze feature is the trigger from exploring to approaching, not a query term for a research claim. |
+| 2026-12-16 | Claude (Sonnet 5.5) + Sherman | M5 updated: the T3.10 branch (not merged) replaces the 0.20 m circle with a local rectangle and a 0.28 m global circle. Still an open check, now through T3.11. |
+| 2026-12-23 | Claude Opus 5.6 + Zongzhe | `T6.8b`: P2 redrafted for the orchestrator plan (`NEXT_STEPS` §2.16). Three services: query, get object by id (for Sherman's `T7.1`) and reject. `start_task` keeps clarification searches from clearing the rejected list. Five questions for Dion and Sherman. Nothing built. |

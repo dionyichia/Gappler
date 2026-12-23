@@ -1,0 +1,18 @@
+run,variant,world,rep,goal,goal_yaw_rad,outcome,end_goal_distance_m,closest_to_goal_m,end_yaw_rad,sim_seconds,path_length_m,plans,loop_plans,median_abs_turn_deg,first_loop_s,note
+lattice_room,lattice_mppi_tuned,room,1,"(2.5, 0.0)",0.0,SUCCEEDED,0.024,0.017,0.3,31.0,3.3,30,9,65,13.4,
+lattice_doorway,lattice_mppi_tuned,doorway,1,"(2.4, -0.6)",0.0,timeout,0.46,0.031,-2.741,70.0,4.99,68,59,264,9.3,
+rot1_room,lattice_mppi_tuned rotation_penalty 1.0,room,1,"(2.5, 0.0)",0.0,timeout,0.828,0.826,1.607,69.9,4.19,68,26,155,43.4,
+rot1_doorway,lattice_mppi_tuned rotation_penalty 1.0,doorway,1,"(2.4, -0.6)",0.0,timeout,0.426,0.032,-2.752,70.0,4.96,68,42,264,7.3,
+infl_room,lattice_mppi_tuned global inflation 0.4,room,1,"(2.5, 0.0)",0.0,SUCCEEDED,0.068,0.068,0.197,66.5,6.94,65,4,68,56.7,
+infl_doorway,lattice_mppi_tuned global inflation 0.4,doorway,1,"(2.4, -0.6)",0.0,timeout,0.437,0.012,-2.824,69.9,4.98,68,61,263,7.2,
+r28_room,mppi_r28,room,1,"(2.5, 0.0)",0.0,SUCCEEDED,0.023,0.023,0.135,17.5,3.03,17,0,70,,
+r28_doorway,mppi_r28,doorway,1,"(2.4, -0.6)",0.0,SUCCEEDED,0.067,0.057,-0.344,24.0,4.17,24,0,76,,
+rpp_room_1,lattice_rect_rpp,room,1,"(2.5, 0.0)",0.0,SUCCEEDED,0.157,0.054,0.003,36.0,5.19,35,7,50,5.2,
+rpp_room_2,lattice_rect_rpp,room,2,"(2.5, 0.0)",0.0,SUCCEEDED,0.134,0.126,-0.171,18.4,3.05,18,5,50,7.2,
+rpp_room_3,lattice_rect_rpp,room,3,"(2.5, 0.0)",0.0,SUCCEEDED,0.142,0.142,0.107,16.9,2.88,17,4,45,8.3,
+rpp_doorway_1,lattice_rect_rpp,doorway,1,"(2.4, -0.6)",0.0,SUCCEEDED,0.084,0.029,0.165,53.0,6.89,52,41,264,4.1,
+rpp_doorway_2,lattice_rect_rpp,doorway,2,"(2.4, -0.6)",0.0,ABORTED,1.475,1.463,0.251,33.5,1.49,11,3,50,7.2,
+rpp_doorway_3,lattice_rect_rpp,doorway,3,"(2.4, -0.6)",0.0,ABORTED,0.567,0.009,-0.433,57.4,6.9,56,47,264,5.2,discard: a second simulation overlapped this run
+yaw_doorway_1,lattice_rect_rpp,doorway,1,"(2.4, -0.6)",-1.5708,SUCCEEDED,0.199,0.198,-1.831,21.9,3.96,22,0,115,,
+yaw_doorway_2,lattice_rect_rpp,doorway,2,"(2.4, -0.6)",-1.5708,SUCCEEDED,0.233,0.233,-1.772,22.4,4.11,22,0,121,,
+yaw_doorway_3,lattice_rect_rpp,doorway,3,"(2.4, -0.6)",-1.5708,SUCCEEDED,0.176,0.173,-1.75,21.9,3.92,22,0,120,,

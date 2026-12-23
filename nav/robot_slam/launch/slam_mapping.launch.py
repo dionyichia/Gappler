@@ -23,6 +23,37 @@ MAP_DIR = str(path("map_dir"))
 def generate_launch_description():
     # Network addresses are an operator prerequisite, not a launch side effect.
 
+    # Simulation switches. Every default is today's hardware behaviour; robot_sim.launch.py sets them for the simulated robot.
+    use_sim_time_arg = DeclareLaunchArgument(
+        "use_sim_time", default_value="false", choices=["true", "false"],
+        description="true: every node here and Nav2 run on the simulation clock (/clock)",
+    )
+    lidar_driver_arg = DeclareLaunchArgument(
+        "lidar_driver", default_value="true", choices=["true", "false"],
+        description="false: do not start the Livox driver (something else publishes /livox/lidar)",
+    )
+    robot_model_arg = DeclareLaunchArgument(
+        "robot_model", default_value="true", choices=["true", "false"],
+        description="false: do not publish the robot model or the LiDAR and arm mount transforms (something else does)",
+    )
+    rviz_arg = DeclareLaunchArgument(
+        "rviz", default_value="true", choices=["true", "false"],
+        description="false: do not start RViz",
+    )
+    nav2_params_file = os.path.join(
+        get_package_share_directory("robot_slam"), "config", "nav2_params.yaml"
+    )
+    nav2_params_file_arg = DeclareLaunchArgument(
+        "nav2_params_file", default_value=nav2_params_file,
+        description="parameter file handed to Nav2",
+    )
+    scan_range_min_arg = DeclareLaunchArgument(
+        "scan_range_min", default_value="0.1",
+        description="closest return kept in /scan, in metres (the simulation raises it to cut hits on its own frame)",
+    )
+    # Last in every node's parameter list, so it wins over any use_sim_time in a parameter file.
+    sim_time = {"use_sim_time": ParameterValue(LaunchConfiguration("use_sim_time"), value_type=bool)}
+
     # Auto-saves the map every 30 s during mapping so progress is not lost
     map_autosave = ExecuteProcess(
         cmd=[
@@ -46,13 +77,16 @@ def generate_launch_description():
         executable="robot_state_publisher",
         name="robot_state_publisher",
         output="screen",
-        parameters=[{"robot_description": robot_description}],
+        parameters=[{"robot_description": robot_description}, sim_time],
+        condition=IfCondition(LaunchConfiguration("robot_model")),
     )
     joint_state_publisher = Node(
         package="joint_state_publisher",
         executable="joint_state_publisher",
         name="joint_state_publisher",
         output="screen",
+        parameters=[sim_time],
+        condition=IfCondition(LaunchConfiguration("robot_model")),
     )
 
     # odom_source: wheel (default, unchanged) or fastlivo. In fastlivo mode FAST-LIVO2 owns odom -> robot_base_link through
@@ -122,6 +156,7 @@ def generate_launch_description():
         ),
         # CustomMsg for FAST-LIVO2, PointCloud2 for the SLAM Toolbox path otherwise.
         launch_arguments={"xfer_format": PythonExpression(["1 if ", odom_is_fastlivo, " else 0"])}.items(),
+        condition=IfCondition(LaunchConfiguration("lidar_driver")),
     )
 
     # QoS relay: bridges RELIABLE livox → BEST_EFFORT for pointcloud_to_laserscan
@@ -130,6 +165,7 @@ def generate_launch_description():
         executable="qos_relay.py",
         name="qos_relay",
         output="screen",
+        parameters=[sim_time],
         condition=UnlessCondition(odom_is_fastlivo),
     )
 
@@ -140,6 +176,7 @@ def generate_launch_description():
         name="livox_custom_to_cloud",
         parameters=[os.path.join(get_package_share_directory("robot_slam"), "config", "livox_custom_to_cloud.yaml")],
         output="screen",
+        parameters=[sim_time],
         condition=IfCondition(odom_is_fastlivo),
     )
 
@@ -150,7 +187,7 @@ def generate_launch_description():
         executable="fastlivo_odom_bridge.py",
         name="fastlivo_odom_bridge",
         output="screen",
-        parameters=[os.path.join(get_package_share_directory("robot_slam"), "config", "fastlivo_bridge.yaml")],
+        parameters=[os.path.join(get_package_share_directory("robot_slam"), "config", "fastlivo_bridge.yaml"), sim_time],
         condition=IfCondition(odom_is_fastlivo),
     )
 
@@ -160,6 +197,8 @@ def generate_launch_description():
         executable="static_transform_publisher",
         name="base_to_livox",
         arguments=static_transform_args("lidar_mount"),
+        parameters=[sim_time],
+        condition=IfCondition(LaunchConfiguration("robot_model")),
     )
 
     # Arm is physically mounted 0.18 m forward and 0.558 m above robot_base_link (the floor).
@@ -174,6 +213,8 @@ def generate_launch_description():
         executable="static_transform_publisher",
         name="robot_base_to_arm",
         arguments=static_transform_args("arm_mount"),
+        parameters=[sim_time],
+        condition=IfCondition(LaunchConfiguration("robot_model")),
     )
 
     pointcloud_to_laserscan = Node(
@@ -193,7 +234,9 @@ def generate_launch_description():
                 "range_min": 0.1,
                 "range_max": 40.0,
                 "use_inf": True,
-            }
+            },
+            {"range_min": ParameterValue(LaunchConfiguration("scan_range_min"), value_type=float)},
+            sim_time,
         ],
         remappings=[("/cloud_in", "/cloud_relay")],
     )
@@ -210,7 +253,7 @@ def generate_launch_description():
         executable="async_slam_toolbox_node",
         name="slam_toolbox",
         output="screen",
-        parameters=[slam_params_file],
+        parameters=[slam_params_file, sim_time],
         remappings=[("scan", "/scan")],
         arguments=["--ros-args", "--log-level", "WARN"],
     )
@@ -220,12 +263,14 @@ def generate_launch_description():
         executable="pose_publisher.py",
         name="pose_publisher",
         output="screen",
+        parameters=[sim_time],
     )
     goal_reached_node = Node(
         package="goal_reached",
         executable="goal_reached_publisher.py",
         name="goal_reached_publisher",
         output="screen",
+        parameters=[sim_time],
     )
 
     rviz = Node(
@@ -242,11 +287,10 @@ def generate_launch_description():
             "--log-level",
             "WARN",
         ],
+        parameters=[sim_time],
+        condition=IfCondition(LaunchConfiguration("rviz")),
     )
 
-    nav2_params_file = os.path.join(
-        get_package_share_directory("robot_slam"), "config", "nav2_params.yaml"
-    )
     nav2 = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             [
@@ -256,8 +300,8 @@ def generate_launch_description():
             ]
         ),
         launch_arguments={
-            "use_sim_time": "false",
-            "params_file": nav2_params_file,
+            "use_sim_time": LaunchConfiguration("use_sim_time"),
+            "params_file": LaunchConfiguration("nav2_params_file"),
         }.items(),
     )
     # nav2:=false starts the chain without any Nav2 server (the live runbook: nothing can be sent a goal). Default true, as before.
@@ -270,6 +314,12 @@ def generate_launch_description():
             odom_source_arg,
             nav2_arg,
             base_driver_arg,
+            use_sim_time_arg,
+            lidar_driver_arg,
+            robot_model_arg,
+            rviz_arg,
+            nav2_params_file_arg,
+            scan_range_min_arg,
             map_autosave,
             robot_state_publisher,
             joint_state_publisher,

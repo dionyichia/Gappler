@@ -1,0 +1,116 @@
+# Simulation-only numbers for the Gazebo model. Mount positions are NOT here: the launch
+# reads them from shared/global_config.yaml geometry.*. Plain YAML, not a ROS parameter file.
+# Every key below is read by nav/robot_sim/launch/robot_sim.launch.py.
+
+chassis:
+  mass_kg: 16.0                # base mass (ECHO-PLUS manual, tape-confirmed); read by nav/robot_sim/launch/robot_sim.launch.py
+  collision_bottom_z_m: 0.035  # ground clearance of the collision box; read by nav/robot_sim/launch/robot_sim.launch.py
+  collision_top_z_m: 0.14      # deck height, top of the collision box; read by nav/robot_sim/launch/robot_sim.launch.py
+  length_m: 0.46               # collision box length along x; read by nav/robot_sim/launch/robot_sim.launch.py
+  width_m: 0.38                # collision box width along y; read by nav/robot_sim/launch/robot_sim.launch.py
+
+# Open frame on the deck. Positions in metres from robot_base_link, x forward (arm side), z up from the
+# floor; about +-3 cm. Sources: photos 2026-12-03 and the real /scan self-hits in the 2026-10-21 bag
+# (sides 0.10 m, rear 0.10-0.21 m from the LiDAR), T5.4 plate thicknesses, T5.10 top height.
+# Boxes are built by nav/robot_sim/launch/frame_parts.py. Masses add to 10 kg, the old stack estimate.
+frame:
+  extrusion_m: 0.02            # 20 x 20 mm profile (T1.4 C1 expected value, not calipered); read by nav/robot_sim/launch/robot_sim.launch.py
+  cage_post:                   # four posts around the LiDAR, from the deck to the top plate; read by nav/robot_sim/launch/robot_sim.launch.py
+    x_m: [0.19, 0.02]          # front and rear post centres (photos, rear fitted to the real scan)
+    y_m: 0.11                  # +-y of the post centres (real scan: side hits at 0.10-0.11 m)
+    mass_kg: 0.35              # one post (estimate)
+  middle_plate:                # 3 mm plate inside the cage; read by nav/robot_sim/launch/robot_sim.launch.py
+    x_m: [0.02, 0.195]         # rear and front edge (photos)
+    half_width_m: 0.12         # half of its y width (photos)
+    top_z_m: 0.40              # top face above the floor (photo estimate, least certain number)
+    thickness_m: 0.003         # T5.4 CAD
+    mass_kg: 0.6               # estimate
+  top_plate:                   # 5 mm plate the arm sits on; its top face is geometry.arm_mount z; read by nav/robot_sim/launch/robot_sim.launch.py
+    x_m: [-0.02, 0.195]        # rear edge (photos) and front edge (T5.4: D455 screw x 0.208 minus 13 mm)
+    half_width_m: 0.12         # half of its y width (photos)
+    thickness_m: 0.005         # T5.4 CAD
+    mass_kg: 1.0               # estimate
+  battery_box:                 # white box with the red label, on the deck at the right of the computer (photos 6, 8); read by nav/robot_sim/launch/robot_sim.launch.py
+    x_m: [-0.14, 0.02]         # shorter than the computer, at its front end (photo 8)
+    y_m: [-0.15, -0.03]        # right side (-y); photo estimate
+    z_m: [0.14, 0.285]         # deck to its lid (photo 8)
+    mass_kg: 3.0               # estimate
+  computer_box:                # silver computer, deck to about the top plate (photos 6, 8); read by nav/robot_sim/launch/robot_sim.launch.py
+    x_m: [-0.20, 0.03]         # front face fitted to the real scan (rear hits 0.11-0.15 m behind the LiDAR)
+    y_m: [-0.03, 0.15]         # beside the battery, left of centre; photo estimate
+    z_m: [0.14, 0.55]          # stands on the deck (photos 6, 8)
+    mass_kg: 3.4               # estimate (10 kg deck total with the rails)
+  rails:                       # four 20 x 20 side rails holding the rear frame, at deck and top-plate height; read by nav/robot_sim/launch/robot_sim.launch.py
+    rear_overhang_m: 0.03      # their ends stick out behind the chassis back edge (T1.4 B1/B2, photo 8)
+    front_x_m: 0.02            # they run forward to the cage's rear posts (photos 2, 8)
+    y_m: 0.17                  # +-y of the rail centres, along the chassis side edges (photos)
+    mass_kg: 0.15              # one rail (estimate)
+
+posts:                         # two tall posts standing on the bottom side rails; read by nav/robot_sim/launch/robot_sim.launch.py
+  x_m: -0.17                   # post centre; about 0.06 m forward of the chassis back edge (photo 8)
+  top_z_m: 1.1                 # top of the posts (estimated from photos, to be measured)
+  size_m: 0.02                 # square cross-section of a post
+  mass_kg: 0.3                 # mass of one post
+wheels:
+  radius_m: 0.065              # drive wheel radius, also used by wheel odometry; read by nav/robot_sim/launch/robot_sim.launch.py
+  width_m: 0.04                # tyre width (estimate); read by nav/robot_sim/launch/robot_sim.launch.py
+  mass_kg: 0.61                # mass of one drive wheel; read by nav/robot_sim/launch/robot_sim.launch.py
+  separation_m: 0.26758        # distance between wheel centres, sets odometry turn rate; read by nav/robot_sim/launch/robot_sim.launch.py
+
+casters:
+  radius_m: 0.03               # frictionless support balls (estimate); read by nav/robot_sim/launch/robot_sim.launch.py
+
+drive:
+  odom_publish_hz: 50          # the real base driver publishes odometry at about 50 Hz; read by nav/robot_sim/launch/robot_sim.launch.py
+
+spawn:                         # start pose per world; read by nav/robot_sim/launch/robot_sim.launch.py via sim_paths.spawn_for
+  default:                     # room, pillars, doorway, hdb5: their tests assume the robot starts at the world origin
+    x_m: 0.0
+    y_m: 0.0
+    yaw_rad: 0.0
+
+lidar:                         # Mid-360 stand-in: its field of view on a regular grid, not its scan pattern
+  rate_hz: 10                  # scan rate, as the driver's publish_freq; read by nav/robot_sim/launch/robot_sim.launch.py
+  horizontal_samples: 720      # rays per ring, 0.5 deg apart, matching the /scan bin width; read by nav/robot_sim/launch/robot_sim.launch.py
+  vertical_samples: 32         # rings; read by nav/robot_sim/launch/robot_sim.launch.py
+  vertical_min_deg: -7         # lowest ring, Mid-360 field of view; read by nav/robot_sim/launch/robot_sim.launch.py
+  vertical_max_deg: 52         # highest ring, Mid-360 field of view; read by nav/robot_sim/launch/robot_sim.launch.py
+  range_min_m: 0.1             # closest return, so the frame around the LiDAR is seen; read by nav/robot_sim/launch/robot_sim.launch.py
+  custom_msg_lines: 4          # fastlivo mode: CustomMsg line = ring % this; the live FAST-LIVO2 config keeps only line < scan_line, which is 4; read by nav/robot_sim/launch/robot_sim.launch.py
+  range_max_m: 40.0            # furthest return; read by nav/robot_sim/launch/robot_sim.launch.py
+
+imu:                           # Mid-360 IMU stand-in, ideal (no noise)
+  rate_hz: 200                 # IMU rate of the real Mid-360 (Livox user manual); read by nav/robot_sim/launch/robot_sim.launch.py
+  position_in_lidar_m: [0.011, 0.02329, -0.04412]  # IMU chip in the point-cloud frame, axes parallel (Livox Mid-360 user manual p.15); read by nav/robot_sim/launch/robot_sim.launch.py
+
+camera:                        # base camera stand-in (D455 colour stream and depth aligned to it, both sensors use these), ideal pinhole, no noise
+  rate_hz: 15                  # above the 10 Hz LiDAR, which FAST-LIVO2 pairs each image with; the real base D455 rate was not recorded; keeps render cost low; read by nav/robot_sim/launch/robot_sim.launch.py
+  width: 640                   # real D455 colour profile (t35c_stationary02_20261019_camera.yaml); read by nav/robot_sim/launch/robot_sim.launch.py
+  height: 480                  # same file; read by nav/robot_sim/launch/robot_sim.launch.py
+  fx: 385.0851135253906        # real calibration, t35c_stationary02_20261019_camera.yaml; read by nav/robot_sim/launch/robot_sim.launch.py
+  fy: 384.5696105957031        # same file; read by nav/robot_sim/launch/robot_sim.launch.py
+  cx: 320.0                    # image centre, not the real 324.9: Gazebo's depth camera ignores cx and cy, so only a centred lens keeps depth on its colour pixel (measured 2026-12-22); read by nav/robot_sim/launch/robot_sim.launch.py
+  cy: 240.0                    # image centre, not the real 248.5, same reason; read by nav/robot_sim/launch/robot_sim.launch.py
+  clip_near_m: 0.1             # closest rendered surface; read by nav/robot_sim/launch/robot_sim.launch.py
+  clip_far_m: 20.0             # furthest rendered surface, beyond any room in the sim worlds; read by nav/robot_sim/launch/robot_sim.launch.py
+  position_in_lidar_m: [0.03915, -0.0115, 0.3425]  # optical centre in livox_frame = -Rcl^T * Pcl from extrin_calib in t35c_stationary02_20261019_visual.yaml, so FAST-LIVO2 projects LiDAR points onto the right pixels; read by nav/robot_sim/launch/robot_sim.launch.py
+
+arm:                           # simulated RM65, only with arm:=true
+  start_pose_rad: [0, 0, 0, 0, 0, 0]  # joint1..6 at spawn, straight up as the vendor model; read by nav/robot_sim/launch/robot_sim.launch.py
+
+wrist_camera:                  # simulated D435i on the arm, only with arm:=true; real lens from docs/archive/output.log:200
+  rate_hz: 15                  # as the real wrist stream; read by nav/robot_sim/launch/robot_sim.launch.py
+  width: 640                   # assumed from the lens numbers; read by nav/robot_sim/launch/robot_sim.launch.py
+  height: 480                  # same; read by nav/robot_sim/launch/robot_sim.launch.py
+  fx: 607.18                   # read by nav/robot_sim/launch/robot_sim.launch.py
+  fy: 606.92                   # read by nav/robot_sim/launch/robot_sim.launch.py
+  cx: 319.5                    # image centre, not the real 331.95: Gazebo's depth camera ignores cx and cy (colour honours them); read by nav/robot_sim/launch/robot_sim.launch.py
+  cy: 239.5                    # image centre, not the real 250.13, same reason; read by nav/robot_sim/launch/robot_sim.launch.py
+  clip_near_m: 0.1             # closest rendered surface; read by nav/robot_sim/launch/robot_sim.launch.py
+  clip_far_m: 10.0             # furthest rendered surface; read by nav/robot_sim/launch/robot_sim.launch.py
+
+map_dir_root: "~/maps_sim"     # sim maps go under here so SLAM never overwrites the real lab map in ~/maps; read by nav/robot_sim/launch/robot_sim.launch.py
+
+# Closest return kept in the sim's /scan. The frame returns points at 0.10 to 0.15 m; they ride with the robot and
+# SLAM lost 0.66 m of a 1.5 m drive because of them. The real robot keeps 0.1.
+scan_range_min_m: 0.3          # read by nav/robot_sim/launch/robot_sim.launch.py

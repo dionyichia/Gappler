@@ -7,7 +7,7 @@
 #   L1  Contracts        no topic, frame or param name moved             any machine
 #   L2  Lab box check    preflight: can this machine run L3-L4?          any machine
 #   L3  Build            colcon build, arm and nav workspaces            needs ROS 2 Humble
-#   L4  Simulation       simulated arm, mock Nav2, e-stop, AnyGrasp env + replay  needs ROS + L3
+#   L4  Simulation       simulated arm, mock Nav2, e-stop, AnyGrasp env + replay, simulated robot  needs ROS + L3
 #   L5  Robot check      preflight --hardware: is the robot there?      the lab box
 #   L6  Hardware         the real arm test. Never run by this script     a person at the robot
 #
@@ -89,6 +89,20 @@ s=$(step "L0  Bench suite coverage" python3 bench/test_bench_coverage.py)
 row L0 "Bench suite coverage" "$s" ""
 s=$(step "L0  pre-commit hook" python3 bench/test_pre_commit_hook.py)
 row L0 "pre-commit hook" "$s" ""
+s=$(step "L0  Simulated robot collision check" python3 bench/test_sim_footprint.py)
+row L0 "Simulated robot collision check" "$s" ""
+s=$(step "L0  Simulated robot launch guards" python3 bench/test_robot_sim_launch.py)
+row L0 "Simulated robot launch guards" "$s" ""
+s=$(step "L0  Simulated robot description" python3 bench/test_robot_sim_model.py)
+row L0 "Simulated robot description" "$s" ""
+s=$(step "L0  Simulated LiDAR CustomMsg encoder" python3 bench/test_robot_sim_converter.py)
+row L0 "Simulated LiDAR CustomMsg encoder" "$s" ""
+s=$(step "L0  Simulated HDB flat world" python3 bench/test_robot_sim_hdb5_world.py)
+row L0 "Simulated HDB flat world" "$s" ""
+s=$(step "L0  FAST-LIVO2 stand-in" python3 bench/test_fastlivo_standin.py)
+row L0 "FAST-LIVO2 stand-in" "$s" ""
+s=$(step "L0  Installed nav scripts executable" python3 bench/test_installed_scripts_executable.py)
+row L0 "Installed nav scripts executable" "$s" ""
 s=$(step "L0  Navigation launch wiring" python3 bench/test_navigation_launches.py)
 row L0 "Navigation launch wiring" "$s" ""
 s=$(step "L0  Synthetic cloud fixtures" python3 bench/test_cloud_scan.py)
@@ -165,7 +179,7 @@ else
   if [ "$arm" != PASS ]; then
     row L4 "Simulation" SKIPPED "arm build did not pass (see L3)"
   else
-    for t in sim_moveit estop_delivery state_machine_sim nav_nodes velocity_smoother cloud_scan slam_persistence anygrasp_env anygrasp_replay segmentation_service fastlivo_bridge; do
+    for t in sim_moveit estop_delivery state_machine_sim nav_nodes velocity_smoother cloud_scan slam_persistence anygrasp_env anygrasp_replay segmentation_service fastlivo_bridge robot_sim; do
       s=$(step "L4  Simulation: $t" ./bench/$t.sh)
       row L4 "Sim: $t" "$s" ""
     done

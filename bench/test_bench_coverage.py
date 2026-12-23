@@ -14,7 +14,8 @@ class BenchCoverageTests(unittest.TestCase):
         suites = loops[0].split()
         required = {"sim_moveit", "estop_delivery", "state_machine_sim", "nav_nodes",
                     "velocity_smoother", "cloud_scan", "slam_persistence",
-                    "anygrasp_env", "anygrasp_replay", "segmentation_service"}
+                    "anygrasp_env", "anygrasp_replay", "segmentation_service",
+                    "robot_sim"}
         self.assertTrue(required.issubset(suites), required - set(suites))
         self.assertEqual(len(suites), len(set(suites)), "duplicate L4 suite")
         for suite in suites:
@@ -24,7 +25,7 @@ class BenchCoverageTests(unittest.TestCase):
         runner = (REPO / "bench/run.sh").read_text()
         for script in ("memory_graph_tests.sh", "test_segmentation_logic.py",
                        "test_command_ownership.py", "test_cloud_scan.py",
-                       "test_slam_maps.py", "test_map_saver.py"):
+                       "test_slam_maps.py", "test_map_saver.py", "test_sim_footprint.py"):
             self.assertEqual(runner.count(script), 1, script)
 
 
