@@ -243,7 +243,7 @@ def test_moveit_reaches_the_box(probe):
         pre = probe.link6_pose(probe.grasp_at - PREGRASP_M * APPROACH, sign)
         joints = probe.joints_for(pre)
         if joints:
-            probe.pre_joints, probe.pre_pose = joints, pre
+            probe.pre_joints, probe.sign = joints, sign
             break
     else:
         raise AssertionError(f"no IK for the pre-grasp at the box, centre {np.round(centre, 3).tolist()}")
@@ -269,7 +269,7 @@ def test_gripper_standin(probe):
           flush=True)
 
     probe.gripper(probe.pick, Gripperpick(speed=200, force=150, block=False))
-    up = probe.link6_pose(probe.grasp_at + [0.0, 0.0, LIFT_M], 1.0 if probe.grasp_pose == probe.link6_pose(probe.grasp_at, 1.0) else -1.0)
+    up = probe.link6_pose(probe.grasp_at + [0.0, 0.0, LIFT_M], probe.sign)
     probe.straight_to(up)
     lifted = probe.box()[:3, 3].copy()
     assert lifted[2] - start[2] >= 0.07, f"box rose only {lifted[2] - start[2]:.3f} m with a {LIFT_M} m lift"
