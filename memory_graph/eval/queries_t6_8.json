@@ -1,0 +1,29 @@
+{
+ "what": "T6.8: sentence queries on the recorded drive, each with the real objects a right answer may be. M6's acceptance test",
+ "status": "frozen 2026-12-23 by Zongzhe, before the first run. Do not edit: a changed set is a new file",
+ "ground_truth": "lab_ground_truth_handdriven1.json",
+ "rule": "accept holds ids from the ground truth file. A row passes if the centre of the first hit lies on an accepted object: inside its outline grown by margin_m, and its height range grown by z_margin_m. A row with an empty accept passes if there is no hit",
+ "margin_m": 0.20,
+ "z_margin_m": 0.30,
+ "pass_mark": "every row of a must_pass kind passes. The other kinds are reported and do not block M6. A must_pass row whose objects the graph never stored is listed apart and does not count, since the query cannot find what is not there",
+ "must_pass": ["plain", "synonym", "not in the graph"],
+ "queries": [
+  {"query": "find a chair", "kind": "plain", "accept": [1, 4, 9, 11, 13, 15, 17]},
+  {"query": "where is the sofa", "kind": "plain", "accept": [5]},
+  {"query": "take me to the door", "kind": "plain", "accept": [7]},
+  {"query": "find the table", "kind": "plain", "accept": [6, 19]},
+  {"query": "find the couch", "kind": "synonym", "accept": [5]},
+  {"query": "find the TV", "kind": "synonym", "accept": [8, 14]},
+  {"query": "find the monitor", "kind": "synonym", "accept": [8, 14]},
+  {"query": "find the PC", "kind": "synonym", "accept": [10, 12]},
+  {"query": "find the large black sofa", "kind": "description", "accept": [5]},
+  {"query": "find the small wooden chair", "kind": "description", "accept": [1, 15]},
+  {"query": "find the rolling office chair", "kind": "description", "accept": [4, 9, 11, 13, 17]},
+  {"query": "find the TV on the wall", "kind": "description", "accept": [14]},
+  {"query": "find the glass shelf", "kind": "description", "accept": [2]},
+  {"query": "I want to sit down", "kind": "indirect", "accept": [1, 4, 9, 11, 13, 15, 17, 5]},
+  {"query": "I want to watch something", "kind": "indirect", "accept": [8, 14]},
+  {"query": "find a plant", "kind": "not in the graph", "accept": []},
+  {"query": "find the fire extinguisher", "kind": "not in the graph", "accept": []}
+ ]
+}

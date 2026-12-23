@@ -47,7 +47,7 @@ import dataclasses
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -200,7 +200,7 @@ def load_drive(drive_dir, gate: str = "real"):
     return out
 
 
-def replay(photos, cfg: MemoryGraphConfig) -> ObjectStore:
+def replay_stores(photos, cfg: MemoryGraphConfig) -> Tuple[ObjectStore, AnchorStore]:
     """S2 to S13 over saved photos, as the live pipeline would run them."""
     objects = ObjectStore(cfg)
     anchors = AnchorStore(cfg, objects.graph)
@@ -210,7 +210,12 @@ def replay(photos, cfg: MemoryGraphConfig) -> ObjectStore:
         ids = objects.integrate(res.candidates, anchor=obs.frame_id)
         if anchors.add(obs, res.dets, res.candidates, ids) is not None:
             cleanup.photo_stored()
-    return objects
+    return objects, anchors
+
+
+def replay(photos, cfg: MemoryGraphConfig) -> ObjectStore:
+    """replay_stores, the objects only."""
+    return replay_stores(photos, cfg)[0]
 
 
 def with_settings(cfg: MemoryGraphConfig, settings: Sequence[str]) -> MemoryGraphConfig:

@@ -63,3 +63,13 @@ light, sign, cup, box, bag, cushion, clothes, power outlet) are not in the list 
   objects in the lab would confirm it.
 - **One drive.** Ground truth for a second drive (T6.4's check run) comes from lining up its map
   with this one.
+
+## `queries_t6_8.json`
+
+M6's acceptance test: 17 sentences to ask the graph built from `handdriven1`, each with the ids of
+the real objects a right answer may be. Frozen by Zongzhe on 2026-12-23, before the first run. The
+rule for a pass and the pass mark are in the file. `python -m memory_graph.check_queries` runs it.
+
+Chairs 11 and 13 have no note in the ground truth. Zongzhe confirmed on 2026-12-23 that both are
+rolling office chairs, so "find the rolling office chair" accepts them. Five of the seven chairs are
+then right, so a pass on that row says little. "Find the small wooden chair" (2 of 7) says more.
