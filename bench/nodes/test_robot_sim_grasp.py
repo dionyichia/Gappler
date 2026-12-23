@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 
 try:
     import numpy as np
@@ -46,6 +47,12 @@ HOME = GRASP["home_joints_rad"]
 TABLE_TOP = config()["geometry"]["arm_mount"]["xyz_m"][2] + GRASP["table_top_z_m"]  # above the floor
 STANDIN = yaml.safe_load((REPO / "nav/robot_sim/config/sim_config.yaml").read_text())["gripper_standin"]
 SIZE = np.array(STANDIN["size_m_box"])
+_TABLE = ET.parse(REPO / "nav/robot_sim/worlds/grasp.sdf").getroot().find("world/model[@name='table']")
+_TOP = _TABLE.find("link/collision[@name='top']")
+# the table top's centre (world) and size, from the world file so the two cannot drift
+TABLE_CENTRE = np.array([float(v) for v in _TABLE.findtext("pose").split()][:3]) \
+    + [float(v) for v in _TOP.findtext("pose").split()][:3]
+TABLE_SIZE = [float(v) for v in _TOP.findtext("geometry/box/size").split()]
 
 # How this test reaches for the box. The state machine does not use these.
 APPROACH = np.array([-1.0, 0.0, -1.0]) / math.sqrt(2)  # in base_link: from the camera side, 45 deg down
@@ -114,10 +121,10 @@ class GraspProbe(ArmProbe):
     def add_table(self):
         """The table in MoveIt's scene, in base_link, so plans go over it."""
         inverse = np.linalg.inv(self.world_from("base_link"))
-        x, y, z, _ = inverse @ [0.75, 0.0, TABLE_TOP - 0.02, 1.0]  # worlds/grasp.sdf table top
+        x, y, z, _ = inverse @ [*TABLE_CENTRE, 1.0]
         table = CollisionObject(id="sim_table", operation=CollisionObject.ADD)
         table.header.frame_id = "base_link"
-        table.primitives = [SolidPrimitive(type=SolidPrimitive.BOX, dimensions=[0.5, 0.6, 0.04])]
+        table.primitives = [SolidPrimitive(type=SolidPrimitive.BOX, dimensions=TABLE_SIZE)]
         pose = Pose()
         pose.position.x, pose.position.y, pose.position.z = float(x), float(y), float(z)
         pose.orientation.w = 1.0

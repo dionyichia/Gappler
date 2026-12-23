@@ -1653,12 +1653,50 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome: T0.25a stays open. Nothing here was measured on the real robot, and `nav2_params.yaml` is unchanged.
 - Next: try `SmacPlannerLattice` with the rectangle footprint in the sim. Tell the T0.9 owner about the radius.
 
+## [2026-12-16] T0.25a | DONE: simulated base, SLAM and Nav2
+
+- Evidence: [`T0.25a_SIM_FINDINGS.md`](t0.25a/T0.25a_SIM_FINDINGS.md), [`2026-12-16-pluto-t0.25a-robot-sim-l4.txt`](../bench-runs/2026-12-16-pluto-t0.25a-robot-sim-l4.txt)
+- Verified (sim only): drive, SLAM and Nav2 pass in `room`, `pillars` and `doorway` with the `mppi_r28` settings.
+- Outcome: merged into `dev` 2026-12-22 (PR 165). `nav2_params.yaml` now holds `mppi_r28`, which can stall at doors.
+- Next: T3.10 fixes the stall and measures the computer load before any attended test.
+
+## [2026-12-21] T0.25g | DONE: fastlivo mode checked against the real FAST-LIVO2
+
+- Evidence: [`2026-12-21-labbox-t0.25g-real-mapper-ac276ad7-l4.txt`](../bench-runs/2026-12-21-labbox-t0.25g-real-mapper-ac276ad7-l4.txt)
+- Verified (sim only): the robot's mapper image followed a 2.43 m, 200 degree drive within 0.025 m and 3.73 degrees.
+- Outcome: merged into `dev` 2026-12-22 (PR 166). Simulated sensors are perfect, so this is no accuracy claim.
+- Next: T0.25d, the M3 scenarios.
+
+## [2026-12-23] T0.25b, T0.25c, T0.25i | DONE: arm, HDB flat and cameras
+
+- Evidence: [`2026-12-22-lab-t0.25b-sim-arm.txt`](../bench-runs/2026-12-22-lab-t0.25b-sim-arm.txt), guide [`nav/robot_sim/README.md`](../../nav/robot_sim/README.md)
+- Verified (sim only): MoveIt moves the arm, and the base and wrist camera checks pass after the lens fix.
+- Outcome: merged into `dev` 2026-12-23 (PR 168). Nav2 to bedroom 3 in `hdb5` failed 3 of 3 runs. The full suite was not
+  rerun after the lens fix and the merge of `dev`.
+- Next: rerun `./bench/robot_sim.sh` once T3.10 merges.
+
 ## [2026-12-23] T3.5h | Gyro deskew built and checked on bags, stays off
 
 - Evidence: [`T3.5h_DESKEW.md`](t3.5/T3.5h_DESKEW.md)
 - Verified (replay only): gyro sign correct on 3 bags; walls thin by only 1 to 2 mm (median) at up to 0.6 rad/s.
 - Outcome: T3.5h DONE, `deskew` stays `false`. Live run dropped.
 - Next: retest before turning it on, or if the base turns faster than 0.6 rad/s. PR 174 needs box verification before merge.
+
+## [2026-12-23] T0.25k | Sim frame matched to photos, arm mount found 8 cm off
+
+- Evidence: `nav/robot_sim/config/sim_config.yaml` (`frame`, `posts`, `arm: mount_x_m`), checks in `bench/test_robot_sim_model.py`
+- Method: camera poses of three photos solved from known sizes. Accuracy about 2 cm, nothing taped.
+
+| Mount from `robot_base_link` | Config x, y, z (m) | Photos x, y, z (m) |
+|---|---|---|
+| Arm (`arm_mount`) | 0.18, 0, 0.558 | 0.10, about 0, height not independent |
+| LiDAR (`lidar_mount`) | 0.18, 0, 0.20 | 0.170, 0.005, 0.207 |
+| Base camera (`d455_bottom_screw`) | 0.208, 0, 0.528 | outline matches within about 1 cm |
+
+- Verified: L0 and L1 pass on the Mac, and Gazebo's parser accepts the model. No simulation was run: both machines were in use.
+- Outcome: sim uses arm x 0.10 for now. `shared/global_config.yaml`, so the real robot, is unchanged.
+- Next: run `./bench/robot_sim.sh`. In January tape the arm foot to the plate front edge (arm x = 195 - reading - 55 mm),
+  the plate size, middle plate height, battery lid height, top rail spacing and tall post height.
 
 ## [2026-12-23] T0.25j | Grasp pipeline in the Gazebo sim, state machine run waiting on Dion
 
@@ -1667,7 +1705,11 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Verified (Mac only so far): `./bench/run.sh quick` and `bench/test_robot_sim_grasp.py` (L0).
 - Outcome: T0.25j stays open. `grasp_state_machine` has not been run in Gazebo: that needs a safety
   exception from Dion, and the bench refuses without it.
+- Arm position: stacked on T0.25k (`origin/t0.25k-sim-frame-photos`, `57e08fd`). The sim arm base is at
+  x = 0.10 m (from photos, about 2 cm, not taped). Table and box moved 8 cm towards the robot to keep
+  the same reach. No Gazebo grasp result exists at 0.18 m, and older real-arm results are not affected.
 - Next: lab box runs of `./bench/robot_sim.sh grasp` and `perception`, then ask Dion about the exception.
+
 
 ## Record Template
 

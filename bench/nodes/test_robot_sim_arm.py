@@ -67,7 +67,7 @@ def test_arm_mount_tf(probe):
     t = probe.tf.lookup_transform("robot_base_link", "base_link", Time()).transform
     got, q = [t.translation.x, t.translation.y, t.translation.z], t.rotation
     yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
-    assert all(abs(a - b) <= 0.001 for a, b in zip(got, (0.18, 0.0, 0.558))), f"arm base at {got}"
+    assert all(abs(a - b) <= 0.001 for a, b in zip(got, (0.10, 0.0, 0.558))), f"arm base at {got}"  # x: sim_config arm.mount_x_m
     assert abs(abs(yaw) - math.pi) <= math.radians(0.5), f"arm base yaw {math.degrees(yaw):.2f} deg"
     print(f"PASS test_arm_mount_tf: {[round(v, 4) for v in got]}, yaw {math.degrees(yaw):.1f}", flush=True)
 

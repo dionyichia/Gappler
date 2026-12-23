@@ -76,6 +76,14 @@ class GraspWorldTests(unittest.TestCase):
         self.assertAlmostEqual(z - size[2] / 2, self.table_top, delta=0.003)
 
 
+    def test_box_is_where_the_grasp_was_planned_from_the_sim_arm(self):
+        # In the arm's base_link (turned by pi): 0.55 m ahead, centred, centre 0.17 m above the arm base.
+        arm_x = float(number(text("nav/robot_sim/config/sim_config.yaml"), "mount_x_m"))
+        x, y, z = [float(v) for v in self.models["grasp_box"].findtext("pose").split()][:3]
+        for got, want in zip((arm_x - x, -y, z - self.arm_z), (-0.55, 0.0, 0.17)):
+            self.assertAlmostEqual(got, want, delta=0.002)
+
+
 class GripperStandinTests(unittest.TestCase):
     """Pure geometry: grasp_frame y is the closing axis, x across the pads, z back along the approach."""
     LIMITS = dict(open_width_m=0.071, close_margin_m=0.0, across_tol_m=0.02, depth_tol_m=0.045)

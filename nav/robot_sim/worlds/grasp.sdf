@@ -2,7 +2,8 @@
 <!--
   Grasp world (T0.25j): the robot at the origin, a table in front of it and one loose box.
   Table top 0.678 m above the floor = arm base (0.558) + grasp_config.yaml table_top_z_m (0.12).
-  The box is at x 0.73, where the wrist camera at home_joints_rad sees it about 0.43 m away.
+  The box is at x 0.65, 0.55 m ahead of the simulated arm base (sim_config.yaml arm.mount_x_m 0.10), where the
+  wrist camera at home_joints_rad sees it about 0.43 m away. Move the table and box with that value.
   Box size is repeated in config/sim_config.yaml gripper_standin (checked by bench/test_robot_sim_grasp.py).
   The world is named "room" because config/bridge.yaml names /world/room/.
 -->
@@ -34,7 +35,7 @@
 
     <model name="table">
       <static>true</static>
-      <pose>0.75 0 0 0 0 0</pose>
+      <pose>0.67 0 0 0 0 0</pose>
       <link name="link">
         <collision name="top"><pose>0 0 0.658 0 0 0</pose><geometry><box><size>0.5 0.6 0.04</size></box></geometry></collision>
         <visual name="top_v"><pose>0 0 0.658 0 0 0</pose><geometry><box><size>0.5 0.6 0.04</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.8</roughness></metal></pbr></material></visual>
@@ -50,7 +51,7 @@
     </model>
 
     <model name="grasp_box">
-      <pose>0.73 0 0.7285 0 0 0</pose>
+      <pose>0.65 0 0.7285 0 0 0</pose>
       <link name="link">
         <inertial>
           <mass>0.08</mass>
