@@ -406,7 +406,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)",
       "grasp/anygrasp_node/anygrasp_detection_node.py:226",
       "grasp/anygrasp_node/anygrasp_detection_node.py:298",
-      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:525",
+      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:537",
       "grasp/grasp_state_machine/src/mtc_planner.cpp:164",
       "grasp/grasp_viz/grasp_viz.py:120",
       "grasp/grasp_viz/grasp_viz.py:152",
@@ -451,7 +451,7 @@
       "grasp/anygrasp_node/anygrasp_detection_node.py:241",
       "grasp/grasp_segmentation_client/test_grasp_segmentation_client.py:107",
       "grasp/grasp_segmentation_client/test_grasp_segmentation_client.py:83",
-      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:430",
+      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:438",
       "grasp/tools/dummy_mask_publisher.py:79",
       "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:168",
       "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)",
@@ -677,7 +677,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "0d1a12a-dirty",
+  "git": "5b44514-dirty",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -1957,6 +1957,9 @@
     "debug_state_marker": [
       "grasp/grasp_config.yaml:26"
     ],
+    "deck": [
+      "grasp/grasp_config.yaml:422"
+    ],
     "default_depth_m": [
       "aria/aria_config.yaml:162"
     ],
@@ -2200,6 +2203,9 @@
     "grasp_target_object": [
       "grasp/grasp_config.yaml:31"
     ],
+    "grid_points": [
+      "arm/arm_config.yaml:22"
+    ],
     "gripper_close_force": [
       "grasp/grasp_config.yaml:392"
     ],
@@ -2269,6 +2275,9 @@
     ],
     "iteration_interval_s": [
       "aria/aria_config.yaml:119"
+    ],
+    "joint_limit_margin_rad": [
+      "arm/arm_config.yaml:19"
     ],
     "joint_state_wait_s": [
       "grasp/grasp_config.yaml:337"
@@ -2795,6 +2804,12 @@
     "pose_initialized": [
       "aria/aria_config.yaml:45"
     ],
+    "post_left": [
+      "grasp/grasp_config.yaml:424"
+    ],
+    "post_right": [
+      "grasp/grasp_config.yaml:425"
+    ],
     "pregrasp_distance_m": [
       "grasp/grasp_config.yaml:244"
     ],
@@ -2978,19 +2993,19 @@
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:180"
     ],
     "safety_wall_front_x_m": [
-      "grasp/grasp_config.yaml:400"
+      "grasp/grasp_config.yaml:402"
     ],
     "safety_wall_height_m": [
-      "grasp/grasp_config.yaml:406"
+      "grasp/grasp_config.yaml:408"
     ],
     "safety_wall_retry_s": [
       "grasp/grasp_config.yaml:370"
     ],
     "safety_wall_side_length_m": [
-      "grasp/grasp_config.yaml:404"
+      "grasp/grasp_config.yaml:406"
     ],
     "safety_wall_side_y_m": [
-      "grasp/grasp_config.yaml:402"
+      "grasp/grasp_config.yaml:404"
     ],
     "safety_wall_thickness_m": [
       "grasp/grasp_config.yaml:398"
@@ -3121,10 +3136,10 @@
       "aria/aria_config.yaml:83"
     ],
     "table_box_centre_x_m": [
-      "grasp/grasp_config.yaml:410"
+      "grasp/grasp_config.yaml:412"
     ],
     "table_box_size_m": [
-      "grasp/grasp_config.yaml:411"
+      "grasp/grasp_config.yaml:413"
     ],
     "table_top_z_m": [
       "grasp/grasp_config.yaml:37"
@@ -3861,7 +3876,7 @@
         "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:145",
         "grasp/anygrasp_node/anygrasp_detection_node.py:102",
         "grasp/grasp_segmentation_client/grasp_segmentation_client.py:104",
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:172",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:180",
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:53"
       ],
       "types": [
@@ -4150,7 +4165,7 @@
         "grasp/anygrasp_node/anygrasp_detection_node.py:146"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:181"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:189"
       ],
       "types": [
         "moveit_msgs/CollisionObject"
@@ -4183,7 +4198,7 @@
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:75"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:176",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:184",
         "grasp/grasp_viz/grasp_viz.py:53"
       ],
       "types": [
@@ -4248,7 +4263,7 @@
       "n_subscribers": 1,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:223"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:231"
       ],
       "subscribers": [
         "nav/object_approach/object_approach_node.py:93"
@@ -4302,7 +4317,7 @@
         "aria/aria_app/services/aria_segmentation_client/aria_segmentation_client.py:98"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:193"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:201"
       ],
       "types": [
         "std_msgs/Empty"
@@ -4319,7 +4334,7 @@
         "aria/aria_app/services/aria_device/stream/audio_streaming_pipeline.py:83"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:197",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:205",
         "launchers/grasp_orchestrator.py:68",
         "nav/object_approach/object_approach_node.py:96"
       ],
@@ -4335,7 +4350,7 @@
       "n_subscribers": 1,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:221"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:229"
       ],
       "subscribers": [
         "nav/goto_glasses/goto_glasses.py:73"
@@ -4375,7 +4390,7 @@
         "grasp/tools/dummy_mask_publisher.py:46"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:189"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:197"
       ],
       "types": [
         "geometry_msgs/PointStamped"
@@ -4437,7 +4452,7 @@
       "n_subscribers": 3,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:218"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:226"
       ],
       "subscribers": [
         "grasp/anygrasp_node/anygrasp_detection_node.py:108",
@@ -4517,7 +4532,7 @@
         "arm/estop/estop.py:45"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:203"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:211"
       ],
       "types": [
         "rm_ros_interfaces/Stop"
@@ -4666,7 +4681,7 @@
         "arm/estop/estop.py:46"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:208"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:216"
       ],
       "types": [
         "std_msgs/Empty"
@@ -4841,7 +4856,7 @@
       "n_subscribers": 0,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:215"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:223"
       ],
       "subscribers": [],
       "types": [
@@ -4856,7 +4871,7 @@
       "n_subscribers": 0,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:212",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:220",
         "launchers/grasp_orchestrator.py:54"
       ],
       "subscribers": [],

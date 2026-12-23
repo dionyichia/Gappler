@@ -5,6 +5,7 @@
 #include <condition_variable>
 #include <deque>
 #include <future>
+#include <map>
 #include <mutex>
 #include <queue>
 #include <thread>
@@ -168,6 +169,13 @@ private:
     WALL_HEIGHT_M = param("safety_wall_height_m").as_double();
     TABLE_BOX_CENTRE_X_M = param("table_box_centre_x_m").as_double();
     TABLE_BOX_SIZE_M = param("table_box_size_m").as_double();
+    for (const char *name : {"deck", "post_left", "post_right"})
+    {
+      const auto b = param(std::string("deck_obstacles.") + name).as_double_array();
+      if (b.size() != 6 || b[0] >= b[1] || b[2] >= b[3] || b[4] >= b[5])
+        throw std::runtime_error(std::string("deck_obstacles.") + name + " must be 6 numbers, low before high");
+      DECK_OBSTACLES[name] = b;
+    }
 
     camera_info_sub_ = this->create_subscription<sensor_msgs::msg::CameraInfo>(
         topic("wrist_camera_info"), 1,
@@ -511,12 +519,16 @@ private:
     // thickness further out. The walls stand on z = 0 and the +x wall spans the gap between
     // the two side walls.
     const double T = WALL_THICKNESS_M, H = WALL_HEIGHT_M;
-    const std::vector<Wall> walls = {
+    std::vector<Wall> walls = {
         {"+x_wall", WALL_FRONT_X_M + T / 2, 0.0, H / 2, T, 2 * WALL_SIDE_Y_M + T, H},
         {"+y_wall", 0.0, WALL_SIDE_Y_M + T / 2, H / 2, WALL_SIDE_LENGTH_M, T, H},
         {"-y_wall", 0.0, -WALL_SIDE_Y_M - T / 2, H / 2, WALL_SIDE_LENGTH_M, T, H},
         {"table", TABLE_BOX_CENTRE_X_M, 0.0, TABLE_TOP_Z_M - T / 2, TABLE_BOX_SIZE_M, TABLE_BOX_SIZE_M, T},
     };
+    // The robot's own posts and base (T1.18), from deck_obstacles.
+    for (const auto &[name, b] : DECK_OBSTACLES)
+      walls.push_back({name, (b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2,
+                       b[1] - b[0], b[3] - b[2], b[5] - b[4]});
 
     std::vector<moveit_msgs::msg::CollisionObject> objs;
     for (const auto &w : walls)
@@ -1205,6 +1217,7 @@ private:
   double WALL_HEIGHT_M;
   double TABLE_BOX_CENTRE_X_M;
   double TABLE_BOX_SIZE_M;
+  std::map<std::string, std::vector<double>> DECK_OBSTACLES; // name -> x, y, z low and high (T1.18)
 };
 
 // ===========================================================================

@@ -1,5 +1,6 @@
 """T1.18: the FK screen for driving poses (bench/screen_driving_pose.py). Offline, stdlib only."""
 import math
+import re
 import unittest
 from unittest import mock
 
@@ -54,22 +55,24 @@ class Screen(unittest.TestCase):
         self.assertTrue(screen.evaluate(near, margin=0.05)["margin_ok"])
 
     def test_wall_splits_a_rear_deck_pose(self):
-        # Pose C of T1.18: folded over the rear deck, inside the base with the arm at 0.18 or 0.10.
-        result = screen.evaluate((0.0, -1.676, 1.676, 0.0, 1.85, 1.571))
-        self.assertTrue(result["full"], result)
-        self.assertFalse(result["walls"], result)
+        # Pose C of T1.18, folded over the rear deck: refused by the old wall, inside the new one.
+        q = (0.0, -1.676, 1.676, 0.0, 1.85, 1.571)
+        self.assertTrue(screen.evaluate(q)["walls"])
+        with mock.patch.object(screen, "WALL_X", 0.15):
+            self.assertTrue(screen.evaluate(q)["full"])
+            self.assertFalse(screen.evaluate(q)["walls"])
 
     def test_recommended_poses_with_the_arm_at_the_photo_position(self):
-        # T1.18_DRIVING_POSE.md: F and LOOK need the front wall moved, D2 fits today's walls.
+        # T1.18_DRIVING_POSE.md: all three fit the front wall at 0.35. At the old 0.15 only D2 did.
         with mock.patch.object(screen, "MOUNT_X", 0.10):
             f = screen.evaluate([math.radians(a) for a in (0, -78, 78, 0, 112, 90)])
             look = screen.evaluate([math.radians(a) for a in (0, -60, 70, 0, 110, 90)])
             d2 = screen.evaluate([math.radians(a) for a in (-116, -18, 99, 0, 99, 150)])
         self.assertAlmostEqual(f["clearance_mm"], 37.9, delta=0.5)
         self.assertTrue(f["full"])
-        self.assertFalse(f["walls"])
+        self.assertTrue(f["walls"])
         self.assertTrue(look["full"])
-        self.assertFalse(look["walls"])
+        self.assertTrue(look["walls"])
         self.assertAlmostEqual(d2["clearance_mm"], 28.9, delta=0.5)
         self.assertTrue(d2["walls"])
         self.assertEqual(screen.self_hits(f["q"]) + screen.self_hits(look["q"]) + screen.self_hits(d2["q"]), [])
@@ -85,6 +88,53 @@ class Screen(unittest.TestCase):
         self.assertEqual(screen.self_hits(screen.HOME), [])
         # Elbow and wrist folded right back: the gripper is inside the upper arm or shoulder.
         self.assertTrue(screen.self_hits((0.0, 0.0, 2.3, 0.0, 2.2, 0.0)))
+
+
+
+class DeckObstacles(unittest.TestCase):
+    """The wall at 0.35 is only safe with the posts and deck in MoveIt's scene: both or neither (T1.18)."""
+    ARM_X = 0.10    # where the boxes assume the arm stands (photos, T0.25k)
+    PAD = 0.03      # the sim model's post positions are known to about 3 cm
+
+    def setUp(self):
+        self.boxes = {n: screen._value("grasp/grasp_config.yaml", n) for n in ("deck", "post_left", "post_right")}
+        self.sim = (screen.ROOT / "nav/robot_sim/config/sim_config.yaml").read_text()
+
+    def sim_value(self, section, key):
+        block = re.search(rf"^{section}:.*\n((?:[ #].*\n)+)", self.sim, re.M).group(1)
+        return float(re.search(rf"^\s+{key}: ([-\d.]+)", block, re.M).group(1))
+
+    def to_arm(self, x0, x1, y0, y1, z0, z1):
+        """robot_base_link box -> arm base_link: the arm is turned by 180 degrees."""
+        return (self.ARM_X - x1, self.ARM_X - x0, -y1, -y0, z0 - screen.MOUNT_Z, z1 - screen.MOUNT_Z)
+
+    def assert_covers(self, name, part):
+        for axis in range(3):
+            self.assertLessEqual(self.boxes[name][2 * axis], part[2 * axis] + 1e-6, f"{name} axis {axis}")
+            self.assertGreaterEqual(self.boxes[name][2 * axis + 1], part[2 * axis + 1] - 1e-6, f"{name} axis {axis}")
+
+    def test_posts_are_covered_with_their_uncertainty(self):
+        x, half, top = self.sim_value("posts", "x_m"), self.sim_value("posts", "size_m") / 2, self.sim_value("posts", "top_z_m")
+        y = float(re.search(r"^  rails:.*?^    y_m: ([\d.]+)", self.sim, re.M | re.S).group(1))
+        deck_top = self.sim_value("chassis", "collision_top_z_m")
+        grow = half + self.PAD
+        for name, side in (("post_left", y), ("post_right", -y)):
+            self.assert_covers(name, self.to_arm(x - grow, x + grow, side - grow, side + grow, deck_top, top + self.PAD))
+
+    def test_deck_covers_the_base_up_to_the_arm_foot(self):
+        # 2 mm below the arm's foot, so the arm standing on its plate is not a collision.
+        self.assert_covers("deck", self.to_arm(-0.26, screen.HALF_X, -screen.HALF_Y, screen.HALF_Y, 0.0, screen.MOUNT_Z - 0.002))
+        self.assertLess(self.boxes["deck"][5], 0.0)
+
+    def test_posts_stand_inside_the_front_wall(self):
+        # A post outside the wall could be dropped without anything noticing.
+        for name in ("post_left", "post_right"):
+            self.assertLess(self.boxes[name][1], screen.WALL_X)
+
+    def test_boxes_follow_the_arm_once_it_is_taped(self):
+        # 0.18 is the untaped value. When the taped one goes in, the boxes must be moved to match.
+        with_env = float(re.search(r"arm_mount:.*?xyz_m\": \[([\d.]+)", (screen.ROOT / "shared/global_config.yaml").read_text()).group(1))
+        self.assertIn(with_env, (0.18, self.ARM_X), "arm mount changed: recompute deck_obstacles in grasp_config.yaml")
 
 
 if __name__ == "__main__":
