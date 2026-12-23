@@ -17,16 +17,36 @@ import math
 DETACH_AT_START_S = 3.0  # sim seconds. Long enough for the bridge to discover us, not a robot setting
 
 
-def between(centre, rotation, size, *, open_width_m, close_margin_m, across_tol_m, depth_tol_m):
+def pad_overlap(centre, rotation, size, pad_tip_m, pad_length_m):
+    """Metres of pad that lie beside the box, along the approach (grasp_frame -z). Cuts the pad's centre
+    line against the box, so the box's size and tilt count. centre and rotation as for between()."""
+    start, end = pad_tip_m - pad_length_m, pad_tip_m  # distance past grasp_frame
+    for i in range(3):  # the box's own axes
+        # the line's position along box axis i is offset + rate * distance, and must stay within size / 2
+        offset = -rotation[0][i] * centre[0] - rotation[2][i] * centre[2]
+        rate = -rotation[2][i]
+        if abs(rate) < 1e-9:
+            if abs(offset) > size[i] / 2:
+                return 0.0
+            continue
+        low, high = sorted(((-size[i] / 2 - offset) / rate, (size[i] / 2 - offset) / rate))
+        start, end = max(start, low), min(end, high)
+    return max(0.0, end - start)
+
+
+def between(centre, rotation, size, *, open_width_m, close_margin_m, across_tol_m, pad_tip_m, pad_length_m,
+            min_pad_overlap_m):
     """Is the box between the open fingertips? centre and rotation (rows) are the box in grasp_frame,
     whose y is the closing axis, x runs across the pads and z runs back along the approach.
     Returns (yes, a sentence saying the numbers)."""
     half_close = sum(abs(rotation[1][i]) * size[i] / 2 for i in range(3))  # box reach along the closing axis
     reach = abs(centre[1]) + half_close
+    overlap = pad_overlap(centre, rotation, size, pad_tip_m, pad_length_m)
     ok = (reach <= open_width_m / 2 + close_margin_m and abs(centre[0]) <= across_tol_m
-          and abs(centre[2]) <= depth_tol_m)
+          and overlap >= min_pad_overlap_m)
     return ok, (f"box centre in grasp_frame {[round(v, 3) for v in centre]} m, reaches {reach:.3f} m "
-                f"from the middle of the jaws (open pads at {open_width_m / 2:.4f} m)")
+                f"from the middle of the jaws (open pads at {open_width_m / 2:.4f} m), "
+                f"{overlap * 1000:.1f} of {pad_length_m * 1000:.0f} mm of pad beside it")
 
 
 def rotate(q, v):
@@ -73,7 +93,8 @@ def main():
             super().__init__("gripper_standin")
             p = {name: self.declare_parameter(name, value).value for name, value in (
                 ("model", ""), ("size_m_box", [0.0]), ("open_width_m", 0.0), ("close_margin_m", 0.0),
-                ("across_tol_m", 0.0), ("depth_tol_m", 0.0), ("release_position_min", 0))}
+                ("across_tol_m", 0.0), ("pad_tip_m", 0.0), ("pad_length_m", 0.0), ("min_pad_overlap_m", 0.0),
+                ("release_position_min", 0))}
             self.p = p
             self.box = self.base = self.started = None
             topics = config()["topics"]
@@ -124,7 +145,8 @@ def main():
                 return
             centre, rotation = box_in_frame(self.box, self.base, frame)
             ok, why = between(centre, rotation, list(self.p["size_m_box"]), **{
-                key: self.p[key] for key in ("open_width_m", "close_margin_m", "across_tol_m", "depth_tol_m")})
+                key: self.p[key] for key in ("open_width_m", "close_margin_m", "across_tol_m", "pad_tip_m",
+                                             "pad_length_m", "min_pad_overlap_m")})
             if ok:
                 self.attach.publish(Empty())
                 self.get_logger().info(f"Gripper close ATTACH: {why}")

@@ -87,12 +87,38 @@ class GraspWorldTests(unittest.TestCase):
 
 class GripperStandinTests(unittest.TestCase):
     """Pure geometry: grasp_frame y is the closing axis, x across the pads, z back along the approach."""
-    LIMITS = dict(open_width_m=0.071, close_margin_m=0.0, across_tol_m=0.02, depth_tol_m=0.045)
+    LIMITS = {key: float(number(text("nav/robot_sim/config/sim_config.yaml"), key)) for key in
+              ("open_width_m", "close_margin_m", "across_tol_m", "pad_tip_m", "pad_length_m", "min_pad_overlap_m")}
     SIZE = [0.06, 0.06, 0.10]
     I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
 
-    def between(self, centre, rotation=None):
-        return load(SIM / "scripts/gripper_standin.py").between(centre, rotation or self.I, self.SIZE, **self.LIMITS)[0]
+    def between(self, centre, rotation=None, size=None):
+        return load(SIM / "scripts/gripper_standin.py").between(centre, rotation or self.I, size or self.SIZE,
+                                                               **self.LIMITS)[0]
+
+    def test_pads_must_really_overlap_the_box(self):
+        cube = [0.06, 0.06, 0.06]
+        self.assertFalse(self.between((0, 0, -0.045), size=cube), "pads only reach the near face")
+        self.assertFalse(self.between((0, 0, -0.038), size=cube), "7 mm of pad on the box")
+        self.assertTrue(self.between((0, 0, -0.033), size=cube), "12 mm of pad on the box")
+        self.assertFalse(self.between((0, 0, 0.04), size=cube), "box behind the pads")
+
+    def test_the_bench_grasp_has_the_whole_pad_on_the_box(self):
+        # 3 cm short of the box centre at 45 deg (test_robot_sim_grasp.py SHORT_M, APPROACH)
+        module = load(SIM / "scripts/gripper_standin.py")
+        for side in (1, -1):
+            c = side * math.sqrt(0.5)
+            tilted = [[c, 0, math.sqrt(0.5)], [0, 1, 0], [-c, 0, math.sqrt(0.5)]]  # box axes in grasp_frame
+            overlap = module.pad_overlap((0, 0, -0.03), tilted, self.SIZE, self.LIMITS["pad_tip_m"],
+                                         self.LIMITS["pad_length_m"])
+            self.assertAlmostEqual(overlap, self.LIMITS["pad_length_m"], delta=0.0005)
+            self.assertTrue(self.between((0, 0, -0.03), tilted))
+
+    def test_configured_pad_tip_is_the_opened_mesh_tip(self):
+        paths = load(SIM / "launch/sim_paths.py")
+        triangles = gripper_triangles(paths.open_fingers(PATCH.read_text(), OPEN_WIDTH_M))["gripper_Link2"]
+        tip = max(-p[2] for t in triangles for p in t)  # furthest along the approach
+        self.assertAlmostEqual(self.LIMITS["pad_tip_m"], tip, delta=0.0005)
 
     def test_centred_box_is_between(self):
         self.assertTrue(self.between((0, 0, 0)))
