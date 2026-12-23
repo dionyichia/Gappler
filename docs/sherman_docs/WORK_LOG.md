@@ -1644,6 +1644,14 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Evidence `EVIDENCE_t35d-attended-session-20261020.sha256` (74 files, SHA `7dd6dadc...`). Not
   pushed; no PR until all of T3.5 is finished. T3.5d DONE 2026-10-20 (Sherman approved), residuals stated in the task text.
 
+## [2026-12-22] T1.18 | Offline screen for arm driving poses
+
+- Evidence: [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md)
+- Verified (computed only): pose A keeps today's MoveIt walls at 1.51 m tall, pose B ignores them at 1.01 m. No pose can clear
+  the base outline by more than 9 mm.
+- Outcome: T1.18 stays open and no pose is chosen. Nothing ran on the simulated or real arm.
+- Next: decide with Dion whether the MoveIt front wall can move, then try the pose on the simulated arm.
+
 ## Record Template
 
 

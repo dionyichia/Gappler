@@ -38,6 +38,7 @@ evidence into the shared documents.
 | [`T1.2_SAFETY_FIXES.md`](setup/T1.2_SAFETY_FIXES.md) | B1 launcher wording + I1 double-launch deletion evidence | When reviewing M1 pre-power safety |
 | [`T1.3_HOME_POSE.md`](setup/T1.3_HOME_POSE.md) | Final T1.3 sim verdicts; original row retained; replacement pose still owed | When reviewing the arm home pose |
 | [`T1.4_PHYSICAL_SETUP.md`](setup/T1.4_PHYSICAL_SETUP.md) | T1.4 physical visit and no-motion power-on verdict; cell and motion checks remain downstream | Before the attended T1.6 session |
+| [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md) | Offline screen of arm poses for driving, two candidates, none chosen | Before choosing the driving pose |
 | [`T3.4_BASE_BRINGUP.md`](t3.4/T3.4_BASE_BRINGUP.md) | T3.4 DONE for attended keyboard/LiDAR scope, verified process shutdown and explicit unmeasured safety/calibration residuals | Before planning T3.5 or reviewing base evidence |
 | [`T3.4_REMOTE_CHECKS.md`](t3.4/T3.4_REMOTE_CHECKS.md) | Maintained isolated keyboard/smoother tests, LiDAR-only launch and gated attended handoff | Re-running remote T3.4 checks |
 | [`T3.5_LAUNCH_PREP.md`](t3.5/T3.5_LAUNCH_PREP.md) | Network-preserving SLAM launch preparation and shared PointCloud2 includes; source-only verification | Before T3.5 mapping/localization setup |
