@@ -1655,13 +1655,15 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 
 ## [2026-12-23] T3.10 | Door stalls: recovery fix, slow speed, and a map error at the door
 
-- Evidence: [`T0.25a_SIM_FINDINGS.md`](t0.25a/T0.25a_SIM_FINDINGS.md) sections 2.9 to 2.15, logs 19 to 23
+- Evidence: [`T0.25a_SIM_FINDINGS.md`](t0.25a/T0.25a_SIM_FINDINGS.md) sections 2.9 to 2.17, logs 19 to 24
 - Verified (sim only, no contact in any drive): PathAlignCritic weight 5 and 2 s pauses before a retry free most MPPI stalls (2.9). A 10 s
   progress limit is too short at 0.05 m/s, so it is 30 s again (2.12). At 0.05 m/s MPPI needs T3.6's longer look-ahead (2.14).
 - Outcome: likely cause of the remaining stuck and corner-cutting drives is the wheel odometry drift, which puts the door 4 to 10 cm off on
   the map. With the FAST-LIVO2 stand-in, 12 of 12 MPPI drives reached bedroom 3 (2.15). Not proven, and not measured on the robot.
+  In more worlds with that position, 19 of 19 passed at 0.2 m/s and 17 of 18 at 0.05 m/s, where doors often need a recovery (2.16).
+  dev's present settings reached bedroom 3 in 2 of 4 on wheels and 8 of 8 with the stand-in (2.17).
   Rotation Shim dropped. T3.10 stays open, branch `t3.10-mppi-stall-recovery`, not merged.
-- Next: remaining worlds and round trips in fastlivo mode, MPPI load on the lab box beside FAST-LIVO2, the switch-back trigger, the attended test.
+- Next: decide whether the bench drives `hdb5` in fastlivo mode, MPPI load on the lab box beside FAST-LIVO2, the switch-back trigger, the attended test.
 
 ## Record Template
 
