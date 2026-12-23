@@ -55,9 +55,9 @@ from sim_footprint import clearance, world_shapes  # noqa: E402
 OUT = REPO / "log/park_reach"
 HOME = yaml.safe_load((REPO / "grasp/grasp_config.yaml").read_text())["grasp_state_machine"]["ros__parameters"]["home_joints_rad"]
 SIM = yaml.safe_load((REPO / "nav/robot_sim/config/sim_config.yaml").read_text())
-ARM_XYZ = (0.18, 0.0, 0.558)  # geometry.arm_mount, turned by pi. test_robot_sim_arm.py checks it against TF
-FIELDS = ["scene", "rule", "attempt", "driving_pose", "look_pose", "ok", "stopped_at", "note", "goal_x", "goal_y", "goal_yaw_deg", "gap_m", "off_square_deg",
-          "drive_m", "short_cm", "left_cm", "turn_deg", "closest_m", "closest_to", "seen_px", "seen_error_cm",
+ARM_XYZ = (SIM["arm"]["mount_x_m"], 0.0, 0.558)  # turned by pi. x is the sim's own (T0.25k), not the shared arm_mount
+FIELDS = ["scene", "rule", "attempt", "arm_x_m", "driving_pose", "look_pose", "ok", "stopped_at", "note", "goal_x", "goal_y", "goal_yaw_deg", "gap_m", "off_square_deg",
+          "drive_m", "short_cm", "left_cm", "turn_deg", "map_short_cm", "map_left_cm", "closest_m", "closest_to", "seen_px", "seen_error_cm",
           "tilt_deg", "arm_turn_deg", "tip_error_cm", "sim_s"]
 
 
@@ -154,7 +154,8 @@ def add_body(probe):
     half_l, half_w = chassis["length_m"] / 2, chassis["width_m"] / 2
     boxes["chassis"] = (-half_l, half_l, -half_w, half_w, chassis["collision_bottom_z_m"], chassis["collision_top_z_m"])
     for name, (x0, x1, y0, y1, z0, z1, *_) in boxes.items():
-        z1 = min(z1, ARM_XYZ[2] - 0.005) if not name.startswith("post_") else z1  # the arm's foot touches the top plate
+        if z0 < ARM_XYZ[2] - 0.005 and not name.startswith("post_"):
+            z1 = min(z1, ARM_XYZ[2] - 0.005)  # the arm's foot touches the top plate
         centre = (ARM_XYZ[0] - (x0 + x1) / 2, -(y0 + y1) / 2, (z0 + z1) / 2 - ARM_XYZ[2])
         items.append(obstacle(name, centre, (x1 - x0, y1 - y0, z1 - z0)))
     add_obstacles(probe, items)
@@ -259,7 +260,7 @@ def reach(probe, centre, box_yaw, row):
 
 
 def run_steps(probe, scene, rule, name, row):
-    cfg = pp.settings_from_config()
+    cfg = pp.settings_from_config()._replace(arm_axis_x=ARM_XYZ[0])
     probe.wait_until(probe.nav.server_is_ready, 90, "the navigate_to_pose server")
     probe.wait_until(lambda: probe.tf.can_transform("map", "robot_base_link", Time()) and probe.map, 60, "the map")
     probe.wait_until(lambda: all(j in probe.joints for j in JOINTS), 60, "the arm's joints")
@@ -294,6 +295,10 @@ def run_steps(probe, scene, rule, name, row):
     row.update(short_cm=f"{-100 * (dx * math.cos(pose.yaw) + dy * math.sin(pose.yaw)):.1f}",
                left_cm=f"{100 * (dy * math.cos(pose.yaw) - dx * math.sin(pose.yaw)):.1f}",
                turn_deg=f"{math.degrees(math.remainder(yaw - pose.yaw, 2 * math.pi)):.1f}", sim_s=f"{probe.sim_time - began:.0f}")
+    believed = probe.tf.lookup_transform("map", "robot_base_link", Time()).transform.translation  # Nav2's own idea of the stop
+    bx, by = believed.x - pose.x, believed.y - pose.y
+    row.update(map_short_cm=f"{-100 * (bx * math.cos(pose.yaw) + by * math.sin(pose.yaw)):.1f}",
+               map_left_cm=f"{100 * (by * math.cos(pose.yaw) - bx * math.sin(pose.yaw)):.1f}")
     if status != 4:
         raise Stopped(f"park: Nav2 status {status}")
 
@@ -330,7 +335,7 @@ def one_run(name, attempt, on_start):
     chassis = SIM["chassis"]
     half = chassis["length_m"] / 2
     outline = (-half - SIM["frame"]["rails"]["rear_overhang_m"], half, chassis["width_m"] / 2)
-    row = dict.fromkeys(FIELDS, "") | dict(scene=scene_name, rule=rule, attempt=attempt, ok="no",
+    row = dict.fromkeys(FIELDS, "") | dict(scene=scene_name, rule=rule, attempt=attempt, ok="no", arm_x_m=ARM_XYZ[0],
                                               driving_pose=ps.DRIVING_POSE_NAME, look_pose=ps.LOOK_POSE_NAME)
     nav.drive.LOG = log_path = OUT / f"{name}.log"
     rclpy.init()

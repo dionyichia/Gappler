@@ -1,0 +1,17 @@
+# livox_custom_to_cloud parameters (CustomMsg /livox/lidar -> PointCloud2 /cloud_relay, odom_source:=fastlivo).
+# Read by nav/robot_slam/scripts/livox_custom_to_cloud.py. Passed by both SLAM launches.
+livox_custom_to_cloud:
+  ros__parameters:
+    livox_topic: "/livox/lidar"
+    cloud_topic: "/cloud_relay"
+    # T3.5h: rotate every point back to the sensor pose at scan start, from the gyro. A turning base smears a 0.1 s scan (about 11 cm
+    # at the far wall of a 6 x 4 m room at 0.4 rad/s, simulated) and the fastlivo map has scan matching off, so the smear would stay in
+    # the map. OFF: replay of 3 bags (2026-12-23) confirmed the gyro sign, but walls thin by only 1-2 mm at up to 0.6 rad/s. Retest above that.
+    deskew: false
+    # Gyro source for the deskew. Same frame as the LiDAR (livox_frame), rad/s, about 200 Hz.
+    imu_topic: "/livox/imu"
+    # A scan is published raw (undeskewed) when the first gyro sample is later than this after the scan stamp, or the last is earlier
+    # than this before the scan end. 0.01 s is two IMU periods.
+    gyro_tolerance_s: 0.01
+    # IMU samples kept for the lookup. 400 is 2 s at 200 Hz, far more than one 0.1 s scan needs.
+    imu_buffer_size: 400

@@ -14,7 +14,7 @@ import parking_pose as pp  # noqa: E402
 from sim_footprint import clearance, world_shapes  # noqa: E402
 
 ROOM = (ROOT / "nav/robot_sim/worlds/room.sdf").read_text()
-CFG = pp.Settings(36, (0.38, 0.405, 0.43), 0.18, 0.055, pp.Outline(0.23, 0.26, 0.19, 0.03),
+CFG = pp.Settings(36, (0.38, 0.405, 0.43), 0.10, 0.055, pp.Outline(0.23, 0.26, 0.19, 0.03),
                   pp.ReachTable((-0.15, 0.0, 0.15), (0.377, 0.405, 0.377), (0.492, 0.515, 0.492)),
                   (pp.Stop(0.02, 0.03, 0.08), pp.Stop(-0.02, -0.03, -0.08)), 0.5, 5.0, (3.0, 2.0, 1.0))
 

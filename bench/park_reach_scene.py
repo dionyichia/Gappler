@@ -41,7 +41,8 @@ SCENES = {
     "plain": _scene((2.2, 0.0), -90, 0.0, 0.12, 0),
     "corner": _scene((2.0, 0.9), -90, 0.45, 0.12, 0),
     "side_blocked": _scene((2.1, -0.3), -90, 0.2, 0.12, 0, [(1.0, 0.45, 0.3, 0.3)]),
-    "front_blocked": _scene((2.0, 0.0), -90, 0.3, 0.12, 0, [(1.0, -0.35, 0.3, 0.3)]),
+    # Tight on purpose. With the arm at x 0.18 m the blocker stood at y -0.35; at 0.10 m no pose is left there.
+    "front_blocked": _scene((2.0, 0.0), -90, 0.3, 0.12, 0, [(1.0, -0.6, 0.3, 0.3)]),
     "two_chairs": _scene((2.1, 0.2), -90, 0.0, 0.12, 0, [(1.35, 0.95, 0.35, 0.35), (1.35, -0.6, 0.35, 0.35)]),
     "turned_box": _scene((2.2, 0.0), -90, 0.0, 0.14, 45),
     "turned_table": _scene((1.9, 0.9), -60, 0.0, 0.12, 0),
