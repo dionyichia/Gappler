@@ -1702,13 +1702,18 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 
 - Evidence: `nav/robot_sim/worlds/grasp.sdf`, `bench/nodes/test_robot_sim_grasp.py`,
   `bench/nodes/test_robot_sim_perception.py`; box results in `../bench-runs/` once run.
-- Verified (Mac only so far): `./bench/run.sh quick` and `bench/test_robot_sim_grasp.py` (L0).
+- Verified (lab box, sim only, `../bench-runs/2026-12-23-labbox-t0.25j-grasp-sim.txt`): grasp world,
+  MoveIt, gripper stand-in, dummy mask, real SAM 3 and AnyGrasp 3, drive, arm, wrist camera and the mock-arm
+  state machine bench all pass.
 - Outcome: T0.25j stays open. `grasp_state_machine` has not been run in Gazebo: that needs a safety
   exception from Dion, and the bench refuses without it.
+- Open before that run: the stand-in would count none of AnyGrasp's top-scored grasps as held, because of its
+  20 mm `across_tol_m` limit (they sit 24 mm off along the box's height). Half of all candidates put a finger
+  link into the box.
 - Arm position: stacked on T0.25k (`origin/t0.25k-sim-frame-photos`, `57e08fd`). The sim arm base is at
   x = 0.10 m (from photos, about 2 cm, not taped). Table and box moved 8 cm towards the robot to keep
   the same reach. No Gazebo grasp result exists at 0.18 m, and older real-arm results are not affected.
-- Next: lab box runs of `./bench/robot_sim.sh grasp` and `perception`, then ask Dion about the exception.
+- Next: decide `across_tol_m`, then ask Dion about the exception.
 
 
 ## Record Template
