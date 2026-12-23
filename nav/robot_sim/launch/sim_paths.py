@@ -17,6 +17,22 @@ def check_domain(domain: str | None) -> None:
     if domain is not None and domain.strip() == REAL_ROBOT_DOMAIN:
         raise ValueError(f"REFUSED: ROS_DOMAIN_ID {REAL_ROBOT_DOMAIN} is for real robot sessions")
 
+
+def check_no_arm_driver(process_list: str) -> None:
+    """Refuse the simulated arm while a real arm driver runs on this machine."""
+    if "rm_driver" in process_list:
+        raise ValueError(f"REFUSED: a real arm driver is running: {process_list.strip()[:200]}")
+
+
+def spawn_for(world: str, spawn: dict) -> dict:
+    """The start pose for one world: its own entry in the spawn config, else the "default" entry."""
+    chosen = spawn.get(world, spawn["default"])
+    missing = [key for key in ("x_m", "y_m", "yaw_rad") if key not in chosen]
+    if missing:
+        raise ValueError(f"spawn entry for {world!r} lacks {missing}")
+    return chosen
+
+
 def lidar_cloud_topic(odom_source: str) -> str:
     """ROS topic the bridge puts Gazebo's PointCloud2 on. In fastlivo mode /livox/lidar carries CustomMsg instead."""
     if odom_source == "wheel":
