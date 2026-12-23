@@ -677,7 +677,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "5b44514-dirty",
+  "git": "d55eb7e-dirty",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -1958,7 +1958,7 @@
       "grasp/grasp_config.yaml:26"
     ],
     "deck": [
-      "grasp/grasp_config.yaml:422"
+      "grasp/grasp_config.yaml:423"
     ],
     "default_depth_m": [
       "aria/aria_config.yaml:162"
@@ -2805,10 +2805,10 @@
       "aria/aria_config.yaml:45"
     ],
     "post_left": [
-      "grasp/grasp_config.yaml:424"
+      "grasp/grasp_config.yaml:425"
     ],
     "post_right": [
-      "grasp/grasp_config.yaml:425"
+      "grasp/grasp_config.yaml:426"
     ],
     "pregrasp_distance_m": [
       "grasp/grasp_config.yaml:244"

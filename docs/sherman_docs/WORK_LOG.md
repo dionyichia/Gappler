@@ -1710,8 +1710,10 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Evidence: [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md)
 - Verified (simulated arm only): the grasp program passes on both paths, F and LOOK are accepted, a pose through a post is
   refused.
-- Outcome: on a branch. Not for the real arm until the arm base and posts are taped.
-- Next: Dion reviews the posts and deck as obstacles. Tape in January, then correct the boxes.
+- Found: with the gripper open, the falling wrist can touch the arm in a power cut (calculated). Close it before driving.
+- Outcome: on a branch, draft PR. Not for the real arm until the arm base and posts are taped.
+- Next: Dion reviews the posts and deck as obstacles, and where the gripper is closed. Tape in January, then correct the
+  boxes. Check F while holding an object.
 
 ## Record Template
 

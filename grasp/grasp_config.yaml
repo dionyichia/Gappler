@@ -415,7 +415,8 @@ grasp_state_machine:
     # no plan goes through them. Each box is [x low, x high, y low, y high, z low, z high] in
     # base_link, metres. NOT FOR THE REAL ARM YET: they assume the arm stands at x 0.10 on the base (photos,
     # T0.25k), while shared/global_config.yaml still says 0.18. Tape it, then recompute them
-    # (bench/test_screen_driving_pose.py fails if the two disagree after that).
+    # (bench/test_screen_driving_pose.py then fails until they match, except if the tape says 0.18: it
+    # cannot tell that from the untaped value).
     # Source: nav/robot_sim/config/sim_config.yaml (posts, rails, chassis), estimated from photos.
     deck_obstacles:
       # The whole base up to 2 mm below the arm's foot, one box: the arm never needs to reach in there.

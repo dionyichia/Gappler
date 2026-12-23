@@ -38,7 +38,7 @@ evidence into the shared documents.
 | [`T1.2_SAFETY_FIXES.md`](setup/T1.2_SAFETY_FIXES.md) | B1 launcher wording + I1 double-launch deletion evidence | When reviewing M1 pre-power safety |
 | [`T1.3_HOME_POSE.md`](setup/T1.3_HOME_POSE.md) | Final T1.3 sim verdicts; original row retained; replacement pose still owed | When reviewing the arm home pose |
 | [`T1.4_PHYSICAL_SETUP.md`](setup/T1.4_PHYSICAL_SETUP.md) | T1.4 physical visit and no-motion power-on verdict; cell and motion checks remain downstream | Before the attended T1.6 session |
-| [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md) | Arm poses for driving and for the look after parking, why F is recommended, how the search was done, not agreed yet | Before choosing the driving pose |
+| [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md) | Arm poses for driving and for the look after parking, why F is recommended, how the search was done, and the MoveIt wall and post change. F is final, not for the real arm until it is taped | Before choosing the driving pose |
 | [`T3.4_BASE_BRINGUP.md`](t3.4/T3.4_BASE_BRINGUP.md) | T3.4 DONE for attended keyboard/LiDAR scope, verified process shutdown and explicit unmeasured safety/calibration residuals | Before planning T3.5 or reviewing base evidence |
 | [`T3.4_REMOTE_CHECKS.md`](t3.4/T3.4_REMOTE_CHECKS.md) | Maintained isolated keyboard/smoother tests, LiDAR-only launch and gated attended handoff | Re-running remote T3.4 checks |
 | [`T3.5_LAUNCH_PREP.md`](t3.5/T3.5_LAUNCH_PREP.md) | Network-preserving SLAM launch preparation and shared PointCloud2 includes; source-only verification | Before T3.5 mapping/localization setup |
@@ -103,3 +103,4 @@ From [`../START_HERE.md`](../START_HERE.md) and the root `CLAUDE.md`:
 | 2026-10-07 | OpenCode + Sherman | Indexed minimal manual-control runbook (unvalidated procedure, no hardware run). |
 | 2026-10-13 | OpenCode + Sherman | Updated T3.4 index after attended driving/LiDAR and verified shutdown close-out; measured braking/watchdog/calibration remain unproven. |
 | 2026-12-23 | Claude + Sherman | Indexed the T3.5h deskew record. |
+| 2026-12-24 | Claude + Sherman | T1.18 index row: pose F is final, wall and post change on a branch. |

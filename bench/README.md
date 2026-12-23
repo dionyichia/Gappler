@@ -74,7 +74,7 @@ refused, 3 skipped — never a pass.
 | `../build.sh [nav]` | At the repo root since 2026-09-21 (the real build, not only a test). colcon build of `arm/` + `grasp/` or, with `nav`, `nav/`, vendor included, into this checkout, with `--symlink-install`. `nav` first does the Livox prep: copies `nav/vendor/livox_ros_driver2/package_ROS2.xml` in as the (gitignored) livox `package.xml` if missing, passes the ROS 2 CMake flags, and warns if Livox-SDK2 isn't installed | only `/opt/ros/humble` may be sourced |
 | `sim_moveit.sh` | MoveIt plans and executes to both home poses and zero on a `mock_components` arm | installed config must be mock hardware |
 | `estop_delivery.sh` | `estop.py` under a pseudo-terminal: do keys `e`/`r`/`s` sent back to back, the Ctrl+C key and SIGINT (5 trials) all deliver? Every case is required since the 2026-09-21 fix | — |
-| `state_machine_sim.sh` | `grasp_state_machine` runs a full grasp cycle on the simulated arm; the test plays camera, detector and gripper | mock hardware; preflight's `arm-ping`/`arm-port` must not pass (Dion's exception in `CLAUDE.md`) |
+| `state_machine_sim.sh` | `grasp_state_machine` runs a full grasp cycle on the simulated arm; the test plays camera, detector and gripper, and checks that MoveIt has the walls, base and rear posts (`T1.18`) | mock hardware; preflight's `arm-ping`/`arm-port` must not pass (Dion's exception in `CLAUDE.md`) |
 | `nav_nodes.sh` | the five nav nodes (`object_approach_node`, `goal_reached_publisher`, `goto_glasses`, `qos_relay`, `pose_publisher`) from source, against synthetic poses, TF and clouds, and a mock `navigate_to_pose` that records goals. 16 cases, 7 expected-fail (F1 ×3, F5, F2, E1, F4). The F1, F4 and F5 fixes landed 2026-10-05 and 2026-10-07 (T3.8), so those five should now report XPASS. Doesn't need the nav build | channel must be empty **including hidden (action) topics** |
 | `velocity_smoother.sh` | T3.4: installed Nav2 smoother plus the owned keyboard node under scripted pseudo-terminals; direction/caps, silence, explicit stop, quit, Ctrl+C, SIGINT, teleop crash and terminal restoration. No base driver | fixed domain 127, localhost only; nodes and hidden topics empty; discovery errors/timeouts refuse |
 | `cloud_scan.sh` | T3.5: synthetic PointCloud2, owned QoS relay and installed laser-scan converter; geometry, nearest beam, height/range bounds, invalid/empty input, metadata and relay payload/QoS for all three launch profiles | fixed domain 127 and localhost only, same fail-closed guard as T3.4; no sensors, drivers or navigation controllers |
@@ -170,6 +170,7 @@ Run serially with the keyboard bench because both reserve domain 127. Details:
 | 2026-10-07 | OpenCode + Sherman | Added command-ownership L0 pin and read-only installed-overlay drift check; drift is the expected result until deployment. |
 | 2026-10-07 | OpenCode + Sherman | Added T3.4 command-ownership check: teleop defaults, smoother arguments, remap chain and single-publisher gates share one L0 test. |
 | 2026-10-13 | OpenCode + Sherman | Combined current dev and navigation bench lists without dropping either side; added an L0 suite-coverage regression check. |
+| 2026-12-24 | Claude + Sherman | `state_machine_sim.sh` also checks that MoveIt has the walls, base and rear posts (`T1.18`). |
 
 ---
 

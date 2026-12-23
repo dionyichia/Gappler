@@ -90,7 +90,6 @@ class Screen(unittest.TestCase):
         self.assertTrue(screen.self_hits((0.0, 0.0, 2.3, 0.0, 2.2, 0.0)))
 
 
-
 class DeckObstacles(unittest.TestCase):
     """The wall at 0.35 is only safe with the posts and deck in MoveIt's scene: both or neither (T1.18)."""
     ARM_X = 0.10    # where the boxes assume the arm stands (photos, T0.25k)
@@ -132,9 +131,9 @@ class DeckObstacles(unittest.TestCase):
             self.assertLess(self.boxes[name][1], screen.WALL_X)
 
     def test_boxes_follow_the_arm_once_it_is_taped(self):
-        # 0.18 is the untaped value. When the taped one goes in, the boxes must be moved to match.
-        with_env = float(re.search(r"arm_mount:.*?xyz_m\": \[([\d.]+)", (screen.ROOT / "shared/global_config.yaml").read_text()).group(1))
-        self.assertIn(with_env, (0.18, self.ARM_X), "arm mount changed: recompute deck_obstacles in grasp_config.yaml")
+        # 0.18 is the untaped value, so if the tape confirms 0.18 this cannot tell: move the boxes by hand then.
+        mount_x = screen._MOUNT["xyz_m"][0]
+        self.assertIn(mount_x, (0.18, self.ARM_X), "arm mount changed: recompute deck_obstacles in grasp_config.yaml")
 
 
 if __name__ == "__main__":
