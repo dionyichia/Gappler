@@ -99,6 +99,8 @@ s=$(step "L0  Simulated LiDAR CustomMsg encoder" python3 bench/test_robot_sim_co
 row L0 "Simulated LiDAR CustomMsg encoder" "$s" ""
 s=$(step "L0  Simulated HDB flat world" python3 bench/test_robot_sim_hdb5_world.py)
 row L0 "Simulated HDB flat world" "$s" ""
+s=$(step "L0  Simulated grasp world and gripper" python3 bench/test_robot_sim_grasp.py)
+row L0 "Simulated grasp world and gripper" "$s" ""
 s=$(step "L0  FAST-LIVO2 stand-in" python3 bench/test_fastlivo_standin.py)
 row L0 "FAST-LIVO2 stand-in" "$s" ""
 s=$(step "L0  Installed nav scripts executable" python3 bench/test_installed_scripts_executable.py)

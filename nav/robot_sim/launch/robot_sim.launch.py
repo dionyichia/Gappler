@@ -25,7 +25,8 @@ import yaml
 import gappler_common
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sim_paths.py sits beside this file
-from sim_paths import check_domain, check_no_arm_driver, lidar_cloud_topic, odom_tf_topic, sim_map_dir, spawn_for  # noqa: E402
+from sim_paths import (check_domain, check_no_arm_driver, lidar_cloud_topic, odom_tf_topic, open_fingers,  # noqa: E402
+                       sim_map_dir, spawn_for)
 from frame_parts import frame_boxes  # noqa: E402
 
 
@@ -113,10 +114,16 @@ def start_sim(context, share, settings):
                         wrist_fx=wrist["fx"], wrist_fy=wrist["fy"], wrist_cx=wrist["cx"], wrist_cy=wrist["cy"],
                         wrist_near=wrist["clip_near_m"], wrist_far=wrist["clip_far_m"],
                         wrist_hfov=2 * math.atan(wrist["width"] / (2 * wrist["fx"])))
+    standin = settings["gripper_standin"]
+    grasping = arm and world in standin["worlds"]  # this world has the loose box (T0.25j)
+    if grasping:
+        mappings["grasp_box"] = standin["model"]
     description = xacro.process_file(
         str(share / "urdf/gappler_robot.urdf.xacro"),
         mappings={key: str(value) for key, value in mappings.items()},
     ).toxml()
+    if grasping:
+        description = open_fingers(description, standin["open_width_m"])
 
     spawn = spawn_for(world, settings["spawn"])
     actions = before_sim + [
@@ -151,7 +158,10 @@ def start_sim(context, share, settings):
         moveit = MoveItConfigsBuilder("rm_65_with_gripper",
                                       package_name="rm_65_w_gripper_config").to_moveit_configs()
         actions.append(Node(package="moveit_ros_move_group", executable="move_group", output="screen",
-                            parameters=[moveit.to_dict(), {"use_sim_time": True}]))
+                            # MoveIt Task Constructor plans are run through this capability, as in the
+                            # vendor's move_group.launch.py. The AnyGrasp path needs it.
+                            parameters=[moveit.to_dict(), {"use_sim_time": True,
+                                        "capabilities": "move_group/ExecuteTaskSolutionCapability"}]))
         actions.append(Node(package="ros_gz_bridge", executable="parameter_bridge", name="wrist_camera_bridge",
                             output="screen", parameters=[{"config_file": str(share / "config/bridge_wrist_camera.yaml"),
                                                           "use_sim_time": True}]))
@@ -160,6 +170,14 @@ def start_sim(context, share, settings):
                             parameters=[{"use_sim_time": True}],
                             remappings=[("image_raw", "/sim/wrist_camera/depth_m"),
                                         ("image", "/camera/camera/aligned_depth_to_color/image_raw")]))
+    if grasping:
+        actions.append(Node(package="ros_gz_bridge", executable="parameter_bridge", name="gripper_bridge",
+                            output="screen", parameters=[{"config_file": str(share / "config/bridge_gripper.yaml"),
+                                                          "use_sim_time": True}]))
+        keys = ("model", "size_m_box", "open_width_m", "close_margin_m", "across_tol_m", "depth_tol_m",
+                "release_position_min")
+        actions.append(Node(package="robot_sim", executable="gripper_standin.py", output="screen",
+                            parameters=[{**{key: standin[key] for key in keys}, "use_sim_time": True}]))
     return actions
 
 

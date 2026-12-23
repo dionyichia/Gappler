@@ -114,3 +114,16 @@ map_dir_root: "~/maps_sim"     # sim maps go under here so SLAM never overwrites
 # Closest return kept in the sim's /scan. The frame returns points at 0.10 to 0.15 m; they ride with the robot and
 # SLAM lost 0.66 m of a 1.5 m drive because of them. The real robot keeps 0.1.
 scan_range_min_m: 0.3          # read by nav/robot_sim/launch/robot_sim.launch.py
+
+# The gripper stand-in (T0.25j), only in a world listed here and only with arm:=true. The sim
+# fingers cannot move, so scripts/gripper_standin.py fixes the box to the wrist with Gazebo's
+# DetachableJoint on "close" and releases it on "open". It does NOT test grip force or slip.
+gripper_standin:
+  worlds: [grasp]                # worlds that hold the box below; read by nav/robot_sim/launch/robot_sim.launch.py
+  model: grasp_box               # the loose model in that world; read by robot_sim.launch.py and scripts/gripper_standin.py
+  size_m_box: [0.06, 0.06, 0.10] # its x, y, z size, as in worlds/grasp.sdf; read by scripts/gripper_standin.py
+  open_width_m: 0.071            # the real gripper's opening. Gazebo draws the fingers this far apart, and the box must fit inside it; read by robot_sim.launch.py and scripts/gripper_standin.py
+  close_margin_m: 0.0            # extra reach of the box past the open pads still counted as between them; raise if a good grasp is logged as a miss; read by scripts/gripper_standin.py
+  across_tol_m: 0.02             # box centre from the gripper centre, across the pads (pads 17 mm wide); read by scripts/gripper_standin.py
+  depth_tol_m: 0.045             # box centre from grasp_frame along the approach (grasp_config.yaml max_grasp_depth_m); read by scripts/gripper_standin.py
+  release_position_min: 900      # Gripperset position (1 to 1000 = 0 to 70 mm) from which "open" releases; 900 = 63 mm, wider than the box; below it counts as closing; read by scripts/gripper_standin.py
