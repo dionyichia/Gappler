@@ -3,6 +3,7 @@ import importlib.util
 import math
 import os
 from pathlib import Path
+import struct
 from types import SimpleNamespace as NS
 import subprocess
 import sys
@@ -122,16 +123,118 @@ class GripperStandinTests(unittest.TestCase):
             for got, want in zip(row, want_row):
                 self.assertAlmostEqual(got, want)
 
-    def test_fingers_are_drawn_open(self):
-        paths = load(SIM / "launch/sim_paths.py")
-        urdf = ('<robot><joint name="gripper_joint2"><origin xyz="0 0.022341 0.035565"/></joint>'
-                '<joint name="gripper_joint4"><origin xyz="0 -0.022341 0.035565"/></joint></robot>')
-        root = ET.fromstring(paths.open_fingers(urdf, 0.071))
-        ys = [float(j.find("origin").get("xyz").split()[1]) for j in root.findall("joint")]
-        self.assertAlmostEqual(ys[0], 0.022341 - 0.0355)
-        self.assertAlmostEqual(ys[1], -0.022341 + 0.0355)
+# ---- the drawn-open gripper against the vendor meshes (T0.25j) ----
+VENDOR = REPO / "arm/vendor"
+PATCH = VENDOR / "rm_description/urdf/eg2_4b_description_patch.urdf"
+ARM_WITH_GRIPPER = VENDOR / "rm_description/urdf/rm_65_w_gripper.urdf.xacro"
+OPEN_WIDTH_M = 0.071
+FINGERS = [f"gripper_Link{i}" for i in (1, 2, 3, 4)]
+
+
+def joint_z(path, name):
+    return float(ET.parse(path).getroot().find(f"joint[@name='{name}']/origin").get("xyz").split()[2])
+
+
+def pose(origin):
+    """4x4 rows from a URDF origin element."""
+    x, y, z = (float(v) for v in origin.get("xyz", "0 0 0").split())
+    r, p, w = (float(v) for v in origin.get("rpy", "0 0 0").split())
+    cr, sr, cp, sp, cw, sw = math.cos(r), math.sin(r), math.cos(p), math.sin(p), math.cos(w), math.sin(w)
+    return [[cw * cp, cw * sp * sr - sw * cr, cw * sp * cr + sw * sr, x],
+            [sw * cp, sw * sp * sr + cw * cr, sw * sp * cr - cw * sr, y],
+            [-sp, cp * sr, cp * cr, z], [0, 0, 0, 1]]
+
+
+def gripper_triangles(urdf):
+    """Every gripper link's collision triangles, in grasp_frame (y closing, approach along -z)."""
+    root = ET.fromstring(urdf)
+    poses = {"gripper_base_link": [[float(i == j) for j in range(4)] for i in range(4)]}
+    for joint in root.findall("joint"):  # parents come before children in this file
+        a, b = poses[joint.find("parent").get("link")], pose(joint.find("origin"))
+        poses[joint.find("child").get("link")] = [[sum(a[i][k] * b[k][j] for k in range(4)) for j in range(4)]
+                                                  for i in range(4)]
+    tip = joint_z(ARM_WITH_GRIPPER, "grasp_frame_joint") - joint_z(ARM_WITH_GRIPPER, "gripper_attach")
+    result = {}
+    for name, m in poses.items():
+        data = (VENDOR / f"eg2_4b_description/meshes/{name}.STL").read_bytes()
+        triangles = []
+        for n in range(struct.unpack_from("<I", data, 80)[0]):
+            values = struct.unpack_from("<9f", data, 84 + 50 * n + 12)
+            points = []
+            for k in range(3):
+                p = values[3 * k:3 * k + 3]
+                x, y, z = (sum(m[i][j] * p[j] for j in range(3)) + m[i][3] for i in range(3))
+                points.append((x, -y, tip - z))  # the 90 deg gripper mount and grasp_frame's flip
+            triangles.append(points)
+        result[name] = triangles
+    return result
+
+
+def clearance(triangles, box):
+    """Gap along the closing axis between these triangles and the box's two faces, metres (negative:
+    inside the box). None if nothing lies beside it. box = (centre depth z, side axes, half sizes)."""
+    depth, axes, half = box
+    best = None
+    for triangle in triangles:
+        polygon = [(x * axes[0][0] + (z - depth) * axes[0][1], x * axes[1][0] + (z - depth) * axes[1][1], y)
+                   for x, y, z in triangle]
+        for axis, sign in ((0, 1), (0, -1), (1, 1), (1, -1)):  # clip to the box seen along y
+            kept = []
+            for i, b in enumerate(polygon):
+                a = polygon[i - 1]
+                da, db = sign * a[axis] - half[axis], sign * b[axis] - half[axis]
+                if (da <= 0) != (db <= 0):
+                    kept.append(tuple(a[j] + (b[j] - a[j]) * da / (da - db) for j in range(3)))
+                if db <= 0:
+                    kept.append(b)
+            polygon = kept
+            if not polygon:
+                break
+        if polygon:
+            low, high = min(p[2] for p in polygon), max(p[2] for p in polygon)
+            gap = (0.0 if low <= 0 <= high else min(abs(low), abs(high))) - half[2]
+            best = gap if best is None else min(best, gap)
+    return best
+
+
+def square_box(depth, half_across=0.03, half_along=0.03):
+    """A box face-on to the gripper: centre at grasp_frame z = depth."""
+    return depth, ((1, 0), (0, 1)), (half_across, half_along, 0.03)
+
+
+def tilted_box(depth, side):
+    """The grasp.sdf box (6 x 6 x 10 cm, standing) met at 45 deg, as bench/nodes/test_robot_sim_grasp.py
+    does. side picks which way the gripper is rolled."""
+    c = side * math.sqrt(0.5)
+    return depth, ((c, -math.sqrt(0.5)), (c, math.sqrt(0.5))), (0.03, 0.05, 0.03)
+
+
+class OpenGripperTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.paths = load(SIM / "launch/sim_paths.py")
+        cls.tris = gripper_triangles(cls.paths.open_fingers(PATCH.read_text(), OPEN_WIDTH_M))
+
+    def test_no_gripper_mesh_is_inside_the_box(self):
+        boxes = {"face-on box at grasp_frame": square_box(0.0),
+                 "our grasp, 3 cm short, +": tilted_box(-0.03, 1), "our grasp, 3 cm short, -": tilted_box(-0.03, -1)}
+        for label, box in boxes.items():
+            for name, triangles in self.tris.items():
+                with self.subTest(box=label, link=name):
+                    gap = clearance(triangles, box)
+                    self.assertTrue(gap is None or gap > 0.002, f"{(gap or 0) * 1000:.1f} mm")
+
+    def test_pads_are_the_open_width_apart(self):
+        for name, side in (("gripper_Link2", 1), ("gripper_Link4", -1)):
+            with self.subTest(pad=name):
+                inner = min(abs(p[1]) for t in self.tris[name] for p in t)
+                self.assertAlmostEqual(inner, OPEN_WIDTH_M / 2, delta=0.0005)
+                self.assertEqual({p[1] > 0 for t in self.tris[name] for p in t},
+                                 {self.tris[name][0][0][1] > 0}, "the pad crosses the centre line")
+
+    def test_a_description_without_the_finger_joints_is_refused(self):
         with self.assertRaises(ValueError):
-            paths.open_fingers("<robot/>", 0.071)
+            self.paths.open_fingers("<robot/>", OPEN_WIDTH_M)
 
 
 class WiringTests(unittest.TestCase):
