@@ -1,6 +1,6 @@
 ---
 name: ship
-description: Ship one Gappler task. Reviews the changes (a senior lead engineer review plus a background ponytail bloat review) and stops on major findings, checks the task's full scope, updates the task tree and docs in the branch, runs the quick bench, commits, merges the latest dev in, opens or updates the PR into dev, republishes the edited pages, watches CI until green, and merges once the user says yes. Nothing is left for after the merge. Use when someone types /ship, or says "ship it", "open the PR", "commit and PR this", or "get this merged". Run it per task, whenever a task is ready. It does not write the session handoff (Dion's /cold-start does that). Flags in the arguments: "no merge" stops at green CI, "no pony" skips the ponytail review, "no pub" skips republishing HTML pages. Flags chain.
+description: Ship one Gappler task. Reviews the changes (a senior lead engineer review plus a background ponytail bloat review) and stops on major findings, checks the task's full scope, updates the roadmap, task log and docs in the branch (and converts an old branch that still has task-tree.html), runs the quick bench, commits, merges the latest dev in, opens or updates the PR into dev, republishes the edited pages, watches CI until green, and merges once the user says yes. Nothing is left for after the merge. Use when someone types /ship, or says "ship it", "open the PR", "commit and PR this", or "get this merged". Run it per task, whenever a task is ready. It does not write the session handoff (Dion's /cold-start does that). Flags in the arguments: "no merge" stops at green CI, "no pony" skips the ponytail review, "no pub" skips republishing HTML pages. Flags chain.
 model: claude-sonnet-5-5
 effort: medium
 ---
@@ -10,7 +10,7 @@ effort: medium
 Takes the work on the current branch from "done locally" to "merged into `dev`". It follows the
 git rules in `CLAUDE.md`. Stop and ask whenever a step below says so, or when something is unclear.
 
-**Everything the task changes goes in before the merge**: code, task tree, global docs and the
+**Everything the task changes goes in before the merge**: code, roadmap, task log, global docs and the
 republished pages. After the merge there is nothing left to do but switch branches. A doc fix found
 after a merge means a second PR, which is what this rule exists to avoid.
 
@@ -27,15 +27,39 @@ and the spelling is loose: dashes, spaces and "skip" for "no" all count.
 medium effort (`model: "sonnet"`, `effort: "medium"` on each Agent call). A fork ignores the model
 setting, so background work uses a fresh `general-purpose` agent with a self-contained brief.
 
+**The two planning pages.** Every task touches both, so keep them linked and in step:
+
+- Roadmap, `docs/roadmap.html`: one box per piece of work, short. Not published yet (T0.26).
+- Task log, `docs/task-log.html`: one row per task, with the full notes. Published at
+  <https://claude.ai/artifact/DZxBPhT86Wzf5irSGTNDtq>. Link to one task with its ID in lower case and
+  a dash: `#t1-63`.
+
 ## 1. Check where you are
 
 - `git fetch origin`, then `git branch --show-current`. The branch must start with a task ID
   (`t1.8-...`). If you are on `dev` or `main`, stop: make a branch first (`git switch -c t<id>-<short-name>`).
-- Find the task in the `T` array of `docs/task-tree.html`. If no task covers the work, stop and add
+- **Old branch?** If `docs/task-tree.html` exists here, the branch is from before it was split into the two
+  pages above. Convert it now, before anything else, so every later step works on the new files:
+  1. If there are uncommitted changes, ask the user to confirm them (step 2) and commit them first.
+  2. `git merge origin/dev`. Conflicts in `task-tree.html` or `task-log.html` are expected. Don't fix
+     those by hand. Resolve conflicts in other files as in step 6.
+  3. `python3 bench/test_roadmap.py port`. It writes `task-log.html` from dev plus every task row this
+     branch changed, and removes `task-tree.html`. If the merge was already committed, add the commit
+     from before the merge: `port <commit>`.
+  4. Work in by hand each item under "TO DO BY HAND": dev's text was kept there, and the branch's text
+     is printed. Keep the facts from both. If the same ID names two different tasks, give this branch's
+     task a new ID and tell the user.
+  5. Give each new open task a box in `docs/roadmap.html` and update the box of each task that moved.
+     Then `python3 bench/test_roadmap.py sync` and `python3 bench/test_roadmap.py`.
+  6. Point links in the branch's own docs at `task-log.html`. Leave records of past runs as they are.
+  7. `git rm -q --cached --ignore-unmatch docs/task-tree.html`, `git add` the files you resolved plus
+     `docs/task-log.html` and `docs/roadmap.html`, commit the merge, and tell the user in a few lines which tasks moved.
+- Find the task in the `T` array of `docs/task-log.html`. If no task covers the work, stop and add
   one with the user first.
 - Read the task's whole row: description and notes (9th field). Another open branch may hold a
   newer copy of it, and so may the live page. Check with
-  `for b in $(git branch -r --format='%(refname:short)'); do git show $b:docs/task-tree.html | grep -F '["<ID>"'; done`.
+  `for b in $(git branch -r --format='%(refname:short)'); do git grep -hF '["<ID>"' $b -- docs/task-log.html docs/task-tree.html; done`
+  (branches from before 2026-12-23 still have the old name, `task-tree.html`).
   Use the newest text as the task's scope. List every item it names: step 4 checks each one.
 - If `gh pr list --head <branch> --state merged` shows the branch already merged, stop and say so.
 
@@ -101,7 +125,10 @@ These edits are part of this PR's commit. Never leave one for after the merge.
 - **Scope check first.** Go through every item listed in step 1. Each one is either done in this
   branch, or written into the task as still open (or moved to a named task). If an item was missed,
   do it now or tell the user before going on.
-- Task tree: if every item is done, start the description with `"DONE <date>. ..."` plus one line
+- Roadmap: update the task's box in `docs/roadmap.html` (`state`, and `status` if it changed), then run
+  `python3 bench/test_roadmap.py sync` once the task log row is final.
+- A new task needs both: a row in the task log and a place in one roadmap box, with a short plain name.
+- Task log: if every item is done, start the description with `"DONE <date>. ..."` plus one line
   of evidence (bench run, box run, log file). If not, update its progress note and do not mark it
   DONE. If another open branch holds an older copy of the row, say so in the PR body, so whoever
   merges keeps one row.
@@ -122,20 +149,23 @@ These edits are part of this PR's commit. Never leave one for after the merge.
 
 - `git merge origin/dev`. Never rebase a pushed branch, and never force-push.
 - If there are conflicts, resolve them and explain each one to the user in a line.
-  `docs/task-tree.html` conflicts are usually two people editing different rows: keep both.
+  `docs/task-log.html` conflicts are usually two people editing different rows: keep both.
+  `docs/roadmap.html` conflicts in the `facts` block: take either side, then run `sync`.
 - If the merge brought in changes, rerun `./bench/run.sh quick`.
 
 ## 7. Push and open the PR
 
 - `git push -u origin <branch>`.
 - If no PR exists: `gh pr create --base dev --title "T1.8: <summary>"`. The body says what changed,
-  why, how it was checked (bench result, robot step, log path), and what is still open.
+  why, how it was checked (bench result, robot step, log path), what is still open, and links to the
+  task in the published task log and to the roadmap.
 - If a PR exists, the push updates it. Edit its description if what it claims has changed.
 
 ## 8. Republish the pages this PR edits, before the merge
 
 Skip on "no pub" (step 4 wrote "republish owed").
 
+- A shipped task nearly always changes both the roadmap and the task log, so publish both.
 - For each HTML page the branch changed (`git diff --name-only origin/dev... -- '*.html'`), publish
   the branch's file with the `Artifact` tool to the page's existing URL (the tool's `list` action
   finds it by title). Read the live version first (the tool requires it). The branch already has the latest `dev` (step 6), so the live page then
@@ -173,5 +203,5 @@ Skip on "no pub" (step 4 wrote "republish owed").
   user, and put it in the next PR for that task rather than a docs-only PR.
 - Don't pull on the lab box (`~/rcp-Gappler`) unless the user asks: someone may be in the middle
   of a robot session there.
-- Report in a few lines: PR link, merged or waiting, bench result, docs updated, anything left open
+- Report in a few lines: PR link, roadmap and task log links, merged or waiting, bench result, docs updated, anything left open
   with its task ID.
