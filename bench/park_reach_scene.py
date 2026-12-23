@@ -16,13 +16,14 @@ BACK_UP = 1.2                          # metres, so the point 1 m before a pose 
 # Driving and look poses of T1.18 (docs/sherman_docs/setup/T1.18_DRIVING_POSE.md at 7e4afbc on t1.18-driving-pose-screen).
 # PROVISIONAL: not agreed with Dion. This test does not load the MoveIt safety walls: today's front wall
 # (safety_wall_front_x_m 0.15) refuses C and accepts D. Use D only with the arm at x 0.10 m.
-# PARK_REACH_POSE=D picks another one. The names go into every row of results.csv.
+# D is the default since T1.18 recommended it over C: by its calculation C's gripper falls onto the shoulder when power is lost
+# (joints 4 to 6 have no brake). The main 2026-12-23 runs used C. PARK_REACH_POSE=C picks another one. The names go into every row of results.csv.
 DRIVING_POSES = {
     "A": (0.0, 0.0, -0.215, -1.087, 0.678, 1.216),     # upright, 1.51 m tall
     "C": (0.0, -1.676, 1.676, 0.0, 1.850, 1.571),      # folded over the deck, 1.02 m
     "D": (-1.571, -0.419, 1.972, 0.0, 1.745, 1.571),   # folded to the side, 1.08 m
 }
-_POSE = os.environ.get("PARK_REACH_POSE", "C")
+_POSE = os.environ.get("PARK_REACH_POSE", "D")
 DRIVING_POSE_NAME, DRIVING_POSE = f"T1.18 {_POSE} (provisional)", DRIVING_POSES[_POSE]
 LOOK_POSE_NAME, LOOK_POSE = "T1.18 look (provisional)", (0.0, -0.349, 0.785, 0.0, 1.920, 1.571)
 PREGRASP = 0.10                        # pregrasp_distance_m in grasp/grasp_config.yaml
