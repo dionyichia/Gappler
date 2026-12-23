@@ -16,6 +16,14 @@
     ]
   },
   "divergent_constants": {
+    "AXES": {
+      "{\"chair\": CHAIR, \"sofa\": SOFA, \"plant\": PLANT}": [
+        "memory_graph/tests/test_task.py:35"
+      ],
+      "{\"chair\": CHAIR, \"sofa\": SOFA, \"table\": PLANT}": [
+        "memory_graph/tests/test_query.py:18"
+      ]
+    },
     "BASE": {
       "(\"chair\", \"sofa\", \"plant\", \"cup\", \"desk\")": [
         "memory_graph/tests/test_check_reasoning.py:18"
@@ -38,6 +46,14 @@
         "memory_graph/tests/test_replay_loader.py:182"
       ]
     },
+    "DEPTH_ENCODINGS": {
+      "(\"16UC1\", \"mono16\", \"32FC1\")": [
+        "memory_graph/recording_check.py:37"
+      ],
+      "{\"16UC1\": (np.uint16, 0.001), \"mono16\": (np.uint16, 0.001)": [
+        "shared_services/segmentation/segmentation_logic.py:25"
+      ]
+    },
     "DEPTH_SCALE": {
       "CFG[\"wrist_camera\"][\"depth_scale_m\"]": [
         "grasp/anygrasp_node/anygrasp_detection_node.py:69",
@@ -46,6 +62,14 @@
       ],
       "gappler_config()[\"wrist_camera\"][\"depth_scale_m\"]": [
         "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:37"
+      ]
+    },
+    "IMAGE": {
+      "\"sensor_msgs/msg/Image\"": [
+        "memory_graph/recording_check.py:39"
+      ],
+      "np.zeros((H, W, 3), dtype=np.uint8)": [
+        "memory_graph/tests/test_replay_loader.py:180"
       ]
     },
     "LABELS": {
@@ -653,7 +677,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "c6598d6-dirty",
+  "git": "0d1a12a-dirty",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -1809,6 +1833,12 @@
     "cloud_relay": [
       "nav/nav_config.yaml:34"
     ],
+    "cloud_topic": [
+      "nav/robot_slam/config/livox_custom_to_cloud.yaml:6",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:149",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:157",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:162"
+    ],
     "cmdline_input_bd_code": [
       "nav/vendor/livox_ros_driver2/src/livox_ros_driver2.cpp:138"
     ],
@@ -2006,6 +2036,11 @@
     "desired_linear_vel": [
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:48"
     ],
+    "deskew": [
+      "nav/robot_slam/config/livox_custom_to_cloud.yaml:10",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:164",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:168"
+    ],
     "dev_list": [
       "nav/vendor/base/xpkg_comm/src/ROS_INF/ros2_interface.cpp:114"
     ],
@@ -2177,6 +2212,11 @@
     "gripper_open_position": [
       "grasp/grasp_config.yaml:387"
     ],
+    "gyro_tolerance_s": [
+      "nav/robot_slam/config/livox_custom_to_cloud.yaml:15",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:166",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:196"
+    ],
     "height": [
       "nav/robot_navigation/config/nav2_params.yaml:42",
       "nav/robot_slam/config/nav2_params.yaml:135",
@@ -2194,6 +2234,17 @@
     "imu": [
       "aria/aria_config.yaml:35"
     ],
+    "imu_buffer_size": [
+      "nav/robot_slam/config/livox_custom_to_cloud.yaml:17",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:167",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:177"
+    ],
+    "imu_topic": [
+      "nav/robot_slam/config/livox_custom_to_cloud.yaml:12",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:165",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:178",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:179"
+    ],
     "inflation_radius": [
       "nav/robot_navigation/config/nav2_params.yaml:48",
       "nav/robot_navigation/config/nav2_params.yaml:77",
@@ -2208,10 +2259,7 @@
     ],
     "input_topic": [
       "nav/robot_sim/scripts/cloud_to_livox_custom.py:88",
-      "nav/robot_sim/scripts/cloud_to_livox_custom.py:94",
-      "nav/robot_slam/scripts/livox_custom_to_cloud.py:109",
-      "nav/robot_slam/scripts/livox_custom_to_cloud.py:113",
-      "nav/robot_slam/scripts/livox_custom_to_cloud.py:99"
+      "nav/robot_sim/scripts/cloud_to_livox_custom.py:94"
     ],
     "is_stationary": [
       "aria/aria_config.yaml:41"
@@ -2248,6 +2296,12 @@
     ],
     "livox_lidar": [
       "nav/nav_config.yaml:32"
+    ],
+    "livox_topic": [
+      "nav/robot_slam/config/livox_custom_to_cloud.yaml:5",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:148",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:158",
+      "nav/robot_slam/scripts/livox_custom_to_cloud.py:162"
     ],
     "llm_max_new_tokens": [
       "aria/aria_config.yaml:116"
@@ -2653,10 +2707,7 @@
     ],
     "output_topic": [
       "nav/robot_sim/scripts/cloud_to_livox_custom.py:89",
-      "nav/robot_sim/scripts/cloud_to_livox_custom.py:93",
-      "nav/robot_slam/scripts/livox_custom_to_cloud.py:100",
-      "nav/robot_slam/scripts/livox_custom_to_cloud.py:108",
-      "nav/robot_slam/scripts/livox_custom_to_cloud.py:113"
+      "nav/robot_sim/scripts/cloud_to_livox_custom.py:93"
     ],
     "pair_window_s": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:27",
@@ -3878,14 +3929,15 @@
       "owned": true,
       "publishers": [
         "nav/qos_relay/qos_relay.py:43",
-        "nav/robot_slam/scripts/livox_custom_to_cloud.py:108"
+        "nav/robot_slam/scripts/livox_custom_to_cloud.py:157"
       ],
       "subscribers": [],
       "types": [
         "sensor_msgs/PointCloud2"
       ],
       "yaml_refs": [
-        "nav/nav_config.yaml:34"
+        "nav/nav_config.yaml:34",
+        "nav/robot_slam/config/livox_custom_to_cloud.yaml:6"
       ]
     },
     "/cmd_vel": {
@@ -4141,6 +4193,21 @@
         "grasp/grasp_config.yaml:19"
       ]
     },
+    "/livox/imu": {
+      "n_publishers": 0,
+      "n_subscribers": 1,
+      "owned": true,
+      "publishers": [],
+      "subscribers": [
+        "nav/robot_slam/scripts/livox_custom_to_cloud.py:178"
+      ],
+      "types": [
+        "sensor_msgs/Imu"
+      ],
+      "yaml_refs": [
+        "nav/robot_slam/config/livox_custom_to_cloud.yaml:12"
+      ]
+    },
     "/livox/lidar": {
       "n_publishers": 1,
       "n_subscribers": 2,
@@ -4150,14 +4217,15 @@
       ],
       "subscribers": [
         "nav/qos_relay/qos_relay.py:44",
-        "nav/robot_slam/scripts/livox_custom_to_cloud.py:109"
+        "nav/robot_slam/scripts/livox_custom_to_cloud.py:158"
       ],
       "types": [
         "CustomMsg",
         "sensor_msgs/PointCloud2"
       ],
       "yaml_refs": [
-        "nav/nav_config.yaml:32"
+        "nav/nav_config.yaml:32",
+        "nav/robot_slam/config/livox_custom_to_cloud.yaml:5"
       ]
     },
     "/livox/lidar_2d": {
