@@ -119,8 +119,9 @@ wrist_camera:                  # simulated D435i on the arm, only with arm:=true
 map_dir_root: "~/maps_sim"     # sim maps go under here so SLAM never overwrites the real lab map in ~/maps; read by nav/robot_sim/launch/robot_sim.launch.py
 
 # Closest return kept in the sim's /scan. The frame returns points at 0.10 to 0.15 m; they ride with the robot and
-# SLAM lost 0.66 m of a 1.5 m drive because of them. The real robot keeps 0.1.
-scan_range_min_m: 0.3          # read by nav/robot_sim/launch/robot_sim.launch.py
+# SLAM lost 0.66 m of a 1.5 m drive because of them. 0.45 also cuts the cross beam, 0.34 m behind the LiDAR (T0.25k).
+# Cost: Nav2 sees no obstacle nearer than this to the LiDAR, 0.40 m ahead of the chassis front. The real robot keeps 0.1.
+scan_range_min_m: 0.45         # read by nav/robot_sim/launch/robot_sim.launch.py
 
 # The gripper stand-in (T0.25j), only in a world listed here and only with arm:=true. The sim
 # fingers cannot move, so scripts/gripper_standin.py fixes the box to the wrist with Gazebo's
