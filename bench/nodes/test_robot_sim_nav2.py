@@ -77,7 +77,9 @@ def test_reaches_goal(probe: Probe, world: str, settings: dict, tolerance: float
     result = send_goal(probe, target).get_result_async()
     started = probe.sim_time
     probe.wait_until(lambda: result.done() or probe.sim_time - started > 120, 400, "Nav2 to finish")
-    assert result.done(), "no result after 120 s of simulation time"
+    x, y, yaw = probe.path[-1]
+    assert result.done(), (f"no result after 120 s of simulation time, robot truly at ({x:.2f}, {y:.2f}), heading {yaw:.2f} rad, "
+                           f"{math.hypot(x - target[0], y - target[1]):.2f} m from the goal")
     status = result.result().status  # 4 = SUCCEEDED (action_msgs/GoalStatus)
     probe.spin_sim(2.0)
     x, y, _ = probe.path[-1]
