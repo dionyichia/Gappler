@@ -60,7 +60,7 @@ SIM = yaml.safe_load((REPO / "nav/robot_sim/config/sim_config.yaml").read_text()
 ARM_XYZ = (SIM["arm"]["mount_x_m"], 0.0, 0.558)  # turned by pi. x is the sim's own (T0.25k), not the shared arm_mount
 FIELDS = ["scene", "rule", "attempt", "arm_x_m", "driving_pose", "look_pose", "ok", "stopped_at", "note", "goal_x", "goal_y", "goal_yaw_deg", "gap_m", "off_square_deg",
           "drive_m", "short_cm", "left_cm", "turn_deg", "map_short_cm", "map_left_cm", "map_age_s", "closest_m", "closest_to", "seen_px", "seen_error_cm",
-          "tilt_deg", "arm_turn_deg", "push_cm", "tip_error_cm", "sim_s"]
+          "tilt_deg", "arm_turn_deg", "push_cm", "tip_error_cm", "touched", "sim_s"]
 
 
 REFUSED = 6  # exit code of a child whose launch was refused by a guard. The whole test stops
@@ -77,12 +77,30 @@ class Probe(nav.Probe, WristProbe):
         super().__init__()
         self.map = None
         self.parked = None  # how much of path was driven before the arm moved
+        self.stages = []  # (simulation time, what the arm does from then on)
+        self.track = []  # where the robot is, where the map says it is, and the map's correction of the odometry
         self.node.create_subscription(OccupancyGrid, "/map", lambda m: setattr(self, "map", m),
                                       QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.ik = self.node.create_client(GetPositionIK, "/compute_ik")
         self.line = self.node.create_client(GetCartesianPath, "/compute_cartesian_path")
         self.scene = self.node.create_client(ApplyPlanningScene, "/apply_planning_scene")
         self.execute = ActionClient(self.node, ExecuteTrajectory, "/execute_trajectory")
+
+    def _on_truth(self, msg):
+        super()._on_truth(msg)
+        if len(self.path) % 10 or not self.path:
+            return
+        row = [self.sim_time, *self.path[-1]]
+        for parent, child in (("map", "robot_base_link"), ("map", "odom")):
+            try:
+                t = self.tf.lookup_transform(parent, child, Time()).transform
+            except Exception:  # no map yet
+                return
+            row += [t.translation.x, t.translation.y, 2 * math.atan2(t.rotation.z, t.rotation.w)]
+        self.track.append(row)
+
+    def stage(self, name):
+        self.stages.append((self.sim_time, name))
 
     def call(self, client, request, what):
         self.wait_until(client.service_is_ready, 60, what)
@@ -168,6 +186,16 @@ def add_body(probe):
     add_obstacles(probe, items)
 
 
+def set_box(probe, centre, yaw, there):
+    """Put the red box into MoveIt's world, or take it out for the straight way in, where the fingers go round it.
+    The real AnyGrasp path does the same with addTarget and allowCollisions in mtc_planner.cpp."""
+    # ponytail: taking it out also stops MoveIt from checking the palm against the box. ps.lift() keeps the palm clear.
+    item = obstacle("red_box", centre, (ps.BOX_SIDE, ps.BOX_SIDE, ps.BOX_HEIGHT), yaw)
+    if not there:
+        item.operation = CollisionObject.REMOVE
+    add_obstacles(probe, [item])
+
+
 def add_obstacles(probe, items):
     request = ApplyPlanningScene.Request()
     request.scene.is_diff = True
@@ -245,6 +273,8 @@ def reach(probe, centre, box_yaw, row):
         joints = solve_ik(probe, before, seeds)
         if joints is None or straight_in(probe, joints, pose_of(position, rows)) is None:
             continue
+        probe.stage("path to 10 cm away")
+        set_box(probe, centre, box_yaw, True)
         try:
             move_to(probe, joints)
         except AssertionError as error:
@@ -252,9 +282,12 @@ def reach(probe, centre, box_yaw, row):
                 raise
             blocked += 1  # reachable, but no path round the obstacles
             continue
+        finally:
+            set_box(probe, centre, box_yaw, False)
         path = straight_in(probe, probe.positions(), pose_of(position, rows))
         if path is None:
             continue
+        probe.stage(f"straight in, tilt {tilt}")
         probe.wait_until(probe.execute.server_is_ready, 30, "/execute_trajectory")
         sent = probe.execute.send_goal_async(ExecuteTrajectory.Goal(trajectory=path))
         probe.wait_until(sent.done, 30, "MoveIt to accept the straight move")
@@ -314,6 +347,13 @@ def run_steps(probe, scene, rule, name, row):
 
     moved = max(abs(a - b) for a, b in zip(probe.positions(), ps.DRIVING_POSE))
     assert moved < 0.05, f"the arm left the driving pose while driving, by {moved:.2f} rad"
+    arm_steps(probe, scene, robot, name, row, began)
+
+
+def arm_steps(probe, scene, robot, name, row, began):
+    """From a parked robot: look for the box, then reach round it."""
+    x, y, yaw = robot
+    probe.stage("look")
     add_furniture(probe, scene, robot)
     try:
         move_to(probe, list(ps.LOOK_POSE))
@@ -340,10 +380,22 @@ def run_steps(probe, scene, rule, name, row):
         raise Stopped("reach: the fingers missed the box")
 
 
+def replay_steps(probe, scene, name, row):
+    """Only the arm's part, from where a recorded run stopped. No driving, no map."""
+    probe.wait_until(lambda: all(j in probe.joints for j in JOINTS), 60, "the arm's joints")
+    probe.spin_sim(3.0)
+    add_body(probe)
+    move_to(probe, list(ps.DRIVING_POSE))
+    probe.parked = len(probe.path)
+    arm_steps(probe, scene, probe.path[-1], name, row, probe.sim_time)
+
+
 def one_run(name, attempt, on_start):
     """One simulation, one row. Returns the child's exit code: 0 reached, 1 not, NEVER_DROVE to try again."""
     scene_name, rule = name.split(":")
     scene, name = ps.SCENES[scene_name], f"{scene_name}_{rule}"
+    if rule == "arm":
+        scene = ps.seen_from(scene, [float(v) for v in os.environ["PARK_REACH_STOP"].split(",")])  # x, y, yaw in rad
     OUT.mkdir(parents=True, exist_ok=True)
     world = OUT / f"{scene_name}.sdf"
     world.write_text(ps.world_sdf(scene, (REPO / "nav/robot_sim/worlds/room.sdf").read_text()))
@@ -354,25 +406,32 @@ def one_run(name, attempt, on_start):
                                               driving_pose=ps.DRIVING_POSE_NAME, look_pose=ps.LOOK_POSE_NAME)
     nav.drive.LOG = log_path = OUT / f"{name}.log"
     rclpy.init()
-    probe, process, watch = Probe(), None, None
+    probe, process, watch, touch = Probe(), None, None, None
+    touch_path = OUT / f"{name}_touch.txt"
     try:
         with log_path.open("w") as log:
             process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", f"world:={world.with_suffix('')}",
-                                        "arm:=true", "slam:=true", "nav2:=true"], stdout=log, stderr=subprocess.STDOUT,
+                                        "arm:=true"] + ([] if rule == "arm" else ["slam:=true", "nav2:=true"]), stdout=log, stderr=subprocess.STDOUT,
                                        start_new_session=True)
         probe.launch = process
         probe.wait_until(lambda: probe.sim_time is not None and probe.path, 60, "/clock and the true pose")
+        with touch_path.open("w") as out:
+            touch = subprocess.Popen(["ign", "topic", "-e", "--json-output", "-t", ps.TOUCH_TOPIC], stdout=out,
+                                     stderr=subprocess.DEVNULL, start_new_session=True)
         if on_start:
             watch = subprocess.Popen(shlex.split(on_start), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                      start_new_session=True)
-        run_steps(probe, scene, rule, name, row)
+        if rule == "arm":
+            replay_steps(probe, scene, name, row)
+        else:
+            run_steps(probe, scene, rule, name, row)
         row["ok"] = "yes"
     except Stopped as stop:
         row["stopped_at"] = str(stop)
     except AssertionError as error:
         row["stopped_at"] = f"ERROR {error}"
     finally:
-        for started in (watch, process):
+        for started in (watch, touch, process):
             if started is not None:
                 nav.drive.stop_process(started)
     refused = [line for line in log_path.read_text(errors="replace").splitlines() if "REFUSED" in line]
@@ -386,6 +445,18 @@ def one_run(name, attempt, on_start):
         row["closest_m"] = f"{gap:.3f}"
         if gap <= 0:
             row.update(ok="no", stopped_at=f"HIT {row['closest_to']}. {row['stopped_at']}")
+    if probe.track:
+        with (OUT / f"{name}_track.csv").open("w", newline="") as f:
+            out = csv.writer(f)
+            out.writerow("sim_s true_x true_y true_yaw map_x map_y map_yaw fix_x fix_y fix_yaw".split())
+            out.writerows([f"{v:.4f}" for v in row_] for row_ in probe.track)
+    found = ps.touches(touch_path.read_text().splitlines(), probe.stages) if touch_path.exists() else []
+    row["touched"] = "; ".join(f"{t.thing} by {t.part} during {t.stage}, {t.depth_mm:.1f} mm" for t in found)
+    for t in found:
+        print("TOUCH", *t, flush=True)
+    bad = ps.unwanted(found)
+    if bad and row["ok"] == "yes":
+        row.update(ok="no", stopped_at=f"reach: touched {bad[0].thing} during {bad[0].stage}")
     results = OUT / "results.csv"
     new = not results.exists()
     with results.open("a", newline="") as f:
@@ -419,8 +490,8 @@ def main():
     names = [f"{s}:{r}" for s in ps.SCENES for r in ("picker", "nearest")] if args == ["all"] else args or ["plain:picker"]
     for name in names:
         scene, _, rule = name.partition(":")
-        if scene not in ps.SCENES or rule not in ("picker", "nearest", "time"):
-            raise SystemExit(f"unknown run {name!r}: scenes {', '.join(ps.SCENES)}, rules picker, nearest and time")
+        if scene not in ps.SCENES or rule not in ("picker", "nearest", "time", "arm"):
+            raise SystemExit(f"unknown run {name!r}: scenes {', '.join(ps.SCENES)}, rules picker, nearest, time and arm (a replay from PARK_REACH_STOP)")
     failed = []
     for name in names:
         for attempt in ("1", "2"):  # Nav2 sometimes never starts (T3.6). Only a run that never drove is tried again.

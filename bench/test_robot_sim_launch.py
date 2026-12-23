@@ -137,6 +137,11 @@ class SimGuardTests(unittest.TestCase):
         self.assertGreater(value, 0.15)
         self.assertLessEqual(value, 0.5)
 
+    def test_moveit_plans_with_the_gripper_that_gazebo_draws(self):
+        # MoveIt planned with closed fingers until 2026-12-24, and the open ones scraped the table (T12.5).
+        moveit = (LAUNCH_DIR / "robot_sim.launch.py").read_text().split("to_moveit_configs()")[1].split("move_group")[0]
+        self.assertIn('moveit.robot_description["robot_description"] = open_fingers(', moveit)
+
     def test_spawn_for_picks_world_entry_or_default(self):
         paths = load_sim_paths()
         spawn = {"default": {"x_m": 0.0, "y_m": 0.0, "yaw_rad": 0.0},

@@ -96,6 +96,36 @@ class Rooms(unittest.TestCase):
         self.assertLess(pose.x + 0.23 * math.cos(pose.yaw), 2.2 - 0.35)  # the table's near edge
 
 
+class Replay(unittest.TestCase):
+    def test_a_scene_seen_from_a_parked_robot_keeps_its_distances(self):
+        scene, robot = ps.SCENES["front_blocked"], (1.2, 0.4, math.radians(-20))
+        moved = ps.seen_from(scene, robot)
+        for old, new in zip((scene.table, scene.box, *scene.clutter), (moved.table, moved.box, *moved.clutter)):
+            self.assertAlmostEqual(math.dist(old[:2], robot[:2]), math.hypot(*new[:2]))
+        self.assertAlmostEqual(moved.box[2] - moved.table[2], scene.box[2] - scene.table[2])
+        ahead = scene._replace(box=(1.2 + math.cos(robot[2]), 0.4 + math.sin(robot[2]), 0.0))
+        self.assertAlmostEqual(ps.seen_from(ahead, robot).box[0], 1.0)
+        self.assertEqual(len(ET.fromstring(ps.world_sdf(moved, ROOM)).findall(".//sensor")),
+                         len(ET.fromstring(ps.world_sdf(scene, ROOM)).findall(".//sensor")))
+
+    def test_touches_are_named_with_their_stage(self):
+        def line(sec, one, two, depth):
+            return ('{"header":{"stamp":{"sec":"%d","nsec":500000000}},"contact":[{"collision1":{"name":"%s"},"collision2":{"name":"%s"},'
+                    '"position":[{"x":0.4,"y":0.1,"z":0.7}],"depth":[%s]}]}' % (sec, one, two, depth))
+        lines = [line(9, "table_top::link::collision", "robot_sim::Link6::palm", 0.001), "not json",
+                 line(12, "red_box::link::collision", "robot_sim::Link6::finger", 0.002),
+                 line(13, "red_box::link::collision", "robot_sim::Link6::finger", 0.004)]
+        found = ps.touches(lines, [(5.0, "look"), (10.0, "path to 10 cm away"), (13.2, "straight in")])
+        self.assertEqual([(t.thing, t.part, t.stage, t.first_s) for t in found],
+                         [("table_top", "Link6::palm", "look", 9.5), ("red_box", "Link6::finger", "path to 10 cm away", 12.5),
+                          ("red_box", "Link6::finger", "straight in", 13.5)])
+        self.assertAlmostEqual(found[2].depth_mm, 4.0)
+        # The fingers may touch the box on the way in. Anything touched before that is a fault.
+        self.assertEqual([t.thing for t in ps.unwanted(found)], ["table_top", "red_box"])
+        self.assertEqual(ps.unwanted(found[2:]), [])
+        self.assertEqual(len(ps.unwanted([found[0]._replace(stage="straight in")])), 1)
+
+
 class Grasps(unittest.TestCase):
     def test_square_grasp_from_the_front(self):
         tilt, turn, position, rows, z = ps.grasps((1.0, 0.0, 0.7), 0.0, 0.0)[0]

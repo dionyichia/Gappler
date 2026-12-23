@@ -158,6 +158,9 @@ def start_sim(context, share, settings):
         from moveit_configs_utils import MoveItConfigsBuilder  # here, so arm:=false does not need MoveIt
         moveit = MoveItConfigsBuilder("rm_65_with_gripper",
                                       package_name="rm_65_w_gripper_config").to_moveit_configs()
+        # The same open fingers as Gazebo draws: with closed ones MoveIt planned paths that scraped the table (T12.5).
+        moveit.robot_description["robot_description"] = open_fingers(
+            moveit.robot_description["robot_description"], standin["open_width_m"])
         actions.append(Node(package="moveit_ros_move_group", executable="move_group", output="screen",
                             # MoveIt Task Constructor plans are run through this capability, as in the
                             # vendor's move_group.launch.py. The AnyGrasp path needs it.

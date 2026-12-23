@@ -3,6 +3,7 @@
 Each scene is a 6 x 6 m room, a table and a red box to grasp on it. The robot starts at (0, 0) facing +x,
 so the map frame and the world frame are the same. It backs up BACK_UP before anything is chosen.
 """
+import json
 import math
 import os
 from typing import NamedTuple
@@ -15,22 +16,22 @@ TIP_FROM_LINK6 = 0.1475                # grasp_frame in rm_65_w_gripper.urdf.xac
 PALM_BACK, PALM_HALF_THICK = 0.0355, 0.0125  # palm front behind the fingertips, half its height: gripper_base_link.STL
 CLUTTER_HEIGHT = 0.8
 BACK_UP = 1.2                          # metres, so the point 1 m before a pose is ahead of the robot, not beside it
-# Driving and look poses of T1.18 (docs/sherman_docs/setup/T1.18_DRIVING_POSE.md at 7e4afbc on t1.18-driving-pose-screen).
-# PROVISIONAL: not agreed with Dion. This test does not load the MoveIt safety walls: today's front wall
-# (safety_wall_front_x_m 0.15) refuses C and accepts D. Use D only with the arm at x 0.10 m.
-# C is the default because the 2026-12-23 comparison ran with it, not because it is chosen for the robot: T1.18 calculates that
-# its gripper falls onto the shoulder when power is lost. T1.18 withdrew D (gripper 14 mm from the shoulder) and recommends F,
-# or D2 if MoveIt's front wall stays. F and D2 have not run in Gazebo. PARK_REACH_POSE=F picks another one. The names go into every row of results.csv.
+# Driving and look poses of T1.18 (docs/sherman_docs/setup/T1.18_DRIVING_POSE.md). Sherman chose F on 2026-12-24, in the version
+# adjusted for tables of 65 to 85 cm (095d9f7), and the look pose that goes with it. PROVISIONAL: not agreed with Dion.
+# This test does not load the MoveIt safety walls: today's front wall (safety_wall_front_x_m 0.15) refuses F.
+# C and the older look pose are what every run of 2026-12-23 used. PARK_REACH_POSE=C goes back to C with that look pose.
 DRIVING_POSES = {
     "A": (0.0, 0.0, -0.215, -1.087, 0.678, 1.216),     # upright, 1.51 m tall
     "C": (0.0, -1.676, 1.676, 0.0, 1.850, 1.571),      # folded over the deck, 1.02 m
     "D": (-1.571, -0.419, 1.972, 0.0, 1.745, 1.571),   # folded to the side, 1.08 m
-    "F": (0.0, -1.274, 1.361, 0.0, 1.920, 1.571),
+    "F": (0.0, -1.361, 1.361, 0.0, 1.955, 1.571),      # adjusted on 2026-12-23, was -1.274 and 1.920
     "D2": (-2.025, -0.314, 1.728, 0.0, 1.728, 2.618),
 }
-_POSE = os.environ.get("PARK_REACH_POSE", "C")
-DRIVING_POSE_NAME, DRIVING_POSE = f"T1.18 {_POSE} (provisional)", DRIVING_POSES[_POSE]
-LOOK_POSE_NAME, LOOK_POSE = "T1.18 look (provisional)", (0.0, -0.349, 0.785, 0.0, 1.920, 1.571)
+_POSE = os.environ.get("PARK_REACH_POSE", "F")
+DRIVING_POSE_NAME, DRIVING_POSE = f"T1.18 {_POSE}{' adjusted' if _POSE == 'F' else ''} (provisional)", DRIVING_POSES[_POSE]
+LOOK_POSE_NAME, LOOK_POSE = (("T1.18 look adjusted (provisional)", (0.0, -1.047, 1.222, 0.0, 1.920, 1.571)) if _POSE == "F"
+                             else ("T1.18 look (provisional)", (0.0, -0.349, 0.785, 0.0, 1.920, 1.571)))
+TOUCH_TOPIC = "/park_reach/touch"       # Gazebo reports here whatever touches the furniture or the red box
 PREGRASP = 0.10                        # pregrasp_distance_m in grasp/grasp_config.yaml
 
 
@@ -65,9 +66,11 @@ SCENES = {
 
 def _box_model(name, x, y, z, yaw, size, colour):
     geometry = f"<geometry><box><size>{size[0]} {size[1]} {size[2]}</size></box></geometry>"
+    touch = (f'<sensor name="touch" type="contact"><always_on>1</always_on><update_rate>50</update_rate><contact>'
+             f"<collision>collision</collision><topic>{TOUCH_TOPIC}</topic></contact></sensor>")
     return (f'<model name="{name}"><static>true</static><pose>{x:.4f} {y:.4f} {z:.4f} 0 0 {yaw:.5f}</pose><link name="link">'
             f'<collision name="collision">{geometry}</collision><visual name="visual">{geometry}'
-            f"<material><ambient>{colour} 1</ambient><diffuse>{colour} 1</diffuse></material></visual></link></model>\n")
+            f"<material><ambient>{colour} 1</ambient><diffuse>{colour} 1</diffuse></material></visual>{touch}</link></model>\n")
 
 
 def clutter_boxes(scene):
@@ -83,6 +86,9 @@ def world_sdf(scene, room_sdf):
     assert size in head
     head = head.replace(size, size.replace("</visual>", "<material><ambient>0.5 0.5 0.5 1</ambient>"
                                            "<diffuse>0.5 0.5 0.5 1</diffuse></material></visual>"))
+    lights = '<light type="directional"'
+    assert lights in head
+    head = head.replace(lights, '<plugin filename="ignition-gazebo-contact-system" name="ignition::gazebo::systems::Contact"/>' + lights, 1)
     out = [head]
     for name, x, y, size in (("wall_front", 3.05, 0, (0.1, 6.2, 1.0)), ("wall_back", -3.05, 0, (0.1, 6.2, 1.0)),
                              ("wall_left", 0, 3.05, (6.0, 0.1, 1.0)), ("wall_right", 0, -3.05, (6.0, 0.1, 1.0))):
@@ -99,6 +105,60 @@ def world_sdf(scene, room_sdf):
     for i, (centre, size) in enumerate(clutter_boxes(scene)):
         out.append(_box_model(f"clutter_{i}", *centre, 0, size, "0.2 0.4 0.7"))
     return "".join(out) + tail
+
+
+def seen_from(scene, robot):
+    """The scene as the parked robot (x, y, yaw) sees it, so a replay can start the robot at (0, 0) already parked."""
+    c, s = math.cos(robot[2]), math.sin(robot[2])
+
+    def move(x, y):
+        dx, dy = x - robot[0], y - robot[1]
+        return dx * c + dy * s, dy * c - dx * s
+
+    table, box = scene.table, scene.box
+    # ponytail: floor boxes keep their sides along x and y. All of them are far from the arm and nearly round.
+    return Scene((*move(*table[:2]), table[2] - robot[2], *table[3:]), (*move(*box[:2]), box[2] - robot[2]),
+                 tuple((*move(x, y), sx, sy) for x, y, sx, sy in scene.clutter))
+
+
+class Touch(NamedTuple):
+    thing: str       # table_top, red_box, ...
+    part: str        # link and collision of the robot
+    stage: str       # what the arm was doing
+    first_s: float   # simulation time
+    messages: int
+    depth_mm: float  # deepest
+    where: tuple     # world position at the deepest
+
+
+def touches(lines, stages):
+    """What touched what, per stage, from `ign topic -e --json-output` lines. stages: (start time, name), rising."""
+    found = {}
+    for line in lines:
+        try:
+            message = json.loads(line)
+        except ValueError:
+            continue
+        stamp = message.get("header", {}).get("stamp", {})
+        now = int(stamp.get("sec", 0)) + int(stamp.get("nsec", 0)) * 1e-9
+        stage = next((name for start, name in reversed(stages) if start <= now), "driving")
+        for contact in message.get("contact", []):
+            names = [contact[k]["name"] for k in ("collision1", "collision2")]
+            names.sort(key=lambda n: n.startswith("robot_sim"))
+            key = names[0].split("::")[0], names[1].split("::", 1)[-1], stage
+            deep, at = max(zip(contact.get("depth") or [0.0], contact.get("position") or [{}]), key=lambda pair: pair[0])
+            old = found.get(key)
+            where = tuple(round(at.get(a, 0.0), 3) for a in "xyz")
+            if old is None:
+                found[key] = Touch(*key, now, 1, deep * 1000, where)
+            else:
+                found[key] = old._replace(messages=old.messages + 1, **(dict(depth_mm=deep * 1000, where=where) if deep * 1000 > old.depth_mm else {}))
+    return sorted(found.values(), key=lambda t: t.first_s)
+
+
+def unwanted(found):
+    """The touches that are a fault: everything but the fingers on the red box during the straight way in."""
+    return [t for t in found if not (t.thing == "red_box" and t.stage.startswith("straight in"))]
 
 
 def table_mask(scene, grid):
