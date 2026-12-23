@@ -1659,7 +1659,8 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   arm x 0.35. Today's wall at 0.15 refuses C.
 - Outcome: replaces A and B. T1.18 stays open.
 - Recheck with the arm base at 0.10 m (T0.25k photos, not taped): new pose D works with today's wall, C still needs it moved.
-- Next: choose D or C with Dion, then a Gazebo run while driving. Tape the arm base in January.
+- Later the same day: D recommended. In C the unbraked wrist drops the gripper onto the arm if power is cut (calculation).
+- Next: agree D with Dion, tape the arm base in January, correct the arm weight in the model.
 
 ## Record Template
 
