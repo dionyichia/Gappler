@@ -12,6 +12,8 @@ import parking_pose as pp
 TABLE_TOP_Z, TABLE_THICK = 0.68, 0.03  # the lab table's height (T12.2 note in docs/task-tree.html)
 BOX_SIDE, BOX_HEIGHT = 0.06, 0.12      # the box used in the real grasps is 6 cm wide (T1.35)
 TIP_FROM_LINK6 = 0.1475                # grasp_frame in rm_65_w_gripper.urdf.xacro
+PALM_BACK, PALM_HALF_THICK = 0.0355, 0.0125  # palm front behind the fingertips, half its height: gripper_base_link.STL
+CLUTTER_HEIGHT = 0.8
 BACK_UP = 1.2                          # metres, so the point 1 m before a pose is ahead of the robot, not beside it
 # Driving and look poses of T1.18 (docs/sherman_docs/setup/T1.18_DRIVING_POSE.md at 7e4afbc on t1.18-driving-pose-screen).
 # PROVISIONAL: not agreed with Dion. This test does not load the MoveIt safety walls: today's front wall
@@ -65,6 +67,11 @@ def _box_model(name, x, y, z, yaw, size, colour):
             f"<material><ambient>{colour} 1</ambient><diffuse>{colour} 1</diffuse></material></visual></link></model>\n")
 
 
+def clutter_boxes(scene):
+    """The floor boxes as (centre, size), for Gazebo and for MoveIt."""
+    return [((x, y, CLUTTER_HEIGHT / 2), (sx, sy, CLUTTER_HEIGHT)) for x, y, sx, sy in scene.clutter]
+
+
 def world_sdf(scene, room_sdf):
     """worlds/room.sdf without its test box and walls, plus this scene in colours that can be told apart."""
     head, tail = room_sdf.split('<model name="wall_front">')[0], "</world>\n</sdf>\n"
@@ -86,8 +93,8 @@ def world_sdf(scene, room_sdf):
                               y + u * math.sin(yaw) + v * math.cos(yaw), leg / 2, yaw, (0.05, 0.05, leg), wood))
     bx, by, byaw = scene.box
     out.append(_box_model("red_box", bx, by, TABLE_TOP_Z + BOX_HEIGHT / 2, byaw, (BOX_SIDE, BOX_SIDE, BOX_HEIGHT), "0.9 0.05 0.05"))
-    for i, (cx, cy, sx, sy) in enumerate(scene.clutter):
-        out.append(_box_model(f"clutter_{i}", cx, cy, 0.4, 0, (sx, sy, 0.8), "0.2 0.4 0.7"))
+    for i, (centre, size) in enumerate(clutter_boxes(scene)):
+        out.append(_box_model(f"clutter_{i}", *centre, 0, size, "0.2 0.4 0.7"))
     return "".join(out) + tail
 
 
@@ -125,6 +132,14 @@ def turned_from_square(heading, box_yaw):
     return min(off, 90 - off)
 
 
+def lift(tilt):
+    """How far above the box's middle a tilted grasp must aim, so the palm stays 3 mm off the front of the box."""
+    if tilt == 0:
+        return 0.0
+    c, s, half = math.cos(math.radians(tilt)), math.sin(math.radians(tilt)), BOX_SIDE / 2
+    return BOX_HEIGHT / 2 - (PALM_BACK - 0.003 - half * c) / s
+
+
 def grasps(centre, box_yaw, heading):
     """Link6 goals that grasp the box square to a face, easiest first: (tilt_deg, turn_deg, position, rotation, direction).
 
@@ -143,7 +158,7 @@ def grasps(centre, box_yaw, heading):
             for side in (1, -1):  # the gripper is the same turned by half a turn; +1 keeps the camera on top
                 x = (-side * math.sin(yaw), side * math.cos(yaw), 0.0)
                 y = (z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0])
-                position = tuple(p - TIP_FROM_LINK6 * d for p, d in zip(centre, z))
+                position = tuple(p - TIP_FROM_LINK6 * d for p, d in zip((*centre[:2], centre[2] + lift(tilt)), z))
                 found.append((tilt, turn, position, tuple(zip(x, y, z)), z))
     return sorted(found, key=lambda g: (abs(g[1]) > 45, g[0], abs(g[1])))
 

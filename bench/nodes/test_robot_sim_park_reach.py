@@ -7,7 +7,8 @@
 
 One row per run goes to log/park_reach/results.csv. A named run already there is done again and added.
 What is real: the SLAM map, Nav2, the parking mode, the wrist camera images and MoveIt.
-What is given to it: where the box is before parking, the table (furniture mask and MoveIt obstacle), and the box's angle.
+What is given to it: where the box is before parking, the table (furniture mask), the table and floor boxes as MoveIt
+obstacles, and the box's angle.
 The gripper does not close: the test ends with the open fingers around the box. The box is fixed in place and MoveIt does not
 know it, so a bad reach pushes the robot back. A run fails if the base moves more than MAX_PUSH during the reach.
 """
@@ -75,6 +76,7 @@ class Probe(nav.Probe, WristProbe):
     def __init__(self):
         super().__init__()
         self.map = None
+        self.parked = None  # how much of path was driven before the arm moved
         self.node.create_subscription(OccupancyGrid, "/map", lambda m: setattr(self, "map", m),
                                       QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.ik = self.node.create_client(GetPositionIK, "/compute_ik")
@@ -142,9 +144,12 @@ def obstacle(name, centre, size, yaw=0.0):
     return item
 
 
-def add_table(probe, scene, robot):
+def add_furniture(probe, scene, robot):
+    """Tell MoveIt about the table and the floor boxes, where they stand from the parked robot."""
     x, y, yaw, length, width = scene.table
-    add_obstacles(probe, [obstacle("table", to_arm(robot, (x, y, ps.TABLE_TOP_Z - ps.TABLE_THICK / 2)),
+    items = [obstacle(f"clutter_{i}", to_arm(robot, centre), size, -robot[2] - math.pi)
+             for i, (centre, size) in enumerate(ps.clutter_boxes(scene))]
+    add_obstacles(probe, items + [obstacle("table", to_arm(robot, (x, y, ps.TABLE_TOP_Z - ps.TABLE_THICK / 2)),
                                    (length, width, ps.TABLE_THICK), yaw - robot[2] - math.pi)])
 
 
@@ -293,6 +298,7 @@ def run_steps(probe, scene, rule, name, row):
     tree = get_package_share_directory("robot_slam") + "/config/nav_to_pose_parking.xml"
     status = drive_to(probe, pose, tree)
     x, y, yaw = robot = probe.path[-1]
+    probe.parked = len(probe.path)  # the base alone caused everything up to here
     dx, dy = x - pose.x, y - pose.y
     row.update(short_cm=f"{-100 * (dx * math.cos(pose.yaw) + dy * math.sin(pose.yaw)):.1f}",
                left_cm=f"{100 * (dy * math.cos(pose.yaw) - dx * math.sin(pose.yaw)):.1f}",
@@ -308,7 +314,7 @@ def run_steps(probe, scene, rule, name, row):
 
     moved = max(abs(a - b) for a, b in zip(probe.positions(), ps.DRIVING_POSE))
     assert moved < 0.05, f"the arm left the driving pose while driving, by {moved:.2f} rad"
-    add_table(probe, scene, robot)
+    add_furniture(probe, scene, robot)
     try:
         move_to(probe, list(ps.LOOK_POSE))
     except AssertionError as error:
@@ -374,7 +380,8 @@ def one_run(name, attempt, on_start):
         print(refused[0][:300], flush=True)
         return REFUSED
     if probe.path:
-        gap, row["closest_to"] = min((clearance(outline, p, shape), thing) for p in probe.path[::5] + probe.path[-1:]
+        driven = probe.path[:probe.parked]  # a later contact is the arm's push, which push_cm catches
+        gap, row["closest_to"] = min((clearance(outline, p, shape), thing) for p in driven[::5] + driven[-1:]
                                      for thing, shape in world_shapes(world).items())
         row["closest_m"] = f"{gap:.3f}"
         if gap <= 0:

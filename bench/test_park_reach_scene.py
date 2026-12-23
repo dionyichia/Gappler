@@ -100,6 +100,25 @@ class Grasps(unittest.TestCase):
             for got, want in zip(sum(back, ()), sum(r, ())):
                 self.assertAlmostEqual(got, want)
 
+    def test_the_palm_clears_the_box_in_every_grasp(self):
+        # On 2026-12-23 every reach tilted 60 deg failed: aimed at the box's middle, the palm sat on its top corner.
+        centre, half, top = (1.0, 0.0, 0.74), ps.BOX_SIDE / 2, 0.74 + ps.BOX_HEIGHT / 2
+        for tilt, _, position, _, z in ps.grasps(centre, 0.0, 0.0):
+            tip = [p + ps.TIP_FROM_LINK6 * d for p, d in zip(position, z)]
+            self.assertLess(tip[2], top, tilt)  # still on the box
+            for u in range(-6, 7):
+                for v in range(0, 25):  # every 5 mm of the box, side view
+                    x, h = centre[0] + u * half / 6, top - v * 0.005
+                    back = (tip[0] - x) * z[0] + (tip[2] - h) * z[2]        # behind the fingertips, along the approach
+                    aside = abs((x - tip[0]) * z[2] - (h - tip[2]) * z[0])  # off the approach line
+                    self.assertFalse(back > ps.PALM_BACK and aside < ps.PALM_HALF_THICK, (tilt, u, v))
+
+    def test_clutter_is_listed_for_moveit(self):
+        for scene in ps.SCENES.values():
+            self.assertEqual(len(ps.clutter_boxes(scene)), len(scene.clutter))
+        (x, y, z), size = ps.clutter_boxes(ps.SCENES["front_blocked"])[0]
+        self.assertEqual((x, y, z, size), (1.0, -0.6, 0.4, (0.3, 0.3, 0.8)))
+
     def test_turned_from_square(self):
         self.assertAlmostEqual(ps.turned_from_square(math.radians(10), 0.0), 10)
         self.assertAlmostEqual(ps.turned_from_square(math.radians(-100), 0.0), 10)
