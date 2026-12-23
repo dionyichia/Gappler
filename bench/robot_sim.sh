@@ -6,9 +6,9 @@
 #   ./bench/robot_sim.sh grasp        only the grasp world: box on the table, MoveIt, gripper stand-in, dummy mask (T0.25j)
 #   ./bench/robot_sim.sh perception   real SAM 3 and AnyGrasp on the sim wrist images. Needs ./build.sh, .venv,
 #                                     grasp/anygrasp_venv/.venv and the weights. Uses the GPU.
-#   ./bench/robot_sim.sh state-machine  the whole grasp pipeline on the Gazebo arm. REFUSED: CLAUDE.md allows
-#                                     grasp_state_machine only on the mock arm (state_machine_sim.sh). Only after
-#                                     Dion agrees a Gazebo exception, set GAPPLER_SIM_STATE_MACHINE_OK=yes.
+#   ./bench/robot_sim.sh state-machine  the whole grasp pipeline on the Gazebo arm (exception in CLAUDE.md, safety).
+#                                     Refused unless GAPPLER_SIM_STATE_MACHINE_OK=yes, so nobody starts it by accident.
+#                                     BENCH_SM_PATH=candidates takes the AnyGrasp path.
 #   ./bench/robot_sim.sh nav2 [world] only the Nav2 test (worlds: room, pillars, doorway, hdb5)
 #   ./bench/robot_sim.sh real-mapper  manual, never in the default run: the real FAST-LIVO2 against the sim's true pose.
 #                                     Prints the container command; you start the mapper container by hand (it needs sudo).
@@ -21,9 +21,9 @@ set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DOMAIN=131
 
-# Refused before anything else is looked at or started: the exception for Gazebo is not agreed.
+# Refused before anything else is looked at or started, unless asked for on purpose.
 if [ "${1:-}" = state-machine ] && [ "${GAPPLER_SIM_STATE_MACHINE_OK:-}" != yes ]; then
-  echo "REFUSED: grasp_state_machine in Gazebo needs a safety exception that is not agreed yet (CLAUDE.md)."
+  echo "REFUSED: grasp_state_machine in Gazebo starts only when asked for on purpose (CLAUDE.md, safety)."
   exit 1
 fi
 

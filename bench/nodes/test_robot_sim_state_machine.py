@@ -1,7 +1,7 @@
 """L4 (box only, GPU): the whole grasp pipeline on the Gazebo arm (T0.25j). NEVER RUN YET.
 
-Run only by ./bench/robot_sim.sh state-machine, which refuses until the safety exception for Gazebo
-is agreed. Starts SAM 3, the grasp client, AnyGrasp and grasp_state_machine on sim time, sends one
+Run only by ./bench/robot_sim.sh state-machine, behind its guards (exception in CLAUDE.md, safety).
+Starts SAM 3, the grasp client, AnyGrasp and grasp_state_machine on sim time, sends one
 grasp request, and passes only if the box's true pose rises with the gripper. BENCH_SM_PATH=candidates
 takes the AnyGrasp path. The stand-in does not test grip force or slip.
 """

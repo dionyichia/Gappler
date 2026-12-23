@@ -54,8 +54,9 @@ Rule history and the incidents behind these rules: TESTBENCH_PLAN §3.
 
 - **Never launch** `grasp_state_machine`, `launchers/start_camera_arm_grasp.py`,
   `launchers/grasp_orchestrator.py` or root `main.py`. The state machine homes the arm within seconds,
-  unprompted, and has never run on the real arm. Exception: `bench/state_machine_sim.sh` runs it on
-  the *simulated* arm, behind its guards.
+  unprompted, and has never run on the real arm. Two exceptions, both on a *simulated* arm and behind
+  their guards: `bench/state_machine_sim.sh` (mock arm) and `bench/robot_sim.sh state-machine` (Gazebo
+  arm; set `GAPPLER_SIM_STATE_MACHINE_OK=yes`). The Gazebo one was added by Sherman, 2026-12-23.
 - **Never publish** to `/rm_driver/*_cmd`, `/goal_pose`, `/cmd_vel`, `/manipulation/*` or
   `/object_centroid_2d` on the real ROS domain. Isolate tests with a unique, empty `ROS_DOMAIN_ID`
   plus `ROS_LOCALHOST_ONLY=1`. Localhost-only does not separate you from other users on the box. The
@@ -129,6 +130,7 @@ python3 bench/contracts.py snapshot    # re-baseline after a deliberate contract
 ./bench/estop_delivery.sh              # L4: does estop.py's stop message leave
 ./bench/state_machine_sim.sh           # L4: grasp state machine on the simulated arm
 ./bench/state_machine_sim.sh candidates # L4: same, the AnyGrasp path (use_simple_execute false)
+GAPPLER_SIM_STATE_MACHINE_OK=yes ./bench/robot_sim.sh state-machine  # L4: whole grasp pipeline in Gazebo (GPU)
 ./bench/nav_nodes.sh                   # L4: the five nav nodes vs a mock Nav2 (nothing drives)
 ./bench/anygrasp_env.sh [PYTHON]       # can this env run AnyGrasp (imports + SDK demo)
 ./bench/memory_graph_tests.sh [PYTHON] # all memory graph tests, with the real open_clip model (needs .venv, no ROS)
