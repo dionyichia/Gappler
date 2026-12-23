@@ -40,6 +40,7 @@ import numpy as np
 from memory_graph.anchor_object_graph import AnchorId, ObjectId
 from memory_graph.anchor_store import AnchorStore
 from memory_graph.object_store import ObjectStore
+from memory_graph.task import TaskContext
 
 TARGET = "target"
 RELATED = "related"
@@ -88,18 +89,27 @@ class TargetFinder:
         self._follow_task()
         return frozenset(self._rejected)
 
-    def find(self, include_related: bool = True) -> List[TargetHit]:
+    def find(self, include_related: bool = True, task: Optional[TaskContext] = None) -> List[TargetHit]:
         """Every object of a target class, then every object of a related
         class, without the rejected ones. Within each group the highest task
-        score comes first. Empty if no task is set."""
+        score comes first, equal scores in id order. Empty if no task is set.
+
+        `task` asks about another task without starting it: the store's task,
+        its scores and the rejected list are left as they are, and the objects
+        rejected for the store's task are still left out."""
         self._follow_task()
-        groups = [(TARGET, self.objects.target_ids())]
+        task = self.objects.task if task is None else task
+        if task is None:
+            return []
+        groups = [(TARGET, task.targets)]
         if include_related:
-            groups.append((RELATED, self.objects.related_ids()))
+            groups.append((RELATED, task.related))
         hits: List[TargetHit] = []
-        for kind, ids in groups:
-            for obj in self.objects.ranked_by_task(ids - self._rejected):
-                hits.append(self._hit(obj, kind))
+        for kind, labels in groups:
+            ids = {obj for label in labels for obj in self.objects.ids_with_label(label)}
+            scores = {obj: task.score(self.objects.get(obj).clip) for obj in ids - self._rejected}
+            for obj in sorted(scores, key=lambda o: (-scores[o], o)):
+                hits.append(self._hit(obj, kind, scores[obj]))
         return hits
 
     def best_anchor(self, obj: ObjectId) -> Optional[AnchorId]:
@@ -146,12 +156,12 @@ class TargetFinder:
             self._rejected.clear()
             self._rejected_for = instruction
 
-    def _hit(self, obj: ObjectId, kind: str) -> TargetHit:
+    def _hit(self, obj: ObjectId, kind: str, score: float) -> TargetHit:
         entry = self.objects.get(obj)
         anchor = self.best_anchor(obj)
         box = None if anchor is None else self.anchors.get(anchor).object_boxes.get(obj)
         return TargetHit(
-            object_id=obj, label=entry.label, kind=kind, task_score=entry.task_score,
+            object_id=obj, label=entry.label, kind=kind, task_score=score,
             position=np.array(entry.box.center, dtype=np.float64),
             extent=np.array(entry.box.extent, dtype=np.float64),
             sightings=entry.sightings,

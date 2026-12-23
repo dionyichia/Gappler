@@ -47,3 +47,31 @@
   ros_type_name: sensor_msgs/msg/Imu
   gz_type_name: ignition.msgs.IMU
   direction: GZ_TO_ROS
+
+- ros_topic_name: /base_camera/base_d455/color/image_raw   # simulated base colour image, the topic FAST-LIVO2's visual config reads (common.img_topic)
+  gz_topic_name: camera
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: ignition.msgs.Image
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /base_camera/base_d455/color/camera_info # its intrinsics, published beside the image (FAST-LIVO2's visual config reads common.img_topic)
+  gz_topic_name: camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: ignition.msgs.CameraInfo
+  direction: GZ_TO_ROS
+
+# Depth is lazy: Gazebo renders it only while something subscribes, so Nav2 and SLAM runs pay no render cost.
+# Depth here is 32FC1 in metres (infinity = nothing in range). The real D455 driver sends 16UC1 millimetres (0 = no reading).
+- ros_topic_name: /base_camera/base_d455/aligned_depth_to_color/image_raw   # simulated depth, pixel for pixel with the colour image
+  gz_topic_name: depth_camera/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: ignition.msgs.Image
+  direction: GZ_TO_ROS
+  lazy: true
+
+- ros_topic_name: /base_camera/base_d455/aligned_depth_to_color/camera_info # intrinsics of that depth image, same as colour
+  gz_topic_name: depth_camera/camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: ignition.msgs.CameraInfo
+  direction: GZ_TO_ROS
+  lazy: true

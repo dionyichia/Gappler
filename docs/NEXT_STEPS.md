@@ -23,7 +23,7 @@ session · `[inferred]` reasoning, not fact · `[open]` genuinely undecided ·
 > ➡️ **This file is the register of everything we *could* do, and why.** What we *will* do, in what
 > order and who owns it, is in [`PROJECT_PLAN.md`](PROJECT_PLAN.md): 11 milestones mapped onto the
 > capstone calendar from 2026-09-14 to 2027-04-18. **The tasks themselves (73) are listed in one
-> place, [`task-tree.html`](task-tree.html)**
+> place, [`task-log.html`](task-log.html)**
 > (<https://claude.ai/code/artifact/65c7784d-1284-4ebd-a481-43951f8ce676>). Items here map onto task
 > IDs there. For example §2.5 is T0.3, §2.9 is T0.4, §2.2 is T2.0 and T2.1, §3.2 is T3.1, and
 > §3.3 is **T0.0, done 2026-09-21**.
@@ -1394,7 +1394,7 @@ Checked 2026-09-22 `[code]`.
 ### 2.16 🟠 The orchestrator: phases report outcomes, one node decides what happens next
 
 **Decided 2026-10-26 (Dion, from the supervisor's idea). Tasks: M11 (T11.1 to T11.10) and M12
-(T12.1 to T12.5) in [`task-tree.html`](task-tree.html). Nothing is built yet.**
+(T12.1 to T12.5) in [`task-log.html`](task-log.html). Nothing is built yet.**
 
 **The problem.** The subsystems are built separately and nothing connects them end to end. A phase
 says it finished, or says nothing when it fails. The grasp state machine sends an empty
@@ -1448,6 +1448,12 @@ keep those inside the arm's measured reach, free in the costmap and at a good an
 reach comes from the grasp trials (T12.1). After parking, the wrist camera looks down from above
 and re-measures the object (T12.3), because the LiDAR and the base camera sit too low to see a table
 top well.
+
+**Update 2026-12-23 (Dion).** The orchestrator is mandatory and Dion builds it. Added to the design:
+when the user cannot be found, ask out loud before giving up, instead of only reporting. Dion has
+bought a speaker (USB for now, Bluetooth possible), so questions can play on the robot as well as on
+the phone page (T11.7). Zongzhe builds the conversation part (T11.8). A robot
+speaker is only heard nearby `[inferred]`. Returning to the user is an optional last phase, not built.
 
 **Open threads.** Where the Qwen models run, and whether we need both 0.5B and 1.5B (T11.9, with
 §2.14). Whether the graph's live depth comes from FAST-LIVO2 or the D455 (T7.7). The question limit
@@ -1671,4 +1677,5 @@ tidiness item, and it does not need the lab machine. See §2.5.
 | 2026-10-20 | Claude Opus 5.5 + Dion | §2.13: T8.7 with several wrist boxes: three colours 29 of 29, two same-colour cardboard boxes 6 of 12. Gaze fix moved to T8.5. |
 | 2026-10-21 | Claude Opus 5.5 + Dion | §2.2: the grasp side using the reference is now `T8.9`. §2.13: the matcher's gaze fixed by `T8.5` (PR #100), with the box replay results. |
 | 2026-10-26 | Claude Opus 5.5 + Dion | §2.16 added: the orchestrator design (phases as actions with outcomes, who retries what, the agentic clarification node, parking where the arm can grasp). Tasks in M11 and M12. |
+| 2026-12-23 | Claude (Opus 5.6) + Dion | §2.16: the orchestrator is mandatory, Dion builds it, speaker bought, ask out loud when the user is not found. |
 | 2026-12-22 | Claude Sonnet 5.6 + Sherman | §2.15: T3.6 drives with `slam_mapping.launch.py`. Keeping `navigation.launch.py` stays open. |
