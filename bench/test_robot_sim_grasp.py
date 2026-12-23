@@ -6,6 +6,7 @@ from pathlib import Path
 import struct
 from types import SimpleNamespace as NS
 import subprocess
+import tempfile
 import sys
 import unittest
 import xml.etree.ElementTree as ET
@@ -301,6 +302,23 @@ class WiringTests(unittest.TestCase):
         self.assertIn("REFUSED", result.stdout)
         code = [l for l in text("bench/robot_sim.sh").splitlines() if not l.lstrip().startswith("#")]
         self.assertFalse([l for l in code if "GAPPLER_SIM_STATE_MACHINE_OK=" in l], "the bench must never set it")
+
+    def test_real_arm_guard_reads_the_checks_not_preflights_exit_code(self):
+        # preflight exits 1 whenever any check fails, so with the arm's cable unplugged too
+        script = text("bench/robot_sim.sh")
+        guard = script[script.index("    # the same network guard as"):script.index("    pgrep -af rm_driver")]
+        def run(checks):
+            with tempfile.TemporaryDirectory() as folder:
+                (Path(folder) / "bench").mkdir()
+                rows = [{"name": name, "status": status} for name, status in checks.items()]
+                (Path(folder) / "bench/preflight.py").write_text(
+                    f"import json, sys\nprint(json.dumps({rows!r}))\nsys.exit(1)\n")
+                return subprocess.run(["bash", "-c", "set -uo pipefail\nrefuse() { exit 7; }\n" + guard],
+                                      cwd=folder, capture_output=True, text=True, timeout=30).returncode
+        self.assertEqual(run({"arm-nic": "FAIL", "arm-ping": "SKIP", "arm-port": "SKIP"}), 0, "arm unplugged")
+        self.assertEqual(run({"arm-ping": "PASS", "arm-port": "FAIL"}), 7, "arm answers ping")
+        self.assertEqual(run({"arm-ping": "FAIL", "arm-port": "PASS"}), 7, "arm answers on its port")
+        self.assertEqual(run({"arm-nic": "FAIL"}), 7, "arm checks missing")
 
 
 if __name__ == "__main__":

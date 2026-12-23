@@ -70,7 +70,8 @@ if [ "${1:-}" = perception ] || [ "${1:-}" = state-machine ]; then
   export PYTHONPATH="$PYTHONPATH:$REPO"  # memory_graph, for the grasp segmentation client's CLIP
   if [ "$1" = state-machine ]; then
     # the same network guard as state_machine_sim.sh: the real arm must not answer
-    python3 bench/preflight.py -g net --json 2>/dev/null | python3 -c '
+    # preflight exits non-zero whenever any check fails (an unplugged cable too), so read its JSON only
+    { python3 bench/preflight.py -g net --json 2>/dev/null || true; } | python3 -c '
 import json, sys
 cs = {c["name"]: c["status"] for c in json.load(sys.stdin)}
 sys.exit(0 if all(cs.get(k) not in (None, "PASS") for k in ("arm-ping", "arm-port")) else 1)' \
