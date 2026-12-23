@@ -261,6 +261,12 @@ class Config(unittest.TestCase):
                                           self.cfg._replace(stops=()), real_robot=False)
         self.assertEqual(len(ranked), 108)
 
+    def test_the_configured_stop_errors_leave_poses_in_an_empty_room(self):
+        self.assertTrue(self.cfg.stops)
+        ranked, rejected = pp.pick_parking_poses((0.0, 0.0), HALF_DEPTH, (-2.0, 0.0), empty_room(), None,
+                                                 self.cfg, real_robot=False)
+        self.assertTrue(ranked, rejected[:1])
+
 
 if __name__ == "__main__":
     unittest.main()
