@@ -1652,6 +1652,14 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome: T1.18 stays open and no pose is chosen. Nothing ran on the simulated or real arm.
 - Next: decide with Dion whether the MoveIt front wall can move, then try the pose on the simulated arm.
 
+## [2026-12-23] T1.18 | Driving pose C and a look pose, on the simulated arm
+
+- Evidence: [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md)
+- Verified (MoveIt, simulated arm only): C and LOOK are free of collision and plan both ways with the front wall at
+  arm x 0.35. Today's wall at 0.15 refuses C.
+- Outcome: replaces A and B. T1.18 stays open.
+- Next: Dion's answer on the wall, then a Gazebo run while driving.
+
 ## Record Template
 
 
