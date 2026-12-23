@@ -36,7 +36,7 @@ KNOWN_FAILURES = {}
 # Worlds driven with odom_source:=fastlivo, each with the profile of the FAST-LIVO2 stand-in (fastlivo_standin.yaml). The real
 # robot gets its position from FAST-LIVO2, and "corrected" has the 6.7 cm wander measured on it (T3.5f).
 # KNOWN ISSUE, not covered here: on wheel odometry the committed MPPI settings can stall at the bedroom 3 door of hdb5
-# (2 of 4 drives passed on pluto, 2026-12-23). In this mode 6 of 6 runs of this test passed, but two of them stalled for 30 s once
+# (2 of 4 drives passed on pluto, 2026-12-23). In this mode 16 of 16 runs of this test passed, but three of them stalled for 30 s once
 # or twice, and the slowest took 107 s of the 120 s allowed, so a rare failure is still possible
 # (docs/bench-runs/2026-12-23-pluto-t3.10-hdb5-fastlivo-nav2.txt). T3.10 owns the fix for the stall.
 STANDIN_PROFILES = {"hdb5": "corrected"}

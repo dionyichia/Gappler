@@ -64,3 +64,78 @@ PASS test_reaches_goal hdb5: 0.06 m from the goal, closest approach 0.155 m to w
 PASS hdb5
 20:07:05 exit 0
 ALLDONE
+
+Ten more hdb5 runs, same evening, commit 6887c7f, pluto otherwise idle. Stalls and wall time per drive:
+  1 none, 59 s | 2 none, 58 s | 3 none, 55 s | 4 none, 48 s | 5 none, 49 s | 6 none, 58 s | 7 1 stall, 102 s | 8 none, 56 s | 9 none, 56 s | 10 none, 59 s
+
+23:08:16 RUN 1
+guards ok: channel 131 empty, no simulation running, localhost only
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.25, 5.15), 0.07 m from the goal, closest approach 0.138 m to wall_15, 5117 poses checked
+PASS test_reaches_goal hdb5: 0.07 m from the goal, closest approach 0.138 m to wall_15
+PASS hdb5
+23:09:53 exit 0
+23:10:08 RUN 2
+guards ok: channel 131 empty, no simulation running, localhost only
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.27, 5.16), 0.08 m from the goal, closest approach 0.182 m to wall_15, 5046 poses checked
+PASS test_reaches_goal hdb5: 0.08 m from the goal, closest approach 0.182 m to wall_15
+PASS hdb5
+23:11:44 exit 0
+23:11:59 RUN 3
+guards ok: channel 131 empty, no simulation running, localhost only
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.32, 5.16), 0.13 m from the goal, closest approach 0.146 m to wall_14, 4826 poses checked
+PASS test_reaches_goal hdb5: 0.13 m from the goal, closest approach 0.146 m to wall_14
+PASS hdb5
+23:13:32 exit 0
+23:13:47 RUN 4
+guards ok: channel 131 empty, no simulation running, localhost only
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.27, 5.19), 0.07 m from the goal, closest approach 0.150 m to wall_14, 4439 poses checked
+PASS test_reaches_goal hdb5: 0.07 m from the goal, closest approach 0.150 m to wall_14
+PASS hdb5
+23:15:13 exit 0
+23:15:28 RUN 5
+guards ok: channel 131 empty, no simulation running, localhost only
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.27, 5.18), 0.07 m from the goal, closest approach 0.164 m to wall_14, 4477 poses checked
+PASS test_reaches_goal hdb5: 0.07 m from the goal, closest approach 0.164 m to wall_14
+PASS hdb5
+23:16:53 exit 0
+23:17:08 RUN 6
+guards ok: channel 131 empty, no simulation running, localhost only
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.28, 5.17), 0.09 m from the goal, closest approach 0.189 m to wall_15, 4977 poses checked
+PASS test_reaches_goal hdb5: 0.09 m from the goal, closest approach 0.189 m to wall_15
+PASS hdb5
+23:18:43 exit 0
+23:18:58 RUN 7
+guards ok: channel 131 empty, no simulation running, localhost only
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.21, 5.16), 0.04 m from the goal, closest approach 0.064 m to wall_15, 7660 poses checked
+PASS test_reaches_goal hdb5: 0.04 m from the goal, closest approach 0.064 m to wall_15
+PASS hdb5
+23:21:21 exit 0
+23:21:36 RUN 8
+guards ok: channel 131 empty, no simulation running, localhost only
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.31, 5.16), 0.11 m from the goal, closest approach 0.143 m to wall_14, 4878 poses checked
+PASS test_reaches_goal hdb5: 0.11 m from the goal, closest approach 0.143 m to wall_14
+PASS hdb5
+23:23:09 exit 0
+23:23:24 RUN 9
+guards ok: channel 131 empty, no simulation running, localhost only
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.30, 5.16), 0.11 m from the goal, closest approach 0.163 m to wall_14, 4907 poses checked
+PASS test_reaches_goal hdb5: 0.11 m from the goal, closest approach 0.163 m to wall_14
+PASS hdb5
+23:24:58 exit 0
+23:25:13 RUN 10
+guards ok: channel 131 empty, no simulation running, localhost only
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.29, 5.16), 0.09 m from the goal, closest approach 0.192 m to wall_15, 5041 poses checked
+PASS test_reaches_goal hdb5: 0.09 m from the goal, closest approach 0.192 m to wall_15
+PASS hdb5
+23:26:52 exit 0
+ALLDONE
