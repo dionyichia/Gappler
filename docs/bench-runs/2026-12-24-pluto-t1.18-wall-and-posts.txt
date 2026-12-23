@@ -122,3 +122,9 @@ run to HOME: code 1, worst joint error 0.0048 rad
 RESULT: PASS
 exit codes: candidates 0, moves 0
 
+
+##### 3. Pose F with the gripper open (calculation, exact meshes, Mac). Gaps in mm
+closed (model)          folded: own arm 68, edge 38, post 93 | wrist falling 10, at the joint 5 end stop with any roll 13
+finger links 12 wider   folded: own arm 68, edge 38, post 93 | wrist falling 10, end stop 13
+links 12, tips 35 wider folded: own arm 68, edge 38, post 93 | wrist falling 2, end stop 3
+whole fingers 35 wider  folded: own arm 68, edge 38, post 93 | wrist falling 0, end stop 0 (worst case, not the real linkage)
