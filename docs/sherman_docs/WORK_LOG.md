@@ -1730,9 +1730,11 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 
 - Evidence: [`pluto overnight`](../bench-runs/2026-12-24-pluto-t1.18-overnight.txt), [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md)
 - Verified (simulated arm only): 15 of 15 runs passed, and 600 of 600 plans between HOME, LOOK and F were found.
-- Also found by T0.25j: the old wall at 0.15 stops the arm's approach to a near box in Gazebo.
+- Also found by T0.25j in Gazebo: the old wall at 0.15 stops the approach to a near box (0 of 29 picks). At 0.35 with the
+  posts, the first LOOK lifted it in 1 of 2 runs at 0.43 m, and the current LOOK in 0 of 2 (0.43 and 0.50 m), because
+  joint 3 runs out of travel.
 - Outcome: the pass was not luck. It is the same few cases repeated, so it does not cover more grasps.
-- Next: a simulated pick with the wall at 0.35 and the posts together.
+- Next: choose LOOK again, this time also checking the whole approach against the joint limits. F stays.
 
 ## Record Template
 
