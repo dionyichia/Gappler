@@ -1737,7 +1737,11 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   7.5 cm short plus 5.2 cm to one side with a 0.21 m final step. AnyGrasp at 0.50 m found no reachable grasp from the
   home pose and was refused in SELECTING from the look pose.
 - Not proven: that the lift repeats, or that the arm clears the rear posts, which were not in the scene.
-- Next: repeat the lift with T1.18's posts and deck as obstacles (`t1.18-wall-and-deck-obstacles`, `c70b9cb`).
+- With T1.18's posts and deck as obstacles (`c70b9cb`), box 0.43 m: 1 of 2 lifted from the first look pose, so a pick
+  with the posts in the scene is possible, not yet reliable. From the current look pose (0 -60 70 0 110 90 deg) 0 of 2,
+  at 0.43 and 0.50 m: the elbow (joint 3) folds to about 132 deg during the approach, limit 134.9. At 0.43 m MoveIt
+  refused the step with collision checking off too, so it was not an obstacle.
+- Next: decide with T1.18 and T12.3 how the arm gets from the current look pose to a pose it can approach from.
 
 
 ## Record Template

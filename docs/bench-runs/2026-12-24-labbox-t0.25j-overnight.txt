@@ -76,3 +76,27 @@ WALL TRIAL, 09:05 to 09:43 box time, commit 6a470f0. safety_wall_front_x_m 0.35 
   In runs 1 and 2 the state machine logged "Object grasped successfully" while holding nothing.
 NOT PROVEN by run 3: that it repeats (one run), that the arm clears the rear posts (MoveIt did not know about them),
   grip force or slip (the stand-in does not test them), or anything on the real arm.
+
+WITH T1.18's POSTS AND DECK (c70b9cb, both files, rebuilt), wall 0.35, 10:22 to 10:30 box time. Raw: log/posts.txt, log/posts/.
+  Scene checked in MoveIt: +x_wall, deck, post_left, post_right all present.
+  AnyGrasp, current look pose [0, -1.047, 1.222, 0, 1.920, 1.571], box 0.43: FAIL in SELECTING, 1 of 1 run.
+    The next step is refused with collision checking on AND off (50 % both), every checked pose valid. So nothing was
+    hit: not the wall, posts or deck. Joint 3 had folded from 70 to 132 deg and the plan
+    stops at 134 deg. Its limit is 134.9 deg (2.355 rad), so it ran out of travel.
+  Four more, 10:34 to 10:51, same scene, checked each time. Raw: log/posts2.txt, log/posts2/.
+  First look pose [0, -0.349, 0.785, 0, 1.920, 1.571]:
+    box 0.43  FAIL. Reached EXECUTING. 5 of 5 grasps failed: 4 no IK for the pre-grasp, 1 planning failed.
+    box 0.43  PASS. The box rose 0.676 m. The fourth grasp was the first that planned.
+    box 0.50  FAIL in SELECTING. Joint 5 was at 2.224 rad, limit 2.233.
+  Current look pose, box 0.50: FAIL in SELECTING. Joint 3 was at 2.299 rad (131.7 deg), limit 2.355.
+  In the two 0.50 runs the follow-up question to MoveIt failed (no object position arrived), so joint limits as the
+  cause there are inferred from the joint angles. A wall or post contact is not ruled out.
+  MoveIt's "no IK" and "planning failed" lines name no obstacle, so whether the posts blocked those grasps is unknown.
+
+TOTALS, wall 0.35, AnyGrasp mode
+  first look pose, 0.43 m    2 of 3 lifted (1 of 1 without posts and deck, 1 of 2 with them)
+  first look pose, 0.50 m    0 of 2
+  current look pose          0 of 2 (0.43 and 0.50 m), both with joint 3 within 4 deg of its limit
+  home pose, 0.50 m          0 of 1
+  Too few runs for a success rate. These tests do not check for touching the table, and MoveIt plans with closed
+  fingers here as on the real robot, so a lift does not show that the open gripper stayed clear of the table.
