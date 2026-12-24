@@ -1733,7 +1733,9 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   reaches 96.4 %, nearly all from rooms where it found no pose before. The time ranking with the same fallback reaches 96.8 % but
   parks 2.4 cm closer to furniture. A new score that reads the reach table brought nothing more.
 - Gazebo test ([record](../bench-runs/2026-12-24-pluto-t12.2-parking-rooms.txt)): failed. The extended picker reached the box in 14 of 39
-  runs (35 needed) and touched the table once. Mostly Nav2 refused the last turn beside the furniture, which the paper test does not check.
+  runs (35 needed) and touched the table once. Mostly Nav2 refused to finish the last turn.
+- Paper test with the drive added ([record](../bench-runs/2026-12-24-mac-t12.2-paper-test-with-drive.txt)): failed its check against Gazebo.
+  Nav2 refused with 12 cm free and let others pass at 1.3 cm, so its obstacle map differs from the real furniture. 200 rooms not rerun.
 - Outcome: turned headings and the 45 cm fallback are not added. The picker stays as it is.
 - T12.6: all recorded runs used wheel mode. In fastlivo mode slam_toolbox has scan matching and loop closing off
   (`slam_toolbox_fastlivo.yaml`), so the map jump should not happen there. Confirmed in simulation, see below.
@@ -1743,7 +1745,7 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   the 6.7 cm wander the robot stopped 2.7 to 4.6 cm too far forward. The picker only allows for 3 cm. The direction means nothing: every
   stop fell on the same point of the wander. The 13-room runs vary the cycle.
 - Seen in the tracks: in the last 25 cm the base swings 13 to 32 degrees off its heading, probably steering after the wandering position.
-- Next: repeat rooms with exact poses to see whether the wander causes that swing, and measure the real parking error in T3.6 before changing the 3 cm.
+- Next: record Nav2's local obstacle map in a few parks (Sherman decides), and measure the real parking error in T3.6 before changing the 3 cm.
 
 ## [2026-12-23] T0.25k | Sim frame matched to photos, arm mount found 8 cm off
 

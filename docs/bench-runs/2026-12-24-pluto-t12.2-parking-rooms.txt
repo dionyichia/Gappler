@@ -25,7 +25,8 @@ Why the 16 drives failed: 11 parks aborted by Nav2, 1 park without a result in 1
 result in 120 s. The Nav2 log was kept for the last round only. In its four aborted parks (deep-216, deep-243, narrow-235,
 narrow-238) it says "RegulatedPurePursuitController detected collision ahead!" each time.
 In 8 of the 12 failed parks the base came within 5 cm of the spot on the map, in 7 of those it was still 6 to 65 degrees off its
-heading at that moment. So it got to the place and could not finish the turn beside the furniture [inferred from tracks and logs].
+heading at that moment. So it got to the place and could not finish the turn. "No room beside the furniture" was my first reading and is NOT shown:
+Nav2 refused with 10 to 14 cm free and let others pass at 1 to 2 cm, see 2026-12-24-mac-t12.2-paper-test-with-drive.txt.
 The touch: deep-231, cycle 18 s, the base against the table top, 67 degrees off its heading at the end.
 The picker checks the outline standing at the pose. It does not check the turn or the drive onto it. The paper comparison did not
 either, so its 96.4 % for "+ both" is too high.
