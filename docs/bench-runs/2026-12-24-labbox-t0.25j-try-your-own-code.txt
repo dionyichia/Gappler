@@ -1,0 +1,26 @@
+T0.25j: is the simulator ready for Dion's own grasp code? Lab box, 2026-12-24. Simulation only (Gazebo, domain 131, localhost).
+Question: do the new options, the result summary, the hands-on mode and the guide (nav/robot_sim/README.md) work from a
+fresh checkout? This tests the tool, not the grasp: one run per row, so the lifts say nothing about how often a grasp works.
+
+Setup: new worktree of t0.25j-sim-grasp, links and builds as in the guide. nav 40 s, arm 4 min 50 s, both PASS.
+
+  what                                                  result
+  dev's grasp code, no options                          FAIL as known: SELECTING, the elbow meets the 0.15 m wall. 62 s
+  dev's, --runs 2 --mode anygrasp --box 0.43            tool ok, "no target seen" twice: from home the box is out of view
+  dev's, --start look                                   tool ok, "the arm never reached its start pose": the 0.15 m wall
+  T1.63 merged (origin/t1.63-viewing-pose), anygrasp    LIFTED 25.2 cm. Windows on. Box 0.50, wall 0.15, no T1.18
+  T1.18 merged (377b720), --start look, box 0.43        FAIL in SELECTING, "Cartesian path only 50% complete". Look pose reached
+  hands-on, --windows --box 0.48                        READY, both windows open, state machine started from a second terminal
+                                                        with in-sim, took a request, Enter put the box back
+  in-sim with no simulation running                     REFUSED
+  robot_sim.sh grasp, perception (shared code changed)  PASS, PASS (SAM 3 score 0.922)
+  Nothing was left running after each session.
+
+Found and fixed on the way: the run waited for a target mask before the arm had homed; a "request lapsed" warning was
+  missing from the summary; Ctrl-C in hands-on stopped everything but ended in a traceback; moved-box worlds piled up in /tmp.
+Not checked: Ctrl-C after that fix (the box was needed for other runs). A keyboard Ctrl-C during a run, not only hands-on.
+Merging: T1.63 conflicts with this branch in ORIENTATION.md and task-log.html only. T1.18 (639ef5a) in contracts.json only.
+  T1.63 and T1.18 conflict with each other in grasp_state_machine.cpp. That is for their owners, nothing was resolved here.
+T1.18's boxes: 377b720 above and c70b9cb in the earlier runs have the older post and deck boxes. 639ef5a moved the posts
+  0.5 cm, made them 4.5 cm taller and added the beam between them. It has not been run in this simulator.
+Logs: box, ~/rcp-Gappler/log/t025j-grasp/log/tool-check/

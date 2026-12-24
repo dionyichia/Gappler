@@ -25,7 +25,8 @@ import yaml
 import gappler_common
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sim_paths.py sits beside this file
-from sim_paths import check_domain, check_no_arm_driver, lidar_cloud_topic, odom_tf_topic, sim_map_dir, spawn_for  # noqa: E402
+from sim_paths import (add_glasses, check_domain, check_no_arm_driver, lidar_cloud_topic, move_box, odom_tf_topic,  # noqa: E402
+                       open_fingers, sim_map_dir, spawn_for)
 from frame_parts import frame_boxes  # noqa: E402
 
 
@@ -115,15 +116,46 @@ def start_sim(context, share, settings):
                         wrist_fx=wrist["fx"], wrist_fy=wrist["fy"], wrist_cx=wrist["cx"], wrist_cy=wrist["cy"],
                         wrist_near=wrist["clip_near_m"], wrist_far=wrist["clip_far_m"],
                         wrist_hfov=2 * math.atan(wrist["width"] / (2 * wrist["fx"])))
+    standin = settings["gripper_standin"]
+    grasping = arm and world in standin["worlds"]  # this world has the loose box (T0.25j)
+    if grasping:
+        mappings["grasp_box"] = standin["model"]
     description = xacro.process_file(
         str(share / "urdf/gappler_robot.urdf.xacro"),
         mappings={key: str(value) for key, value in mappings.items()},
     ).toxml()
+    if grasping:
+        description = open_fingers(description, standin["open_width_m"])
+
+    world_file = share / "worlds" / f"{world}.sdf"
+    distance = LaunchConfiguration("box_distance_m").perform(context)
+    look_at = LaunchConfiguration("glasses").perform(context)
+    if distance or look_at:
+        if not grasping:
+            raise RuntimeError(f"box_distance_m and glasses need arm:=true and a world in {standin['worlds']}")
+        # A changed copy in the sim's own folder, beside links to the textures: the world names them by relative path.
+        folder = map_dir / "moved_box"
+        folder.mkdir(exist_ok=True)
+        for textures in (share / "worlds").iterdir():
+            if textures.is_dir():
+                (folder / textures.name).unlink(missing_ok=True)
+                (folder / textures.name).symlink_to(textures.resolve())
+        changed = world_file.read_text()
+        if distance:
+            changed = move_box(changed, standin["model"], settings["arm"]["mount_x_m"], float(distance))
+        if look_at:
+            worn = gappler_common.config("aria", "aria_device")  # the size the real glasses app publishes
+            size_px, focal_px = worn["undistorted_image_size_px"], float(worn["undistorted_focal_length_px"])
+            glasses = settings["glasses"]
+            glasses["colours"] = {name: glasses[name] for name in ("brown", "blue")}
+            changed, glasses_pose = add_glasses(changed, standin["model"], look_at, glasses, size_px, focal_px)
+        world_file = folder / world_file.name
+        world_file.write_text(changed)
 
     spawn = spawn_for(world, settings["spawn"])
     actions = before_sim + [
         ExecuteProcess(cmd=["ign", "gazebo", "-s", "-r", "--headless-rendering",
-                            str(share / "worlds" / f"{world}.sdf")], output="screen"),
+                            str(world_file)], output="screen"),
         Node(package="robot_state_publisher", executable="robot_state_publisher", output="screen",
              parameters=[{"robot_description": description, "use_sim_time": True}]),
         Node(package="ros_gz_sim", executable="create", output="screen",
@@ -150,6 +182,10 @@ def start_sim(context, share, settings):
             PythonLaunchDescriptionSource(str(share / "launch/self_filter.launch.py")),
             launch_arguments={"use_sim_time": "true",
                               "fastlivo_input": "true" if odom_source == "fastlivo" else "false"}.items()))
+    if LaunchConfiguration("gui").perform(context) == "true":
+        actions.append(ExecuteProcess(cmd=["ign", "gazebo", "-g"], output="log"))
+        actions.append(Node(package="rviz2", executable="rviz2", output="log", parameters=[{"use_sim_time": True}],
+                            arguments=["-d", str(share / "config/robot_view.rviz")]))
     if odom_source == "fastlivo":  # the real driver publishes CustomMsg here, so the sim does too
         actions.append(Node(package="robot_sim", executable="cloud_to_livox_custom.py", output="screen",
                             parameters=[{"lines": lidar["custom_msg_lines"], "use_sim_time": True}]))
@@ -160,7 +196,10 @@ def start_sim(context, share, settings):
         moveit = MoveItConfigsBuilder("rm_65_with_gripper",
                                       package_name="rm_65_w_gripper_config").to_moveit_configs()
         actions.append(Node(package="moveit_ros_move_group", executable="move_group", output="screen",
-                            parameters=[moveit.to_dict(), {"use_sim_time": True}]))
+                            # MoveIt Task Constructor plans are run through this capability, as in the
+                            # vendor's move_group.launch.py. The AnyGrasp path needs it.
+                            parameters=[moveit.to_dict(), {"use_sim_time": True,
+                                        "capabilities": "move_group/ExecuteTaskSolutionCapability"}]))
         actions.append(Node(package="ros_gz_bridge", executable="parameter_bridge", name="wrist_camera_bridge",
                             output="screen", parameters=[{"config_file": str(share / "config/bridge_wrist_camera.yaml"),
                                                           "use_sim_time": True}]))
@@ -169,6 +208,22 @@ def start_sim(context, share, settings):
                             parameters=[{"use_sim_time": True}],
                             remappings=[("image_raw", "/sim/wrist_camera/depth_m"),
                                         ("image", "/camera/camera/aligned_depth_to_color/image_raw")]))
+    if grasping:
+        actions.append(Node(package="ros_gz_bridge", executable="parameter_bridge", name="gripper_bridge",
+                            output="screen", parameters=[{"config_file": str(share / "config/bridge_gripper.yaml"),
+                                                          "use_sim_time": True}]))
+        keys = ("model", "size_m_box", "open_width_m", "close_margin_m", "pad_tip_m",
+                "pad_length_m", "pad_half_width_m", "min_pad_overlap_m",
+                "release_position_min")
+        actions.append(Node(package="robot_sim", executable="gripper_standin.py", output="screen",
+                            parameters=[{**{key: standin[key] for key in keys}, "use_sim_time": True}]))
+    if look_at:
+        actions.append(Node(package="ros_gz_bridge", executable="parameter_bridge", name="glasses_bridge",
+                            output="screen", parameters=[{"config_file": str(share / "config/bridge_glasses.yaml"),
+                                                          "use_sim_time": True}]))
+        actions.append(Node(package="robot_sim", executable="sim_glasses.py", output="screen",
+                            parameters=[{"look_at": standin["model"], "pose": glasses_pose, "size_px": size_px,
+                                         "focal_px": focal_px, "use_sim_time": True}]))
     return actions
 
 
@@ -195,5 +250,11 @@ def generate_launch_description():
                               description="true: add the RM65 arm and wrist camera (needs ./build.sh arm)"),
         DeclareLaunchArgument("self_filter", default_value="false", choices=["true", "false"],
                               description="true: cut the robot's own shape out of /scan instead of everything closer than scan_range_min_m"),
+        DeclareLaunchArgument("gui", default_value="false", choices=["true", "false"],
+                              description="true: also open the Gazebo and RViz windows (needs a desktop)"),
+        DeclareLaunchArgument("glasses", default_value="", choices=["", "brown", "blue"],
+                              description="grasp world: add a second, blue box and simulated glasses looking at this box"),
+        DeclareLaunchArgument("box_distance_m", default_value="",
+                              description="grasp world: box centre ahead of the arm's base, table moved along. Empty: as in the world file"),
         OpaqueFunction(function=start_sim, args=[share, settings]),
     ])
