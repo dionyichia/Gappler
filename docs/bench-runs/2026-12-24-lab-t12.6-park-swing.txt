@@ -17,3 +17,16 @@ T12.6: why does the base swing off its heading in the last 25 cm of parking? Sim
    d) For each park Nav2 gives up: do blocked cells of its local map lie on the padded outline where the furniture does not? Counted,
       no mark.
    The paper copy of the controller gave about 3 degrees for E, 28 for W and 11 for C before the runs. It is a guess, not a result.
+
+2. What the saved tracks already say (56 parks of 2026-12-24 on pluto, read before the night runs, different rooms, so only a hint)
+     exact poses             10 parks   swing 1 to 11 degrees, median 5
+     wheel mode              10 parks   0 to 22, median 4
+     wander, easier rooms    10 parks   2 to 17, median 4
+     wander, 13 hard rooms   26 parks   all: 2 to 85. The 14 that worked: median 16. The 12 that failed: median 27
+   Failed and successful parks overlap widely, so the swing alone does not decide whether a park fails.
+   The three largest swings (60 to 85 degrees) came with 5 to 11 cm of sideways wander in the last 25 cm.
+   With exact poses the swing was largest (11) where the base entered the last 25 cm about 3.6 cm to the side.
+   Correction: "13 to 32 degrees" in the earlier files came from six drives only.
+
+3. Trial run before the night (deep-216, C, 23:19): parked and reached the box, all recordings written. Processor up to 95 C, so the runs
+   have a pause of up to 30 s between them. Script and changed test: outputs/parking-night on Sherman's Mac, ~/rcp-Gappler/log/t12-map-jump.
