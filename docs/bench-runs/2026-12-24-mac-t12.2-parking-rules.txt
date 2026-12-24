@@ -51,3 +51,5 @@ gap with front grasps left. Perfect maps were used. The current picker's control
      The advice stands if the base touches furniture in no run and at least 35 of 39 runs of "+ both" reach the box.
      The 45 cm fallback is dropped if it causes a base touch, or if fewer than 8 in 10 of its runs reach the box.
      The turned headings are dropped on the same two limits.
+   Added before the runs, after the FAST-LIVO2 parking runs: with one cycle length every stop gets nearly the same wander error. So the
+   three "+ both" runs of a room use cycles of 18, 20 and 22 s, and the current picker 20 s. Recorded per run (wander_s). Same limits.

@@ -1754,7 +1754,8 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Map jump explained ([record](../bench-runs/2026-12-24-lab-t12.6-map-jump.txt), simulation, wheel mode): with the table top in the
   LiDAR scan 6 of 6 runs jumped, without it 0 of 12. No setting changed. Not checked on the real robot.
 - FAST-LIVO2 mode ([record](../bench-runs/2026-12-24-pluto-t12.6-fastlivo-parking.txt), stand-in poses): no map jump in 20 runs. With
-  the 6.7 cm wander the robot stopped 2.7 to 4.6 cm too far forward every time. The picker only allows for 3 cm.
+  the 6.7 cm wander the robot stopped 2.7 to 4.6 cm too far forward. The picker only allows for 3 cm. The direction means nothing: every
+  stop fell on the same point of the wander. The 13-room runs vary the cycle.
 - Next: run the 13 rooms in Gazebo, and measure the real parking error in T3.6 before changing the 3 cm.
 
 ## [2026-12-24] T3.10 | The hdb5 drive test uses a FAST-LIVO2-like position

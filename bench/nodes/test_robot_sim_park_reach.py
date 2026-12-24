@@ -5,6 +5,8 @@
   python3 bench/nodes/test_robot_sim_park_reach.py corner:nearest  named runs
   PARK_REACH_ODOM=exact or wander   drive in odom_source:=fastlivo, the mode the real robot runs, instead of wheel. The poses come
                      from the bench stand-in, not from FAST-LIVO2: exact is the true pose, wander adds its 6.7 cm wander
+  PARK_REACH_WANDER_S=18   seconds per cycle of that wander, if not the stand-in's own 20. The wander always starts at zero and every
+                     drive takes about as long, so with one value all stops get nearly the same error. Vary it between runs
   --on-start "CMD"   also start CMD with each simulation, for watching it, and stop it afterwards
 
 One row per run goes to log/park_reach/results.csv. A named run already there is done again and added.
@@ -64,7 +66,8 @@ SIM = yaml.safe_load((REPO / "nav/robot_sim/config/sim_config.yaml").read_text()
 ARM_XYZ = (SIM["arm"]["mount_x_m"], 0.0, 0.558)  # turned by pi. x is the sim's own (T0.25k), not the shared arm_mount
 ODOM = os.environ.get("PARK_REACH_ODOM", "wheel")
 STANDIN = {"wheel": None, "exact": "none", "wander": "corrected"}[ODOM]  # the stand-in's profile in fastlivo_standin.yaml
-FIELDS = ["scene", "rule", "odom", "attempt", "arm_x_m", "driving_pose", "look_pose", "ok", "stopped_at", "note", "goal_x", "goal_y", "goal_yaw_deg", "gap_m", "off_square_deg",
+WANDER_S = float(os.environ.get("PARK_REACH_WANDER_S", "20")) if ODOM == "wander" else None
+FIELDS = ["scene", "rule", "odom", "wander_s", "attempt", "arm_x_m", "driving_pose", "look_pose", "ok", "stopped_at", "note", "goal_x", "goal_y", "goal_yaw_deg", "gap_m", "off_square_deg",
           "drive_m", "short_cm", "left_cm", "turn_deg", "map_short_cm", "map_left_cm", "map_age_s", "closest_m", "closest_to", "seen_px", "seen_error_cm",
           "tilt_deg", "arm_turn_deg", "push_cm", "tip_error_cm", "touched", "sim_s"]
 
@@ -414,7 +417,7 @@ def one_run(name, attempt, on_start):
     chassis = SIM["chassis"]
     half = chassis["length_m"] / 2
     outline = (-half - SIM["frame"]["rails"]["rear_overhang_m"], half, chassis["width_m"] / 2)
-    row = dict.fromkeys(FIELDS, "") | dict(scene=scene_name, rule=rule, odom=ODOM, attempt=attempt, ok="no", arm_x_m=ARM_XYZ[0],
+    row = dict.fromkeys(FIELDS, "") | dict(scene=scene_name, rule=rule, odom=ODOM, wander_s=WANDER_S or "", attempt=attempt, ok="no", arm_x_m=ARM_XYZ[0],
                                               driving_pose=ps.DRIVING_POSE_NAME, look_pose=ps.LOOK_POSE_NAME)
     nav.drive.LOG = log_path = OUT / f"{name}.log"
     rclpy.init()
@@ -429,7 +432,10 @@ def one_run(name, attempt, on_start):
         probe.launch = process
         probe.wait_until(lambda: probe.sim_time is not None and probe.path, 60, "/clock and the true pose")
         if STANDIN is not None:  # plays FAST-LIVO2. The launch starts the real bridge, which makes odom -> robot_base_link of it
-            helpers.append(fastlivo.start_standin(STANDIN, "park_reach_standin.log", helper_logs))
+            standin = REPO / "bench/nodes/fastlivo_standin"
+            helpers.append(fastlivo.start_helper(
+                [sys.executable, f"{standin}.py", "--ros-args", "--params-file", f"{standin}.yaml", "-p", "use_sim_time:=true",
+                 "-p", f"profile:={STANDIN}", "-p", f"drift_period_s:={WANDER_S or 20.0}"], "park_reach_standin.log", helper_logs))
         with touch_path.open("w") as out:
             touch = subprocess.Popen(["ign", "topic", "-e", "--json-output", "-t", ps.TOUCH_TOPIC], stdout=out,
                                      stderr=subprocess.DEVNULL, start_new_session=True)

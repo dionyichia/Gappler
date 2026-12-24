@@ -21,7 +21,10 @@ The stand-in is not FAST-LIVO2. It takes the true pose from Gazebo. A mapper reb
 2. With good poses the parking mode itself is steady: 1.5 to 2.0 cm short, every time.
 3. With the wander the robot stopped too far forward in all 10 runs, more than 3 cm in 8 of them. The parking picker only checks
    for bad stops of up to 3 cm (stop_short_m in nav/nav_config.yaml), so it does not cover this. Nothing was hit in these runs.
-   Why always forward is not known. The repeats are close to copies, so this is 5 cases seen twice, not 10 independent ones.
+   "Always forward" comes from the test, not from the robot (checked in the tracks afterwards). The stand-in's wander starts at zero in
+   every run and every drive stopped 76 to 78 s after that, so all 10 stops fell on nearly the same point of the cycle, 279 to 316
+   degrees, with the map 5.7 to 7.5 cm behind the true place. Half a cycle later the same wander would make the robot stop short.
+   So read this as: a wander of this size can shift a stop by 3 to 5 cm. It says nothing about the direction or how often.
 4. The one failure, wheel mode, front_blocked: the open gripper touched the table top on the free move to 10 cm in front of the
    box, 0.0 mm deep. First unwanted arm touch since the two arm fixes of T12.5. Cause not looked into.
 
