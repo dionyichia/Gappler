@@ -679,7 +679,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "be8c7d1-dirty",
+  "git": "a6cfba1-dirty",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -1784,7 +1784,7 @@
       "nav/robot_slam/config/slam_toolbox.yaml:12",
       "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:16",
       "nav/robot_slam/config/slam_toolbox_localization.yaml:11",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:225"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:226"
     ],
     "base_frame_id": [
       "nav/robot_navigation/config/nav2_params.yaml:4"
@@ -1803,7 +1803,7 @@
     ],
     "body_in_base_m": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:8",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:222"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:223"
     ],
     "bond_timeout": [
       "nav/robot_slam/config/nav2_params.yaml:7",
@@ -2169,7 +2169,7 @@
     ],
     "freshness_window_s": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:15",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:226"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:227"
     ],
     "fused_pose": [
       "shared/global_config.yaml:57"
@@ -2453,7 +2453,7 @@
     ],
     "mapper_topic": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:9",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:223"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:224"
     ],
     "mark_threshold": [
       "nav/robot_slam/config/nav2_params.yaml:153",
@@ -2527,7 +2527,7 @@
     ],
     "max_jump_m": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:19",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:228"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:229"
     ],
     "max_laser_range": [
       "nav/robot_slam/config/slam_toolbox.yaml:21",
@@ -2567,7 +2567,7 @@
     ],
     "max_startup_tilt_deg": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:17",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:227"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:228"
     ],
     "max_vel_theta": [
       "nav/robot_navigation/config/nav2_params.yaml:29"
@@ -2724,7 +2724,7 @@
       "nav/robot_slam/config/slam_toolbox.yaml:10",
       "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:14",
       "nav/robot_slam/config/slam_toolbox_localization.yaml:9",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:224"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:225"
     ],
     "odom_frame_id": [
       "nav/robot_navigation/config/nav2_params.yaml:6"
@@ -2735,7 +2735,7 @@
       "nav/robot_slam/config/nav2_params.yaml:262",
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:14",
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:207",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:230"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:231"
     ],
     "offset_from_furthest": [
       "nav/robot_slam/config/nav2_params.yaml:103",
@@ -2761,7 +2761,7 @@
     ],
     "pair_window_s": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:27",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:232"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:233"
     ],
     "palm_length_m": [
       "grasp/grasp_config.yaml:214"
@@ -2878,7 +2878,7 @@
     ],
     "publish_odom": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:21",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:229"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:230"
     ],
     "publish_voxel_map": [
       "nav/robot_slam/config/nav2_params.yaml:148",
@@ -3081,7 +3081,7 @@
     ],
     "select_final_pose": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:24",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:231"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:232"
     ],
     "serial": [
       "shared/global_config.yaml:115",
@@ -3149,8 +3149,8 @@
       "nav/robot_slam/config/slam_toolbox_localization.yaml:30"
     ],
     "stamp_offset_s": [
-      "nav/robot_slam/config/fastlivo_bridge.yaml:31",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:233"
+      "nav/robot_slam/config/fastlivo_bridge.yaml:33",
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:234"
     ],
     "startup_wait_s": [
       "grasp/grasp_config.yaml:368"

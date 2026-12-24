@@ -61,7 +61,7 @@ What happens in one `state-machine` run, in order:
    controller start.
 3. SAM 3, the grasp client and AnyGrasp start (and the glasses client with `--glasses`). Loading takes up to a few minutes.
 4. The state machine starts, homes the arm and says `IDLE`.
-5. One grasp request is sent. With `--glasses`, the word "box" is sent instead, and the glasses client sends the request.
+5. One grasp request is sent, and the grasp client uses its test prompt "box". With `--glasses`, the word "box" is sent instead, and the glasses client sends the request.
 6. The test watches the **true** pose of the box. It counts as lifted only if the box rises 5 cm and is still up 10 s later.
 7. Everything it started is stopped, and the result and logs are saved.
 

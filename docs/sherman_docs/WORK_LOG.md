@@ -1823,7 +1823,7 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - No grasp behaviour or robot setting changed.
 - Decision (Sherman): T0.25j is building the simulator so Dion can test and work on the grasping. A lift is no longer needed
   to finish it. The grasp itself is T1.63 and T1.18.
-- Next: push, pull request to `dev`, Dion reads the new `CLAUDE.md` exception. DONE once it is on `dev`.
+- Outcome: shipped as a pull request to `dev`, with `docs/SIMULATOR_GUIDE.md` written for Dion and Dion's agent. Dion to read the new `CLAUDE.md` exception.
 
 ## [2026-12-24] T0.25j | Does the simulator connect to Dion's whole grasp pipeline
 
@@ -1839,6 +1839,24 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Found: the real launcher does not start AnyGrasp (commented out for bring-up) and `use_simple_execute` is true, so the committed
   robot runs the simple path. Hands-on and state-machine runs always start AnyGrasp.
 - Next: Dion and Sherman settle the hand-over (T3.7, T11.4).
+
+## [2026-12-24] T12.7, T12.3 | Measure each table and object, then plan
+
+- Decision (Sherman): plan case by case from what the robot measures. Only the first look uses a fixed pose.
+- T12.7 now also finds the table's front edge. T12.3 now has a second look, with when to take it, how to choose it and when to stop.
+- Why: the grasp code assumes a 68 cm table, and the look pose covers tables of 65 to 85 cm only by calculation.
+- Not built and not tested. How the measurements are passed to the grasp code is for Dion to agree.
+- Next: check on an existing FAST-LIVO2 recording whether the LiDAR finds a table edge, on a table that can still be taped.
+
+## [2026-12-25] T0.25l | Simulated glasses pick the right box
+
+- Evidence: [bench run](../bench-runs/2026-12-25-pluto-t0.25l-sim-glasses.txt), guide: `docs/SIMULATOR_GUIDE.md` section 5
+- Added: `glasses:=brown|blue`, a second box, a camera at the user's head, the gaze, `./bench/robot_sim.sh glasses` and
+  `state-machine --glasses`. The glasses client, SAM 3 and grasp client are the real programs, unchanged.
+- Verified (simulation, one run on pluto): the wrist camera followed the box looked at, 35 of 35 and 36 of 36 centroids.
+- Not verified: a whole grasp with `state-machine --glasses`, boxes that look alike, more than one run.
+- A first try was refused because another test still held a Nav2 client on ROS channel 131. The guard worked.
+- Next: pull request to `dev`.
 
 ## Record Template
 
