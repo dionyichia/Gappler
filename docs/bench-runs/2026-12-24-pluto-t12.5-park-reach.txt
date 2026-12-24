@@ -1,0 +1,27 @@
+T12.5 / T12.2: park and reach in Gazebo, simulation only. pluto, 2026-12-24 00:20 to 06:18, plus 28 runs on the lab box before that.
+Arm base x 0.10 m (photos, not taped), table 0.68 m, box 6 x 6 x 12 cm, slam_toolbox map, code 325e909. Driving pose F, look pose
+0 -60 70 0 110 90 deg. Real robot not used.
+
+1. Why the arm pushed the base. Arm-only replays of three failed stops, contact sensors on the table and the box:
+     MoveIt with closed fingers (as before)     table touched in 3 of 12 runs, always before the box, and those 3 failed
+     MoveIt with the open fingers               table 0 of 15, box brushed on the free move 1 of 15
+     the same, and MoveIt knows the box         table 0 of 12, box 0 of 12
+   Cause: robot_sim.launch.py drew the gripper open in Gazebo and gave MoveIt the closed one. All failures were level grasps.
+
+2. Overnight, all 8 rooms in turn, 173 runs. Three of them never got going (two simulations did not start, one Nav2 never came up)
+   and in one Nav2 refused the goal. Rows are what the robot did after a parking spot was chosen:
+     rule      chosen  parked  reached  mean time  mean / smallest distance to furniture while driving
+     picker      58      57      57       45.4 s     17.1 / 2.0 cm
+     nearest     58      53      51       43.6 s     19.0 / 0.0 cm
+     time        57      56      56       44.6 s     12.9 / 1.1 cm
+   Failures: picker 1 (Nav2 refused the goal). time 1 (gave up parking in front_blocked). nearest 7: gave up parking in front_blocked
+   5 times, and the base drove into the table edge in deep_box twice. No unwanted touch by the arm, 29 level grasps included.
+   17 more picker runs just before: 17 of 17 reached. Wrist camera error with the new look pose: 0.5 cm at most.
+   28 runs with pose C before the arm fixes: time 13 of 14, picker 13 of 14.
+
+3. Map error. True position against map position, 173 recorded drives:
+     at the stop: median 2.2 cm, worst 15.1 cm. 26 drives went above 4.5 cm, all of them within the last 0.15 m (median 0.05 m).
+     The map jumps there within about 4 s and always puts the robot too far back, so it drives on: up to 7 cm too far for picker.
+     Odometry alone, same drives: median 0.8 cm, worst 12.2 cm. It drifts slowly instead of jumping, and 12 drives were above 3 cm.
+     It is the simulation's odometry, so this says nothing about the real one.
+   Not known: what in the scan makes slam_toolbox jump.

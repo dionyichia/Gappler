@@ -1,0 +1,120 @@
+T1.18: driving and look poses for tables of 65 to 85 cm. Calculation on the Mac, MoveIt on pluto with a mock arm.
+Arm base x 0.10 m. Object 6 x 7.5 x 10 cm. Simulation only, nothing real moved.
+F3 = F (0 -78 78 0 112 90). LOOK2 = LOOK (0 -60 70 0 110 90). LOOK = first LOOK (0 -20 45 0 110 90).
+
+##### 1. Search at a 68 cm table, 3 deg steps (13440 poses): height and tilt
+3032 inside the rules, 607 also see the object at every distance, 131 also pass the power cut check.
+Best 87 px (camera 1.051 m high, 23 deg down). First F 83 px (1.066 m, 25 deg down).
+
+##### 2. Search over tables of 65, 70, 75, 80, 85 cm, 1 deg steps. v = pixels to spare, worst of 8 distances, 3 sides
+First F: 59, 76, 57, 37, 16. F: 49, 90, 86, 67, 47. F keeps 20 px for tables of 62 to 91 cm.
+Camera 3 deg up / down / sideways at 75 cm: first F 91, 21, 55. F 101, 51, 84.
+fall = gap from hand to own arm with joint 5 at its end stop, worst of 12 rolls (mm). own = folded gap (mm).
+120 candidates with 30+ px at every table
+end-stop gap >=
+  14
+  74
+  {'d': [0, -78, 78, 0, 112, 90], 'v': [49, 90, 86, 67, 47], 'worst': 47, 'top': 1.099, 'edge': 38, 'lim': 0.28, 'tilt': 22, 'travel': 1.62, 'own': 68, 'fall': 14}
+  {'d': [0, -77, 77, 0, 112, 90], 'v': [45, 86, 87, 68, 49], 'worst': 45, 'top': 1.103, 'edge': 38, 'lim': 0.28, 'tilt': 22, 'travel': 1.59, 'own': 68, 'fall': 15}
+end-stop gap >=
+  12
+  89
+  {'d': [0, -78, 78, 0, 112, 90], 'v': [49, 90, 86, 67, 47], 'worst': 47, 'top': 1.099, 'edge': 38, 'lim': 0.28, 'tilt': 22, 'travel': 1.62, 'own': 68, 'fall': 14}
+  {'d': [0, -78, 79, 0, 111, 90], 'v': [47, 88, 86, 67, 47], 'worst': 47, 'top': 1.099, 'edge': 38, 'lim': 0.3, 'tilt': 22, 'travel': 1.62, 'own': 70, 'fall': 12}
+end-stop gap >=
+  10
+  100
+  {'d': [0, -78, 78, 0, 112, 90], 'v': [49, 90, 86, 67, 47], 'worst': 47, 'top': 1.099, 'edge': 38, 'lim': 0.28, 'tilt': 22, 'travel': 1.62, 'own': 68, 'fall': 14}
+  {'d': [0, -78, 79, 0, 111, 90], 'v': [47, 88, 86, 67, 47], 'worst': 47, 'top': 1.099, 'edge': 38, 'lim': 0.3, 'tilt': 22, 'travel': 1.62, 'own': 70, 'fall': 12}
+end-stop gap >=
+  8
+  120
+  {'d': [0, -82, 82, 0, 111, 90], 'v': [51, 93, 91, 72, 53], 'worst': 51, 'top': 1.081, 'edge': 37, 'lim': 0.3, 'tilt': 21, 'travel': 1.75, 'own': 70, 'fall': 8}
+  {'d': [0, -81, 81, 0, 111, 90], 'v': [47, 89, 93, 74, 55], 'worst': 47, 'top': 1.085, 'edge': 37, 'lim': 0.3, 'tilt': 21, 'travel': 1.71, 'own': 70, 'fall': 9}
+end-stop gap >=
+  5
+  120
+  {'d': [0, -82, 82, 0, 111, 90], 'v': [51, 93, 91, 72, 53], 'worst': 51, 'top': 1.081, 'edge': 37, 'lim': 0.3, 'tilt': 21, 'travel': 1.75, 'own': 70, 'fall': 8}
+  {'d': [0, -81, 81, 0, 111, 90], 'v': [47, 89, 93, 74, 55], 'worst': 47, 'top': 1.085, 'edge': 37, 'lim': 0.3, 'tilt': 21, 'travel': 1.71, 'own': 70, 'fall': 9}
+
+##### 3. Look poses at 38, 43 and 57 cm. Columns: worst px, joints (deg), px per table, height over table edge, travel (rad)
+First LOOK: 49, 74, 54, 30, -24 (whole object up to an 82 cm table).
+LOOK gripper above 85 cm table (cm): 16
+28 look poses for all tables
+  (53, (0, -60, 70, 0, 110, 90), [62, 100, 106, 95, 53], None, 0.61)
+  (50, (0, -56, 70, 0, 107, 90), [50, 87, 99, 88, 54], None, 0.73)
+  (46, (0, -60, 65, 0, 113, 90), [46, 83, 113, 104, 81], None, 0.72)
+  (45, (0, -52, 60, 0, 113, 90), [45, 81, 107, 97, 69], None, 0.94)
+shortest unfold
+  (23, (0, -60, 75, 0, 107, 90), [80, 108, 98, 69, 23], None, 0.58)
+  (36, (0, -60, 80, 0, 101, 90), [56, 95, 90, 78, 36], None, 0.59)
+  (53, (0, -60, 70, 0, 110, 90), [62, 100, 106, 95, 53], None, 0.61)
+  (37, (0, -60, 75, 0, 104, 90), [37, 76, 99, 88, 68], None, 0.63)
+
+##### 4. F, other gaps
+Limp wrist falling: 10 mm at the closest. Edge gap with the arm at 0.18: 2.0 mm.
+Worst mix of joint errors of 0.02 / 0.05 rad: edge 32 / 17 mm, own arm 66 / 64 mm.
+
+##### 5. MoveIt on a mock arm (pluto)
+sanity, folded-back wrist must be invalid: (False, [('Link2', 'Link6'), ('Link2', 'gripper_base_link')])
+today's front wall 0.15: F3 False [('+x_wall', 'Link2'), ('+x_wall', 'Link5'), ('+x_wall', 'Link6')] LOOK2 False [('+x_wall', 'Link2'), ('+x_wall', 'Link3'), ('+x_wall', 'Link4'), ('+x_wall', 'Link5')]
+
+== table 0.65 m, front wall 0.35, posts grown 2 cm
+  pose F3    True []
+  pose LOOK  True []
+  pose LOOK2 True []
+  pose HOME  True []
+  object gap 38 side +0.00: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  object gap 38 side +0.12: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  object gap 38 side -0.12: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  object gap 43 side +0.00: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  object gap 43 side +0.12: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  object gap 43 side -0.12: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  MoveIt plan F3->LOOK2: 5/5 travel 0.5..0.5 rad
+  MoveIt plan LOOK2->F3: 5/5 travel 0.5..0.5 rad
+  MoveIt plan F3->LOOK: 5/5 travel 1.6..1.6 rad
+  MoveIt plan LOOK->F3: 5/5 travel 1.6..1.6 rad
+
+== table 0.75 m, front wall 0.35, posts grown 2 cm
+  pose F3    True []
+  pose LOOK  True []
+  pose LOOK2 True []
+  pose HOME  True []
+  object gap 38 side +0.00: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  object gap 38 side +0.12: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  object gap 38 side -0.12: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  object gap 43 side +0.00: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  object gap 43 side +0.12: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  object gap 43 side -0.12: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  MoveIt plan F3->LOOK2: 5/5 travel 0.5..0.5 rad
+  MoveIt plan LOOK2->F3: 5/5 travel 0.5..0.5 rad
+  MoveIt plan F3->LOOK: 5/5 travel 1.6..1.6 rad
+  MoveIt plan LOOK->F3: 5/5 travel 1.6..1.6 rad
+
+== table 0.85 m, front wall 0.35, posts grown 2 cm
+  pose F3    True []
+  pose LOOK  True []
+  pose LOOK2 True []
+  pose HOME  True []
+  object gap 38 side +0.00: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  object gap 38 side +0.12: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  object gap 38 side -0.12: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  object gap 43 side +0.00: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  object gap 43 side +0.12: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  object gap 43 side -0.12: F3->LOOK clear, F3->LOOK2 clear, LOOK2->HOME clear, LOOK->HOME clear
+  MoveIt plan F3->LOOK2: 5/5 travel 0.5..0.5 rad
+  MoveIt plan LOOK2->F3: 5/5 travel 0.5..0.5 rad
+  MoveIt plan F3->LOOK: 5/5 travel 1.6..1.6 rad
+  MoveIt plan LOOK->F3: 5/5 travel 1.6..1.6 rad
+
+== EXECUTE on the mock arm, table 0.85, front wall 0.35
+  to F3 code 1
+  to LOOK2: code 1, worst joint error 0.0048 rad
+  to F3: code 1, worst joint error 0.0041 rad
+
+##### 6. Random check against F, all six joints free (Mac, 65 s on 7 processes, time-limited so not repeatable to the pose)
+Rules: 20 mm to the edges and deck, 50 mm to the posts, 0.20 rad to the joint limits, 1.25 m tall at most, no contact with
+itself, power cut check, 20 pixels to spare at every table height. Walls ignored.
+Tried 1371225 poses anywhere and 86217 near F. Passing: 0 and 153.
+At least equal to F on everything (ties: 3 px, 5 mm height, 2 mm gaps, 0.01 rad, 0.05 rad travel): 0.
+Better view on the worst table (F 47 px): 0. Closest: 44 px, -11.5 -79.6 80.6 6.5 110.6 86.1 deg.

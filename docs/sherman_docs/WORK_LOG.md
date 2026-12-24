@@ -1710,6 +1710,37 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   the same reach. No Gazebo grasp result exists at 0.18 m, and older real-arm results are not affected.
 - Next: lab box runs of `./bench/robot_sim.sh grasp` and `perception`, then ask Dion about the exception.
 
+## [2026-12-22] T1.18 | Offline screen for arm driving poses
+
+- Evidence: [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md)
+- Verified (computed only): pose A keeps today's MoveIt walls at 1.51 m tall, pose B ignores them at 1.01 m. No pose can clear
+  the base outline by more than 9 mm.
+- Outcome: T1.18 stays open and no pose is chosen. Nothing ran on the simulated or real arm.
+- Next: decide with Dion whether the MoveIt front wall can move, then try the pose on the simulated arm.
+
+## [2026-12-23] T1.18 | Driving pose C and a look pose, on the simulated arm
+
+- Evidence: [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md)
+- Verified (MoveIt, simulated arm only): C and LOOK are free of collision and plan both ways with the front wall at
+  arm x 0.35. Today's wall at 0.15 refuses C.
+- Outcome: replaces A and B. T1.18 stays open.
+- Recheck with the arm base at 0.10 m (T0.25k photos, not taped): new pose D works with today's wall, C still needs it moved.
+- Later the same day: D recommended. In C the unbraked wrist drops the gripper onto the arm if power is cut (calculation).
+- Corrected in the evening: D withdrawn, its gripper sits 14 mm from its own shoulder. F recommended, D2 if the wall stays.
+- Last check: 776,000 random poses with all six joints free. 552 pass every rule and none matches F on everything.
+- Night: F and LOOK adjusted for tables from 65 to 85 cm (F 0 -78 78 0 112 90, LOOK 0 -60 70 0 110 90), clear in MoveIt on
+  a simulated arm with the wall moved. The grasp code assumes one 68 cm table height, which must become per table.
+- Random check of the adjusted F: 1.46 million poses, 153 pass, none equals F on everything.
+- Next: choose F or D2 with Dion, tape the arm base in January, correct the arm weight in the model.
+
+## [2026-12-24] T12.5, T12.2, T12.1 | Arm no longer scrapes the table, three parking rules compared
+
+- Evidence: [`2026-12-24-pluto-t12.5-park-reach.txt`](../bench-runs/2026-12-24-pluto-t12.5-park-reach.txt)
+- Verified (simulation only): the arm pushed the base because MoveIt planned with a closed gripper. With the open one and the box
+  known, no unwanted touch in 190 full runs. Picker 57 of 58 reached, time ranking 56 of 57, nearest free spot 51 of 58.
+- Map error: the map jumps up to 15 cm in the last few centimetres of parking. Odometry alone is steadier but can drift.
+- Outcome: the picker stays the default. The time ranking gives no benefit and passes closer to furniture.
+- Next: stop the map jump from moving the goal while parking, then repeat side_blocked and deep_box. Real gripper: T1.65.
 
 ## Record Template
 

@@ -75,6 +75,8 @@ row L0 "Segmentation logic" "$s" "$([ "$s" = SKIPPED ] && echo "needs .venv")"
 
 s=$(step "L0  Geometry wiring" python3 bench/test_geometry.py --wiring)
 row L0 "Geometry wiring" "$s" ""
+s=$(step "L0  Driving pose screen" python3 bench/test_screen_driving_pose.py)
+row L0 "Driving pose screen" "$s" ""
 s=$(step "L0  Camera navigation geometry" python3 bench/test_camera_navigation.py)
 row L0 "Camera navigation geometry" "$s" ""
 s=$(step "L0  Parking pose picker" python3 bench/test_parking_pose.py)
