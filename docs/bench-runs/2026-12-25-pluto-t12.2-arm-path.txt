@@ -18,6 +18,6 @@ MoveIt's planner on a model, no Gazebo, no arm. Queued on pluto in the night of 
 
 3. RESULT, 2026-12-25 05:11 to 05:32: DROPPED by mark b)
    100 rooms, 92 with a spot, 1149 stops. A path in all 1145 stops where the last 10 cm were clear, in the first choice (275 of 275) and in the 4 spots after it.
-   Every path was found for the first grasp tried. The other 4 stops: the base touches something, or no grasp has clear last 10 cm.
+   Every path was found for the first grasp tried. In the other 4 stops the base touches something.
    Reading: with one box on a table and the arm in front of it, the way there is not the problem. The check adds nothing to the picker here.
    Not covered: things standing on the table, shelves, the real arm, the look pose on the way.
