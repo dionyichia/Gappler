@@ -109,7 +109,7 @@ def test_moveit_moves_joint1(probe):
     print(f"PASS test_moveit_moves_joint1: worst error {error:.4f} rad", flush=True)
 
 
-def run(probe_class, log_path, tests, world="room"):
+def run(probe_class, log_path, tests, world="room", extra=()):
     """Launch a world with the arm, run the tests, stop only our own launch."""
     if shutil.which("ign") is None:
         print("SKIP: ign (Gazebo Fortress) is not on PATH")
@@ -122,7 +122,8 @@ def run(probe_class, log_path, tests, world="room"):
     log_path.parent.mkdir(exist_ok=True)
     try:
         with log_path.open("w") as log:
-            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", f"world:={world}", "arm:=true"],
+            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", f"world:={world}", "arm:=true",
+                                        *extra],
                                        stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             probe.launch = process
             probe.wait_until(lambda: probe.sim_time is not None, 60, f"/clock (launch log: {log_path})")

@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 from ament_index_python.packages import PackageNotFoundError, get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
@@ -25,8 +26,8 @@ import yaml
 import gappler_common
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sim_paths.py sits beside this file
-from sim_paths import (check_domain, check_no_arm_driver, lidar_cloud_topic, odom_tf_topic, open_fingers,  # noqa: E402
-                       sim_map_dir, spawn_for)
+from sim_paths import (check_domain, check_no_arm_driver, lidar_cloud_topic, move_box, odom_tf_topic,  # noqa: E402
+                       open_fingers, sim_map_dir, spawn_for)
 from frame_parts import frame_boxes  # noqa: E402
 
 
@@ -126,10 +127,24 @@ def start_sim(context, share, settings):
     if grasping:
         description = open_fingers(description, standin["open_width_m"])
 
+    world_file = share / "worlds" / f"{world}.sdf"
+    distance = LaunchConfiguration("box_distance_m").perform(context)
+    if distance:
+        if not grasping:
+            raise RuntimeError(f"box_distance_m needs arm:=true and a world in {standin['worlds']}")
+        # A changed copy in its own folder, beside links to the textures: the world names them by relative path.
+        folder = Path(tempfile.mkdtemp(prefix="gappler_sim_world_"))
+        for textures in (share / "worlds").iterdir():
+            if textures.is_dir():
+                (folder / textures.name).symlink_to(textures.resolve())
+        moved = move_box(world_file.read_text(), standin["model"], settings["arm"]["mount_x_m"], float(distance))
+        world_file = folder / world_file.name
+        world_file.write_text(moved)
+
     spawn = spawn_for(world, settings["spawn"])
     actions = before_sim + [
         ExecuteProcess(cmd=["ign", "gazebo", "-s", "-r", "--headless-rendering",
-                            str(share / "worlds" / f"{world}.sdf")], output="screen"),
+                            str(world_file)], output="screen"),
         Node(package="robot_state_publisher", executable="robot_state_publisher", output="screen",
              parameters=[{"robot_description": description, "use_sim_time": True}]),
         Node(package="ros_gz_sim", executable="create", output="screen",
@@ -149,6 +164,10 @@ def start_sim(context, share, settings):
             condition=IfCondition(LaunchConfiguration("slam")),
         ),
     ]
+    if LaunchConfiguration("gui").perform(context) == "true":
+        actions.append(ExecuteProcess(cmd=["ign", "gazebo", "-g"], output="log"))
+        actions.append(Node(package="rviz2", executable="rviz2", output="log", parameters=[{"use_sim_time": True}],
+                            arguments=["-d", str(share / "config/robot_view.rviz")]))
     if odom_source == "fastlivo":  # the real driver publishes CustomMsg here, so the sim does too
         actions.append(Node(package="robot_sim", executable="cloud_to_livox_custom.py", output="screen",
                             parameters=[{"lines": lidar["custom_msg_lines"], "use_sim_time": True}]))
@@ -204,5 +223,9 @@ def generate_launch_description():
         SetEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", resources),
         DeclareLaunchArgument("arm", default_value="false", choices=["true", "false"],
                               description="true: add the RM65 arm and wrist camera (needs ./build.sh arm)"),
+        DeclareLaunchArgument("gui", default_value="false", choices=["true", "false"],
+                              description="true: also open the Gazebo and RViz windows (needs a desktop)"),
+        DeclareLaunchArgument("box_distance_m", default_value="",
+                              description="grasp world: box centre ahead of the arm's base, table moved along. Empty: as in the world file"),
         OpaqueFunction(function=start_sim, args=[share, settings]),
     ])

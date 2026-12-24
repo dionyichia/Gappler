@@ -55,6 +55,17 @@ def open_fingers(urdf: str, width_m: float) -> str:
     return ET.tostring(root, encoding="unicode")
 
 
+def move_box(world: str, box: str, mount_x_m: float, distance_m: float) -> str:
+    """The grasp world with its box distance_m ahead of the simulated arm's base, the table moved along with it."""
+    root = ET.fromstring(world)
+    poses = [root.find(f"world/model[@name='{name}']/pose") for name in (box, "table")]
+    shift = mount_x_m + distance_m - float(poses[0].text.split()[0])
+    for pose in poses:
+        x, *rest = pose.text.split()
+        pose.text = " ".join([f"{float(x) + shift:.4f}", *rest])
+    return ET.tostring(root, encoding="unicode")
+
+
 def spawn_for(world: str, spawn: dict) -> dict:
     """The start pose for one world: its own entry in the spawn config, else the "default" entry."""
     chosen = spawn.get(world, spawn["default"])

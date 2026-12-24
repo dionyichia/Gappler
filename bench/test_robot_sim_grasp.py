@@ -1,5 +1,7 @@
 """L0: the grasp world, the sim gripper stand-in and the sim-time wiring (T0.25j). Stdlib only."""
+import contextlib
 import importlib.util
+import io
 import math
 import os
 from pathlib import Path
@@ -319,6 +321,94 @@ class WiringTests(unittest.TestCase):
         self.assertEqual(run({"arm-ping": "PASS", "arm-port": "FAIL"}), 7, "arm answers ping")
         self.assertEqual(run({"arm-ping": "FAIL", "arm-port": "PASS"}), 7, "arm answers on its port")
         self.assertEqual(run({"arm-nic": "FAIL"}), 7, "arm checks missing")
+
+
+class TryYourOwnCodeTests(unittest.TestCase):
+    """The options of ./bench/robot_sim.sh state-machine (T0.25j)."""
+    def setUp(self):
+        self.o = load(REPO / "bench/nodes/sim_grasp_options.py")
+
+    def test_no_options_means_the_committed_settings(self):
+        options = self.o.parse([], env={})
+        self.assertEqual((options.box, options.runs, options.windows, options.hands_on), (None, 1, False, False))
+        self.assertEqual(self.o.params_yaml(options), "")
+
+    def test_start_pose_and_mode_become_state_machine_parameters(self):
+        text_out = self.o.params_yaml(self.o.parse(["--start", "look", "--mode", "anygrasp"], env={}))
+        self.assertTrue(text_out.startswith("grasp_state_machine:\n  ros__parameters:\n"))
+        self.assertIn("use_simple_execute: false", text_out)
+        got = floats(number(text_out, "home_joints_rad"))
+        for a, b in zip(got, (0, -60, 70, 0, 110, 90)):
+            self.assertAlmostEqual(math.degrees(a), b, places=3)
+        self.assertNotIn("use_simple_execute", self.o.params_yaml(self.o.parse(["--start", "0 -10 70 0 90 90"], env={})))
+
+    def test_the_older_environment_switch_still_picks_anygrasp(self):
+        self.assertEqual(self.o.parse([], env={"BENCH_SM_PATH": "candidates"}).mode, "anygrasp")
+        self.assertEqual(self.o.parse(["--mode", "simple"], env={"BENCH_SM_PATH": "candidates"}).mode, "simple")
+
+    def test_bad_options_are_refused(self):
+        for bad in (["--start", "0 1 2 3 4"], ["--start", "0 0 140 0 0 0"], ["--start", "0 0 nan 0 0 0"], ["--box", "0.2"],
+                    ["--box", "nan"], ["--runs", "0"], ["--hands-on", "--runs", "2"], ["--mode", "x"]):
+            with self.subTest(bad), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stop:
+                self.o.parse(bad, env={})
+            self.assertEqual(stop.exception.code, 2)
+
+    def test_a_bad_option_stops_the_script_before_ros_is_looked_for(self):
+        result = subprocess.run(["bash", str(REPO / "bench/robot_sim.sh"), "state-machine", "--box", "9"],
+                                env={**os.environ, "GAPPLER_SIM_STATE_MACHINE_OK": "yes"},
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+
+    def test_moving_the_box_moves_the_table_by_the_same_amount(self):
+        world = (SIM / "worlds/grasp.sdf").read_text()
+        mount_x = float(number(text("nav/robot_sim/config/sim_config.yaml"), "mount_x_m"))
+        def x(sdf, name):
+            return float(ET.fromstring(sdf).findtext(f"world/model[@name='{name}']/pose").split()[0])
+        moved = load(SIM / "launch/sim_paths.py").move_box(world, "grasp_box", mount_x, 0.43)
+        self.assertAlmostEqual(x(moved, "grasp_box") - mount_x, 0.43)
+        self.assertAlmostEqual(x(moved, "table") - x(world, "table"), x(moved, "grasp_box") - x(world, "grasp_box"))
+
+    def test_largest_turn_is_per_move_not_over_the_whole_run(self):
+        meter = self.o.MoveMeter()
+        for value in (0, 30):
+            meter.joints("SELECTING", {"joint1": value, "joint2": 0})
+        meter.new_move()
+        for value in (30, 60, 50):
+            meter.joints("SELECTING", {"joint1": value, "joint2": 0})
+        self.assertEqual(meter.largest["SELECTING"], (30, "joint1"))
+
+    def test_result_names_the_last_state_and_the_step_that_failed(self):
+        log = ("[grasp_state_machine-1] [WARN] [1.5] [grasp_state_machine]: old warning\n"
+               "[grasp_state_machine-1] [INFO] [2.0] [grasp_state_machine]: Grasp request accepted\n"
+               "[anygrasp-1] [WARN] [3.0] [anygrasp_detection_node]: not ours\n"
+               "[grasp_state_machine-1] [WARN] [4.0] [grasp_state_machine]: SELECTING: step failed\n")
+        out = self.o.result(lifted_m=0.001, lifted=False, ended="gave up", states=["IDLE", "SELECTING", "IDLE"],
+                            node_log=log, largest={"SELECTING": (158.2, "joint1")}, folder="log/x")
+        for part in ("NOT LIFTED", "0.1 cm", "gave up", "SELECTING: step failed", "158 deg", "joint1", "log/x"):
+            self.assertIn(part, out)
+        self.assertIn("last state: SELECTING", out)
+        self.assertNotIn("not ours", out)
+        fine = self.o.result(lifted_m=0.2, lifted=True, ended="lifted", states=["IDLE", "SELECTING", "EXECUTING"],
+                             node_log=log, largest={}, folder="log/x")
+        self.assertIn("RESULT: LIFTED", fine)
+        self.assertNotIn("step failed", fine)
+
+    def test_the_state_machine_test_is_started_in_one_place_only(self):
+        lines = [l for l in text("bench/robot_sim.sh").splitlines() if "python3 bench/nodes/test_robot_sim_state_machine.py" in l]
+        self.assertEqual(len(lines), 1, lines)
+
+    def test_a_command_inside_the_simulation_keeps_every_guard(self):
+        result = subprocess.run(["bash", str(REPO / "bench/robot_sim.sh"), "state-machine", "in-sim", "true"],
+                                env={k: v for k, v in os.environ.items() if k != "GAPPLER_SIM_STATE_MACHINE_OK"},
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("REFUSED", result.stdout)
+        script = text("bench/robot_sim.sh")
+        block = script[script.index("= in-sim ]; then\n  shift"):]
+        block = block[:block.index("\nfi\n")]
+        self.assertLess(block.index("real_arm_guard"), block.index('exec "$@"'))
+        self.assertLess(block.index('[ -n "$running" ]'), block.index('exec "$@"'))
+        self.assertLess(script.index("export ROS_DOMAIN_ID="), script.index("= in-sim ]; then\n  shift"))
 
 
 if __name__ == "__main__":

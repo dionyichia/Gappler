@@ -92,6 +92,19 @@ class Perception:
                     "--checkpoint_path", "log/checkpoint_detection.tar", *SIM_TIME],
                    cwd=REPO / "grasp/anygrasp_node")
 
+    def wait_ready(self, masks):
+        """Until both models are loaded and the first mask has arrived in the list masks."""
+        node = self.probe.node
+        segment = node.create_client(Segment, config()["services"]["segmentation_segment"])
+        candidates = config("grasp", "anygrasp_detection_node")["topics"]["grasp_candidates"]
+        end = time.monotonic() + LOAD_WALL_S
+        while not (segment.service_is_ready() and node.count_publishers(candidates) and masks):
+            assert time.monotonic() < end, "models not ready, or no mask yet: log/robot_sim_perception_nodes.log"
+            dead = [str(p.args[1]) for p in self.processes if p.poll() is not None]
+            assert not dead, f"a node died: {dead}, see log/robot_sim_perception_nodes.log"
+            self.probe.spin_sim(0.5)
+            self.sample()
+
     def stop(self):
         for process in reversed(self.processes):
             stop_process(process)
@@ -116,13 +129,7 @@ def test_sam_and_anygrasp(probe):
     print(f"GPU before the models (Gazebo running): {perception.peak_gpu} MiB", flush=True)
     try:
         perception.start_all()
-        end = time.monotonic() + LOAD_WALL_S
-        while not (segment.service_is_ready() and node.count_publishers(topics["grasp_candidates"]) and masks):
-            assert time.monotonic() < end, "models not ready, or no mask yet: log/robot_sim_perception_nodes.log"
-            dead = [p.args[1] for p in perception.processes if p.poll() is not None]
-            assert not dead, f"a node died: {dead}, see log/robot_sim_perception_nodes.log"
-            probe.spin_sim(0.5)
-            perception.sample()
+        perception.wait_ready(masks)
 
         # ---- e: SAM 3, asked directly so the score is visible ----
         rgb, depth = probe.fresh("colour"), probe.fresh("depth")

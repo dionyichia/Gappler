@@ -8,7 +8,8 @@
 #                                     grasp/anygrasp_venv/.venv and the weights. Uses the GPU.
 #   ./bench/robot_sim.sh state-machine  the whole grasp pipeline on the Gazebo arm (exception in CLAUDE.md, safety).
 #                                     Refused unless GAPPLER_SIM_STATE_MACHINE_OK=yes, so nobody starts it by accident.
-#                                     BENCH_SM_PATH=candidates takes the AnyGrasp path.
+#                                     Options: state-machine --help. Guide: nav/robot_sim/README.md, "Test your own grasp code".
+#   ./bench/robot_sim.sh state-machine in-sim COMMAND   runs COMMAND on the ROS channel of a simulation that is already running
 #   ./bench/robot_sim.sh nav2 [world] only the Nav2 test (worlds: room, pillars, doorway, hdb5)
 #   ./bench/robot_sim.sh real-mapper  manual, never in the default run: the real FAST-LIVO2 against the sim's true pose.
 #                                     Prints the container command; you start the mapper container by hand (it needs sudo).
@@ -26,6 +27,11 @@ if [ "${1:-}" = state-machine ] && [ "${GAPPLER_SIM_STATE_MACHINE_OK:-}" != yes 
   echo "REFUSED: grasp_state_machine in Gazebo starts only when asked for on purpose (CLAUDE.md, safety)."
   exit 1
 fi
+if [ "${1:-}" = state-machine ] && [ "${2:-}" != in-sim ]; then  # a wrong option stops here, --help too
+  options="$(python3 "$REPO/bench/nodes/sim_grasp_options.py" "${@:2}")" || exit $?
+  case $options in [0-9]*) read -r runs hands_on <<<"$options" ;; *) echo "$options"; exit 0 ;; esac
+  case " $* " in *" --windows "*) [ -n "${DISPLAY:-}" ] || { echo "REFUSED: --windows needs a desktop, DISPLAY is empty"; exit 1; } ;; esac
+fi
 
 [ -f /opt/ros/humble/setup.bash ] || { echo "SKIP: no ROS 2 Humble here"; exit 3; }
 command -v ign >/dev/null 2>&1 || { echo "SKIP: ign (Gazebo Fortress) is not on PATH"; exit 3; }
@@ -40,8 +46,27 @@ cd "$REPO"; mkdir -p log
 # ---- guards: every one must hold before anything is started ------------------
 refuse() { echo "REFUSED: $*"; exit 1; }
 [ "${BENCH_DOMAIN:-$DOMAIN}" = "$DOMAIN" ] || refuse "the robot simulation uses domain $DOMAIN only"
+real_arm_guard() {
+    # the same network guard as state_machine_sim.sh: the real arm must not answer
+    # preflight exits non-zero whenever any check fails (an unplugged cable too), so read its JSON only
+    { python3 bench/preflight.py -g net --json 2>/dev/null || true; } | python3 -c '
+import json, sys
+cs = {c["name"]: c["status"] for c in json.load(sys.stdin)}
+sys.exit(0 if all(cs.get(k) not in (None, "PASS") for k in ("arm-ping", "arm-port")) else 1)' \
+      || refuse "the real arm answers on the network, or preflight could not check it"
+    pgrep -af rm_driver | grep -v pgrep >/dev/null && refuse "an rm_driver process is running"
+}
 # A running simulation belongs to someone. Do not start a second one beside it.
 running="$(pgrep -af 'ign gazebo|ruby.*ign|robot_sim.launch' | grep -v pgrep || true)"
+if [ "${1:-}" = state-machine ] && [ "${2:-}" = in-sim ]; then
+  shift 2
+  [ $# -gt 0 ] || { echo "usage: $0 state-machine in-sim COMMAND ..."; exit 2; }
+  real_arm_guard
+  [ -n "$running" ] || refuse "no simulation is running. Start one first: $0 state-machine --hands-on"
+  export PYTHONPATH="$PYTHONPATH:$REPO"  # as below, for memory_graph
+  export IGN_PARTITION="gappler_sim_$DOMAIN"
+  exec "$@"
+fi
 [ -z "$running" ] || refuse "a simulation is already running: $(echo "$running" | head -c 200)"
 busy="$(timeout 15 ros2 topic list --no-daemon --include-hidden-topics 2>/dev/null \
         | grep -vE '^/(parameter_events|rosout)$' || true)"
@@ -69,15 +94,18 @@ if [ "${1:-}" = perception ] || [ "${1:-}" = state-machine ]; then
   done
   export PYTHONPATH="$PYTHONPATH:$REPO"  # memory_graph, for the grasp segmentation client's CLIP
   if [ "$1" = state-machine ]; then
-    # the same network guard as state_machine_sim.sh: the real arm must not answer
-    # preflight exits non-zero whenever any check fails (an unplugged cable too), so read its JSON only
-    { python3 bench/preflight.py -g net --json 2>/dev/null || true; } | python3 -c '
-import json, sys
-cs = {c["name"]: c["status"] for c in json.load(sys.stdin)}
-sys.exit(0 if all(cs.get(k) not in (None, "PASS") for k in ("arm-ping", "arm-port")) else 1)' \
-      || refuse "the real arm answers on the network, or preflight could not check it"
-    pgrep -af rm_driver | grep -v pgrep >/dev/null && refuse "an rm_driver process is running"
-    timeout --signal=INT --kill-after=30 900 python3 bench/nodes/test_robot_sim_state_machine.py
+    real_arm_guard
+    failed=0; stamp="$(date +%F_%H%M%S)"
+    for run in $(seq "$runs"); do
+      export SIM_GRASP_FOLDER="$REPO/log/sim_grasp/$stamp/run$run"
+      [ "$hands_on" = yes ] || echo "######## run $run of $runs ########"
+      # no `timeout` here: it would keep Ctrl-C from the test. Every wait in the test has its own limit.
+      python3 bench/nodes/test_robot_sim_state_machine.py "${@:2}"; rc=$?
+      case $rc in 0) ;; 1) failed=$((failed + 1)) ;; *) exit $rc ;; esac
+    done
+    [ "$hands_on" = yes ] && exit $failed
+    echo "SUMMARY: lifted $((runs - failed)) of $runs. Logs: log/sim_grasp/$stamp"
+    [ $failed = 0 ]
   else
     timeout --signal=INT --kill-after=30 900 python3 bench/nodes/test_robot_sim_perception.py
   fi
