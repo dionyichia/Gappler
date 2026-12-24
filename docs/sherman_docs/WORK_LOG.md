@@ -1736,6 +1736,15 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Not fixed: the stall at the bedroom 3 door. 7 of the 30 passing drives stalled for 30 s or more. T3.10 stays open.
 - Next: why the map position sometimes arrives late, and whether lining up with the door removes the stall.
 
+## [2026-12-24] T3.5 | Plan for where the robot gets its position
+
+- Decision (Sherman): FAST-LIVO2 alone for now. FAST-LIVO2 fused with the wheel readings if tests show it is more accurate.
+  Wheels alone only as the emergency backup.
+- Why: in fastlivo mode SLAM Toolbox does no scan matching or loop closing (`slam_toolbox_fastlivo.yaml`), so the map jumps seen
+  in wheel mode should not happen there. This is read from the settings, not yet measured. Nothing corrects FAST-LIVO2's own drift.
+- Not changed: the launch default is still `odom_source:=wheel`, and no robot setting changed.
+- Next: measure FAST-LIVO2 against tape in January, and compare it with the fused version on recorded data.
+
 ## Record Template
 
 
