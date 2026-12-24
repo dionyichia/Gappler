@@ -1,0 +1,53 @@
+T12.2: which rule should choose the parking pose. On paper, no Gazebo and no robot. Mac, 2026-12-24, bench/parking_compare.py.
+Random 6 x 6 m rooms of four kinds (narrow gap, object deep on the table, clutter, table end), tables 0.65 to 0.85 m high.
+Each chosen pose is judged after 30 stops drawn from 183 stops measured in Gazebo in wheel mode (bench/parking_stops.csv, map
+jumps included). Success: the outline touches nothing and at least one grasp square to the box can be done by joint angles.
+A room where a rule finds no pose counts as 0 % for that rule.
+
+1. The judge against the MoveIt sweep of T12.1: the same answer for 3998 of 4000 grasps. The sweep holds hardly any grasp that
+   only the table forbids, so this does not prove the judge's table check. Thicker arm lines (5 and 3 cm) disagreed on 11 %.
+
+2. Tuning, 100 rooms (seeds from 100000). New score = the picker's score with the reach read from nav/reach_table.csv, plus
+   turned headings (pick_from_table):
+     as configured 94.9 %, no pose in 5 rooms.  Straight headings only 91.9 %, no pose in 8.  With gaps of 45 and 49 cm too 99.9 %, 0.
+     No effect on success (94.9 %): turn weight 0, 0.25, 1.0; reach weight 1.5, 6; headings up to 45 degrees.
+   So the weights hardly matter. What matters is whether a rule finds any pose.
+
+3. 200 unseen rooms (seeds 0 to 49 of each kind):
+     rule                     success  no pose  grasps that work
+     nearest free spot         87.2 %     25       2.33
+     current picker            87.4 %     25       2.64
+     time ranking              90.2 %     19       2.72
+     new score                 90.3 %     19       2.60
+     new score + 45 cm         97.3 %      5       2.51
+   New score against time ranking: the same (within 5 points) in 199 of 200 rooms.
+
+4. 200 other unseen rooms (seeds 200 to 249 of each kind). "+ 45 cm": one gap of 45 cm, tried only where nothing closer is safe:
+     rule                          success  no pose  mean free distance to furniture after the stop
+     current picker                 88.4 %     23    16.0 cm
+     current picker + turns         90.4 %     19    15.8 cm
+     current picker + 45 cm         93.9 %     12    16.0 cm
+     current picker + both          96.4 %      7    15.8 cm
+     new score + 45 cm              96.4 %      7    16.3 cm
+     time ranking                   90.8 %     18    13.4 cm
+     time ranking + 45 cm           96.8 %      6    13.4 cm
+   Current picker + both used 45 cm in 29 rooms: success 99.4 %, 2.41 grasps that work (2.66 in the nearer rooms), a touch in
+   0.6 % of stops. In 12 of the 29 the pose is still "risky": at least one of the 8 bad stops breaks it.
+   Whenever a pose is found, success is 99 to 100 % for every rule.
+
+5. The farther reach limit. The picker's hand-set far limit ends at a gap of 0.45 m, so no 0.45 m pose survives a stop 3 cm short.
+   For that gap only, the limit moves out by 4 cm. Reach table check: with the box then 0.575 to 0.60 m from the arm axis, 16 to 40 %
+   of the grasp directions still work, fewest on high tables (0.85 m).
+
+Advice: keep the current picker, add the turned headings and the 45 cm fallback. Drop the new score (no gain) and do not switch to
+the time ranking (one room in 200 better, 2.4 cm closer to furniture). The default is unchanged.
+
+Not proven: any of this in Gazebo, with slam_toolbox maps, Nav2 or the camera. Real grasps: 45 cm is Dion's estimate of the farthest
+gap with front grasps left. Perfect maps were used. The current picker's controls exist only in bench/parking_compare.py.
+
+6. Gazebo test, decided before running it. 18 of the 200 rooms in part 4 differ between rules by more than 5 points. 5 of them have
+   something in the robot's start lane (clutter-228, deep-202, deep-226, narrow-220, narrow-227) and are left out. The other 13:
+   current picker once each, current picker + both three times each, FAST-LIVO2 stand-in with its wander.
+     The advice stands if the base touches furniture in no run and at least 35 of 39 runs of "+ both" reach the box.
+     The 45 cm fallback is dropped if it causes a base touch, or if fewer than 8 in 10 of its runs reach the box.
+     The turned headings are dropped on the same two limits.

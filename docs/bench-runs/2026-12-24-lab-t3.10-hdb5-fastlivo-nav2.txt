@@ -1,0 +1,82 @@
+bench/robot_sim.sh nav2 hdb5 on the lab box, 2026-12-23 and 24, dev 885e751 plus the STANDIN_PROFILES change. No windows, simulation only.
+14 of 14 passed. 4 runs stalled for 30 s once or twice: run 1 of the first set, runs 2, 3 and 8 of the second. The box ran at 92 to 98 C
+with its mean clock down to 0.8 GHz. In the second set every other run used the T3.10 settings; those are left out here.
+
+23:33:37 waiting for a free machine
+23:50:38 build
+23:51:21 build exit 0
+23:52:21 RUN 1
+23:52:21 80 C 1546 MHz mean
+guards ok: channel 131 empty, no simulation running, localhost only
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.21, 5.19), 0.01 m from the goal, closest approach 0.134 m to wall_15, 6670 poses checked
+PASS test_reaches_goal hdb5: 0.01 m from the goal, closest approach 0.134 m to wall_15
+PASS hdb5
+23:54:59 exit 0
+00:55:15 lab2.sh waiting for a free machine
+01:11:14 RUN 2
+01:11:14 82 C 1424 MHz mean
+guards ok: channel 131 empty, no simulation running, localhost only
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.31, 5.18), 0.11 m from the goal, closest approach 0.150 m to wall_14, 4934 poses checked
+PASS test_reaches_goal hdb5: 0.11 m from the goal, closest approach 0.150 m to wall_14
+PASS hdb5
+01:13:16 exit 0
+01:14:17 RUN 3
+01:14:17 80 C 1427 MHz mean
+guards ok: channel 131 empty, no simulation running, localhost only
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.31, 5.16), 0.11 m from the goal, closest approach 0.174 m to wall_14, 4961 poses checked
+PASS test_reaches_goal hdb5: 0.11 m from the goal, closest approach 0.174 m to wall_14
+PASS hdb5
+01:16:10 exit 0
+01:17:10 RUN 4
+01:17:10 80 C 1477 MHz mean
+guards ok: channel 131 empty, no simulation running, localhost only
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.26, 5.19), 0.06 m from the goal, closest approach 0.165 m to wall_15, 5092 poses checked
+PASS test_reaches_goal hdb5: 0.06 m from the goal, closest approach 0.165 m to wall_15
+PASS hdb5
+01:19:06 exit 0
+ALLDONE
+
+06:15:43 RUN 1 dev
+status hdb5: 4, true end (0.28, 5.19), 0.08 m from the goal, closest approach 0.119 m to wall_14, 4554 poses checked
+PASS hdb5
+exit 0
+06:19:47 RUN 2 dev
+status hdb5: 4, true end (0.22, 5.19), 0.03 m from the goal, closest approach 0.113 m to wall_15, 7592 poses checked
+PASS hdb5
+exit 0
+06:25:27 RUN 3 dev
+status hdb5: 4, true end (0.20, 5.19), 0.01 m from the goal, closest approach 0.085 m to wall_15, 7489 poses checked
+PASS hdb5
+exit 0
+06:31:01 RUN 4 dev
+status hdb5: 4, true end (0.25, 5.20), 0.05 m from the goal, closest approach 0.160 m to wall_14, 4360 poses checked
+PASS hdb5
+exit 0
+06:35:34 RUN 5 dev
+status hdb5: 4, true end (0.22, 5.19), 0.02 m from the goal, closest approach 0.153 m to wall_14, 4209 poses checked
+PASS hdb5
+exit 0
+06:39:35 RUN 6 dev
+status hdb5: 4, true end (0.21, 5.19), 0.01 m from the goal, closest approach 0.140 m to wall_15, 4047 poses checked
+PASS hdb5
+exit 0
+06:43:26 RUN 7 dev
+status hdb5: 4, true end (0.22, 5.19), 0.02 m from the goal, closest approach 0.144 m to wall_15, 5339 poses checked
+PASS hdb5
+exit 0
+06:47:55 RUN 8 dev
+status hdb5: 4, true end (0.22, 5.18), 0.03 m from the goal, closest approach 0.082 m to wall_15, 6518 poses checked
+PASS hdb5
+exit 0
+06:52:55 RUN 9 dev
+status hdb5: 4, true end (0.20, 5.20), 0.00 m from the goal, closest approach 0.139 m to wall_15, 5343 poses checked
+PASS hdb5
+exit 0
+06:57:25 RUN 10 dev
+status hdb5: 4, true end (0.30, 5.18), 0.10 m from the goal, closest approach 0.153 m to wall_14, 4666 poses checked
+PASS hdb5
+exit 0

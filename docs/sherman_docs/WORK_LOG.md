@@ -1742,6 +1742,28 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome: the picker stays the default. The time ranking gives no benefit and passes closer to furniture.
 - Next: stop the map jump from moving the goal while parking, then repeat side_blocked and deep_box. Real gripper: T1.65.
 
+## [2026-12-24] T12.2, T12.6 | Parking rules compared on random rooms, FAST-LIVO2 mode added to the parking test
+
+- Evidence: [`2026-12-24-mac-t12.2-parking-rules.txt`](../bench-runs/2026-12-24-mac-t12.2-parking-rules.txt)
+- Verified (on paper only, 200 unseen rooms): the current picker succeeds in 88.4 %. With turned headings and a 45 cm fallback it
+  reaches 96.4 %, nearly all from rooms where it found no pose before. The time ranking with the same fallback reaches 96.8 % but
+  parks 2.4 cm closer to furniture. A new score that reads the reach table brought nothing more.
+- Outcome: advice is to extend the current picker. The default is unchanged until 13 of the rooms have run in Gazebo.
+- T12.6: all recorded runs used wheel mode. In fastlivo mode slam_toolbox has scan matching and loop closing off
+  (`slam_toolbox_fastlivo.yaml`), so the map jump should not happen there `[inferred]`. Parking runs in that mode are queued on pluto.
+- Not known yet: whether the LiDAR seeing the underside of the table top causes the jump. That test is queued on the lab box.
+
+## [2026-12-24] T3.10 | The hdb5 drive test uses a FAST-LIVO2-like position
+
+- Evidence: [pluto](../bench-runs/2026-12-23-pluto-t3.10-hdb5-fastlivo-nav2.txt),
+  [lab box](../bench-runs/2026-12-24-lab-t3.10-hdb5-fastlivo-nav2.txt)
+- Verified (simulation only): the bench Nav2 test in `hdb5` passed 30 of 30 with the settings in `dev`, 16 on pluto and 14 on
+  the lab box. On wheel odometry the same test failed at random.
+- Outcome: `bench/nodes/test_robot_sim_nav2.py` drives `hdb5` with `odom_source:=fastlivo`. `room`, `pillars` and `doorway` stay on
+  wheels. When a drive times out, the test now says where the robot is. No robot setting changed.
+- Not fixed: the stall at the bedroom 3 door. 7 of the 30 passing drives stalled for 30 s or more. T3.10 stays open.
+- Next: why the map position sometimes arrives late, and whether lining up with the door removes the stall.
+
 ## Record Template
 
 

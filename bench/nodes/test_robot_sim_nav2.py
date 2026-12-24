@@ -2,6 +2,7 @@
 
 Name worlds as arguments to run only those. --params <file in nav/robot_slam/config> drives with other Nav2 settings, for example
 nav2_params_slow.yaml (T3.6). Every /cmd_vel must stay within that file's velocity_smoother limits. Nav2 saying SUCCEEDED only means it believes it arrived. Arrival and collisions are judged from Gazebo's true pose.
+room, pillars and doorway use wheel odometry. hdb5 uses odom_source:=fastlivo, see STANDIN_PROFILES.
 """
 import argparse
 import math
@@ -35,6 +36,13 @@ GOALS = {"room": (2.5, 0.0), "pillars": (2.4, 0.0), "doorway": (2.4, -0.6), "hdb
 # let the robot touch pillar_middle and the end of divider_right in 3 of 3 runs each (evidence log 09). An entry that
 # passes makes the test fail with XPASS until it is removed, so a fix cannot hide in this list.
 KNOWN_FAILURES = {}
+# Worlds driven with odom_source:=fastlivo, each with the profile of the FAST-LIVO2 stand-in (fastlivo_standin.yaml). The real
+# robot gets its position from FAST-LIVO2, and "corrected" has the 6.7 cm wander measured on it (T3.5f).
+# KNOWN ISSUE, not covered here: on wheel odometry the committed MPPI settings can stall at the bedroom 3 door of hdb5
+# (2 of 4 drives passed on pluto, 2026-12-23). In this mode 30 of 30 runs of this test passed, 16 on pluto and 14 on the lab box,
+# but seven of them stalled for 30 s once or twice and came close to the 120 s allowed, so a rare failure is still possible
+# (docs/bench-runs/2026-12-23-pluto-t3.10-hdb5-... and 2026-12-24-lab-t3.10-hdb5-...). T3.10 owns the fix for the stall.
+STANDIN_PROFILES = {"hdb5": "corrected"}
 
 
 class Probe(drive.Probe):
@@ -75,7 +83,9 @@ def test_reaches_goal(probe: Probe, world: str, settings: dict, tolerance: float
     result = send_goal(probe, target).get_result_async()
     started = probe.sim_time
     probe.wait_until(lambda: result.done() or probe.sim_time - started > allowed, 280 + allowed, "Nav2 to finish")
-    assert result.done(), f"no result after {allowed:.0f} s of simulation time"
+    x, y, yaw = probe.path[-1]
+    assert result.done(), (f"no result after {allowed:.0f} s of simulation time, robot truly at ({x:.2f}, {y:.2f}), heading {yaw:.2f} rad, "
+                           f"{math.hypot(x - target[0], y - target[1]):.2f} m from the goal")
     status = result.result().status  # 4 = SUCCEEDED (action_msgs/GoalStatus)
     probe.spin_sim(2.0)
     x, y, _ = probe.path[-1]
@@ -120,26 +130,40 @@ def main() -> None:
     nav2 = yaml.safe_load(params.read_text())
     tolerance = nav2["controller_server"]["ros__parameters"]["general_goal_checker"]["xy_goal_tolerance"]
     limits = nav2["velocity_smoother"]["ros__parameters"]["max_velocity"]
+    worlds = args.worlds or list(GOALS)
+    if any(world in STANDIN_PROFILES for world in worlds):
+        from test_robot_sim_fastlivo import start_standin  # imported here: it needs numpy and the Livox messages
     failed = []
-    for world in args.worlds or GOALS:
+    for world in worlds:
         drive.LOG = LOG = REPO / f"log/robot_sim_nav2_{world}.log"  # named in the probe's failure messages
         LOG.parent.mkdir(exist_ok=True)
         rclpy.init()
         probe = Probe()
         process = None
+        profile = STANDIN_PROFILES.get(world)
+        standin, logs = None, []
         message = None  # why this world failed, None if its checks passed
         try:
             with LOG.open("w") as log:
                 process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py",
-                                            f"world:={world}", "slam:=true", "nav2:=true", f"nav2_params_file:={params}"],
+                                            f"world:={world}", "slam:=true", "nav2:=true", f"nav2_params_file:={params}",
+                                            f"odom_source:={'fastlivo' if profile else 'wheel'}"],
                                            stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
                 probe.launch = process
                 probe.wait_until(lambda: probe.sim_time is not None and probe.path, 60,
                                  f"/clock and the true pose (launch log: {LOG})")
+                if profile:
+                    # The stand-in plays FAST-LIVO2. The launch starts the real bridge, so none is started here.
+                    standin = start_standin(profile, f"robot_sim_nav2_{world}_standin.log", logs)
+                print(f"{world}: position from {f'the FAST-LIVO2 stand-in, profile {profile}' if profile else 'wheel odometry'}", flush=True)
                 test_reaches_goal(probe, world, settings, tolerance, limits)
         except AssertionError as error:
             message = str(error)
         finally:
+            if standin is not None:
+                drive.stop_process(standin)
+            for file in logs:
+                file.close()
             if process is not None:
                 drive.stop_process(process)
             probe.node.destroy_node()

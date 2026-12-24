@@ -20,7 +20,9 @@ Needs ROS 2 Humble and Gazebo Fortress. From the repository root:
 It uses ROS domain 131 on this machine only, and refuses to start beside another simulation.
 Exit 0 is a pass, 1 a failure or refusal, 3 a skip.
 
-**Known failure:** Nav2 in `hdb5` often stops at a bedroom door (0 of 3 on 2026-12-22). T3.10 is working on it.
+**Known failure:** with wheel odometry, Nav2 in `hdb5` often stops at a bedroom door (0 of 3 on 2026-12-22, and 7 of 12 drives arrived on 2026-12-23 and 24).
+T3.10 is working on it. The bench Nav2 test drives `hdb5` with `odom_source:=fastlivo` and the FAST-LIVO2 stand-in instead, as the real
+robot gets its position from FAST-LIVO2, so a green test does not mean this is fixed.
 
 ## Start it by hand
 

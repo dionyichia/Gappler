@@ -428,9 +428,8 @@ def one_run(name, attempt, on_start):
                                        start_new_session=True)
         probe.launch = process
         probe.wait_until(lambda: probe.sim_time is not None and probe.path, 60, "/clock and the true pose")
-        if STANDIN is not None:  # as on the robot: a mapper's poses, which the real bridge turns into odom -> robot_base_link
+        if STANDIN is not None:  # plays FAST-LIVO2. The launch starts the real bridge, which makes odom -> robot_base_link of it
             helpers.append(fastlivo.start_standin(STANDIN, "park_reach_standin.log", helper_logs))
-            helpers.append(fastlivo.start_bridge("park_reach_bridge.log", helper_logs))
         with touch_path.open("w") as out:
             touch = subprocess.Popen(["ign", "topic", "-e", "--json-output", "-t", ps.TOUCH_TOPIC], stdout=out,
                                      stderr=subprocess.DEVNULL, start_new_session=True)
