@@ -1,0 +1,19 @@
+T12.6: why does the base swing off its heading in the last 25 cm of parking? Simulation only, lab box, night of 2026-12-24.
+
+1. Question and marks, written and committed before the runs
+   Eight fixed parking poses, so no picker is involved: deep-212, deep-216, deep-220, deep-231, deep-242, deep-247 at a 45 cm gap (some
+   worked and some failed before), two_chairs and turned_table at 35 cm (the current picker's own poses).
+     W  FAST-LIVO2 stand-in with its 6.7 cm wander, cycles of 18, 20, 22 and 21 s in rounds 1 to 4
+     E  the same with exact poses
+     C  as W, but the base starts its last turn 8 cm before the goal instead of 3 (xy_goal_tolerance in a test copy of nav2_params.yaml),
+        and aims 5 cm further so that it should stop in the same place
+   Up to 4 rounds, order mixed inside each round, 96 runs at most, at most 170 minutes. Whole rounds are compared.
+   Swing = the largest heading error against the goal in the last 25 cm.
+   a) The wander causes the swing if the median swing of W is larger than that of E in at least 7 of 8 poses, and over all runs the median
+      of W is at least twice that of E.
+   b) C helps if its median swing is at least a third below W, it has no more failed parks than W and no touch, and its worst true stop
+      error is at most 1.5 cm worse than W's. This is advice only, no setting changes.
+   c) Normal 35 cm parks have the same swing if at least half of their W runs swing more than 10 degrees.
+   d) For each park Nav2 gives up: do blocked cells of its local map lie on the padded outline where the furniture does not? Counted,
+      no mark.
+   The paper copy of the controller gave about 3 degrees for E, 28 for W and 11 for C before the runs. It is a guess, not a result.
