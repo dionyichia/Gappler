@@ -55,3 +55,18 @@ gap with front grasps left. Perfect maps were used. The current picker's control
      The turned headings are dropped on the same two limits.
    Added before the runs, after the FAST-LIVO2 parking runs: with one cycle length every stop gets nearly the same wander error. So the
    three "+ both" runs of a room use cycles of 18, 20 and 22 s, and the current picker 20 s. Recorded per run (wander_s). Same limits.
+
+7. What the current picker's three terms decide (2026-12-25, 100 tuning rooms, seeds from 100000, choice only, success not judged)
+   Safe spot in 70 rooms (median 9 of the 108), only risky ones in 22, none in 8.
+   The reach term depends on the gap alone, because every spot faces the object and gets the same bad stops: 1.30 of 3 points at 35 cm,
+   1.12 at 38, 0.14 at 41. It chooses the distance and never the side. Free space and the drive choose the side.
+   Points between a room's best and worst safe spot, median: reach 1.16, free space 0.29, drive 0.06.
+     weights    same spot   free after the worst stop   drive    gap
+     3 2 1      70 of 70     4.9 cm                     2.36 m   35.9 cm
+     6 2 1      70 of 70     4.9 cm                     2.36 m   35.9 cm
+     3 2 0      62 of 70     4.9 cm                     2.42 m   35.9 cm
+     1 1 1      31 of 70     6.0 cm                     2.28 m   37.6 cm
+     3 4 1      28 of 70     6.6 cm                     2.36 m   37.7 cm
+     0 2 1      12 of 70     8.6 cm                     2.31 m   40.3 cm
+   So the weights trade a closer park against 1 to 4 cm of free space. Which is better needs real grasps. No weight was changed.
+   Script: outputs/parking-weights/weights.py on Sherman's Mac.
