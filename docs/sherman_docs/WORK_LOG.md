@@ -1705,6 +1705,16 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Random check of the adjusted F: 1.46 million poses, 153 pass, none equals F on everything.
 - Next: choose F or D2 with Dion, tape the arm base in January, correct the arm weight in the model.
 
+## [2026-12-24] T1.18 | Driving pose F decided, MoveIt wall moved and rear posts added
+
+- Evidence: [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md)
+- Verified (simulated arm only): the grasp program passes on both paths, F and LOOK are accepted, a pose through a post is
+  refused.
+- Found: with the gripper open, the falling wrist can touch the arm in a power cut (calculated). Close it before driving.
+- Outcome: on a branch, draft PR. Not for the real arm until the arm base and posts are taped.
+- Next: Dion reviews the posts and deck as obstacles, and where the gripper is closed. Tape in January, then correct the
+  boxes. Check F while holding an object.
+
 ## [2026-12-23] T0.25k | Sim frame matched to photos, arm mount found 8 cm off
 
 - Evidence: `nav/robot_sim/config/sim_config.yaml` (`frame`, `posts`, `arm: mount_x_m`), checks in `bench/test_robot_sim_model.py`
@@ -1796,6 +1806,18 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Not fixed: the stall at the bedroom 3 door. 7 of the 30 passing drives stalled for 30 s or more. T3.10 stays open.
 - Next: why the map position sometimes arrives late, and whether lining up with the door removes the stall.
 
+## [2026-12-24] T1.18 | The wall and post checks repeat, 5 of 5 rounds overnight
+
+- Evidence: [`pluto overnight`](../bench-runs/2026-12-24-pluto-t1.18-overnight.txt), [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md)
+- Verified (simulated arm only): 15 of 15 runs passed, and 600 of 600 plans between HOME, LOOK and F were found.
+- Also found by T0.25j in Gazebo: the old wall at 0.15 stops the approach to a near box (0 of 29 picks). At 0.35 with the
+  posts, the first LOOK lifted it in 1 of 2 runs at 0.43 m, and the current LOOK in 0 of 2 (0.43 and 0.50 m), because
+  joint 3 runs out of travel.
+- Outcome: the pass was not luck. It is the same few cases repeated, so it does not cover more grasps.
+- After merging T0.25k: post boxes corrected and the cross beam between them added. The simulated arm
+  passes with them ([`record`](../bench-runs/2026-12-24-pluto-t1.18-corrected-boxes.txt)).
+- Next: choose LOOK again, this time also checking the whole approach against the joint limits. F stays.
+
 ## [2026-12-24] T3.5 | Plan for where the robot gets its position
 
 - Decision (Sherman): FAST-LIVO2 alone for now. FAST-LIVO2 fused with the wheel readings if tests show it is more accurate.
@@ -1847,6 +1869,15 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Why: the grasp code assumes a 68 cm table, and the look pose covers tables of 65 to 85 cm only by calculation.
 - Not built and not tested. How the measurements are passed to the grasp code is for Dion to agree.
 - Next: check on an existing FAST-LIVO2 recording whether the LiDAR finds a table edge, on a table that can still be taped.
+
+## [2026-12-25] T1.18 | Look pose: one fixed pose or one that adjusts
+
+- Evidence: [`T1.18_LOOK_POSE.md`](setup/T1.18_LOOK_POSE.md)
+- Method: literature review and calculation, 150 cases. No Gazebo, no robot.
+- Found: LOOK with the 2 cm steps covers 5%, the best single pose 71%, LOOK followed by one computed viewing move 97%.
+  Covering a case means seeing and reaching, not lifting.
+- Safety: the first LOOK sits where joint 1 can swing about 150 deg in one step. Do not use it.
+- Next: Dion decides on the four changes proposed for T1.63, then a Gazebo comparison.
 
 ## Record Template
 

@@ -842,9 +842,10 @@ noticed roughly never. `ros2_robot_ws/src/main.py:165` polls every 2 s.
   change a QoS setting. `pointcloud_to_laserscan` can take a `qos_overrides` parameter; this node may
   be deletable.
 - **J5** `goto_glasses.py:91` — stray `print(object_name)`. Not in §8.9's list.
-- **J6** `grasp_state_machine.cpp:296-302` — the safety walls confine the arm to x < 0.15 m,
+- **J6** `grasp_state_machine.cpp` `addSafetyWalls` — the safety walls confine the arm to x < 0.35 m (0.15 before `T1.18`),
   |y| < 0.30 m, with a table plane at x = −0.425 m. That is a narrow slot for a ~650 mm-reach arm.
-  These numbers want physical verification before the first motion.
+  These numbers want physical verification before the first motion. Since `T1.18` the rear posts and the base are in
+  the scene too (`deck_obstacles`), placed for an arm base at x 0.10 m that is not taped yet `[code]`.
 - **J7** `grasp_state_machine.cpp:92-96` — `approachAngleDeg` computes `asin(|1 − 2(qx² + qy²)|)`,
   i.e. `asin` of a **cosine**. It happens to yield the right quantity (angle from horizontal), but it
   reads like a bug and will be "fixed" into one by someone eventually.
@@ -1079,3 +1080,4 @@ publishers racing on the same three topics.
 | 2026-10-29 | Claude Opus 5.5 + Dion | A4 follow-up: the target box was stretched by mask spill onto the table, fixed by `T1.60` (`denoise_point_cloud.py`), `[observed]` in offline replay, not on the real arm. |
 | 2026-11-03 | Claude Sonnet 5.5 + Dion | A4: guards off by default since `T1.51` (cone 90, flat check 0, wrist 360), `[observed]` on the real arm in plan-only mode, plus a joint 6 cable check. |
 | 2026-11-03 | Claude Sonnet 5.5 + Dion | A4 follow-up: `lock_timeout_s` 25 to 90 and the rank-sum lock (`T1.62`), `[observed]` on the real arm in plan-only mode. |
+| 2026-12-24 | Claude + Sherman | J6: front wall at 0.35 and the rear posts and base added to the MoveIt scene (`T1.18`). Still to be measured at the robot. |

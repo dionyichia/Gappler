@@ -406,7 +406,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)",
       "grasp/anygrasp_node/anygrasp_detection_node.py:226",
       "grasp/anygrasp_node/anygrasp_detection_node.py:298",
-      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:525",
+      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:537",
       "grasp/grasp_state_machine/src/mtc_planner.cpp:164",
       "grasp/grasp_viz/grasp_viz.py:120",
       "grasp/grasp_viz/grasp_viz.py:152",
@@ -451,7 +451,7 @@
       "grasp/anygrasp_node/anygrasp_detection_node.py:241",
       "grasp/grasp_segmentation_client/test_grasp_segmentation_client.py:107",
       "grasp/grasp_segmentation_client/test_grasp_segmentation_client.py:83",
-      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:430",
+      "grasp/grasp_state_machine/src/grasp_state_machine.cpp:438",
       "grasp/tools/dummy_mask_publisher.py:79",
       "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:168",
       "nav/robot_sim/urdf/sim_arm.urdf.xacro(urdf)",
@@ -482,7 +482,7 @@
     "grasp_frame": [
       "arm/vendor/rm_description/urdf/rm_65_w_gripper.urdf.xacro(urdf)",
       "arm/vendor/rm_description/urdf/rm_65_w_gripper.urdf.xacro(urdf)",
-      "nav/robot_sim/scripts/gripper_standin.py:121"
+      "nav/robot_sim/scripts/gripper_standin.py:168"
     ],
     "gripper_Link1": [
       "arm/vendor/eg2_4b_description/urdf/eg2_4b_description.urdf(urdf)",
@@ -612,7 +612,7 @@
       "nav/object_approach/object_approach_node.py:177",
       "nav/object_approach/object_approach_node.py:221",
       "nav/pose_publisher/pose_publisher.py:22",
-      "nav/robot_sim/scripts/gripper_standin.py:121",
+      "nav/robot_sim/scripts/gripper_standin.py:168",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
@@ -679,7 +679,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "4278b1a-dirty",
+  "git": "67595c6-dirty",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -1322,6 +1322,13 @@
       "remappings": []
     },
     {
+      "executable": "rviz2",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "rviz2",
+      "remappings": []
+    },
+    {
       "executable": "robot_state_publisher",
       "from": "nav/robot_slam/launch/base_camera.launch.py",
       "name": "base_d455_mount_publisher",
@@ -1763,7 +1770,7 @@
       "nav/robot_slam/config/slam_toolbox.yaml:12",
       "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:16",
       "nav/robot_slam/config/slam_toolbox_localization.yaml:11",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:225"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:226"
     ],
     "base_frame_id": [
       "nav/robot_navigation/config/nav2_params.yaml:4"
@@ -1782,7 +1789,7 @@
     ],
     "body_in_base_m": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:8",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:222"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:223"
     ],
     "bond_timeout": [
       "nav/robot_slam/config/nav2_params.yaml:7",
@@ -1937,6 +1944,9 @@
     "crop_margin_px": [
       "shared/global_config.yaml:97"
     ],
+    "cross_beam": [
+      "grasp/grasp_config.yaml:428"
+    ],
     "cycle_frequency": [
       "nav/robot_navigation/config/nav2_params.yaml:90",
       "nav/robot_slam/config/nav2_params.yaml:218",
@@ -1972,6 +1982,9 @@
     ],
     "debug_state_marker": [
       "grasp/grasp_config.yaml:26"
+    ],
+    "deck": [
+      "grasp/grasp_config.yaml:423"
     ],
     "default_depth_m": [
       "aria/aria_config.yaml:162"
@@ -2145,7 +2158,7 @@
     ],
     "freshness_window_s": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:15",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:226"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:227"
     ],
     "fused_pose": [
       "shared/global_config.yaml:57"
@@ -2216,6 +2229,9 @@
     "grasp_target_object": [
       "grasp/grasp_config.yaml:31"
     ],
+    "grid_points": [
+      "arm/arm_config.yaml:22"
+    ],
     "gripper_close_force": [
       "grasp/grasp_config.yaml:392"
     ],
@@ -2285,6 +2301,9 @@
     ],
     "iteration_interval_s": [
       "aria/aria_config.yaml:119"
+    ],
+    "joint_limit_margin_rad": [
+      "arm/arm_config.yaml:19"
     ],
     "joint_state_wait_s": [
       "grasp/grasp_config.yaml:337"
@@ -2419,7 +2438,7 @@
     ],
     "mapper_topic": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:9",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:223"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:224"
     ],
     "mark_threshold": [
       "nav/robot_slam/config/nav2_params.yaml:153",
@@ -2493,7 +2512,7 @@
     ],
     "max_jump_m": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:19",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:228"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:229"
     ],
     "max_laser_range": [
       "nav/robot_slam/config/slam_toolbox.yaml:21",
@@ -2533,7 +2552,7 @@
     ],
     "max_startup_tilt_deg": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:17",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:227"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:228"
     ],
     "max_vel_theta": [
       "nav/robot_navigation/config/nav2_params.yaml:29"
@@ -2690,7 +2709,7 @@
       "nav/robot_slam/config/slam_toolbox.yaml:10",
       "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:14",
       "nav/robot_slam/config/slam_toolbox_localization.yaml:9",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:224"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:225"
     ],
     "odom_frame_id": [
       "nav/robot_navigation/config/nav2_params.yaml:6"
@@ -2701,7 +2720,7 @@
       "nav/robot_slam/config/nav2_params.yaml:262",
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:14",
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:207",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:230"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:231"
     ],
     "offset_from_furthest": [
       "nav/robot_slam/config/nav2_params.yaml:103",
@@ -2727,7 +2746,7 @@
     ],
     "pair_window_s": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:27",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:232"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:233"
     ],
     "palm_length_m": [
       "grasp/grasp_config.yaml:214"
@@ -2811,6 +2830,12 @@
     "pose_initialized": [
       "aria/aria_config.yaml:45"
     ],
+    "post_left": [
+      "grasp/grasp_config.yaml:425"
+    ],
+    "post_right": [
+      "grasp/grasp_config.yaml:426"
+    ],
     "pregrasp_distance_m": [
       "grasp/grasp_config.yaml:244"
     ],
@@ -2841,7 +2866,7 @@
     ],
     "publish_odom": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:21",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:229"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:230"
     ],
     "publish_voxel_map": [
       "nav/robot_slam/config/nav2_params.yaml:148",
@@ -2994,19 +3019,19 @@
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:180"
     ],
     "safety_wall_front_x_m": [
-      "grasp/grasp_config.yaml:400"
+      "grasp/grasp_config.yaml:402"
     ],
     "safety_wall_height_m": [
-      "grasp/grasp_config.yaml:406"
+      "grasp/grasp_config.yaml:408"
     ],
     "safety_wall_retry_s": [
       "grasp/grasp_config.yaml:370"
     ],
     "safety_wall_side_length_m": [
-      "grasp/grasp_config.yaml:404"
+      "grasp/grasp_config.yaml:406"
     ],
     "safety_wall_side_y_m": [
-      "grasp/grasp_config.yaml:402"
+      "grasp/grasp_config.yaml:404"
     ],
     "safety_wall_thickness_m": [
       "grasp/grasp_config.yaml:398"
@@ -3044,7 +3069,7 @@
     ],
     "select_final_pose": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:24",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:231"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:232"
     ],
     "serial": [
       "shared/global_config.yaml:115",
@@ -3109,8 +3134,8 @@
       "nav/robot_slam/config/slam_toolbox_localization.yaml:30"
     ],
     "stamp_offset_s": [
-      "nav/robot_slam/config/fastlivo_bridge.yaml:31",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:233"
+      "nav/robot_slam/config/fastlivo_bridge.yaml:33",
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:234"
     ],
     "startup_wait_s": [
       "grasp/grasp_config.yaml:368"
@@ -3137,10 +3162,10 @@
       "aria/aria_config.yaml:83"
     ],
     "table_box_centre_x_m": [
-      "grasp/grasp_config.yaml:410"
+      "grasp/grasp_config.yaml:412"
     ],
     "table_box_size_m": [
-      "grasp/grasp_config.yaml:411"
+      "grasp/grasp_config.yaml:413"
     ],
     "table_top_z_m": [
       "grasp/grasp_config.yaml:37"
@@ -3877,7 +3902,7 @@
         "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:145",
         "grasp/anygrasp_node/anygrasp_detection_node.py:102",
         "grasp/grasp_segmentation_client/grasp_segmentation_client.py:104",
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:172",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:180",
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:53"
       ],
       "types": [
@@ -4166,7 +4191,7 @@
         "grasp/anygrasp_node/anygrasp_detection_node.py:146"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:181"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:189"
       ],
       "types": [
         "moveit_msgs/CollisionObject"
@@ -4199,7 +4224,7 @@
         "grasp/tools/to-delete-after-anygrasp-is-up/anygrasp_node.py:75"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:176",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:184",
         "grasp/grasp_viz/grasp_viz.py:53"
       ],
       "types": [
@@ -4264,7 +4289,7 @@
       "n_subscribers": 1,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:223"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:231"
       ],
       "subscribers": [
         "nav/object_approach/object_approach_node.py:93"
@@ -4318,7 +4343,7 @@
         "aria/aria_app/services/aria_segmentation_client/aria_segmentation_client.py:98"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:193"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:201"
       ],
       "types": [
         "std_msgs/Empty"
@@ -4335,7 +4360,7 @@
         "aria/aria_app/services/aria_device/stream/audio_streaming_pipeline.py:83"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:197",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:205",
         "launchers/grasp_orchestrator.py:68",
         "nav/object_approach/object_approach_node.py:96"
       ],
@@ -4351,7 +4376,7 @@
       "n_subscribers": 1,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:221"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:229"
       ],
       "subscribers": [
         "nav/goto_glasses/goto_glasses.py:73"
@@ -4391,7 +4416,7 @@
         "grasp/tools/dummy_mask_publisher.py:46"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:189"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:197"
       ],
       "types": [
         "geometry_msgs/PointStamped"
@@ -4453,7 +4478,7 @@
       "n_subscribers": 3,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:218"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:226"
       ],
       "subscribers": [
         "grasp/anygrasp_node/anygrasp_detection_node.py:108",
@@ -4533,7 +4558,7 @@
         "arm/estop/estop.py:45"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:203"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:211"
       ],
       "types": [
         "rm_ros_interfaces/Stop"
@@ -4682,7 +4707,7 @@
         "arm/estop/estop.py:46"
       ],
       "subscribers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:208"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:216"
       ],
       "types": [
         "std_msgs/Empty"
@@ -4857,10 +4882,10 @@
       "n_subscribers": 1,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:215"
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:223"
       ],
       "subscribers": [
-        "nav/robot_sim/scripts/gripper_standin.py:83"
+        "nav/robot_sim/scripts/gripper_standin.py:130"
       ],
       "types": [
         "rm_ros_interfaces/Gripperpick"
@@ -4874,11 +4899,11 @@
       "n_subscribers": 1,
       "owned": true,
       "publishers": [
-        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:212",
+        "grasp/grasp_state_machine/src/grasp_state_machine.cpp:220",
         "launchers/grasp_orchestrator.py:54"
       ],
       "subscribers": [
-        "nav/robot_sim/scripts/gripper_standin.py:85"
+        "nav/robot_sim/scripts/gripper_standin.py:132"
       ],
       "types": [
         "rm_ros_interfaces/Gripperset"
@@ -4965,7 +4990,7 @@
       "n_subscribers": 0,
       "owned": true,
       "publishers": [
-        "nav/robot_sim/scripts/gripper_standin.py:80"
+        "nav/robot_sim/scripts/gripper_standin.py:127"
       ],
       "subscribers": [],
       "types": [
@@ -4980,7 +5005,7 @@
       "n_subscribers": 0,
       "owned": true,
       "publishers": [
-        "nav/robot_sim/scripts/gripper_standin.py:81"
+        "nav/robot_sim/scripts/gripper_standin.py:128"
       ],
       "subscribers": [],
       "types": [
@@ -4996,7 +5021,7 @@
       "owned": true,
       "publishers": [],
       "subscribers": [
-        "nav/robot_sim/scripts/gripper_standin.py:82"
+        "nav/robot_sim/scripts/gripper_standin.py:129"
       ],
       "types": [
         "tf2_msgs/TFMessage"

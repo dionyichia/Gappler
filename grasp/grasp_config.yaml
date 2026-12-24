@@ -396,8 +396,10 @@ grasp_state_machine:
     # base_link (the arm's base), metres. Each wall stands on z = 0.
     # Thickness of every wall and of the table box.
     safety_wall_thickness_m: 0.03
-    # The front wall's inner face: no plan goes past this x.
-    safety_wall_front_x_m: 0.15
+    # The front wall's inner face: no plan goes past this x. The arm is mounted facing backwards, so
+    # this wall is over the robot's rear deck. 0.35 since T1.18 (was 0.15): the driving pose folds
+    # back over the deck. Only safe together with deck_obstacles below: never move one without the other.
+    safety_wall_front_x_m: 0.35
     # The two side walls' inner faces sit at +y and -y of this: no plan goes wider.
     safety_wall_side_y_m: 0.30
     # Length of each side wall along x, centred on the arm's base.
@@ -409,3 +411,18 @@ grasp_state_machine:
     # robot [unverified]. Values from before the 2026-09-21 reorg.
     table_box_centre_x_m: -0.425
     table_box_size_m: 0.75
+    # T1.18: the robot's own rear posts and base, also added to MoveIt's scene by addSafetyWalls, so
+    # no plan goes through them. Each box is [x low, x high, y low, y high, z low, z high] in
+    # base_link, metres. NOT FOR THE REAL ARM YET: they assume the arm stands at x 0.10 on the base (photos,
+    # T0.25k), while shared/global_config.yaml still says 0.18. Tape it, then recompute them
+    # (bench/test_screen_driving_pose.py then fails until they match, except if the tape says 0.18: it
+    # cannot tell that from the untaped value).
+    # Source: nav/robot_sim/config/sim_config.yaml (posts, rails, chassis), estimated from photos.
+    deck_obstacles:
+      # The whole base up to 2 mm below the arm's foot, one box: the arm never needs to reach in there.
+      deck: [-0.13, 0.36, -0.19, 0.19, -0.558, -0.002]
+      # The two tall posts, grown by 3 cm on each side and on top because their position is that uncertain.
+      post_left: [0.225, 0.305, -0.21, -0.13, -0.418, 0.617]
+      post_right: [0.225, 0.305, 0.13, 0.21, -0.418, 0.617]
+      # The beam joining the two posts, 2 cm above the arm's foot, grown by 3 cm like the posts.
+      cross_beam: [0.225, 0.305, -0.16, 0.16, -0.002, 0.05]

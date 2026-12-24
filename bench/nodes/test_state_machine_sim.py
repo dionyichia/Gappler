@@ -46,7 +46,8 @@ try:
     from tf2_ros import Buffer, StaticTransformBroadcaster, TransformListener
     from tf2_geometry_msgs import do_transform_pose
     from grasp_interfaces.msg import GraspCandidate, GraspCandidateArray
-    from moveit_msgs.msg import CollisionObject
+    from moveit_msgs.msg import CollisionObject, PlanningSceneComponents
+    from moveit_msgs.srv import GetPlanningScene, GetStateValidity
     from shape_msgs.msg import SolidPrimitive
     from rm_ros_interfaces.msg import Gripperpick, Gripperset, Stop
     import numpy as np
@@ -66,6 +67,9 @@ LOG = REPO / os.environ.get("BENCH_SM_LOG", "log/bench_state_machine.txt")
 JOINTS = [f"joint{i}" for i in range(1, 7)]
 HOME_MAIN = [0.0, 0.0, 0.7854, 0.0, 1.5708, 1.5708]      # mtc_planner.hpp HOME_JOINTS on main (CODE_AUDIT B4)
 HOME_REALMAN = [-0.0175, -0.1745, 0.7854, -3.0718, -1.6930, -1.6057]
+DRIVING_POSE = [0, -78, 78, 0, 112, 90]  # degrees, T1.18 pose F (docs/sherman_docs/setup/T1.18_DRIVING_POSE.md)
+LOOK_POSE = [0, -60, 70, 0, 110, 90]     # degrees, T1.18, after parking
+POST_POSE = [150, -40, 110, 0, 20, 90]   # degrees, puts the hand inside the left rear post
 RETURN = HOME_MAIN  # mtc_planner.hpp RETURN_JOINTS is HOME_JOINTS since 2026-10-05 (T1.7)
 FX, FY, CX, CY, W, H = 607.18, 606.92, 331.95, 250.13, 640, 480
 OFFSET_X = 55.0        # CENTROID_TARGET_OFFSET_X: a centroid here means "no lateral error"
@@ -191,6 +195,30 @@ class Actors(Node):
         box.pose.orientation.w = 1.0
         self.target_pub.publish(box)
 
+    def call(self, kind, name, request, sec=20):
+        """One service call; None if the service does not answer."""
+        client = self.create_client(kind, name)
+        if not client.wait_for_service(sec):
+            return None
+        future = client.call_async(request)
+        self.spin_until(future.done, sec)
+        return future.result() if future.done() else None
+
+    def scene_names(self):
+        request = GetPlanningScene.Request()
+        request.components.components = PlanningSceneComponents.WORLD_OBJECT_NAMES
+        reply = self.call(GetPlanningScene, "/get_planning_scene", request)
+        return {o.id for o in reply.scene.world.collision_objects} if reply else set()
+
+    def hits(self, degrees):
+        """What MoveIt says this pose touches: a set of names, or None if it does not answer."""
+        request = GetStateValidity.Request()
+        request.robot_state.is_diff = True
+        request.robot_state.joint_state.name = JOINTS
+        request.robot_state.joint_state.position = [math.radians(d) for d in degrees]
+        reply = self.call(GetStateValidity, "/check_state_validity", request)
+        return None if reply is None else {b for c in reply.contacts for b in (c.contact_body_1, c.contact_body_2)}
+
     def request(self):
         self.req_pub.publish(Empty())
 
@@ -281,6 +309,14 @@ def main():
               "logged" if walls else "not logged in 60 s (addSafetyWalls loops until they are)")
         if not walls:
             return
+        # T1.18: the wall at 0.35 is only safe with the robot's own posts and deck in the scene
+        missing = {"+x_wall", "+y_wall", "-y_wall", "table", "deck", "post_left", "post_right", "cross_beam"} - n.scene_names()
+        check("walls, posts and deck are in the planning scene", not missing, f"missing: {sorted(missing) or 'none'}")
+        for name, pose in (("driving pose F", DRIVING_POSE), ("look pose", LOOK_POSE)):
+            hit = n.hits(pose)
+            check(f"{name} is free of collision", hit == set(), f"touches {hit if hit is None else sorted(hit) or 'nothing'}")
+        hit = n.hits(POST_POSE)
+        check("a pose through the left post is refused", bool(hit) and "post_left" in hit, f"touches {hit and sorted(hit)}")
         idle = n.spin_until(lambda: n.seen("IDLE", t0), 120)
         fails = log_count(r"Homing failed")
         ok, dev = n.near(HOME_MAIN)
