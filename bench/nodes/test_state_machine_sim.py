@@ -310,7 +310,7 @@ def main():
         if not walls:
             return
         # T1.18: the wall at 0.35 is only safe with the robot's own posts and deck in the scene
-        missing = {"+x_wall", "+y_wall", "-y_wall", "table", "deck", "post_left", "post_right"} - n.scene_names()
+        missing = {"+x_wall", "+y_wall", "-y_wall", "table", "deck", "post_left", "post_right", "cross_beam"} - n.scene_names()
         check("walls, posts and deck are in the planning scene", not missing, f"missing: {sorted(missing) or 'none'}")
         for name, pose in (("driving pose F", DRIVING_POSE), ("look pose", LOOK_POSE)):
             hit = n.hits(pose)

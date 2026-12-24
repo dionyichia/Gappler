@@ -1715,6 +1715,26 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Next: Dion reviews the posts and deck as obstacles, and where the gripper is closed. Tape in January, then correct the
   boxes. Check F while holding an object.
 
+## [2026-12-23] T0.25k | Sim frame matched to photos, arm mount found 8 cm off
+
+- Evidence: `nav/robot_sim/config/sim_config.yaml` (`frame`, `posts`, `arm: mount_x_m`), checks in `bench/test_robot_sim_model.py`
+- Method: camera poses of three photos solved from known sizes. Accuracy about 2 cm, nothing taped.
+
+| Mount from `robot_base_link` | Config x, y, z (m) | Photos x, y, z (m) |
+|---|---|---|
+| Arm (`arm_mount`) | 0.18, 0, 0.558 | 0.10, about 0, height not independent |
+| LiDAR (`lidar_mount`) | 0.18, 0, 0.20 | 0.170, 0.005, 0.207 |
+| Base camera (`d455_bottom_screw`) | 0.208, 0, 0.528 | outline matches within about 1 cm |
+
+- Verified in simulation (`docs/bench-runs/2026-12-23-pluto-t0.25k-frame-from-photos.txt`): all `robot_sim` tests pass on pluto,
+  arm and wrist camera also on the lab box. `hdb5` passed once, not shown to be reliable.
+- Found on the way: the new frame let the LiDAR see the cross beam 0.34 m behind it, which pulled SLAM 0.15 m off a 1.5 m
+  drive (5 of 5). Fixed with `scan_range_min_m` 0.45 (`93bd5d9`). Cost: Nav2 sees no new obstacle within 0.40 m of the front.
+- The wrist camera test aimed at the box's bottom edge at arm x 0.10. Aim raised (`0ac444f`).
+- Outcome: sim uses arm x 0.10 for now. `shared/global_config.yaml`, so the real robot, is unchanged.
+- Next: check in a real bag whether the real LiDAR sees the cross beam (real cut-off is 0.1 m). In January tape the arm foot to the plate front edge (arm x = 195 - reading - 55 mm),
+  the plate size, middle plate height, battery lid height, top rail spacing and tall post height.
+
 ## [2026-12-24] T3.10 | The hdb5 drive test uses a FAST-LIVO2-like position
 
 - Evidence: [pluto](../bench-runs/2026-12-23-pluto-t3.10-hdb5-fastlivo-nav2.txt),
@@ -1734,7 +1754,24 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   posts, the first LOOK lifted it in 1 of 2 runs at 0.43 m, and the current LOOK in 0 of 2 (0.43 and 0.50 m), because
   joint 3 runs out of travel.
 - Outcome: the pass was not luck. It is the same few cases repeated, so it does not cover more grasps.
+- After merging T0.25k: post boxes corrected and the cross beam between them added. Repeat on the simulated arm queued.
 - Next: choose LOOK again, this time also checking the whole approach against the joint limits. F stays.
+
+## [2026-12-24] T3.5 | Plan for where the robot gets its position
+
+- Decision (Sherman): FAST-LIVO2 alone for now. FAST-LIVO2 fused with the wheel readings if tests show it is more accurate.
+  Wheels alone only as the emergency backup.
+- Why: in fastlivo mode SLAM Toolbox does no scan matching or loop closing (`slam_toolbox_fastlivo.yaml`), so the map jumps seen
+  in wheel mode should not happen there. This is read from the settings, not yet measured. Nothing corrects FAST-LIVO2's own drift.
+- Not changed: the launch default is still `odom_source:=wheel`, and no robot setting changed.
+- Next: measure FAST-LIVO2 against tape in January, and compare it with the fused version on recorded data.
+
+## [2026-12-24] T0.25k | New frame tested on both computers
+
+- Evidence: [lab box](../bench-runs/2026-12-24-lab-t0.25k-full-sim.txt), [pluto](../bench-runs/2026-12-24-pluto-t0.25k-hdb5-fastlivo.txt)
+- Verified (simulation only): on the lab box every `robot_sim` test passed except `hdb5`, which stalled on wheel odometry.
+  With the FAST-LIVO2 stand-in, now the committed test, `hdb5` passed 5 of 5 on pluto.
+- Outcome: ready to merge. T0.25k stays open until the taped sizes replace the photo values in January.
 
 ## Record Template
 

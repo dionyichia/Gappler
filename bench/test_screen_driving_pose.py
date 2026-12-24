@@ -1,4 +1,5 @@
 """T1.18: the FK screen for driving poses (bench/screen_driving_pose.py). Offline, stdlib only."""
+import importlib.util
 import math
 import re
 import unittest
@@ -96,7 +97,7 @@ class DeckObstacles(unittest.TestCase):
     PAD = 0.03      # the sim model's post positions are known to about 3 cm
 
     def setUp(self):
-        self.boxes = {n: screen._value("grasp/grasp_config.yaml", n) for n in ("deck", "post_left", "post_right")}
+        self.boxes = {n: screen._value("grasp/grasp_config.yaml", n) for n in ("deck", "post_left", "post_right", "cross_beam")}
         self.sim = (screen.ROOT / "nav/robot_sim/config/sim_config.yaml").read_text()
 
     def sim_value(self, section, key):
@@ -114,11 +115,27 @@ class DeckObstacles(unittest.TestCase):
 
     def test_posts_are_covered_with_their_uncertainty(self):
         x, half, top = self.sim_value("posts", "x_m"), self.sim_value("posts", "size_m") / 2, self.sim_value("posts", "top_z_m")
-        y = float(re.search(r"^  rails:.*?^    y_m: ([\d.]+)", self.sim, re.M | re.S).group(1))
+        y = float(re.search(r"^    bottom_y_m: ([\d.]+)", self.sim, re.M).group(1))
         deck_top = self.sim_value("chassis", "collision_top_z_m")
         grow = half + self.PAD
         for name, side in (("post_left", y), ("post_right", -y)):
             self.assert_covers(name, self.to_arm(x - grow, x + grow, side - grow, side + grow, deck_top, top + self.PAD))
+
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "needs PyYAML")
+    def test_every_simulated_frame_part_is_inside_a_box(self):
+        # Catches a part added to the simulated frame that MoveIt would not know about (the cross beam was one).
+        import yaml
+        spec = importlib.util.spec_from_file_location("frame_parts", screen.ROOT / "nav/robot_sim/launch/frame_parts.py")
+        parts = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(parts)
+        sim = yaml.safe_load(self.sim)
+        for name, part in parts.frame_boxes(sim["frame"], sim["posts"], sim["chassis"], screen.MOUNT_Z).items():
+            low, high = (lambda b: (b[::2], b[1::2]))(self.to_arm(*part[:6]))
+            # 2 mm: the deck box stops that far below the arm's foot
+            covered = [n for n, b in self.boxes.items() if all(
+                b[2 * i] <= low[i] + 1e-6 and b[2 * i + 1] >= high[i] - 0.002 - 1e-6 for i in range(3))]
+            with self.subTest(part=name):
+                self.assertTrue(covered, f"{name} is in no box of deck_obstacles")
 
     def test_deck_covers_the_base_up_to_the_arm_foot(self):
         # 2 mm below the arm's foot, so the arm standing on its plate is not a collision.

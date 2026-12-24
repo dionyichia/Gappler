@@ -677,7 +677,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "4382c63-dirty",
+  "git": "377b720-dirty",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -1920,6 +1920,9 @@
     ],
     "crop_margin_px": [
       "shared/global_config.yaml:97"
+    ],
+    "cross_beam": [
+      "grasp/grasp_config.yaml:428"
     ],
     "cycle_frequency": [
       "nav/robot_navigation/config/nav2_params.yaml:90",

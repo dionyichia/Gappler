@@ -169,7 +169,7 @@ private:
     WALL_HEIGHT_M = param("safety_wall_height_m").as_double();
     TABLE_BOX_CENTRE_X_M = param("table_box_centre_x_m").as_double();
     TABLE_BOX_SIZE_M = param("table_box_size_m").as_double();
-    for (const char *name : {"deck", "post_left", "post_right"})
+    for (const char *name : {"deck", "post_left", "post_right", "cross_beam"})
     {
       const auto b = param(std::string("deck_obstacles.") + name).as_double_array();
       if (b.size() != 6 || b[0] >= b[1] || b[2] >= b[3] || b[4] >= b[5])
