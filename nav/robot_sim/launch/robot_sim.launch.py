@@ -107,7 +107,8 @@ def start_sim(context, share, settings):
                                                 context.environment.get("IGN_GAZEBO_SYSTEM_PLUGIN_PATH")]))
         before_sim.append(SetEnvironmentVariable("IGN_GAZEBO_SYSTEM_PLUGIN_PATH", plugins))
         mount = geometry["arm_mount"]
-        mappings.update(arm="true", arm_xyz=words(mount["xyz_m"]), arm_rpy=words(mount["rpy_rad"]),
+        arm_xyz = [settings["arm"]["mount_x_m"], *mount["xyz_m"][1:]]  # sim-only x, see sim_config.yaml
+        mappings.update(arm="true", arm_xyz=words(arm_xyz), arm_rpy=words(mount["rpy_rad"]),
                         arm_start=words(settings["arm"]["start_pose_rad"]))
         wrist = settings["wrist_camera"]
         mappings.update(wrist_hz=wrist["rate_hz"], wrist_width=wrist["width"], wrist_height=wrist["height"],
