@@ -55,6 +55,15 @@
   <xacro:arg name="rail_bottom_right" default=""/>
   <xacro:arg name="rail_top_left" default=""/>
   <xacro:arg name="rail_top_right" default=""/>
+  <xacro:arg name="arm_post" default=""/>
+  <xacro:arg name="rear_post_left" default=""/>
+  <xacro:arg name="rear_post_right" default=""/>
+  <xacro:arg name="cross_beam" default=""/>
+  <xacro:arg name="middle_beam_left" default=""/>
+  <xacro:arg name="middle_beam_right" default=""/>
+  <xacro:arg name="deck_beam_front" default=""/>
+  <xacro:arg name="deck_beam_rear" default=""/>
+  <xacro:arg name="deck_beam_centre" default=""/>
 
   <xacro:arg name="arm" default="false"/>
   <xacro:arg name="arm_xyz" default=""/>
@@ -282,7 +291,7 @@
     <child link="blc_Link"/>
   </joint>
 
-  <!-- Open frame: extrusion cage around the LiDAR, two plates, battery and computer, rails, two tall rear posts. -->
+  <!-- Open frame: extrusion cage around the LiDAR, two plates, battery and computer, rails, deck beams, two tall rear posts. -->
   <xacro:frame_box name="cage_post_front_left" spec="$(arg cage_post_front_left)" material="aluminium"/>
   <xacro:frame_box name="cage_post_front_right" spec="$(arg cage_post_front_right)" material="aluminium"/>
   <xacro:frame_box name="cage_post_rear_left" spec="$(arg cage_post_rear_left)" material="aluminium"/>
@@ -297,9 +306,26 @@
   <xacro:frame_box name="rail_bottom_right" spec="$(arg rail_bottom_right)" material="aluminium"/>
   <xacro:frame_box name="rail_top_left" spec="$(arg rail_top_left)" material="aluminium"/>
   <xacro:frame_box name="rail_top_right" spec="$(arg rail_top_right)" material="aluminium"/>
+  <xacro:frame_box name="arm_post" spec="$(arg arm_post)" material="aluminium"/>
+  <xacro:frame_box name="rear_post_left" spec="$(arg rear_post_left)" material="aluminium"/>
+  <xacro:frame_box name="rear_post_right" spec="$(arg rear_post_right)" material="aluminium"/>
+  <xacro:frame_box name="cross_beam" spec="$(arg cross_beam)" material="aluminium"/>
+  <xacro:frame_box name="middle_beam_left" spec="$(arg middle_beam_left)" material="aluminium"/>
+  <xacro:frame_box name="middle_beam_right" spec="$(arg middle_beam_right)" material="aluminium"/>
+  <xacro:frame_box name="deck_beam_front" spec="$(arg deck_beam_front)" material="aluminium"/>
+  <xacro:frame_box name="deck_beam_rear" spec="$(arg deck_beam_rear)" material="aluminium"/>
+  <xacro:frame_box name="deck_beam_centre" spec="$(arg deck_beam_centre)" material="aluminium"/>
 
   <!-- LiDAR mount frame; the sensor on it is the gazebo block below. -->
-  <link name="livox_frame"/>
+  <!-- Mid-360 body, 65 x 65 x 60 mm, frame origin 47 mm above its base (Livox manual). Looks only: it lies inside
+       the sensor's 0.1 m blind range, so it blocks no rays. -->
+  <link name="livox_frame">
+    <visual>
+      <origin xyz="0 0 -0.017"/>
+      <geometry><box size="0.065 0.065 0.06"/></geometry>
+      <material name="vendor_dark"/>
+    </visual>
+  </link>
   <joint name="livox_joint" type="fixed">
     <origin xyz="$(arg lidar_xyz)" rpy="$(arg lidar_rpy)"/>
     <parent link="robot_base_link"/>
@@ -354,7 +380,14 @@
   <!-- Base colour camera (D455 stand-in). Mounted from the FAST-LIVO2 extrinsics (Rcl, Pcl), not the D455 screw
        frame: its optical axis is the LiDAR +x, and a Gazebo camera looks along its link +x, so no rotation.
        The sensor sits on base_d455_link (x forward) and stamps the optical frame (z forward, x right, y down). -->
-  <link name="base_d455_link"/>
+  <!-- D455 body, 26 x 124 x 29 mm, behind the colour lens, which is 11.5 mm right of its middle. Looks only. -->
+  <link name="base_d455_link">
+    <visual>
+      <origin xyz="-0.013 0.0115 0"/>
+      <geometry><box size="0.026 0.124 0.029"/></geometry>
+      <material name="aluminium"/>
+    </visual>
+  </link>
   <joint name="base_d455_joint" type="fixed">
     <origin xyz="$(arg camera_xyz)" rpy="0 0 0"/>
     <parent link="livox_frame"/>

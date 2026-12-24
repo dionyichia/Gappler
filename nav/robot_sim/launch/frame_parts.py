@@ -9,37 +9,49 @@ z up from the floor. robot_sim.launch.py passes each box to the xacro as one str
 def frame_boxes(frame: dict, posts: dict, chassis: dict, arm_z: float) -> dict[str, tuple[float, ...]]:
     """Every frame part as a box. arm_z is geometry.arm_mount z: the top plate's top face."""
     deck = chassis["collision_top_z_m"]
-    half = frame["extrusion_m"] / 2
+    size = frame["extrusion_m"]
+    half = size / 2
     top = frame["top_plate"]
-    top_bottom = arm_z - top["thickness_m"]
+    under_top = arm_z - top["thickness_m"]
     boxes = {}
 
-    cage = frame["cage_post"]
-    for x_name, x in zip(("front", "rear"), cage["x_m"]):
-        for y_name, y in (("left", cage["y_m"]), ("right", -cage["y_m"])):
-            boxes[f"cage_post_{x_name}_{y_name}"] = (
-                x - half, x + half, y - half, y + half, deck, top_bottom, cage["mass_kg"])
+    def beam(name, *box):
+        length = max(box[1] - box[0], box[3] - box[2], box[5] - box[4])
+        boxes[name] = (*box, length * frame["beam_kg_per_m"])
 
+    def upright(name, x, y, z0, z1, width=size):
+        beam(name, x - width / 2, x + width / 2, y - width / 2, y + width / 2, z0, z1)
+
+    front_x, rear_x = frame["cage_post"]["x_m"]
+    rails = frame["rails"]
+    rail_rear = -chassis["length_m"] / 2 - rails["rear_overhang_m"]
     middle = frame["middle_plate"]
-    boxes["middle_plate"] = (*middle["x_m"], -middle["half_width_m"], middle["half_width_m"],
-                             middle["top_z_m"] - middle["thickness_m"], middle["top_z_m"], middle["mass_kg"])
-    boxes["top_plate"] = (*top["x_m"], -top["half_width_m"], top["half_width_m"],
-                          top_bottom, arm_z, top["mass_kg"])
+    under_middle = middle["top_z_m"] - middle["thickness_m"]
+    for side, sign in (("left", 1), ("right", -1)):
+        y = sign * frame["beam_y_m"]
+        upright(f"cage_post_front_{side}", front_x, y, deck, under_top)
+        upright(f"cage_post_rear_{side}", rear_x, y, deck, under_top)
+        upright(f"rear_post_{side}", frame["rear_post"]["x_m"], y, deck, arm_z - size)
+        beam(f"middle_beam_{side}", rear_x + half, front_x - half, y - half, y + half, under_middle - size, under_middle)
+        beam(f"rail_top_{side}", rail_rear, rear_x - half, y - half, y + half, arm_z - size, arm_z)
+        y = sign * rails["bottom_y_m"]
+        beam(f"rail_bottom_{side}", rail_rear, rails["bottom_front_x_m"], y - half, y + half, deck, deck + size)
+        upright(f"post_{side}", posts["x_m"], y, deck + size, posts["top_z_m"], posts["size_m"])
+    upright("arm_post", frame["arm_post"]["x_m"], frame["arm_post"]["y_m"], deck, under_top)
+
+    inner = rails["bottom_y_m"] - posts["size_m"] / 2
+    beam("cross_beam", posts["x_m"] - half, posts["x_m"] + half, -inner, inner, arm_z, arm_z + size)
+    reach, y = frame["deck_beams"]["half_length_m"], frame["deck_beams"]["centre_y_m"]
+    beam("deck_beam_front", front_x - half, front_x + half, -reach, reach, deck, deck + size)
+    beam("deck_beam_rear", rear_x - half, rear_x + half, -reach, reach, deck, deck + size)
+    beam("deck_beam_centre", rear_x + half, front_x - half, y - half, y + half, deck, deck + size)
+
+    for name, plate, z0, z1 in (("middle_plate", middle, under_middle, middle["top_z_m"]),
+                                ("top_plate", top, under_top, arm_z)):
+        boxes[name] = (*plate["x_m"], -plate["half_width_m"], plate["half_width_m"], z0, z1, plate["mass_kg"])
     for name in ("battery_box", "computer_box"):
         part = frame[name]
         boxes[name] = (*part["x_m"], *part["y_m"], *part["z_m"], part["mass_kg"])
-
-    # Side rails at deck and top-plate height, from behind the chassis (the measured overhang) to the cage.
-    rails = frame["rails"]
-    rear = -chassis["length_m"] / 2 - rails["rear_overhang_m"]
-    for side, y in (("left", rails["y_m"]), ("right", -rails["y_m"])):
-        y0, y1 = y - half, y + half
-        boxes[f"rail_bottom_{side}"] = (rear, rails["front_x_m"], y0, y1, deck, deck + 2 * half, rails["mass_kg"])
-        boxes[f"rail_top_{side}"] = (rear, rails["front_x_m"], y0, y1, arm_z - 2 * half, arm_z, rails["mass_kg"])
-        # Tall post standing on the bottom rail.
-        size = posts["size_m"]
-        boxes[f"post_{side}"] = (posts["x_m"] - size / 2, posts["x_m"] + size / 2, y - size / 2, y + size / 2,
-                                 deck + 2 * half, posts["top_z_m"], posts["mass_kg"])
     return boxes
 
 
