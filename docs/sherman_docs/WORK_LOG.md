@@ -1742,7 +1742,8 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - FAST-LIVO2 mode ([record](../bench-runs/2026-12-24-pluto-t12.6-fastlivo-parking.txt), stand-in poses): no map jump in 20 runs. With
   the 6.7 cm wander the robot stopped 2.7 to 4.6 cm too far forward. The picker only allows for 3 cm. The direction means nothing: every
   stop fell on the same point of the wander. The 13-room runs vary the cycle.
-- Next: test straight poses at 45 cm on their own (5 of 5 here, but two rooms only), and measure the real parking error in T3.6 before changing the 3 cm.
+- Seen in the tracks: in the last 25 cm the base swings 13 to 32 degrees off its heading, probably steering after the wandering position.
+- Next: repeat rooms with exact poses to see whether the wander causes that swing, and measure the real parking error in T3.6 before changing the 3 cm.
 
 ## [2026-12-23] T0.25k | Sim frame matched to photos, arm mount found 8 cm off
 
