@@ -1,0 +1,134 @@
+T1.18: repeat with the post boxes corrected after T0.25k and the cross beam added. Files of commit 639ef5a, pluto, mock arm, no Gazebo.
+One round of each check. Simulated arm only. Boxes assume the arm at x 0.10, not taped.
+  simple      27 PASS lines, no FAIL      candidates  33 PASS lines, no FAIL (one made-up grasp)
+  moves       HOME, LOOK and F, tables 65, 75, 85 cm, with and without an object: 24 of 24 cases clear, 120 of 120 plans found
+"XFAIL" in the RESULT text is the script's fixed wording. No check reported XFAIL.
+
+##### boxes.log
+2026-12-24 23:00:51 waiting for REALMAP END in /home/rcp2026/t025a-verify/log/t310-real-map/run.txt
+2026-12-24 23:19:51 REALMAP END seen
+2026-12-24 23:23:11 build ok
+2026-12-24 23:25:30 simple exit 0 | RESULT: PASS (XFAIL = known finding reproduced) | fails: 0
+2026-12-24 23:29:25 candidates exit 0 | RESULT: PASS (XFAIL = known finding reproduced) | fails: 0
+2026-12-24 23:32:00 moves exit 0 | RESULT: PASS | fails: 0
+2026-12-24 23:32:00 T118 BOXES END
+
+##### simple
+guards ok: mock_components, no rm_driver, arm unreachable (arm-ping=SKIP arm-port=SKIP), channel 77 empty, localhost only
+move_group ready (simulated arm); state machine launched
+scenario: CY_OFF=0px FAR=0.30m path=simple
+
+  pipeline_state sequence: IDLE -> SELECTING -> IDLE -> SELECTING -> EXECUTING -> IDLE -> SELECTING -> STOPPED -> IDLE -> SELECTING -> STOPPED
+  gripper commands: set_position position=1000; pick_on speed=200 force=150; set_position position=1000
+  [PASS ] safety walls accepted by the planning scene                    logged
+  [PASS ] walls, posts and deck are in the planning scene                missing: none
+  [PASS ] driving pose F is free of collision                            touches nothing
+  [PASS ] look pose is free of collision                                 touches nothing
+  [PASS ] a pose through the left post is refused                        touches ['gripper_Link1', 'gripper_Link2', 'gripper_Link3', 'gripper_Link4', 'gripper_base_link', 'post_left']
+  [PASS ] startup: homes, then publishes IDLE                            IDLE seen; joints 0.0001 rad from main's home; 0 'Homing failed' retries
+  [INFO ] home pose actually used                                        main's (joint4 0.0) -- validated on the real arm 2026-09-23 (T1.7)
+  [INFO ] camera optical frame                                           model stops at camera_link; test published camera_link -> camera_color_optical_frame (D435 nominal), as the RealSense driver does on the robot
+  [PASS ] centroids with no request are ignored, stays IDLE              5 s of centroids, no SELECTING, 'Centroid ignored' logged
+  [PASS ] a release with nothing held is ignored                         'Release ignored' logged
+  [PASS ] request + centroid -> re-homes, then SELECTING                 seen
+  [PASS ] a request during the approach is refused as busy               'busy' logged
+  [PASS ] SELECTING: an approach step moves the arm                      joints moved
+  [PASS ] centroids stop -> approach ends, back to IDLE                  'object lost' logged, IDLE seen
+  [PASS ] a request with no centroid lapses, stays IDLE                  'lapsed' logged, no SELECTING
+  [PASS ] object back + new request -> SELECTING again                   seen
+  [PASS ] object near -> EXECUTING                                       seen
+  [PASS ] centroids after the EXECUTING snapshot are ignored             'Centroid ignored' logged after EXECUTING
+  [PASS ] gripper told to open                                           position=1000
+  [PASS ] final approach, then gripper told to close                     speed=200 force=150
+  [PASS ] moves to the return pose and announces /manipulator/return_to_user return_to_user published; joints 0.0001 rad from RETURN_JOINTS
+  [PASS ] announces /manipulation/done at the return pose                published
+  [PASS ] holds with no release: gripper shut, requests refused          5 s: gripper shut, request refused, IDLE not seen
+  [PASS ] release opens the gripper                                      set_gripper_position_cmd sent
+  [PASS ] after the release: re-homes and returns to IDLE                IDLE seen; joints 0.0001 rad from main's home
+  [PASS ] second request in the same launch -> SELECTING                 seen
+  [PASS ] E mid-approach: STOPPED, arm still, request refused, gripper untouched STOPPED after 0.0 s; joints moved 0.0008 rad over 5 s; request refused; 0 gripper commands
+  [PASS ] R: back to IDLE, no motion, old request dropped                IDLE seen; joints moved 0.0000 rad over 3 s
+  [PASS ] S mid-approach stops it the same way                           STOPPED seen; joints moved 0.0000 rad over 3 s
+  [INFO ] node exits within 15 s of SIGINT                               exited
+
+RESULT: PASS (XFAIL = known finding reproduced)
+launch log: log/bench_state_machine_2026-12-24_2324.txt
+
+##### candidates
+guards ok: mock_components, no rm_driver, arm unreachable (arm-ping=SKIP arm-port=SKIP), channel 77 empty, localhost only
+move_group ready (simulated arm); state machine launched
+scenario: CY_OFF=0px FAR=0.30m path=candidates
+
+  pipeline_state sequence: IDLE -> SELECTING -> IDLE -> SELECTING -> EXECUTING -> IDLE -> SELECTING -> EXECUTING -> IDLE -> SELECTING -> STOPPED -> IDLE -> SELECTING -> STOPPED
+  gripper commands: set_position position=1000; set_position position=1000; pick_on speed=200 force=150; set_position position=1000
+  [PASS ] safety walls accepted by the planning scene                    logged
+  [PASS ] walls, posts and deck are in the planning scene                missing: none
+  [PASS ] driving pose F is free of collision                            touches nothing
+  [PASS ] look pose is free of collision                                 touches nothing
+  [PASS ] a pose through the left post is refused                        touches ['gripper_Link1', 'gripper_Link2', 'gripper_Link3', 'gripper_Link4', 'gripper_base_link', 'post_left']
+  [PASS ] startup: homes, then publishes IDLE                            IDLE seen; joints 0.0001 rad from main's home; 0 'Homing failed' retries
+  [INFO ] home pose actually used                                        main's (joint4 0.0) -- validated on the real arm 2026-09-23 (T1.7)
+  [INFO ] camera optical frame                                           model stops at camera_link; test published camera_link -> camera_color_optical_frame (D435 nominal), as the RealSense driver does on the robot
+  [PASS ] centroids with no request are ignored, stays IDLE              5 s of centroids, no SELECTING, 'Centroid ignored' logged
+  [PASS ] a release with nothing held is ignored                         'Release ignored' logged
+  [PASS ] request + centroid -> re-homes, then SELECTING                 seen
+  [PASS ] a request during the approach is refused as busy               'busy' logged
+  [PASS ] SELECTING: an approach step moves the arm                      joints moved
+  [PASS ] centroids stop -> approach ends, back to IDLE                  'object lost' logged, IDLE seen
+  [PASS ] a request with no centroid lapses, stays IDLE                  'lapsed' logged, no SELECTING
+  [PASS ] object back + new request -> SELECTING again                   seen
+  [PASS ] object near -> EXECUTING                                       seen
+  [PASS ] centroids after the EXECUTING snapshot are ignored             'Centroid ignored' logged after EXECUTING
+  [PASS ] gripper told to open                                           position=1000
+  [PASS ] a grasp that never locks -> EXECUTING gives up, back to IDLE   'no grasp locked' logged, IDLE after 93 s
+  [PASS ] candidates -> stability lock                                   locked; candidate approach angle 45.0 deg
+  [PASS ] top two swap -> rank-sum lock takes the better grasp (T1.62)   rank sum 6 or 7 logged
+  [PASS ] final approach, then gripper told to close                     speed=200 force=150
+  [PASS ] gripper points the way AnyGrasp asked                          approach off by 0.0 deg, closing line off by 0.0 deg (limit 5)
+  [PASS ] fingertips reach the published grasp point                     grasp_frame 0.0 mm from it (limit 5)
+  [PASS ] given either twin, the planner runs the nearer: wrist turns 90 or less (T1.51) joint6 turned 0.0 deg, ran the as given grasp
+  [PASS ] moves to the return pose and announces /manipulator/return_to_user return_to_user published; joints 0.0001 rad from RETURN_JOINTS
+  [PASS ] announces /manipulation/done at the return pose                published
+  [PASS ] holds with no release: gripper shut, requests refused          5 s: gripper shut, request refused, IDLE not seen
+  [PASS ] release opens the gripper                                      set_gripper_position_cmd sent
+  [PASS ] after the release: re-homes and returns to IDLE                IDLE seen; joints 0.0001 rad from main's home
+  [PASS ] second request in the same launch -> SELECTING                 seen
+  [PASS ] E mid-approach: STOPPED, arm still, request refused, gripper untouched STOPPED after 0.0 s; joints moved 0.0008 rad over 5 s; request refused; 0 gripper commands
+  [PASS ] R: back to IDLE, no motion, old request dropped                IDLE seen; joints moved 0.0000 rad over 3 s
+  [PASS ] S mid-approach stops it the same way                           STOPPED seen; joints moved 0.0000 rad over 3 s
+  [INFO ] node exits within 15 s of SIGINT                               exited
+
+RESULT: PASS (XFAIL = known finding reproduced)
+launch log: log/bench_state_machine_2026-12-24_2326.txt
+
+##### moves
+front wall 0.35 boxes {'deck': (-0.13, 0.36, -0.19, 0.19, -0.558, -0.002), 'post_left': (0.225, 0.305, -0.21, -0.13, -0.418, 0.617), 'post_right': (0.225, 0.305, 0.13, 0.21, -0.418, 0.617), 'cross_beam': (0.225, 0.305, -0.16, 0.16, -0.002, 0.05)}
+table 0.65 object False: F3->LOOK2 straight clear, MoveIt 5/5
+table 0.65 object False: LOOK2->F3 straight clear, MoveIt 5/5
+table 0.65 object False: LOOK2->HOME straight clear, MoveIt 5/5
+table 0.65 object False: HOME->F3 straight clear, MoveIt 5/5
+table 0.65 object True: F3->LOOK2 straight clear, MoveIt 5/5
+table 0.65 object True: LOOK2->F3 straight clear, MoveIt 5/5
+table 0.65 object True: LOOK2->HOME straight clear, MoveIt 5/5
+table 0.65 object True: HOME->F3 straight clear, MoveIt 5/5
+table 0.75 object False: F3->LOOK2 straight clear, MoveIt 5/5
+table 0.75 object False: LOOK2->F3 straight clear, MoveIt 5/5
+table 0.75 object False: LOOK2->HOME straight clear, MoveIt 5/5
+table 0.75 object False: HOME->F3 straight clear, MoveIt 5/5
+table 0.75 object True: F3->LOOK2 straight clear, MoveIt 5/5
+table 0.75 object True: LOOK2->F3 straight clear, MoveIt 5/5
+table 0.75 object True: LOOK2->HOME straight clear, MoveIt 5/5
+table 0.75 object True: HOME->F3 straight clear, MoveIt 5/5
+table 0.85 object False: F3->LOOK2 straight clear, MoveIt 5/5
+table 0.85 object False: LOOK2->F3 straight clear, MoveIt 5/5
+table 0.85 object False: LOOK2->HOME straight clear, MoveIt 5/5
+table 0.85 object False: HOME->F3 straight clear, MoveIt 5/5
+table 0.85 object True: F3->LOOK2 straight clear, MoveIt 5/5
+table 0.85 object True: LOOK2->F3 straight clear, MoveIt 5/5
+table 0.85 object True: LOOK2->HOME straight clear, MoveIt 5/5
+table 0.85 object True: HOME->F3 straight clear, MoveIt 5/5
+run to HOME: code 1, worst joint error 0.0039 rad
+run to F3: code 1, worst joint error 0.0034 rad
+run to LOOK2: code 1, worst joint error 0.0038 rad
+run to HOME: code 1, worst joint error 0.0043 rad
+RESULT: PASS

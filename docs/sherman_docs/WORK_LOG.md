@@ -1754,7 +1754,8 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   posts, the first LOOK lifted it in 1 of 2 runs at 0.43 m, and the current LOOK in 0 of 2 (0.43 and 0.50 m), because
   joint 3 runs out of travel.
 - Outcome: the pass was not luck. It is the same few cases repeated, so it does not cover more grasps.
-- After merging T0.25k: post boxes corrected and the cross beam between them added. Repeat on the simulated arm queued.
+- After merging T0.25k: post boxes corrected and the cross beam between them added. The simulated arm
+  passes with them ([`record`](../bench-runs/2026-12-24-pluto-t1.18-corrected-boxes.txt)).
 - Next: choose LOOK again, this time also checking the whole approach against the joint limits. F stays.
 
 ## [2026-12-24] T3.5 | Plan for where the robot gets its position
