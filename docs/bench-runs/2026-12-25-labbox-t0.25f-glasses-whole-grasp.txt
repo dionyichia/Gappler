@@ -1,0 +1,26 @@
+T0.25f (left over from T0.25l): a whole grasp that starts from the simulated glasses. Simulation only, lab box, commit d3039ab8 (dev).
+Command: ./bench/robot_sim.sh state-machine --glasses brown, then blue. One run each, committed settings, AnyGrasp as in the state machine's config.
+
+RESULT: the hand-over works for both boxes. Neither box was lifted.
+
+  box    right box picked at the wrist   states reached                     ended
+  brown  yes                             IDLE > SELECTING > IDLE            Cartesian path only 50% complete while moving closer
+  blue   yes                             IDLE > SELECTING > EXECUTING       gripper closed short of the box, 0 of 16 mm of pad on it
+
+  - In both runs the word "box" made the glasses client send the target and the grasp request, and the state machine accepted it.
+  - Brown ended as the earlier runs on dev do (safety wall at 0.15 m, see the T0.25j records). The wall was not checked again here.
+  - Blue is the first run of dev's committed settings that reached EXECUTING in these records. The blue box stands 16 cm to the robot's left.
+    At the close the box centre was at [-0.006, 0.001, -0.123] m in grasp_frame: centred between the pads,
+    but still 12 cm ahead of the frame (its z points back along the approach), so the pads had not reached the box.
+    The state machine still said "Object grasped successfully", as it does without checking. Cause of the miss: not looked into.
+
+WHAT IT DOES NOT SHOW
+  - One run per box, and the planner is random. This says nothing about how often a grasp works.
+  - The gaze is perfect and the colours differ clearly.
+
+FIRST TRY, FAILED (04:20 and 04:22): AnyGrasp ended at startup in both runs, before any grasp request, so nothing was measured.
+  RuntimeError: failed to collect MAC addresses from ifconfig
+  Cause: the queue script that started the runs passed a PATH without /usr/sbin, where ifconfig is. AnyGrasp's licence check needs it.
+  Fix: /usr/sbin added to the PATH in that script. No change in the repository. The rerun at 07:27 and 07:29 is the result above.
+
+Logs on the lab box, in ~/rcp-Gappler/log: night-glasses_try1.txt, night-glasses.txt, and t025j-grasp/log/sim_grasp/2026-12-25_072714 and _073001.

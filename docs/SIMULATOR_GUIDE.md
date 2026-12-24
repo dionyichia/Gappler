@@ -267,7 +267,8 @@ For your node without SAM 3 and AnyGrasp, use "Start it by hand" in [`nav/robot_
 | `the arm never reached its start pose` | the start pose touches a wall: another `--start`, or merge T1.18 |
 | `no target seen` | the camera does not see the box from the start pose: another `--box` or `--start` |
 | `the glasses program picked nothing` | SAM 3 found no box near the gaze: read the `aria_segmentation_client` lines in `robot_sim_perception_nodes.log` |
-| `a node died` or `models not ready` | read `robot_sim_perception_nodes.log` in the log folder |
+| `a node died: ['anygrasp_detection_node.py']`, and the node log says `failed to collect MAC addresses from ifconfig` | AnyGrasp's licence check cannot find `ifconfig`. A script, cron job or `env -i` often has a short `PATH`: add `/usr/sbin` to it. Check with `command -v ifconfig` |
+| another `a node died`, or `models not ready` | read `robot_sim_perception_nodes.log` in the log folder |
 
 ## 8. What it does not show
 
@@ -284,12 +285,15 @@ For your node without SAM 3 and AnyGrasp, use "Start it by hand" in [`nav/robot_
 
 As of 2026-12-25, simulation only. Update this list when it changes.
 
-- `dev` as committed has never lifted the box: the elbow meets the safety wall at 0.15 m in SELECTING (0 of 29 runs).
+- `dev` as committed has never lifted the box: the elbow meets the safety wall at 0.15 m in SELECTING (0 of 29 runs by 2026-12-24).
+  On 2026-12-25 one run for the blue box, 16 cm to the side, reached EXECUTING and closed before the pads reached the box.
 - With T1.63 (PR 148) merged and T1.18's wall change, single runs have lifted it, for example box 0.43 m from the look pose. No setup is reliable yet:
   the best was 2 of 6.
 - Offline, 53 recorded AnyGrasp grasps: 30 were out of reach, 15 needed joint 3 past its limit and 8 were reachable.
 - Glasses hand-over: the wrist camera followed the right box for both colours, one run (2026-12-25,
-  [record](bench-runs/2026-12-25-pluto-t0.25l-sim-glasses.txt)). `state-machine --glasses` has not been run yet.
+  [record](bench-runs/2026-12-25-pluto-t0.25l-sim-glasses.txt)). A whole grasp with
+  `state-machine --glasses`, one run per box: the right box was picked both times, neither was lifted (2026-12-25,
+  [record](bench-runs/2026-12-25-labbox-t0.25f-glasses-whole-grasp.txt)).
 - Records: [`approach-trial`](bench-runs/2026-12-24-labbox-t0.25j-approach-trial.txt) (start here, it has a summary for Dion),
   [`overnight`](bench-runs/2026-12-24-labbox-t0.25j-overnight.txt),
   [`try-your-own-code`](bench-runs/2026-12-24-labbox-t0.25j-try-your-own-code.txt).
@@ -317,5 +321,6 @@ false) and `params_file` (default empty). Keep them when you change that launch 
 
 | Date | Who | What |
 |---|---|---|
+| 2026-12-25 | Claude Opus 5.6 + Sherman | Whole grasp with `--glasses` run, and the `ifconfig` error (T0.25f). |
 | 2026-12-25 | Claude Opus 5.6 + Sherman | Glasses check result, and why channel 131 can be busy with no simulation (T0.25l). |
 | 2026-12-24 | Claude Opus 5.6 + Sherman | Created from the "Test your own grasp code" section of `nav/robot_sim/README.md` (T0.25j), plus how the simulation works and the glasses hand-over (T0.25l). |
