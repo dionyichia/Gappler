@@ -39,7 +39,9 @@ A room where a rule finds no pose counts as 0 % for that rule.
    For that gap only, the limit moves out by 4 cm. Reach table check: with the box then 0.575 to 0.60 m from the arm axis, 16 to 40 %
    of the grasp directions still work, fewest on high tables (0.85 m).
 
-Advice: keep the current picker, add the turned headings and the 45 cm fallback. Drop the new score (no gain) and do not switch to
+WITHDRAWN the same day: the Gazebo test of part 6 failed (14 of 39, one touch), see 2026-12-24-pluto-t12.2-parking-rooms.txt.
+The judge here does not check the drive and the turn onto the pose, so the figures for turned headings are too high.
+Advice before that test: keep the current picker, add the turned headings and the 45 cm fallback. Drop the new score (no gain) and do not switch to
 the time ranking (one room in 200 better, 2.4 cm closer to furniture). The default is unchanged.
 
 Not proven: any of this in Gazebo, with slam_toolbox maps, Nav2 or the camera. Real grasps: 45 cm is Dion's estimate of the farthest

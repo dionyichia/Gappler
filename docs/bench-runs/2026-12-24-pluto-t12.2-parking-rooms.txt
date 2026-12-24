@@ -1,0 +1,30 @@
+T12.2: the parking picker with turned headings and a 45 cm fallback, in Gazebo. Simulation only, pluto, 2026-12-24 17:43 to 19:01.
+13 rooms where the rules differed on paper (2026-12-24-mac-t12.2-parking-rules.txt), 52 runs, FAST-LIVO2 stand-in with its 6.7 cm
+wander. The pass mark was written there before the runs. Code: branch t12.5-sim-park-reach at 54e396e, before dev was merged in.
+
+RESULT: FAILED. "+ both" reached the box in 14 of 39 runs (35 needed), and the base touched the table once (none allowed).
+By the marks set beforehand both additions are dropped:
+     45 cm fallback      13 of 27 runs reached the box, 1 touch    (8 in 10 needed, no touch)
+     turned headings      9 of 25 runs reached the box, the same 1 touch
+   22 runs used both at once and count in both lines.
+The current picker found no pose in all 13 rooms, so it did not drive.
+
+What "+ both" did                         runs   reached the box
+  no pose found                              9      0     deep-217 x3, narrow-209 x3, narrow-238 x2, deep-242 x1
+  45 cm gap, straight to the table edge      5      5     deep-212 x3, deep-231 x2
+  45 cm gap, turned 13 to 42 degrees        22      8
+  nearer gap, turned 26 to 38 degrees        3      1
+
+Why the 16 drives failed: 11 parks aborted by Nav2, 1 park without a result in 120 s, 4 drives to the approach point without a
+result in 120 s. The Nav2 log was kept for the last round only. In its four aborted parks (deep-216, deep-243, narrow-235,
+narrow-238) it says "RegulatedPurePursuitController detected collision ahead!" each time.
+In 8 of the 12 failed parks the base came within 5 cm of the spot on the map, in 6 of those it was still 6 to 65 degrees off its
+heading at that moment. So it got to the place and could not finish the turn beside the furniture [inferred from tracks and logs].
+The touch: deep-231, cycle 18 s, the base against the table top, 67 degrees off its heading at the end.
+The picker checks the outline standing at the pose. It does not check the turn or the drive onto it. The paper comparison did not
+either, so its 96.4 % for "+ both" is too high.
+
+Noticed afterwards, so not a result: straight poses at 45 cm worked in 5 of 5 runs. That is only two rooms. It needs its own test
+in other rooms, with a pass mark set first.
+Not proven: real grasps at 45 cm, the real robot, real FAST-LIVO2 errors. The rooms are hard ones, chosen because the rules differ.
+No default was changed.

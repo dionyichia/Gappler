@@ -1732,7 +1732,9 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Verified (on paper only, 200 unseen rooms): the current picker succeeds in 88.4 %. With turned headings and a 45 cm fallback it
   reaches 96.4 %, nearly all from rooms where it found no pose before. The time ranking with the same fallback reaches 96.8 % but
   parks 2.4 cm closer to furniture. A new score that reads the reach table brought nothing more.
-- Outcome: advice is to extend the current picker. The default is unchanged until 13 of the rooms have run in Gazebo.
+- Gazebo test ([record](../bench-runs/2026-12-24-pluto-t12.2-parking-rooms.txt)): failed. The extended picker reached the box in 14 of 39
+  runs (35 needed) and touched the table once. Mostly Nav2 refused the last turn beside the furniture, which the paper test does not check.
+- Outcome: turned headings and the 45 cm fallback are not added. The picker stays as it is.
 - T12.6: all recorded runs used wheel mode. In fastlivo mode slam_toolbox has scan matching and loop closing off
   (`slam_toolbox_fastlivo.yaml`), so the map jump should not happen there. Confirmed in simulation, see below.
 - Map jump explained ([record](../bench-runs/2026-12-24-lab-t12.6-map-jump.txt), simulation, wheel mode): with the table top in the
@@ -1740,7 +1742,7 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - FAST-LIVO2 mode ([record](../bench-runs/2026-12-24-pluto-t12.6-fastlivo-parking.txt), stand-in poses): no map jump in 20 runs. With
   the 6.7 cm wander the robot stopped 2.7 to 4.6 cm too far forward. The picker only allows for 3 cm. The direction means nothing: every
   stop fell on the same point of the wander. The 13-room runs vary the cycle.
-- Next: run the 13 rooms in Gazebo, and measure the real parking error in T3.6 before changing the 3 cm.
+- Next: test straight poses at 45 cm on their own (5 of 5 here, but two rooms only), and measure the real parking error in T3.6 before changing the 3 cm.
 
 ## [2026-12-23] T0.25k | Sim frame matched to photos, arm mount found 8 cm off
 
