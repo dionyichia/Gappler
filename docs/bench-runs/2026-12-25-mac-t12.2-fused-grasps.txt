@@ -22,3 +22,15 @@ On paper, no Gazebo, no robot, no AnyGrasp. Mac, 2026-12-25. Rooms, stops and th
      a) Fusing on a second try is worth building if A beats blind by at least 5 points on "few" or "one_side".
      b) Looking first is worth its extra stop if B_then_A beats A by at least 5 points on "few" or "one_side".
      c) Either is dropped if it touches furniture in more than 1 point more of the stops than today.
+
+2. Second round, asked for by Sherman while round 1 was running, written before its result was read
+   Round 1 already refuses a spot whose outline touches something after a bad stop, and only counts a grasp if the arm's last 10 cm is
+   clear of table and furniture. But once grasps are known it ranks on them alone. New score for the spots, "+ base":
+     3 x grasps (quality of those that work, each worth less if a joint is within 20 degrees of its limit, best spot = 1)
+     2 x free space after the worst stop (as today)       1 x short drive (as today)
+     Tried first: spots with a way there as wide as the robot, and where the base can swing 16 degrees either way without touching
+     (16 is the median swing of the parks that worked in Gazebo). Others only if none of those has a grasp.
+   Added rules: B_base (as B) and A_base (as A), the second spot or the first chosen with the new score.
+     d) The base metrics are worth adding if, on "few" and "one_side", success is at most 2 points lower than without them, and either
+        mean free distance after the stop is at least 1.5 cm larger or room to swing is there in at least 10 points more of the parks.
+   Still not covered: the arm's way from its folded pose to the last 10 cm, the drive itself, the camera's view of the object.
