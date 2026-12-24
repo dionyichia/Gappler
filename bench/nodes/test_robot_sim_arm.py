@@ -14,6 +14,7 @@ try:
     from moveit_msgs.action import MoveGroup
     from moveit_msgs.msg import Constraints, JointConstraint
     from rclpy.action import ActionClient
+    from rclpy.signals import SignalHandlerOptions
     from rclpy.time import Time
     from sensor_msgs.msg import JointState
     for package in ("rm_description", "rm_65_w_gripper_config"):
@@ -116,7 +117,7 @@ def run(probe_class, log_path, tests, world="room", extra=()):
         sys.exit(3)
     if os.environ.get("ROS_DOMAIN_ID") != "131" or os.environ.get("ROS_LOCALHOST_ONLY") != "1":
         raise RuntimeError("REFUSED: needs ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1")
-    rclpy.init()
+    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)  # Ctrl-C reaches the cleanup below as KeyboardInterrupt
     probe = probe_class()
     process = None
     log_path.parent.mkdir(exist_ok=True)

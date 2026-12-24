@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
 
 from ament_index_python.packages import PackageNotFoundError, get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
@@ -132,10 +131,12 @@ def start_sim(context, share, settings):
     if distance:
         if not grasping:
             raise RuntimeError(f"box_distance_m needs arm:=true and a world in {standin['worlds']}")
-        # A changed copy in its own folder, beside links to the textures: the world names them by relative path.
-        folder = Path(tempfile.mkdtemp(prefix="gappler_sim_world_"))
+        # A changed copy in the sim's own folder, beside links to the textures: the world names them by relative path.
+        folder = map_dir / "moved_box"
+        folder.mkdir(exist_ok=True)
         for textures in (share / "worlds").iterdir():
             if textures.is_dir():
+                (folder / textures.name).unlink(missing_ok=True)
                 (folder / textures.name).symlink_to(textures.resolve())
         moved = move_box(world_file.read_text(), standin["model"], settings["arm"]["mount_x_m"], float(distance))
         world_file = folder / world_file.name

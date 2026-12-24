@@ -17,7 +17,6 @@ import time
 
 try:
     from action_msgs.msg import GoalStatusArray
-    from rclpy.executors import ExternalShutdownException
     from sensor_msgs.msg import Image, JointState
     from std_msgs.msg import Empty, String
 except ImportError as error:
@@ -51,13 +50,6 @@ def params_argument():
     return [f"params_file:={PARAMS}"] if PARAMS.read_text() else []
 
 
-def start_perception(probe, perception):
-    masks = []
-    probe.node.create_subscription(Image, TOPICS["wrist_camera_object_mask"], masks.append, 10)
-    perception.start_all()
-    perception.wait_ready(masks)
-
-
 def test_box_is_picked_up(probe):
     node = probe.node
     states, meter, asked = [], MoveMeter(), False
@@ -79,7 +71,8 @@ def test_box_is_picked_up(probe):
     perception = Perception(probe)
     ended, start_z, rise = "stopped before the grasp request", probe.box()[2, 3], 0.0
     try:
-        start_perception(probe, perception)
+        perception.start_all()
+        perception.wait_ready()  # no mask yet: the arm does not look at the box before it has homed
         start_z = probe.box()[2, 3]
         perception.start(["ros2", "launch", "grasp_state_machine", "grasp_state_machine.launch.py",
                           "use_sim_time:=true", *params_argument()])
@@ -150,7 +143,10 @@ def hands_on(probe):
     perception = Perception(probe)
     try:
         move_to(probe, [math.radians(a) for a in OPTIONS.start] if OPTIONS.start else HOME)
-        start_perception(probe, perception)
+        masks = []
+        probe.node.create_subscription(Image, TOPICS["wrist_camera_object_mask"], masks.append, 10)
+        perception.start_all()
+        perception.wait_ready(masks)
         box = probe.box()
         extra = " ".join(params_argument())
         print(f"""
@@ -183,7 +179,7 @@ if __name__ == "__main__":
     code = 0
     try:
         run(GraspProbe, LOG, [hands_on if OPTIONS.hands_on else test_box_is_picked_up], world="grasp", extra=launch)
-    except (KeyboardInterrupt, ExternalShutdownException):
+    except KeyboardInterrupt:
         print("stopped by Ctrl-C", flush=True)
         code = 130
     except AssertionError as error:

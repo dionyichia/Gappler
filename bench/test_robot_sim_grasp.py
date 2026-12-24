@@ -379,15 +379,19 @@ class TryYourOwnCodeTests(unittest.TestCase):
 
     def test_result_names_the_last_state_and_the_step_that_failed(self):
         log = ("[grasp_state_machine-1] [WARN] [1.5] [grasp_state_machine]: old warning\n"
-               "[grasp_state_machine-1] [INFO] [2.0] [grasp_state_machine]: Grasp request accepted\n"
+               "[grasp_state_machine-1] [INFO] [2.0] [grasp_state_machine]: Grasp request: accepting centroids for 10.0s\n"
                "[anygrasp-1] [WARN] [3.0] [anygrasp_detection_node]: not ours\n"
+               "[grasp_state_machine-1] [WARN] [3.5] [grasp_state_machine]: Cartesian path only 50% complete\n"
                "[grasp_state_machine-1] [WARN] [4.0] [grasp_state_machine]: SELECTING: step failed\n")
         out = self.o.result(lifted_m=0.001, lifted=False, ended="gave up", states=["IDLE", "SELECTING", "IDLE"],
                             node_log=log, largest={"SELECTING": (158.2, "joint1")}, folder="log/x")
-        for part in ("NOT LIFTED", "0.1 cm", "gave up", "SELECTING: step failed", "158 deg", "joint1", "log/x"):
+        for part in ("NOT LIFTED", "0.1 cm", "gave up", "only 50% complete", "SELECTING: step failed", "158 deg", "joint1", "log/x"):
             self.assertIn(part, out)
         self.assertIn("last state: SELECTING", out)
         self.assertNotIn("not ours", out)
+        lapsed = log.split("[anygrasp-1]")[0] + ("[grasp_state_machine-1] [WARN] [9.0] [grasp_state_machine]: "
+                                                 "Grasp request lapsed: no centroid within 10.0s\n")
+        self.assertIn("lapsed", self.o.last_problem(lapsed))
         fine = self.o.result(lifted_m=0.2, lifted=True, ended="lifted", states=["IDLE", "SELECTING", "EXECUTING"],
                              node_log=log, largest={}, folder="log/x")
         self.assertIn("RESULT: LIFTED", fine)

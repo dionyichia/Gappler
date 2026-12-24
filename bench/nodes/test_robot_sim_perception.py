@@ -92,8 +92,8 @@ class Perception:
                     "--checkpoint_path", "log/checkpoint_detection.tar", *SIM_TIME],
                    cwd=REPO / "grasp/anygrasp_node")
 
-    def wait_ready(self, masks):
-        """Until both models are loaded and the first mask has arrived in the list masks."""
+    def wait_ready(self, masks=(True,)):
+        """Until both models are loaded and, given a list that collects masks, the first mask is in it."""
         node = self.probe.node
         segment = node.create_client(Segment, config()["services"]["segmentation_segment"])
         candidates = config("grasp", "anygrasp_detection_node")["topics"]["grasp_candidates"]

@@ -82,10 +82,10 @@ class MoveMeter:
 
 
 def last_problem(node_log):
-    """The state machine's own last warning or error since the grasp request."""
-    after = node_log[node_log.rfind("Grasp request"):] if "Grasp request" in node_log else node_log
+    """The state machine's own last three different warnings or errors since the grasp request, oldest first."""
+    after = node_log[max(node_log.rfind("Grasp request: "), 0):]
     found = re.findall(r"\[(?:WARN|ERROR)\] \[[\d.]+\] \[grasp_state_machine\]: (.*)", after)
-    return found[-1] if found else "no warning from the state machine"
+    return "\n    ".join(list(dict.fromkeys(found))[-3:]) if found else "no warning from the state machine"
 
 
 def result(*, lifted_m, lifted, ended, states, node_log, largest, folder):
