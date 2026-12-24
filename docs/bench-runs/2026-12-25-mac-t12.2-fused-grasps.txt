@@ -1,0 +1,24 @@
+T12.2: choose the parking pose from the object's own grasps (Sherman's idea: fuse AnyGrasp with the parking pose).
+On paper, no Gazebo, no robot, no AnyGrasp. Mac, 2026-12-25. Rooms, stops and the arm's joint-angle check: bench/parking_compare.py.
+
+1. Question and marks, written and committed before the runs
+   The earlier test let the arm use any grasp it can reach. Real objects are pickier. So each box now gets a set of valid grasps, each
+   with a made-up quality score, and only those count. Of 14 grasps square to the box (4 sides at 3 tilts, 2 from the top):
+     any       all 14
+     few       3 at random
+     one_side  the 3 of one random side, as with a box in a shelf
+   Ways to choose, all from the same 108 spots with the same safety checks:
+     today        the current picker, one park
+     blind        today, and if no valid grasp works, park again at the next best spot at least 45 degrees round the object
+     A            today, and if no valid grasp works, choose the second spot from the grasps seen at the first (blind if none helps)
+     B            look from 1 m first, then choose the first spot from the grasps seen there
+     B_miss       as B, but 3 in 10 of the visible grasps are missed when looking
+     B_then_A     B, with A's second try
+     all_known    one park, chosen with every valid grasp known. Not possible in reality, it shows the most that one park can give
+   A spot's grasp score is the sum of the quality of the grasps the arm can do there, averaged over a perfect and the 8 bad stops.
+   Seen: grasps coming from within 90 degrees of the line of sight, and those from the top.
+   Success: the base touches nothing in either park and at least one valid grasp works. No spot counts as a failure.
+   200 rooms never used before (seeds 400 to 449 of 4 kinds), 30 measured stops each, for each of the 3 kinds of object.
+     a) Fusing on a second try is worth building if A beats blind by at least 5 points on "few" or "one_side".
+     b) Looking first is worth its extra stop if B_then_A beats A by at least 5 points on "few" or "one_side".
+     c) Either is dropped if it touches furniture in more than 1 point more of the stops than today.
