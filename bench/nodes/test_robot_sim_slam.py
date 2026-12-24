@@ -150,7 +150,7 @@ def test_self_hits_like_real_robot(probe: Probe) -> None:
     assert not front, f"returns under 0.35 m from -75 to +75 deg: {front[:20]}"
     assert behind >= 10, f"only {behind} of 20 clouds have a return under 0.25 m behind"
     nearest = min(value for scan in probe.fresh_scans(5) for value in scan.ranges if math.isfinite(value))
-    assert nearest >= 0.3, f"/scan still holds the robot's own frame: a return at {nearest:.3f} m"
+    assert nearest >= 0.45, f"/scan still holds the robot's own frame: a return at {nearest:.3f} m"
     print(f"PASS test_self_hits_like_real_robot: none in front, behind in {behind} of 20 clouds, "
           f"nearest /scan return {nearest:.2f} m", flush=True)
 

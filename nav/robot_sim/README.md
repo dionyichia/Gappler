@@ -58,6 +58,11 @@ The simulator has no window. Maps go to a simulation-only folder, so the real la
 - Base camera depth is 32FC1 in metres. The real driver sends 16UC1 in millimetres.
 - The base camera's 15 Hz is an assumption. The real rate was never recorded.
 - Both simulated cameras have a centred lens. The real ones do not.
+- The frame's sizes come from photos (about 2 cm), not a tape. The left side was never photographed.
+- The arm stands at x = 0.10 m in the sim (`arm: mount_x_m`, from photos). The real robot's TF still says 0.18 m
+  (`arm_mount` in `global_config.yaml`). Sherman tapes it in January 2027.
+- The simulated `/scan` ignores returns nearer than 0.45 m to the LiDAR, about 0.40 m ahead of the chassis front, so the
+  robot does not map its own frame. Nav2 cannot see a new obstacle closer than that. The real robot's cut-off is 0.1 m.
 - The LiDAR has no Mid-360 scan pattern or per-point timing, so FAST-LIVO2 accuracy is judged on bags.
 
 ## Records
