@@ -1,0 +1,6 @@
+# Simulated glasses camera, bridged only with glasses:=... Read by nav/robot_sim/launch/robot_sim.launch.py.
+- ros_topic_name: /sim/glasses/image    # scripts/sim_glasses.py turns it into the glasses app's JPEG topic
+  gz_topic_name: /sim/glasses/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: ignition.msgs.Image
+  direction: GZ_TO_ROS

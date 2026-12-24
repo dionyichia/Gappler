@@ -214,7 +214,7 @@ Top-level, with an honest note on whether you will ever need to touch each one.
 | `arm/rm_ros_interfaces/` | 79 custom message definitions. Includes ours: `GraspCandidate.msg`, `GraspCandidateArray.msg`. | Only if you add a message. |
 | `arm/vendor/eg2_4b_description/` | URDF for the gripper. | No. |
 | `nav/` (was `Navigation_Module/`) | **Subsystem D.** Built separately (`./build.sh nav`): SLAM Toolbox + Nav2 config, teleop, and the nodes that bridge nav ↔ manipulation. Livox driver and base drivers in `nav/vendor/`. | **Yes** — this is where HiCo-Nav lands. |
-| `nav/robot_sim/` | **The simulator.** Gazebo model of the whole robot, its worlds and a stand-in for the gripper. Grasp testing: [`SIMULATOR_GUIDE.md`](SIMULATOR_GUIDE.md). Never runs on the robot. | To change the simulated world. |
+| `nav/robot_sim/` | **The simulator.** Gazebo model of the whole robot, its worlds and stand-ins for the gripper and the glasses. Grasp testing: [`SIMULATOR_GUIDE.md`](SIMULATOR_GUIDE.md). Never runs on the robot. | To change the simulated world. |
 | `aria/vendor/open_vins/` | **Unused, candidate for deletion** (`COLCON_IGNORE` note inside). Vendored visual-inertial odometry (upstream, ~3.4 M lines). Estimates the *glasses'* pose from their stereo cams + IMU. | **No.** Treat as a black box; we only consume its output topic. |
 | `grasp/vendor/anygrasp_sdk/`, `grasp/vendor/MinkowskiEngine/` | **Subsystem B** source: AnyGrasp SDK + MinkowskiEngine. Build-time only — the runtime `.so` files live in `grasp/anygrasp_node/`. | **No.** Build once per machine, then forget. |
 | `grasp/vendor/moveit_task_constructor/` | **MoveIt Task Constructor** (vendored, not a submodule). A dependency of `rm_mtc`. Was the separate `deps_ws/` workspace until 2026-09-21. | **No.** `bench/build.sh` builds it with the arm. |
@@ -1290,4 +1290,4 @@ recheck it after the camera mount is fabricated and installed.
 | 2026-11-01 | Claude Opus 5.5 + Dion | Tree: `feature_matching.py` (SuperPoint + LightGlue) parked in `aria_app/archive/` (T0.22). |
 | 2026-12-15 | Claude Sonnet 5.5 + Sherman | §10: HiCo-Nav picks goals only (object and frontiers, `/goal_pose`), Nav2 stays; stated by Sherman, checked against PROJECT_PLAN §4.2, not yet in code. |
 | 2026-12-16 | Claude (Sonnet 5.5) + Sherman | §10 Nav2 table updated for T3.10 on branch `t0.25a-robot-sim` (not merged): controller now MPPI, local costmap has the rectangle footprint and `static_layer`, global circle 0.28 m, inflation 0.55 and 0.4. Line citations moved to the new `nav2_params.yaml`. Evidence: `sherman_docs/t0.25a/T0.25a_SIM_FINDINGS.md` and `bench-runs/2026-12-16-pluto-t0.25a-robot-sim-l4.txt`. |
-| 2026-12-24 | Claude Opus 5.6 + Sherman | §2: `nav/robot_sim/` row added, pointing at `SIMULATOR_GUIDE.md` (T0.25j). |
+| 2026-12-24 | Claude Opus 5.6 + Sherman | §2: `nav/robot_sim/` row added, pointing at `SIMULATOR_GUIDE.md` (T0.25j, T0.25l). |

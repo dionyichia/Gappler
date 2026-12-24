@@ -6,6 +6,8 @@
 #   ./bench/robot_sim.sh grasp        only the grasp world: box on the table, MoveIt, gripper stand-in, dummy mask (T0.25j)
 #   ./bench/robot_sim.sh perception   real SAM 3 and AnyGrasp on the sim wrist images. Needs ./build.sh, .venv,
 #                                     grasp/anygrasp_venv/.venv and the weights. Uses the GPU.
+#   ./bench/robot_sim.sh glasses      the hand-over: simulated glasses look at one of two boxes, SAM 3 and the real glasses and
+#                                     grasp clients must pick that one (T0.25l). As perception, but AnyGrasp is not needed.
 #   ./bench/robot_sim.sh state-machine  the whole grasp pipeline on the Gazebo arm (exception in CLAUDE.md, safety).
 #                                     Refused unless GAPPLER_SIM_STATE_MACHINE_OK=yes, so nobody starts it by accident.
 #                                     Options: state-machine --help. Guide: docs/SIMULATOR_GUIDE.md
@@ -87,9 +89,10 @@ if [ "${1:-}" = grasp ]; then
   timeout --signal=INT --kill-after=30 900 python3 bench/nodes/test_robot_sim_grasp.py
   exit $?
 fi
-if [ "${1:-}" = perception ] || [ "${1:-}" = state-machine ]; then
-  for need in .venv/bin/python grasp/anygrasp_venv/.venv/bin/python grasp/anygrasp_node/log/checkpoint_detection.tar \
-              assets/models/sam3/sam3.pt install/setup.bash; do
+if [ "${1:-}" = perception ] || [ "${1:-}" = state-machine ] || [ "${1:-}" = glasses ]; then
+  needs=(.venv/bin/python assets/models/sam3/sam3.pt install/setup.bash)
+  [ "$1" = glasses ] || needs+=(grasp/anygrasp_venv/.venv/bin/python grasp/anygrasp_node/log/checkpoint_detection.tar)
+  for need in "${needs[@]}"; do
     [ -e "$REPO/$need" ] || { echo "SKIP: no $need"; exit 3; }
   done
   export PYTHONPATH="$PYTHONPATH:$REPO"  # memory_graph, for the grasp segmentation client's CLIP
@@ -107,11 +110,11 @@ if [ "${1:-}" = perception ] || [ "${1:-}" = state-machine ]; then
     echo "SUMMARY: lifted $((runs - failed)) of $runs. Logs: log/sim_grasp/$stamp"
     [ $failed = 0 ]
   else
-    timeout --signal=INT --kill-after=30 900 python3 bench/nodes/test_robot_sim_perception.py
+    timeout --signal=INT --kill-after=30 900 python3 "bench/nodes/test_robot_sim_$1.py"  # perception or glasses
   fi
   exit $?
 fi
-[ $# = 0 ] || { echo "usage: $0 [nav2 [world ...] | real-mapper | grasp | perception | state-machine]"; exit 2; }
+[ $# = 0 ] || { echo "usage: $0 [nav2 [world ...] | real-mapper | grasp | perception | glasses | state-machine]"; exit 2; }
 
 failed=0; skipped=0
 for t in drive slam slam:fastlivo nav2 fastlivo camera arm wrist_camera grasp; do  # name:mode runs the test with --odom-source mode

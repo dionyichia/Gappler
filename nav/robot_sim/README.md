@@ -5,7 +5,7 @@ wrist camera. It lets you test SLAM, Nav2 and MoveIt with the real robot switche
 "allowed to try on the robot with the e-stop", never "safe".
 
 Tasks: T0.25a (base and Nav2), T0.25g (fastlivo mode), T0.25c (HDB flat), T0.25i (base camera), T0.25b (arm
-and wrist camera), T0.25j (grasping). Status and limits are in [`docs/task-log.html`](../../docs/task-log.html).
+and wrist camera), T0.25j (grasping), T0.25l (glasses and hand-over). Status and limits are in [`docs/task-log.html`](../../docs/task-log.html).
 
 ## Run the tests
 
@@ -30,6 +30,7 @@ The full guide is [`docs/SIMULATOR_GUIDE.md`](../../docs/SIMULATOR_GUIDE.md): ho
 what is not, how to run your checkout's grasp code or your own node in it, and how to read the result.
 
 ```bash
+./bench/robot_sim.sh glasses                                        # hand-over only: is the right box picked?
 GAPPLER_SIM_STATE_MACHINE_OK=yes ./bench/robot_sim.sh state-machine # a whole grasp
 ```
 
@@ -52,6 +53,7 @@ ros2 launch robot_sim robot_sim.launch.py world:=hdb5 slam:=true nav2:=true
 | `odom_source` | `wheel` | `fastlivo` publishes Livox CustomMsg and takes the pose through `fastlivo_odom_bridge` |
 | `arm` | `false` | add the RM65 arm, MoveIt and the wrist camera |
 | `gui` | `false` | open the Gazebo and RViz windows (needs a desktop) |
+| `glasses` | empty | `world:=grasp` only: `brown` or `blue` adds a second box and simulated glasses looking at that box |
 | `box_distance_m` | empty | `world:=grasp` only: box centre ahead of the arm's base, table moved along |
 
 It opens no window unless you add `gui:=true`. Maps go to a simulation-only folder, so the real lab map is never overwritten.

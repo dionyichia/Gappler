@@ -4,14 +4,14 @@ For whoever works on grasping, and for their coding agent. It explains how the s
 it, and what a result means. It covers the grasp part of the simulator. Driving, SLAM and Nav2 are in
 [`nav/robot_sim/README.md`](../nav/robot_sim/README.md).
 
-**Start here:** do section 3 once, then `./bench/robot_sim.sh perception`, then section 4.
+**Start here:** do section 3 once, then `./bench/robot_sim.sh glasses`, then section 4.
 
 ## Rules for an agent
 
 1. **Only two ways to start the state machine:** `bench/state_machine_sim.sh` and `bench/robot_sim.sh state-machine`. Never launch
    `grasp_state_machine`, `launchers/start_camera_arm_grasp.py`, `launchers/grasp_orchestrator.py` or root `main.py`
    directly (`CLAUDE.md`, safety).
-2. **Send every extra command through `in-sim`** (section 5). Without it, a node or `ros2 topic pub` may reach the real robot.
+2. **Send every extra command through `in-sim`** (section 6). Without it, a node or `ros2 topic pub` may reach the real robot.
 3. **`REFUSED` is an answer, not an obstacle.** Someone else's simulation, the real arm or `rm_driver` is running. Ask the
    user. Never stop a process you did not start, and never edit a guard to get past it.
 4. **Lab box only for AnyGrasp**, because of its licence. The machine is shared: check `nvidia-smi` and running simulations first.
@@ -20,25 +20,30 @@ it, and what a result means. It covers the grasp part of the simulator. Driving,
 
 ## 1. How the simulation works
 
-A run starts at the hand-over: the robot is parked at the table and a grasp is asked for. The glasses and voice are not
-simulated: the grasp client uses its test prompt "box" instead of a target from the glasses. Everything marked REAL
+A run starts at the hand-over: the robot is parked at the table and the user asks for an object. Everything marked REAL
 is the same code, topics and settings files as on the robot, taken from your checkout.
 
 ```mermaid
 flowchart TB
   subgraph SIM["SIMULATED (Gazebo and stand-ins)"]
+    G["glasses camera + gaze<br/>sim_glasses.py, only with --glasses"]
     W["wrist camera<br/>colour, depth, camera info"]
     A["RM65 arm motors<br/>gz_ros2_control"]
     F["gripper_standin.py<br/>holds the box if it is between the pads"]
   end
   subgraph REAL["REAL (your checkout)"]
+    AC["aria_segmentation_client<br/>which object is looked at"]
     S["segmentation_service (SAM 3)"]
-    GC["grasp_segmentation_client<br/>finds the object at the wrist"]
+    GC["grasp_segmentation_client<br/>finds the same object at the wrist"]
     AG["anygrasp_detection_node"]
     SM["grasp_state_machine"]
     M["move_group (MoveIt)"]
   end
-  T(["the test, or you by hand"]) -->|"/manipulator/grasp_request"| SM
+  word(["the word 'box'"]) --> AC
+  G -->|"/aria/rgb_camera/undistorted<br/>/aria/eye_tracking/gaze_estimate"| AC
+  AC <--> S
+  AC -->|"/grasp/target"| GC
+  AC -->|"/manipulator/grasp_request"| SM
   W --> GC
   GC <--> S
   GC -->|"/camera/sam/mask"| AG
@@ -54,9 +59,9 @@ What happens in one `state-machine` run, in order:
 1. Guards: the ROS channel is empty, no other simulation runs, the real arm does not answer.
 2. Gazebo loads `nav/robot_sim/worlds/grasp.sdf`: a table and one loose 6 x 6 x 10 cm box. The robot, MoveIt and the arm
    controller start.
-3. SAM 3, the grasp client and AnyGrasp start. Loading takes up to a few minutes.
+3. SAM 3, the grasp client and AnyGrasp start (and the glasses client with `--glasses`). Loading takes up to a few minutes.
 4. The state machine starts, homes the arm and says `IDLE`.
-5. One grasp request is sent.
+5. One grasp request is sent, and the grasp client uses its test prompt "box". With `--glasses`, the word "box" is sent instead, and the glasses client sends the request.
 6. The test watches the **true** pose of the box. It counts as lifted only if the box rises 5 cm and is still up 10 s later.
 7. Everything it started is stopped, and the result and logs are saved.
 
@@ -76,7 +81,8 @@ numbers either way, so a miss says by how much.
 | Anything, before a commit | `./bench/run.sh quick` | nothing, runs on a laptop |
 | State machine logic, quickly, with fake grasps | `./bench/state_machine_sim.sh` (`candidates` for the AnyGrasp path) | arm build |
 | The simulated table, box, arm or gripper itself | `./bench/robot_sim.sh grasp` | both builds |
-| SAM 3, grasp client or AnyGrasp on simulated pictures | `./bench/robot_sim.sh perception` | + `.venv`, SAM 3, CLIP, the AnyGrasp licence and weights, GPU |
+| Glasses client, grasp client, object matching | `./bench/robot_sim.sh glasses` | + `.venv`, SAM 3, CLIP, GPU |
+| SAM 3 or AnyGrasp on simulated pictures | `./bench/robot_sim.sh perception` | + AnyGrasp licence and weights |
 | A whole grasp: planning, walls, poses, order of steps | `./bench/robot_sim.sh state-machine` | same |
 | Your own node, or poking at it live | `./bench/robot_sim.sh state-machine --hands-on` | same |
 
@@ -148,6 +154,7 @@ T1.63 and T1.18 also conflict with each other in `grasp_state_machine.cpp`. Sett
 |---|---|---|
 | `--box 0.45` | 0.50 m | box centre ahead of the arm's base, 0.40 to 0.70. The table moves along |
 | `--start look` | `home` | start pose: `home`, `look` (0 -60 70 0 110 90) or `"0 -10 70 0 90 90"`. Replaces `home_joints_rad`, so the return pose changes too |
+| `--glasses blue` | off | two boxes and simulated glasses: the user looks at the `brown` or `blue` box and says "box" (section 5) |
 | `--mode anygrasp` | as in `grasp_config.yaml` | `simple` or `anygrasp` |
 | `--runs 3` | 1 | repeat, each in a fresh simulation |
 | `--windows` | off | show Gazebo and RViz. In a terminal on the box's desktop, or over SSH after `export DISPLAY=:1` |
@@ -160,6 +167,7 @@ From `home` the camera cannot see a box nearer than about 0.49 m. `look` cannot 
 |---|---|
 | `RESULT` | from the box's true pose. The text in brackets says how the run ended |
 | `last state` | where the state machine stopped: `SELECTING` = moving closer in 2 cm steps, `EXECUTING` = the grasp itself |
+| `glasses` | with `--glasses`: which box the wrist camera picked first after the word |
 | `step that failed` | the state machine's own last warnings after the request |
 | `largest joint turn` | the most one joint turned in one move. A large turn in one small step is a warning sign: on 2026-12-24 joint 1 turned 158 deg in one 2 cm step (T1.29) |
 | `logs` | `result.txt`, `params.yaml` (your options), `robot_sim_state_machine.log` (Gazebo, MoveIt, gripper) and `robot_sim_perception_nodes.log` (SAM 3, clients, AnyGrasp, state machine) |
@@ -167,7 +175,43 @@ From `home` the camera cannot see a box nearer than about 0.49 m. `look` cannot 
 One run proves little: the planner is random. Compare two versions with the same options and at least `--runs 5` each, and
 report "3 of 5", not "works".
 
-## 5. Hands-on: keep it running and start your own node
+## 5. The hand-over: glasses and two boxes
+
+On the robot, a grasp starts when the user looks at an object and says its name. The glasses program sends `/grasp/target` (the word and
+a picture of that object), then `/manipulator/grasp_request`. The wrist camera has to find the same object. `--glasses` adds
+that to the simulation: a blue box 16 cm beside the brown one, a camera at head height across the table, and the gaze.
+
+```bash
+./bench/robot_sim.sh glasses                              # only the hand-over, both boxes, no arm code
+./bench/robot_sim.sh state-machine --glasses brown        # a whole grasp of the brown box
+./bench/robot_sim.sh state-machine --glasses blue         # the same scene, the user looks at the blue box
+```
+
+`glasses` ends with this on a pass:
+
+```text
+PASS a brown: one target 'box' with a 90x110 picture, one grasp request
+PASS b brown: wrist centroids per box {'grasp_box': 35}, expected only grasp_box
+PASS a blue: one target 'box' with a 92x115 picture, one grasp request
+PASS b blue: wrist centroids per box {'second_box': 36}, expected only second_box
+PASS c the stop word clears the target
+```
+
+The scene is identical for both colours. Only the gaze differs, so a pass cannot come from always taking the nearest or
+clearest box. The box looked at is always called `grasp_box` in the simulator, because the gripper stand-in can hold only that one.
+Closing on the wrong box therefore counts as not lifted.
+
+In hands-on you can change the gaze while it runs, then say the word again:
+
+```bash
+./bench/robot_sim.sh state-machine in-sim ros2 param set /sim_glasses look_at second_box
+./bench/robot_sim.sh state-machine in-sim ros2 topic pub --once /aria/audio/prompt std_msgs/msg/String 'data: box'
+```
+
+Wait about 3 seconds between the two: the glasses program uses the gaze from 1.5 to 2.5 seconds before the word, because speech
+recognition takes that long on the robot.
+
+## 6. Hands-on: keep it running and start your own node
 
 ```bash
 ./bench/robot_sim.sh state-machine --hands-on --windows
@@ -200,7 +244,9 @@ the grasp client or AnyGrasp, edit it in your checkout and restart hands-on. Nev
 | Gripper close, open | `/rm_driver/set_gripper_pick_on_cmd`, `/rm_driver/set_gripper_position_cmd` | hands-on, or `world:=grasp arm:=true` |
 | True poses, for checking only | `/sim/ground_truth/poses` | every simulation |
 | SAM 3 service, target mask, centroid | `/segmentation/segment`, `/camera/sam/mask`, `/object_centroid_2d` | hands-on |
-| Grasp request, release, stop | `/manipulator/grasp_request`, `/manipulator/release`, `/rm_driver/emergency_stop_cmd`, `/rm_driver/move_stop_cmd` | nobody sends them: publish them by hand through `in-sim` |
+| Grasp request, release, stop | `/manipulator/grasp_request`, `/manipulator/release`, `/rm_driver/emergency_stop_cmd`, `/rm_driver/move_stop_cmd` | grasp request: the glasses program with `--glasses`. Otherwise nobody: publish by hand through `in-sim` |
+| Target from the glasses (word, picture, mask) | `/grasp/target` | the glasses program with `--glasses`, after the word |
+| Glasses picture, gaze, spoken word | `/aria/rgb_camera/undistorted`, `/aria/eye_tracking/gaze_estimate`, `/aria/audio/prompt` | `--glasses`. You publish the word |
 | AnyGrasp results | `/grasp_candidates`, `/grasp/target_object`. Only while `/pipeline_state` says `EXECUTING` | hands-on |
 | Drive, wheel odometry, LiDAR | `/cmd_vel`, `/odom`, `/livox/lidar`, `/livox/imu` | every simulation |
 | Base camera | `/base_camera/base_d455/...` | every simulation |
@@ -209,46 +255,51 @@ the grasp client or AnyGrasp, edit it in your checkout and restart hands-on. Nev
 
 For your node without SAM 3 and AnyGrasp, use "Start it by hand" in [`nav/robot_sim/README.md`](../nav/robot_sim/README.md) with `world:=grasp arm:=true`.
 
-## 6. If it refuses or skips
+## 7. If it refuses or skips
 
 | It says | Do this |
 |---|---|
 | `REFUSED: grasp_state_machine in Gazebo starts only when asked` | `export GAPPLER_SIM_STATE_MACHINE_OK=yes` |
-| `REFUSED: a simulation is already running` or `channel 131 is not empty` | someone is using it: ask first, never stop a process you did not start |
+| `REFUSED: a simulation is already running` or `channel 131 is not empty` | someone is using it: ask first, never stop a process you did not start. The channel can be busy with no Gazebo running: a waiting script that still holds a Nav2 client keeps it busy until that script ends (2026-12-24) |
 | `REFUSED: the real arm answers on the network` or `an rm_driver process is running` | the real arm is in use: wait |
 | `REFUSED: no simulation is running` | start hands-on first |
 | `SKIP: no ...` | that build, link or weight is missing: section 3 |
 | `the arm never reached its start pose` | the start pose touches a wall: another `--start`, or merge T1.18 |
 | `no target seen` | the camera does not see the box from the start pose: another `--box` or `--start` |
+| `the glasses program picked nothing` | SAM 3 found no box near the gaze: read the `aria_segmentation_client` lines in `robot_sim_perception_nodes.log` |
 | `a node died` or `models not ready` | read `robot_sim_perception_nodes.log` in the log folder |
 
-## 7. What it does not show
+## 8. What it does not show
 
 - **Grip force and slip.** The fingers do not move. A close holds the box if it is between the pads, by its true pose.
 - **The real arm.** Speed, sag, cables and joint errors are missing. A pass is not permission to run on the robot.
 - **Simple mode's own success message.** It says "Object grasped successfully" without checking. Trust `RESULT`.
 - **Exact frame sizes.** They come from photos until Sherman tapes them ("Differences from the real robot" in the README).
+- **The glasses are ideal.** The gaze is the true centre of the box: no eye-tracking error, head movement, blur or delay.
 - **Driving.** The robot already stands at the table. Nothing tests parking or the hand-over from Nav2.
-- **Missing, not built:** the glasses and voice (`/aria/...`, in work as T0.25l), the arm driver's own e-stop (the state machine does
-  listen to the stop topics, but there is no `rm_driver` here to stop the arm), other objects than one 6 x 6 x 10 cm box, and `/scan` or Nav2 inside hands-on.
+- **Missing, not built:** speech recognition, the arm driver's own e-stop (the state machine does
+  listen to the stop topics, but there is no `rm_driver` here to stop the arm), other objects than 6 x 6 x 10 cm boxes, and `/scan` or Nav2 inside hands-on.
 
-## 8. Known results
+## 9. Known results
 
-As of 2026-12-24, simulation only. Update this list when it changes.
+As of 2026-12-25, simulation only. Update this list when it changes.
 
 - `dev` as committed has never lifted the box: the elbow meets the safety wall at 0.15 m in SELECTING (0 of 29 runs).
 - With T1.63 (PR 148) merged and T1.18's wall change, single runs have lifted it, for example box 0.43 m from the look pose. No setup is reliable yet:
   the best was 2 of 6.
 - Offline, 53 recorded AnyGrasp grasps: 30 were out of reach, 15 needed joint 3 past its limit and 8 were reachable.
+- Glasses hand-over: the wrist camera followed the right box for both colours, one run (2026-12-25,
+  [record](bench-runs/2026-12-25-pluto-t0.25l-sim-glasses.txt)). `state-machine --glasses` has not been run yet.
 - Records: [`approach-trial`](bench-runs/2026-12-24-labbox-t0.25j-approach-trial.txt) (start here, it has a summary for Dion),
   [`overnight`](bench-runs/2026-12-24-labbox-t0.25j-overnight.txt),
   [`try-your-own-code`](bench-runs/2026-12-24-labbox-t0.25j-try-your-own-code.txt).
 
-## 9. Where things are, and changing them
+## 10. Where things are, and changing them
 
 | To change | Edit | Then |
 |---|---|---|
 | Table and box | `nav/robot_sim/worlds/grasp.sdf`. The box size is repeated in `sim_config.yaml` `gripper_standin` | `./bench/robot_sim.sh grasp` |
+| Glasses position, second box, colours | `nav/robot_sim/config/sim_config.yaml` `glasses`. Pictures in `worlds/grasp_textures/` | `./bench/robot_sim.sh glasses` |
 | Gripper opening, pad size | `sim_config.yaml` `gripper_standin` | same as the table |
 | Wrist camera lens and rate, arm position | `sim_config.yaml` `wrist_camera`, `arm` | same as the table |
 | What starts, and with which options | `nav/robot_sim/launch/robot_sim.launch.py`, `sim_paths.py` | |
@@ -256,7 +307,8 @@ As of 2026-12-24, simulation only. Update this list when it changes.
 | Starting SAM 3, the clients and AnyGrasp | `bench/nodes/test_robot_sim_perception.py`, class `Perception` | |
 | Guards and commands | `bench/robot_sim.sh` | ask Sherman first |
 
-Offline tests: `python3 bench/test_robot_sim_grasp.py`, part of `./bench/run.sh quick`. New topic names need `python3 bench/contracts.py snapshot`.
+Offline tests: `python3 bench/test_robot_sim_grasp.py` and `python3 bench/test_robot_sim_glasses.py`, both part of
+`./bench/run.sh quick`. New topic names need `python3 bench/contracts.py snapshot`.
 
 Under `grasp/`, the simulator needs only two optional arguments of `grasp_state_machine.launch.py`: `use_sim_time` (default
 false) and `params_file` (default empty). Keep them when you change that launch file. On the robot they do nothing.
@@ -265,4 +317,5 @@ false) and `params_file` (default empty). Keep them when you change that launch 
 
 | Date | Who | What |
 |---|---|---|
-| 2026-12-24 | Claude Opus 5.6 + Sherman | Created from the "Test your own grasp code" section of `nav/robot_sim/README.md` (T0.25j), plus how the simulation works. |
+| 2026-12-25 | Claude Opus 5.6 + Sherman | Glasses check result, and why channel 131 can be busy with no simulation (T0.25l). |
+| 2026-12-24 | Claude Opus 5.6 + Sherman | Created from the "Test your own grasp code" section of `nav/robot_sim/README.md` (T0.25j), plus how the simulation works and the glasses hand-over (T0.25l). |

@@ -132,6 +132,7 @@ python3 bench/contracts.py snapshot    # re-baseline after a deliberate contract
 ./bench/state_machine_sim.sh candidates # L4: same, the AnyGrasp path (use_simple_execute false)
 GAPPLER_SIM_STATE_MACHINE_OK=yes ./bench/robot_sim.sh state-machine  # L4: whole grasp pipeline in Gazebo (GPU)
                                        # testing grasp code in the simulator: read docs/SIMULATOR_GUIDE.md first
+./bench/robot_sim.sh glasses           # L4: hand-over from simulated glasses, right box of two (GPU)
 ./bench/nav_nodes.sh                   # L4: the five nav nodes vs a mock Nav2 (nothing drives)
 ./bench/anygrasp_env.sh [PYTHON]       # can this env run AnyGrasp (imports + SDK demo)
 ./bench/memory_graph_tests.sh [PYTHON] # all memory graph tests, with the real open_clip model (needs .venv, no ROS)

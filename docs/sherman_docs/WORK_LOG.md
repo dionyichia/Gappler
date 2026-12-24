@@ -1848,6 +1848,19 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Not built and not tested. How the measurements are passed to the grasp code is for Dion to agree.
 - Next: check on an existing FAST-LIVO2 recording whether the LiDAR finds a table edge, on a table that can still be taped.
 
+## [2026-12-25] T0.25l | Simulated glasses pick the right box
+
+- Evidence: [bench run](../bench-runs/2026-12-25-pluto-t0.25l-sim-glasses.txt), guide: `docs/SIMULATOR_GUIDE.md` section 5
+- Added: `glasses:=brown|blue`, a second box, a camera at the user's head, the gaze, `./bench/robot_sim.sh glasses` and
+  `state-machine --glasses`. The glasses client, SAM 3 and grasp client are the real programs, unchanged.
+- Verified (simulation, one run on pluto): the wrist camera followed the box looked at, 35 of 35 and 36 of 36 centroids.
+- Not verified: a whole grasp with `state-machine --glasses`, boxes that look alike, more than one run.
+- A first try was refused because another test still held a Nav2 client on ROS channel 131. The guard worked.
+- Cause of the refusal: a finished drive test destroyed its node but not its `navigate_to_pose` client, which keeps the topics alive
+  until the process ends. The T3.10 chat reproduced and fixed it in its own script.
+- Not reviewed by Dion. The whole-grasp run is moved to T0.25f, the early grasp request is noted on T3.7.
+- Next: run `state-machine --glasses` on the lab box when it is free.
+
 ## Record Template
 
 

@@ -116,6 +116,13 @@ wrist_camera:                  # simulated D435i on the arm, only with arm:=true
   clip_near_m: 0.1             # closest rendered surface; read by nav/robot_sim/launch/robot_sim.launch.py
   clip_far_m: 10.0             # furthest rendered surface; read by nav/robot_sim/launch/robot_sim.launch.py
 
+glasses:                       # simulated Aria glasses and a second box, only with glasses:=brown or blue (T0.25l). Image size and focal length: aria_config.yaml
+  from_box_m: [0.55, 0.30, 0.77]  # head position from the brown box: across the table, a little to its left, eyes 1.50 m above the floor. Assumed; read by nav/robot_sim/launch/robot_sim.launch.py
+  rate_hz: 5                   # assumed, enough for the client's gaze-to-image match; read by nav/robot_sim/launch/robot_sim.launch.py
+  second_box_beside_m: 0.16    # centre to centre, towards the robot's left: 10 cm between the boxes, room for a finger; read by nav/robot_sim/launch/robot_sim.launch.py
+  brown: grasp_textures/cardboard.png  # in worlds/; read by nav/robot_sim/launch/robot_sim.launch.py
+  blue: grasp_textures/blue_box.png    # in worlds/; read by nav/robot_sim/launch/robot_sim.launch.py
+
 map_dir_root: "~/maps_sim"     # sim maps go under here so SLAM never overwrites the real lab map in ~/maps; read by nav/robot_sim/launch/robot_sim.launch.py
 
 # Closest return kept in the sim's /scan. The frame returns points at 0.10 to 0.15 m; they ride with the robot and

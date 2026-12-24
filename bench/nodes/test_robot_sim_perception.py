@@ -22,7 +22,7 @@ except ImportError as error:
     print(f"SKIP: {error}")
     sys.exit(3)
 
-from test_robot_sim_grasp import FRAME, HOME, REPO, SIZE, TOPICS, GraspProbe, config, run
+from test_robot_sim_grasp import FRAME, HOME, REPO, SIZE, TOPICS, GraspProbe, config, matrix, run
 from test_robot_sim_arm import move_to
 from test_robot_sim_drive import stop_process
 
@@ -34,9 +34,15 @@ NEAR_M = 0.05         # a grasp point this close to the true box counts as on it
 SIM_TIME = ["--ros-args", "-p", "use_sim_time:=true"]
 
 
-def box_outline(probe):
+def box_outlines(probe):
+    """name -> pixel rectangle in the wrist picture, for each box on the table. The arm must stand still."""
+    probe.wait_until(lambda: probe.info is not None and "second_box" in probe.models, 30, "camera_info and both boxes")
+    return {name: box_outline(probe, matrix(probe.models[name])) for name in ("grasp_box", "second_box")}
+
+
+def box_outline(probe, box=None):
     """The pixel rectangle around the true box's 8 corners."""
-    to_camera = np.linalg.inv(probe.world_from(FRAME)) @ probe.box()
+    to_camera = np.linalg.inv(probe.world_from(FRAME)) @ (probe.box() if box is None else box)
     k = probe.info.k
     pixels = []
     for corner in np.array(np.meshgrid(*[[-1, 1]] * 3)).T.reshape(-1, 3) * SIZE / 2:
@@ -68,7 +74,8 @@ def cpu_temp_c():
 
 
 class Perception:
-    def __init__(self, probe):
+    def __init__(self, probe, anygrasp=True, glasses=False):
+        self.anygrasp, self.glasses = anygrasp, glasses
         self.processes, self.peak_gpu, self.peak_cpu, self.probe = [], 0, 0.0, probe
         self.log = (REPO / "log/robot_sim_perception_nodes.log").open("w")
 
@@ -88,6 +95,11 @@ class Perception:
         self.start([python, REPO / "shared_services/segmentation/segmentation_service.py", *SIM_TIME],
                    env=dict(os.environ, PYTHONPATH=sam_path))
         self.start([python, REPO / "grasp/grasp_segmentation_client/grasp_segmentation_client.py", *SIM_TIME])
+        if self.glasses:
+            self.start([python, REPO / "aria/aria_app/services/aria_segmentation_client/aria_segmentation_client.py", *SIM_TIME],
+                       env=dict(os.environ, PYTHONPATH=sam_path))
+        if not self.anygrasp:
+            return
         self.start([REPO / "grasp/anygrasp_venv/.venv/bin/python", "anygrasp_detection_node.py",
                     "--checkpoint_path", "log/checkpoint_detection.tar", *SIM_TIME],
                    cwd=REPO / "grasp/anygrasp_node")
@@ -98,7 +110,7 @@ class Perception:
         segment = node.create_client(Segment, config()["services"]["segmentation_segment"])
         candidates = config("grasp", "anygrasp_detection_node")["topics"]["grasp_candidates"]
         end = time.monotonic() + LOAD_WALL_S
-        while not (segment.service_is_ready() and node.count_publishers(candidates) and masks):
+        while not (segment.service_is_ready() and (node.count_publishers(candidates) or not self.anygrasp) and masks):
             assert time.monotonic() < end, "models not ready, or no mask yet: log/robot_sim_perception_nodes.log"
             dead = [str(p.args[1]) for p in self.processes if p.poll() is not None]
             assert not dead, f"a node died: {dead}, see log/robot_sim_perception_nodes.log"

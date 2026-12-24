@@ -2,7 +2,8 @@
 
 Run only by ./bench/robot_sim.sh state-machine, behind its guards (exception in CLAUDE.md, safety).
 Starts SAM 3, the grasp client, AnyGrasp and grasp_state_machine on sim time, sends one
-grasp request, and passes only if the box's true pose rises with the gripper. --hands-on leaves out the
+grasp request, and passes only if the box's true pose rises with the gripper. With --glasses the word "box" is said
+instead, and the glasses program sends the request. --hands-on leaves out the
 state machine and keeps the rest running. Options: sim_grasp_options.py. The stand-in does not test grip force or slip.
 """
 import math
@@ -17,6 +18,7 @@ import time
 
 try:
     from action_msgs.msg import GoalStatusArray
+    from geometry_msgs.msg import PointStamped
     from sensor_msgs.msg import Image, JointState
     from std_msgs.msg import Empty, String
 except ImportError as error:
@@ -29,10 +31,10 @@ if os.environ.get("GAPPLER_SIM_STATE_MACHINE_OK") != "yes":
 
 from rclpy.qos import DurabilityPolicy, QoSProfile
 
-from sim_grasp_options import MoveMeter, params_yaml, parse, result
+from sim_grasp_options import MoveMeter, box_at, params_yaml, parse, result
 from test_robot_sim_arm import move_to
 from test_robot_sim_grasp import HOME, REPO, TOPICS, GraspProbe, config, run
-from test_robot_sim_perception import Perception
+from test_robot_sim_perception import Perception, box_outlines
 
 LOG = REPO / "log/robot_sim_state_machine.log"
 NODE_LOG = REPO / "log/robot_sim_perception_nodes.log"
@@ -68,7 +70,11 @@ def test_box_is_picked_up(probe):
                                                     {bytes(s.goal_info.goal_id.uuid) for s in m.status_list} - seen],
                              QoSProfile(depth=10, durability=DurabilityPolicy.TRANSIENT_LOCAL))
     request = node.create_publisher(Empty, TOPICS["manipulator_grasp_request"], 10)
-    perception = Perception(probe)
+    say = node.create_publisher(String, TOPICS["audio_transcription_prompt"], 10)
+    centroids = []
+    node.create_subscription(PointStamped, TOPICS["object_centroid_2d"], centroids.append, 10)
+    outlines = {}
+    perception = Perception(probe, glasses=bool(OPTIONS.glasses))
     ended, start_z, rise = "stopped before the grasp request", probe.box()[2, 3], 0.0
     try:
         perception.start_all()
@@ -81,8 +87,14 @@ def test_box_is_picked_up(probe):
         probe.wait_until(lambda: request.get_subscription_count() > 0 and "IDLE" in states, 180,
                          "the state machine to finish homing")
         probe.spin_sim(3.0)  # the gripper stand-in and the camera settle
+        if OPTIONS.glasses:
+            outlines = box_outlines(probe)  # the arm stands still at its start pose
+            probe.wait_until(lambda: say.get_subscription_count() > 0, 60, "the glasses client")
+            centroids.clear()
+            say.publish(String(data="box"))
+        else:
+            request.publish(Empty())
         asked = True
-        request.publish(Empty())
         ended = f"still busy after {WALL_S:.0f} s"
 
         def finished():
@@ -95,6 +107,8 @@ def test_box_is_picked_up(probe):
                 return "the gripper closed but the box stayed on the table"
             if "Grasp request lapsed" in log:
                 return "no target seen"
+            if OPTIONS.glasses and "no Target sent" in log:
+                return "the glasses program picked nothing"
             return ""
 
         next_look, found = 0.0, ""
@@ -116,7 +130,11 @@ def test_box_is_picked_up(probe):
         signal.signal(signal.SIGINT, signal.SIG_IGN)  # a second Ctrl-C must not leave nodes behind
         perception.stop()
         text = result(lifted_m=rise, lifted=ended == "lifted", ended=ended, states=states,
-                      node_log=NODE_LOG.read_text(errors="replace"), largest=meter.largest, folder=FOLDER)
+                      node_log=NODE_LOG.read_text(errors="replace"), largest=meter.largest, folder=FOLDER,
+                      looked_at=OPTIONS.glasses,
+                      # the first one after the word: later the arm has moved and the outlines no longer hold
+                      picked=(box_at((centroids[0].point.x, centroids[0].point.y), outlines) or "neither")
+                      if outlines and centroids else None)
         FOLDER.mkdir(parents=True, exist_ok=True)
         (FOLDER / "result.txt").write_text(text + "\n")
         print(text, flush=True)
@@ -140,23 +158,27 @@ def put_box_back(probe, pose):
 
 def hands_on(probe):
     probe.detach = probe.node.create_publisher(Empty, "/sim/gripper/detach", 10)
-    perception = Perception(probe)
+    perception = Perception(probe, glasses=bool(OPTIONS.glasses))
     try:
         move_to(probe, [math.radians(a) for a in OPTIONS.start] if OPTIONS.start else HOME)
         masks = []
         probe.node.create_subscription(Image, TOPICS["wrist_camera_object_mask"], masks.append, 10)
         perception.start_all()
-        perception.wait_ready(masks)
+        perception.wait_ready(*[] if OPTIONS.glasses else [masks])  # with glasses there is no target before the word
         box = probe.box()
         extra = " ".join(params_argument())
+        ask = (f"ros2 topic pub --once {TOPICS['audio_transcription_prompt']} std_msgs/msg/String 'data: box'" if OPTIONS.glasses
+               else f"ros2 topic pub --once {TOPICS['manipulator_grasp_request']} std_msgs/msg/Empty")
+        target = ("The simulated user looks at the " + OPTIONS.glasses + " box. The target mask starts once you say the word."
+                  if OPTIONS.glasses else f"The target mask is on {TOPICS['wrist_camera_object_mask']}.")
         print(f"""
-READY. The arm is at the start pose and the target mask is on {TOPICS['wrist_camera_object_mask']}.
+READY. The arm is at the start pose. {target}
 In a second terminal, in this checkout:
   export GAPPLER_SIM_STATE_MACHINE_OK=yes
   ./bench/robot_sim.sh state-machine in-sim ros2 launch grasp_state_machine grasp_state_machine.launch.py use_sim_time:=true {extra}
 Once it has homed, in a third terminal:
   export GAPPLER_SIM_STATE_MACHINE_OK=yes
-  ./bench/robot_sim.sh state-machine in-sim ros2 topic pub --once {TOPICS['manipulator_grasp_request']} std_msgs/msg/Empty
+  ./bench/robot_sim.sh state-machine in-sim {ask}
 Here: Enter puts the box back on the table, Ctrl-C stops the simulation.
 """, flush=True)
         keyboard = True
@@ -175,7 +197,8 @@ Here: Enter puts the box back on the table, Ctrl-C stops the simulation.
 
 
 if __name__ == "__main__":
-    launch = ([f"box_distance_m:={OPTIONS.box}"] if OPTIONS.box else []) + (["gui:=true"] if OPTIONS.windows else [])
+    launch = ([f"box_distance_m:={OPTIONS.box}"] if OPTIONS.box else []) + (["gui:=true"] if OPTIONS.windows else []) \
+        + ([f"glasses:={OPTIONS.glasses}"] if OPTIONS.glasses else [])
     code = 0
     try:
         run(GraspProbe, LOG, [hands_on if OPTIONS.hands_on else test_box_is_picked_up], world="grasp", extra=launch)
