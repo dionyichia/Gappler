@@ -200,6 +200,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offse
    "tasks": {
      "T1.63": "Move to one good viewing pose",
      "T1.64": "Why most grasps are out of reach",
+     "T1.65": "Tell the planner how wide the open gripper is",
      "T1.51": "Check reach before choosing a grasp",
      "T1.52": "Drop the slow creep forward (part of T1.63)",
      "T1.53": "Grasps landing near the box edge",
@@ -245,7 +246,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offse
 
   {"id": "drivepose", "zone": "grasp", "who": "S", "with": "D", "state": "now", "title": "Arm pose for driving",
    "what": "The arm has to fold inside the base's outline, so it hits nothing while the robot drives.",
-   "status": "A folded pose passes on the simulated arm. It needs Dion's OK to move one MoveIt safety wall. Then the real arm.",
+   "status": "Pose F, folded back with the camera forward, passes on the simulated arm. It needs Dion's OK to move one MoveIt safety wall and add the rear posts as obstacles. Then tape the arm's position, and the real arm.",
    "end": "The pose is checked on the real arm and used before every drive.",
    "tasks": {
      "T1.18": "Driving pose",
@@ -458,14 +459,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offse
 
   {"id": "wrist", "zone": "park", "who": "D", "with": "S", "state": "todo", "title": "Wrist camera finds the object again",
    "what": "Once parked, the arm looks from above, checks it is the right object and measures its position again.",
-   "status": "Sherman suggests the arm corrects small errors first and the base second. Dion to agree.",
+   "status": "Sherman suggests starting from a look pose instead of home, the arm correcting small errors first, and measuring each table's height. Dion to agree.",
    "tasks": {
-     "T12.3": "Look again and correct"},
+     "T12.3": "Look again and correct",
+     "T12.7": "Measure the table height"},
    "needs": ["approach", "drivepose", "lookat"]},
 
   {"id": "parkpose", "zone": "park", "who": "S", "state": "now", "title": "Choose the parking spot",
    "what": "Try 108 spots around the object. Drop those out of reach or blocked, then rank the rest.",
-   "status": "A first version is built (draft PR 173), and Sherman is still comparing methods. Parking stops within about 3 cm in the simulator.",
+   "status": "A first version is built (draft PR 173), and Sherman is still comparing methods. In the simulator parking usually stops within about 3 cm, but the map is sometimes 7 to 8 cm off, up to 17 cm. That comes first.",
    "tasks": {
      "T12.2": "Choose the spot",
      "T12.6": "How accurately the base stops"},
@@ -692,6 +694,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offse
 "T1.62": ["M1", 1, 2],
 "T1.63": ["M1", 0, 12],
 "T1.64": ["M1", 0, 2],
+"T1.65": ["M1", 0, 2],
 "T1.39": ["M1", 0, 1],
 "T1.40": ["M1", 0, 2],
 "T1.41": ["M1", 0, 1],
@@ -839,7 +842,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offse
 "T12.3": ["M12", 0, 8],
 "T12.4": ["M12", 0, 10],
 "T12.5": ["M12", 0, 8],
-"T12.6": ["M12", 0, 4]
+"T12.6": ["M12", 0, 4],
+"T12.7": ["M12", 0, 8]
 }}
 </script>
 <script>
