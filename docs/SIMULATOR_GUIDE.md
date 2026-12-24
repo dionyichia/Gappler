@@ -260,7 +260,7 @@ For your node without SAM 3 and AnyGrasp, use "Start it by hand" in [`nav/robot_
 | It says | Do this |
 |---|---|
 | `REFUSED: grasp_state_machine in Gazebo starts only when asked` | `export GAPPLER_SIM_STATE_MACHINE_OK=yes` |
-| `REFUSED: a simulation is already running` or `channel 131 is not empty` | someone is using it: ask first, never stop a process you did not start |
+| `REFUSED: a simulation is already running` or `channel 131 is not empty` | someone is using it: ask first, never stop a process you did not start. The channel can be busy with no Gazebo running: a waiting script that still holds a Nav2 client keeps it busy until that script ends (2026-12-24) |
 | `REFUSED: the real arm answers on the network` or `an rm_driver process is running` | the real arm is in use: wait |
 | `REFUSED: no simulation is running` | start hands-on first |
 | `SKIP: no ...` | that build, link or weight is missing: section 3 |
@@ -317,4 +317,5 @@ false) and `params_file` (default empty). Keep them when you change that launch 
 
 | Date | Who | What |
 |---|---|---|
+| 2026-12-25 | Claude Opus 5.6 + Sherman | Glasses check result, and why channel 131 can be busy with no simulation (T0.25l). |
 | 2026-12-24 | Claude Opus 5.6 + Sherman | Created from the "Test your own grasp code" section of `nav/robot_sim/README.md` (T0.25j), plus how the simulation works and the glasses hand-over (T0.25l). |

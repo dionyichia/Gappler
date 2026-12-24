@@ -1856,7 +1856,10 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Verified (simulation, one run on pluto): the wrist camera followed the box looked at, 35 of 35 and 36 of 36 centroids.
 - Not verified: a whole grasp with `state-machine --glasses`, boxes that look alike, more than one run.
 - A first try was refused because another test still held a Nav2 client on ROS channel 131. The guard worked.
-- Next: pull request to `dev`.
+- Cause of the refusal: a finished drive test destroyed its node but not its `navigate_to_pose` client, which keeps the topics alive
+  until the process ends. The T3.10 chat reproduced and fixed it in its own script.
+- Not reviewed by Dion. The whole-grasp run is moved to T0.25f, the early grasp request is noted on T3.7.
+- Next: run `state-machine --glasses` on the lab box when it is free.
 
 ## Record Template
 
