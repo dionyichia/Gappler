@@ -1821,7 +1821,9 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   lifted the box in its one run. One run shows the tool works, not how good the grasp is.
 - Not verified: Ctrl-C after its fix. T1.18's corrected boxes (639ef5a) in this simulator.
 - No grasp behaviour or robot setting changed.
-- Next: Sherman decides on the push and the pull request.
+- Decision (Sherman): T0.25j is building the simulator so Dion can test and work on the grasping. A lift is no longer needed
+  to finish it. The grasp itself is T1.63 and T1.18.
+- Next: push, pull request to `dev`, Dion reads the new `CLAUDE.md` exception. DONE once it is on `dev`.
 
 ## Record Template
 
