@@ -1721,6 +1721,19 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   the same reach. No Gazebo grasp result exists at 0.18 m, and older real-arm results are not affected.
 - Next: Dion to decide the simple mode distances. Try AnyGrasp mode with the box nearer.
 
+## [2026-12-24] T0.25j | Overnight state machine runs, elbow stopped by the MoveIt wall
+
+- Evidence: `../bench-runs/2026-12-24-labbox-t0.25j-overnight.txt` (every run, setups, limits)
+- Verified (lab box, sim only): grasp and perception pass once each with the box 0.50 m from the arm base.
+  The state machine lifted the box in 0 of 29 runs, box 0.40 to 0.50 m, both modes. None got past SELECTING.
+- Cause: with a nearer box the arm folds up more and its elbow reaches `safety_wall_front_x_m` (0.15 m), so MoveIt
+  refuses the next approach step. MoveIt named Link2 and Link3 against `+x_wall` in two separate runs. For the 29
+  overnight runs it is inferred from the same refused step.
+- Not answered: the best parking distance, and whether a longer final step fixes simple mode.
+- Matters for T1.18: its wall move to 0.35 m affects close grasps, not only the driving pose. The real robot has the
+  same 0.15 m wall, not tested there.
+- Next: the same runs with the wall at 0.35 m, as a temporary sim-only edit.
+
 
 ## Record Template
 

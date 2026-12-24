@@ -1,0 +1,64 @@
+T0.25j overnight: 31 simulation runs on the lab box, 2026-12-24 01:30 to 06:13 box time, commit 6a470f0.
+Simulation only (Gazebo Fortress, domain 131, localhost only), no viewers, one run at a time.
+Raw logs, box worktree ~/rcp-Gappler/log/t025j-grasp: log/night.txt, log/night/NN_name/ (output, node logs, setup.diff).
+Scene, pose and step changes were temporary edits, put back after every run. Tree checked clean afterwards.
+
+RESULT
+  grasp        PASS (1 of 1), all checks, box 0.50 m from the arm base
+  perception   PASS (1 of 1), SAM 3 0.918, AnyGrasp grasps the box
+  state machine FAIL, 0 of 29 lifted the box. None reached EXECUTING, so no grasp was attempted.
+
+SETUPS
+  anygrasp_home   AnyGrasp mode from home_joints_rad
+  anygrasp_look   AnyGrasp mode from T12.5's look pose [0, -0.349, 0.785, 0, 1.920, 1.571]
+  simple_as_robot use_simple_execute true, all robot settings
+  simple_final_021 simple mode with approach_step_final_m 0.21 instead of 0.12
+  The last three digits are the box centre's distance from the arm base, cm.
+
+EVERY STATE MACHINE RUN (steps = approach steps done, planned = part of the refused step MoveIt could plan)
+  03_anygrasp_home_050       steps 6, planned  50%, back to IDLE
+  04_anygrasp_look_043       steps 0, planned  50%, back to IDLE
+  05_simple_as_robot_050     steps 6, planned  50%, back to IDLE
+  06_simple_final_021_050    steps 6, planned  50%, back to IDLE
+  07_anygrasp_look_043       steps 0, planned  50%, back to IDLE
+  08_anygrasp_look_046       steps 2, planned   0%, back to IDLE
+  09_anygrasp_look_040       steps 0, planned  50%, back to IDLE
+  10_anygrasp_look_050       steps 2, planned  50%, back to IDLE
+  11_anygrasp_home_050       steps 6, planned   0%, back to IDLE
+  12_simple_final_021_050    steps 6, planned  50%, back to IDLE
+  13_anygrasp_look_043       steps 1, planned   0%, back to IDLE
+  14_anygrasp_look_046       steps 2, planned  50%, back to IDLE
+  15_anygrasp_look_040       steps 0, planned  50%, back to IDLE
+  16_anygrasp_look_050       steps 6, planned   0%, back to IDLE
+  17_anygrasp_home_050       steps 6, planned  50%, back to IDLE
+  18_simple_final_021_050    steps 6, planned   0%, back to IDLE
+  19_anygrasp_look_043       steps 0, planned  50%, back to IDLE
+  20_anygrasp_look_046       steps 0, planned  50%, back to IDLE
+  21_anygrasp_look_040       steps 0, planned  50%, back to IDLE
+  22_anygrasp_look_050       steps 2, planned  50%, back to IDLE
+  23_anygrasp_home_050       steps 6, planned  50%, back to IDLE
+  24_simple_final_021_050    steps 6, planned  50%, back to IDLE
+  25_anygrasp_look_043       steps 0, planned  50%, back to IDLE
+  26_anygrasp_look_046       steps 2, planned   0%, back to IDLE
+  27_anygrasp_look_040       steps 1, planned   0%, back to IDLE
+  28_anygrasp_look_050       steps 1, planned  50%, back to IDLE
+  29_anygrasp_home_050       steps 6, planned  50%, back to IDLE
+  30_simple_final_021_050    steps 6, planned  50%, back to IDLE
+  31_anygrasp_look_043       steps 0, planned  50%, back to IDLE
+
+CAUSE: the elbow reaches the MoveIt wall behind the arm (safety_wall_front_x_m, 0.15 m in base_link).
+  Two more runs, 2026-12-24 morning, queried after the arm gave up (services only, no motion commanded;
+  script log/why_blocked.py, answers log/why/home_050.txt and look_043.txt, box worktree):
+    home pose, 0.50 m: the pose it stopped in is valid. Next 2 cm step 33 % planned with collision checking,
+      100 % without. First contacts Link3 then Link2 against +x_wall.
+    look pose, 0.43 m: valid pose. 0 % with checking, 100 % without. Same contacts, Link3 then Link2, +x_wall.
+  Continuing the same line to 10 cm without checking, every contact MoveIt reported was with +x_wall.
+  A nearer box makes the arm fold more, which pushes the elbow back. At 0.55 m (2026-12-23) both modes got
+  through SELECTING.
+
+LIMITS
+  Contact pair seen in 2 runs. For the 29 overnight runs it is inferred from the same refused step.
+  Not answered: which distance is best, and whether a 0.21 m final step fixes simple mode. No run got that far.
+  The look pose at 0.50 m took 1 to 6 steps, so the start of the approach varies from run to run. Not explained.
+  The real robot has the same wall value, so it could stop the same way. Not tested on the real arm.
+  The test only times out after 420 s when the machine gives up early, which cost about 3 h 20 min overnight.
