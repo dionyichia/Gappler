@@ -1745,6 +1745,13 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Not changed: the launch default is still `odom_source:=wheel`, and no robot setting changed.
 - Next: measure FAST-LIVO2 against tape in January, and compare it with the fused version on recorded data.
 
+## [2026-12-24] T0.25k | New frame tested on both computers
+
+- Evidence: [lab box](../bench-runs/2026-12-24-lab-t0.25k-full-sim.txt), [pluto](../bench-runs/2026-12-24-pluto-t0.25k-hdb5-fastlivo.txt)
+- Verified (simulation only): on the lab box every `robot_sim` test passed except `hdb5`, which stalled on wheel odometry.
+  With the FAST-LIVO2 stand-in, now the committed test, `hdb5` passed 5 of 5 on pluto.
+- Outcome: ready to merge. T0.25k stays open until the taped sizes replace the photo values in January.
+
 ## Record Template
 
 
