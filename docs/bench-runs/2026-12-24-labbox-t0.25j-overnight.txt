@@ -92,6 +92,8 @@ WITH T1.18's POSTS AND DECK (c70b9cb, both files, rebuilt), wall 0.35, 10:22 to 
   In the two 0.50 runs the follow-up question to MoveIt failed (no object position arrived), so joint limits as the
   cause there are inferred from the joint angles. A wall or post contact is not ruled out.
   MoveIt's "no IK" and "planning failed" lines name no obstacle, so whether the posts blocked those grasps is unknown.
+    Found later the same day: "no IK" is never an obstacle, only reach or a joint limit
+    (2026-12-24-labbox-t0.25j-approach-trial.txt, section 4). "planning failed" can still be one.
 
 TOTALS, wall 0.35, AnyGrasp mode
   first look pose, 0.43 m    2 of 3 lifted (1 of 1 without posts and deck, 1 of 2 with them)

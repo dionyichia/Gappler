@@ -52,6 +52,41 @@ Raw, box worktree ~/rcp-Gappler/log/t025j-grasp: log/trial1.txt, log/trial2.txt 
 
 NOT PROVEN
   Six runs each cannot separate 1 of 6 from 2 of 6. Not tried: 0.50 m in Gazebo, any other box or table.
-  B's two 0.5 mm misses are the stand-in's rule. A real gripper might have held the box or pushed it.
-  "no IK" names no obstacle, so whether the posts or deck cost any grasps is unknown. Grip force, slip and touching the
+  B's two 0.5 mm misses: looked at in section 4. They are not just the stand-in's rule.
+  "no IK" is reach or joint limits, never an obstacle (section 4). Grip force, slip and touching the
   table are not tested. Nothing here ran on the real arm.
+
+4. WHY "NO IK", offline the same afternoon. MoveIt with the mock arm, nothing executed, no new Gazebo runs.
+   Scripts and output, box worktree log/trial/: why_no_ik.py/.txt, reach_by_distance.py/.txt.
+  From the code: this check (setFromIK in planApproach) is given no collision test, so the wall, posts, deck, table and
+    the arm itself cannot cause "no IK".
+  All 53 grasps tried in the 12 runs, pre-grasp 0.10 m back, MoveIt's IK and a separate numeric IK with limits off:
+    out of reach                      30
+    needs joint 3 past its limit      15
+    reachable                          8   (6 executed, one of them as its twin; 2 "planning failed")
+    The offline answer agrees with Gazebo on 53 of 53. Giving the solver 3 s instead of 0.1 s changed nothing.
+  Twin grasp: same answer in 53 of 53. It only turns joint 6, so it cannot bring a grasp into reach.
+  Collisions of the 8 reachable pre-grasps, T1.18's scene, target box not included: 7 clear. 1 touches the table (a grasp
+    from below, pointing 15 deg up). None touches the wall, posts, deck or the arm itself. So one obstacle at a time was
+    not needed. The other "planning failed" (run 3 B) is clear at the pre-grasp; its cause was not found.
+  Shorter pre-grasp, how many of 53 are reachable: 0.10 m 8, 0.08 13, 0.06 14, 0.04 15, 0.02 18, at the grasp itself 19.
+    So 34 of 53 cannot be reached at all.
+  By direction and box distance, 0.10 m back (steep = 65 deg or more down: 27, slanted 30 to 65: 10, level: 16):
+    box   0.30  0.33  0.36  0.40  0.43  0.46  0.50  0.55 m
+    all     20    18    15    14     8     7    10     7
+    steep   13    11     8     7     1     0     0     0     (too far away for the arm to come from above)
+    slanted  6     6     6     6     6     6     6     2
+    level    1     1     1     1     1     1     4     5     (too close, the elbow cannot fold enough)
+    The grasps were moved with the box. Real grasps from another view would differ. Reach only: whether the camera
+    sees the box and the arm gets there without touching anything was not checked at the other distances.
+  The two closes that missed by 0.5 mm:
+    Run 4 B (folder 06_B43): the chosen grasp fitted with under 1 mm to spare. The gripper was about 3 cm short of the box at the close,
+      and the box ended tipped 14 deg. 8 s later the arm stood 44 mm and 9 deg off its target, although the controller
+      had reported "Goal reached". Likely it pressed on the box and stalled [inferred]. The move back was then ABORTED,
+      but the state machine still announced it was holding the object.
+    Run 5 B (folder 08_B43): the chosen grasp did not fit. With perfect aim the box reaches 38 mm from the middle, the jaws open to
+      35.5. The box had moved about 1 cm before the close and ended 5.5 cm away.
+    So neither is only a limit of the simulated gripper. Of 6 grasps that ran, 2 did not fit with perfect aim and 3
+      fitted with under 1 mm to spare. The 6 cm box in a 7.1 cm opening leaves little room for a turned grasp.
+  Found in the code: moveToReturn ignores whether the move worked, so "done" can be announced away from the return pose.
+    The real robot runs the same code. Not changed.

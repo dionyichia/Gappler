@@ -1776,7 +1776,14 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   one 2 cm step in Gazebo. The real robot runs the same code. Proposed, not built: refuse a step in which any joint
   turns more than a set limit.
 - Not proven: which option lifts more often (too few runs), anything at 0.50 m in Gazebo, anything on the real arm.
-- Next: build the joint limit per step, then find why the pre-grasp has no IK for most top grasps.
+- Why "no IK" (offline, all 53 grasps tried in the 12 runs): 30 are out of reach and 15 need joint 3 past its limit. No obstacle
+  is involved, and the twin grasp or more solver time never helps. At 0.43 m the arm is too far for grasps from above and
+  too close for level ones. Grasps slanted 30 to 65 deg down work most often, 6 of 10, from 0.30 to 0.50 m.
+- The two near-miss closes were not only the simulated gripper's limit: one grasp did not fit the jaws even with perfect
+  aim, in the other the arm stopped short and tipped the box.
+- Also found: `moveToReturn` ignores a failed move, so the state machine can announce "done" away from the return pose.
+- Next: check reach for every AnyGrasp candidate before choosing one (T1.51, T1.64). The joint limit per step waits for
+  Sherman's word.
 
 ## [2026-12-24] T3.10 | The hdb5 drive test uses a FAST-LIVO2-like position
 
