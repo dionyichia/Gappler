@@ -1,0 +1,11 @@
+T12.2: the paper test now also drives and turns onto the pose. On paper only, Mac. Started 2026-12-24.
+
+1. Pass mark, written and committed before the new check existed or gave any score
+   Reference: the 26 parks of 2026-12-24-pluto-t12.2-parking-rooms.txt that got as far as parking: 12 failed, 14 worked.
+   Each is replayed on paper from the place, time and wander recorded when that park began. No limit is tuned to these runs: every
+   limit comes from nav/robot_slam/config/nav2_params.yaml and nav_to_pose_parking.xml.
+     The check agrees well enough if it calls at least 9 of the 12 failed parks bad AND at least 11 of the 14 good ones good.
+     If not, the 200 rooms are not rerun and this file says what the controller's limits do not explain.
+   Left out: the 4 drives that never reached the approach point (deep-218 x3, deep-243 x1), another cause, and the 9 without a pose.
+   Known beforehand: these 13 rooms were used to find the problem, so agreement here is not proof for other rooms.
+   The reason for a failure is logged by Nav2 for 4 of the 12 only ("collision ahead"). For the others it is inferred.
