@@ -482,7 +482,7 @@
     "grasp_frame": [
       "arm/vendor/rm_description/urdf/rm_65_w_gripper.urdf.xacro(urdf)",
       "arm/vendor/rm_description/urdf/rm_65_w_gripper.urdf.xacro(urdf)",
-      "nav/robot_sim/scripts/gripper_standin.py:121"
+      "nav/robot_sim/scripts/gripper_standin.py:168"
     ],
     "gripper_Link1": [
       "arm/vendor/eg2_4b_description/urdf/eg2_4b_description.urdf(urdf)",
@@ -612,7 +612,7 @@
       "nav/object_approach/object_approach_node.py:177",
       "nav/object_approach/object_approach_node.py:221",
       "nav/pose_publisher/pose_publisher.py:22",
-      "nav/robot_sim/scripts/gripper_standin.py:121",
+      "nav/robot_sim/scripts/gripper_standin.py:168",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
@@ -679,7 +679,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "4278b1a-dirty",
+  "git": "be8c7d1-dirty",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -1287,6 +1287,13 @@
       "remappings": []
     },
     {
+      "executable": "sim_glasses.py",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "robot_sim",
+      "remappings": []
+    },
+    {
       "executable": "robot_state_publisher",
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "name": "",
@@ -1315,10 +1322,24 @@
       "remappings": []
     },
     {
+      "executable": "parameter_bridge",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "glasses_bridge",
+      "package": "ros_gz_bridge",
+      "remappings": []
+    },
+    {
       "executable": "create",
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "name": "",
       "package": "ros_gz_sim",
+      "remappings": []
+    },
+    {
+      "executable": "rviz2",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "rviz2",
       "remappings": []
     },
     {
@@ -2122,6 +2143,9 @@
     "fit_percentile": [
       "grasp/grasp_config.yaml:116"
     ],
+    "focal_px": [
+      "nav/robot_sim/scripts/sim_glasses.py:47"
+    ],
     "follow": [
       "arm/vendor/rm_control/src/rm_control.cpp:261"
     ],
@@ -2216,6 +2240,9 @@
     "grasp_target_object": [
       "grasp/grasp_config.yaml:31"
     ],
+    "grid_points": [
+      "arm/arm_config.yaml:22"
+    ],
     "gripper_close_force": [
       "grasp/grasp_config.yaml:392"
     ],
@@ -2286,6 +2313,9 @@
     "iteration_interval_s": [
       "aria/aria_config.yaml:119"
     ],
+    "joint_limit_margin_rad": [
+      "arm/arm_config.yaml:19"
+    ],
     "joint_state_wait_s": [
       "grasp/grasp_config.yaml:337"
     ],
@@ -2330,6 +2360,10 @@
     ],
     "lock_timeout_s": [
       "grasp/grasp_config.yaml:257"
+    ],
+    "look_at": [
+      "nav/robot_sim/scripts/sim_glasses.py:44",
+      "nav/robot_sim/scripts/sim_glasses.py:70"
     ],
     "lookahead_dist": [
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:49"
@@ -2808,6 +2842,9 @@
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:128",
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:85"
     ],
+    "pose": [
+      "nav/robot_sim/scripts/sim_glasses.py:45"
+    ],
     "pose_initialized": [
       "aria/aria_config.yaml:45"
     ],
@@ -3062,6 +3099,9 @@
     "simulate_ahead_time": [
       "nav/robot_slam/config/nav2_params.yaml:232",
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:177"
+    ],
+    "size_px": [
+      "nav/robot_sim/scripts/sim_glasses.py:46"
     ],
     "skip_duplicates": [
       "grasp/grasp_config.yaml:192"
@@ -3609,11 +3649,12 @@
       ]
     },
     "/aria/eye_tracking/gaze_estimate": {
-      "n_publishers": 1,
+      "n_publishers": 2,
       "n_subscribers": 2,
       "owned": true,
       "publishers": [
-        "aria/aria_app/services/aria_device/stream/image_streaming_pipeline.py:156"
+        "aria/aria_app/services/aria_device/stream/image_streaming_pipeline.py:156",
+        "nav/robot_sim/scripts/sim_glasses.py:50"
       ],
       "subscribers": [
         "aria/aria_app/services/aria_segmentation_client/aria_segmentation_client.py:95",
@@ -3771,11 +3812,12 @@
       ]
     },
     "/aria/rgb_camera/undistorted": {
-      "n_publishers": 1,
+      "n_publishers": 2,
       "n_subscribers": 3,
       "owned": true,
       "publishers": [
-        "aria/aria_app/services/aria_device/stream/image_streaming_pipeline.py:86"
+        "aria/aria_app/services/aria_device/stream/image_streaming_pipeline.py:86",
+        "nav/robot_sim/scripts/sim_glasses.py:49"
       ],
       "subscribers": [
         "aria/aria_app/services/aria_segmentation_client/aria_segmentation_client.py:93",
@@ -4860,7 +4902,7 @@
         "grasp/grasp_state_machine/src/grasp_state_machine.cpp:215"
       ],
       "subscribers": [
-        "nav/robot_sim/scripts/gripper_standin.py:83"
+        "nav/robot_sim/scripts/gripper_standin.py:130"
       ],
       "types": [
         "rm_ros_interfaces/Gripperpick"
@@ -4878,7 +4920,7 @@
         "launchers/grasp_orchestrator.py:54"
       ],
       "subscribers": [
-        "nav/robot_sim/scripts/gripper_standin.py:85"
+        "nav/robot_sim/scripts/gripper_standin.py:132"
       ],
       "types": [
         "rm_ros_interfaces/Gripperset"
@@ -4960,12 +5002,27 @@
         "shared/global_config.yaml:90"
       ]
     },
+    "/sim/glasses/image": {
+      "n_publishers": 0,
+      "n_subscribers": 1,
+      "owned": true,
+      "publishers": [],
+      "subscribers": [
+        "nav/robot_sim/scripts/sim_glasses.py:51"
+      ],
+      "types": [
+        "sensor_msgs/Image"
+      ],
+      "yaml_refs": [
+        "nav/robot_sim/config/bridge_glasses.yaml:3"
+      ]
+    },
     "/sim/gripper/attach": {
       "n_publishers": 1,
       "n_subscribers": 0,
       "owned": true,
       "publishers": [
-        "nav/robot_sim/scripts/gripper_standin.py:80"
+        "nav/robot_sim/scripts/gripper_standin.py:127"
       ],
       "subscribers": [],
       "types": [
@@ -4980,7 +5037,7 @@
       "n_subscribers": 0,
       "owned": true,
       "publishers": [
-        "nav/robot_sim/scripts/gripper_standin.py:81"
+        "nav/robot_sim/scripts/gripper_standin.py:128"
       ],
       "subscribers": [],
       "types": [
@@ -4992,11 +5049,12 @@
     },
     "/sim/ground_truth/poses": {
       "n_publishers": 0,
-      "n_subscribers": 1,
+      "n_subscribers": 2,
       "owned": true,
       "publishers": [],
       "subscribers": [
-        "nav/robot_sim/scripts/gripper_standin.py:82"
+        "nav/robot_sim/scripts/gripper_standin.py:129",
+        "nav/robot_sim/scripts/sim_glasses.py:52"
       ],
       "types": [
         "tf2_msgs/TFMessage"

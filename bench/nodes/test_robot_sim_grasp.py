@@ -92,7 +92,7 @@ class GraspProbe(ArmProbe):
 
     def on_models(self, msg):
         for t in msg.transforms:
-            if t.child_frame_id in ("grasp_box", "gappler"):
+            if t.child_frame_id in ("grasp_box", "second_box", "gappler"):
                 self.models[t.child_frame_id] = t.transform
 
     # ---- true poses, as 4x4 matrices in the world ----

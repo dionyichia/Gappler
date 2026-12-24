@@ -47,6 +47,8 @@ def parse(argv, env=os.environ):
                    'angles: --start "0 -10 70 0 90 90". Replaces home_joints_rad for this run, so the return pose follows it')
     p.add_argument("--mode", choices=("simple", "anygrasp"), help="default: use_simple_execute in grasp_config.yaml",
                    default="anygrasp" if env.get("BENCH_SM_PATH") == "candidates" else None)
+    p.add_argument("--glasses", choices=("brown", "blue"), help="add a second box and simulated glasses. The user looks at "
+                   'this box and says "box", so the glasses program picks the target and sends the grasp request')
     p.add_argument("--runs", type=run_count, default=1, help="repeat this many times, each in a fresh simulation")
     p.add_argument("--windows", action="store_true", help="show Gazebo and RViz (needs a desktop)")
     p.add_argument("--hands-on", action="store_true", help="start everything except the state machine and leave it running")
@@ -88,10 +90,20 @@ def last_problem(node_log):
     return "\n    ".join(list(dict.fromkeys(found))[-3:]) if found else "no warning from the state machine"
 
 
-def result(*, lifted_m, lifted, ended, states, node_log, largest, folder):
+def box_at(at, outlines):
+    """Which box a wrist camera pixel is on. outlines: name -> ((left, top), (right, bottom))."""
+    return next((name for name, (low, high) in outlines.items()
+                 if all(a <= p <= b for a, p, b in zip(low, at, high))), None)
+
+
+def result(*, lifted_m, lifted, ended, states, node_log, largest, folder, looked_at=None, picked=None):
     busy = [s for s in states if s != "IDLE"]
     lines = [f"RESULT: {'LIFTED' if lifted else 'NOT LIFTED'}, the box rose {lifted_m * 100:.1f} cm ({ended})",
              f"  last state: {busy[-1] if busy else 'IDLE'}   (all: {' > '.join(states) or 'none'})"]
+    if looked_at:
+        lines.append(f"  glasses: looked at the {looked_at} box, the wrist camera picked " + {
+            "grasp_box": "the right box", "second_box": "the WRONG box"}.get(picked, "nothing that is a box"
+                                                                              if picked else "nothing"))
     if not lifted:
         lines.append(f"  step that failed: {last_problem(node_log)}")
     lines += [f"  largest joint turn in one move, {state}: {turn:.0f} deg ({joint})" for state, (turn, joint) in largest.items()]
