@@ -1682,6 +1682,29 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome: T3.5h DONE, `deskew` stays `false`. Live run dropped.
 - Next: retest before turning it on, or if the base turns faster than 0.6 rad/s. PR 174 needs box verification before merge.
 
+## [2026-12-22] T1.18 | Offline screen for arm driving poses
+
+- Evidence: [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md)
+- Verified (computed only): pose A keeps today's MoveIt walls at 1.51 m tall, pose B ignores them at 1.01 m. No pose can clear
+  the base outline by more than 9 mm.
+- Outcome: T1.18 stays open and no pose is chosen. Nothing ran on the simulated or real arm.
+- Next: decide with Dion whether the MoveIt front wall can move, then try the pose on the simulated arm.
+
+## [2026-12-23] T1.18 | Driving pose C and a look pose, on the simulated arm
+
+- Evidence: [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md)
+- Verified (MoveIt, simulated arm only): C and LOOK are free of collision and plan both ways with the front wall at
+  arm x 0.35. Today's wall at 0.15 refuses C.
+- Outcome: replaces A and B. T1.18 stays open.
+- Recheck with the arm base at 0.10 m (T0.25k photos, not taped): new pose D works with today's wall, C still needs it moved.
+- Later the same day: D recommended. In C the unbraked wrist drops the gripper onto the arm if power is cut (calculation).
+- Corrected in the evening: D withdrawn, its gripper sits 14 mm from its own shoulder. F recommended, D2 if the wall stays.
+- Last check: 776,000 random poses with all six joints free. 552 pass every rule and none matches F on everything.
+- Night: F and LOOK adjusted for tables from 65 to 85 cm (F 0 -78 78 0 112 90, LOOK 0 -60 70 0 110 90), clear in MoveIt on
+  a simulated arm with the wall moved. The grasp code assumes one 68 cm table height, which must become per table.
+- Random check of the adjusted F: 1.46 million poses, 153 pass, none equals F on everything.
+- Next: choose F or D2 with Dion, tape the arm base in January, correct the arm weight in the model.
+
 ## [2026-12-23] T0.25k | Sim frame matched to photos, arm mount found 8 cm off
 
 - Evidence: `nav/robot_sim/config/sim_config.yaml` (`frame`, `posts`, `arm: mount_x_m`), checks in `bench/test_robot_sim_model.py`
@@ -1755,6 +1778,32 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Not proven: which option lifts more often (too few runs), anything at 0.50 m in Gazebo, anything on the real arm.
 - Next: build the joint limit per step, then find why the pre-grasp has no IK for most top grasps.
 
+## [2026-12-24] T3.10 | The hdb5 drive test uses a FAST-LIVO2-like position
+
+- Evidence: [pluto](../bench-runs/2026-12-23-pluto-t3.10-hdb5-fastlivo-nav2.txt),
+  [lab box](../bench-runs/2026-12-24-lab-t3.10-hdb5-fastlivo-nav2.txt)
+- Verified (simulation only): the bench Nav2 test in `hdb5` passed 30 of 30 with the settings in `dev`, 16 on pluto and 14 on
+  the lab box. On wheel odometry the same test failed at random.
+- Outcome: `bench/nodes/test_robot_sim_nav2.py` drives `hdb5` with `odom_source:=fastlivo`. `room`, `pillars` and `doorway` stay on
+  wheels. When a drive times out, the test now says where the robot is. No robot setting changed.
+- Not fixed: the stall at the bedroom 3 door. 7 of the 30 passing drives stalled for 30 s or more. T3.10 stays open.
+- Next: why the map position sometimes arrives late, and whether lining up with the door removes the stall.
+
+## [2026-12-24] T3.5 | Plan for where the robot gets its position
+
+- Decision (Sherman): FAST-LIVO2 alone for now. FAST-LIVO2 fused with the wheel readings if tests show it is more accurate.
+  Wheels alone only as the emergency backup.
+- Why: in fastlivo mode SLAM Toolbox does no scan matching or loop closing (`slam_toolbox_fastlivo.yaml`), so the map jumps seen
+  in wheel mode should not happen there. This is read from the settings, not yet measured. Nothing corrects FAST-LIVO2's own drift.
+- Not changed: the launch default is still `odom_source:=wheel`, and no robot setting changed.
+- Next: measure FAST-LIVO2 against tape in January, and compare it with the fused version on recorded data.
+
+## [2026-12-24] T0.25k | New frame tested on both computers
+
+- Evidence: [lab box](../bench-runs/2026-12-24-lab-t0.25k-full-sim.txt), [pluto](../bench-runs/2026-12-24-pluto-t0.25k-hdb5-fastlivo.txt)
+- Verified (simulation only): on the lab box every `robot_sim` test passed except `hdb5`, which stalled on wheel odometry.
+  With the FAST-LIVO2 stand-in, now the committed test, `hdb5` passed 5 of 5 on pluto.
+- Outcome: ready to merge. T0.25k stays open until the taped sizes replace the photo values in January.
 
 ## Record Template
 

@@ -1,0 +1,39 @@
+T0.25k: hdb5 drive test with the new frame and the FAST-LIVO2 stand-in, pluto, 2026-12-24, simulation only, no windows.
+Command: ./bench/robot_sim.sh nav2 hdb5, 5 times, on a copy of the files at 9bd778a (dev 88eff06 merged in). Settings from dev.
+
+Result: 5 of 5 passed. Stopped 0.06 to 0.10 m from the goal, closest approach 0.135 to 0.192 m, always to wall_15.
+  This is the test that failed on the lab box last night on wheel odometry (2026-12-24-lab-t0.25k-full-sim.txt).
+Not shown: that the wheel odometry stall is fixed (it is not, T3.10). The stand-in is not the real FAST-LIVO2.
+  On other builds, 7 of 30 passing runs stalled for 30 s or more (T3.10), so a rare failure is still possible.
+
+== run 1 2026-12-24 09:13:32
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.27, 5.16), 0.08 m from the goal, closest approach 0.192 m to wall_15, 5038 poses checked
+PASS test_reaches_goal hdb5: 0.08 m from the goal, closest approach 0.192 m to wall_15
+PASS hdb5
+exit 0
+== run 2 2026-12-24 09:15:34
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.27, 5.16), 0.08 m from the goal, closest approach 0.183 m to wall_15, 5067 poses checked
+PASS test_reaches_goal hdb5: 0.08 m from the goal, closest approach 0.183 m to wall_15
+PASS hdb5
+exit 0
+== run 3 2026-12-24 09:17:35
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.25, 5.17), 0.06 m from the goal, closest approach 0.176 m to wall_15, 5103 poses checked
+PASS test_reaches_goal hdb5: 0.06 m from the goal, closest approach 0.176 m to wall_15
+PASS hdb5
+exit 0
+== run 4 2026-12-24 10:53:41
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.26, 5.16), 0.07 m from the goal, closest approach 0.186 m to wall_15, 5104 poses checked
+PASS test_reaches_goal hdb5: 0.07 m from the goal, closest approach 0.186 m to wall_15
+PASS hdb5
+exit 0
+== run 5 2026-12-24 10:59:44
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.29, 5.16), 0.10 m from the goal, closest approach 0.135 m to wall_15, 6181 poses checked
+PASS test_reaches_goal hdb5: 0.10 m from the goal, closest approach 0.135 m to wall_15
+PASS hdb5
+exit 0
+T025K HDB5 END 2026-12-24 11:01:41

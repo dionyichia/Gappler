@@ -1,4 +1,5 @@
 """L0: the generated HDB 5-room flat world (T0.25c). Stdlib only, runs nothing."""
+import ast
 import hashlib
 import importlib.util
 from pathlib import Path
@@ -181,6 +182,13 @@ class HdbWorldTests(unittest.TestCase):
         gx, gy = flat.NAV2_GOAL_LAYOUT[0] - OX, flat.NAV2_GOAL_LAYOUT[1] - OY
         self.assertEqual((round(gx, 6), round(gy, 6)), (0.2, 5.2))
         self.assertIn('"hdb5": (0.2, 5.2)', NAV2_TEST.read_text())
+
+    def test_8b_only_the_flat_is_driven_with_the_wandering_fastlivo_position(self):
+        """On wheel odometry dev's Nav2 settings stall at the bedroom door. The other worlds keep covering wheel mode."""
+        values = {t.id: node.value for node in ast.parse(NAV2_TEST.read_text()).body if isinstance(node, ast.Assign)
+                  for t in node.targets if isinstance(t, ast.Name)}
+        self.assertIn("STANDIN_PROFILES", values)
+        self.assertEqual(ast.literal_eval(values["STANDIN_PROFILES"]), {"hdb5": "corrected"})
 
     def _models(self):
         return [m for m in ET.parse(WORLD).getroot().iter("model") if m.get("name") != "ground_plane"]
