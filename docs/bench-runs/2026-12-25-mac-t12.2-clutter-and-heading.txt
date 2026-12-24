@@ -16,3 +16,30 @@ Mac, 2026-12-25. Asked by Sherman. Judge and measured stops: bench/parking_compa
         at most 0.5 points more of the stops.
      c) Headings are worth it if a rule with them has at least 3 points more than without over 8 to 16 boxes, on "any" or "few".
         They would still need Gazebo: there 1 of 6 parks with a turned heading worked.
+
+2. RESULT, 300 rooms. Success in % with the measured stops, any grasp / one of 3 random grasps
+     boxes    nearest       today         deepest       today_turns   deepest_turns
+       0     92.2 / 48.2   92.9 / 50.4   92.9 / 53.5   94.6 / 50.5   94.6 / 51.3
+       4     61.3 / 28.3   61.4 / 26.9   61.6 / 28.0   63.1 / 26.9   63.2 / 28.0
+       8     29.6 / 14.7   29.8 / 14.8   29.8 / 13.2   34.8 / 18.1   34.8 / 16.4
+      12     18.0 /  6.2   18.1 /  6.1   18.1 /  6.1   19.6 /  7.5   19.6 /  7.5
+      16      9.8 /  6.4    9.9 /  4.9    9.9 /  4.9    9.9 /  4.9    9.9 /  5.0
+   a) NOT the venue, by this mark: the rules differ by 2.4 points with 0 boxes and by at most 1.6 with 12 and 16.
+   b) FAILED. deepest minus today over 8 to 16 boxes: 0.0 points on "any", -0.6 on "few". The same with stops twice as large (0.0, -0.4).
+   c) FAILED, but a real small gain. Headings: +2.1 points on "any" (95 %: 0.5 to 4.3), +1.6 on "few" (0.0 to 3.3). 3 were asked for.
+   Why no rule wins: with 8 to 16 boxes 142 of 180 rooms have no allowed spot (137 with headings). Where there is one, every rule finds one.
+   The nearest rule touches furniture a little more: 1.5 % of the stops against 0.8 % (twice the stops: 4.5 against 3.3).
+
+3. What would find a spot (looked at after the result, no mark, a perfect stop only). Rooms of 60 with a spot:
+     boxes                                0    4    8   12   16
+     today's 108 spots                   56   37   18   11    6
+     a direction every 5 degrees         57   37   19   12    6
+     headings up to 30 (or 45) degrees   57   38   21   12    6
+     gaps from 29 to 44 cm               60   46   24   13    8
+     all of these                        60   46   27   18    8
+     today's, without the 3 cm padding   60   46   29   18    9
+   So the distances tried and the safety margin decide more than the ranking or the heading. Which end of 29 to 44 cm helps was not split.
+   Gaps below 35 cm are untried with real grasps, and 45 cm failed in Gazebo. The padding is there for a reason and was not changed.
+
+4. Limits: the drive onto the spot is not judged, and that is where Gazebo parks failed. The arm's reach limits are the placeholder. With 12 and 16
+   boxes most rooms may be impossible for this robot. Scripts and tables: outputs/parking-clutter on Sherman's Mac.

@@ -1804,6 +1804,15 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Not proven: made-up grasps, no AnyGrasp, no Gazebo, no real grasp. No default changed.
 - Next: Ask Dion how many valid grasps AnyGrasp usually gives per object, and whether its grasps may be read for this.
 
+## [2026-12-25] T12.2 | More clutter, a paper method and base headings, on paper
+
+- Evidence: [`2026-12-25-mac-t12.2-clutter-and-heading.txt`](../bench-runs/2026-12-25-mac-t12.2-clutter-and-heading.txt)
+- Verified: 300 rooms with 0 to 16 boxes. FUNMAP's rule (deepest in the safe region) and the current picker are equal. Turned headings add 2.1
+  points in crowded rooms, 3 were asked for.
+- Outcome: The ranking is not the limit. 142 of 180 crowded rooms have no allowed spot. More distances (29 to 44 cm) or a smaller margin open
+  the most rooms. No default changed.
+- Next: Read the night runs on the stopping swing, then test closer gaps (29 and 32 cm) in Gazebo.
+
 ## Record Template
 
 
