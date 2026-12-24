@@ -1767,6 +1767,14 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   0.9 cm with the filter, 0.2 cm or less with the cutoff, 34 to 36 cm with neither. Existing simulated tests pass with the filter off.
 - Next: drive Nav2 with the filter on, then decide whether it can replace the 0.45 m cutoff in the simulation.
 
+## [2026-12-24] T3.12 | Self-filter against both real recordings
+
+- Evidence: [`T3.12_SELF_FILTER.md`](t3.12/T3.12_SELF_FILTER.md), [output](../bench-runs/2026-12-24-mac-t3.12-real-bags.txt)
+- Verified (offline): boxes corrected on run 1 remove 99% of the returns nearer than 0.3 m on run 2. The photo boxes remove 71%.
+- Outcome: the real map hardly changes, because SLAM Toolbox already ignores returns nearer than 0.5 m. The gain would be seeing close
+  objects. No setting or size was changed.
+- Next: tape the computer front, the battery front and the unknown parts beside the LiDAR.
+
 ## Record Template
 
 
