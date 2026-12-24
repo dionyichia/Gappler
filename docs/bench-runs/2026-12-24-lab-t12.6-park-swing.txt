@@ -30,3 +30,11 @@ T12.6: why does the base swing off its heading in the last 25 cm of parking? Sim
 
 3. Trial run before the night (deep-216, C, 23:19): parked and reached the box, all recordings written. Processor up to 95 C, so the runs
    have a pause of up to 30 s between them. Script and changed test: outputs/parking-night on Sherman's Mac, ~/rcp-Gappler/log/t12-map-jump.
+
+4. Change before the first night run, 2026-12-24 23:37
+   The same runs are queued on pluto too, and pluto is the computer to judge by. The door angle chat measured the lab box at 0.57 of real
+   speed with 36 missed control loops while driving, which can cause a swing by itself [reported]. My own trial there ran at 0.93 with
+   0 missed loops. Every run now logs its simulation speed, missed control loops and late positions.
+   The lab box stops after 6 runs if their median speed is below 0.8. Pluto has the same stop. The marks in part 1 are unchanged.
+   Four trial runs on the lab box had the same arm (C), pose and wander cycle, the last three with full recordings. Their results are not
+   counted. The full run has not been tried on pluto yet, because it was busy: only the imports and the analysis scripts were checked there.
