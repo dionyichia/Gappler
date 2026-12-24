@@ -18,12 +18,14 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 try:
     import numpy as np
     import rclpy
     from geometry_msgs.msg import Twist
     from nav_msgs.msg import OccupancyGrid
+    from controller_manager_msgs.srv import ListControllers
     from livox_ros_driver2.msg import CustomMsg
     from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
     from rclpy.time import Time
@@ -39,7 +41,7 @@ from test_robot_sim_fastlivo import decode
 REPO = Path(__file__).resolve().parents[2]
 LOG = REPO / "log/robot_sim_self_filter.log"
 DRIVING_POSE = [math.radians(v) for v in (0, -78, 78, 0, 112, 90)]  # T1.18 pose F
-REACH_POSE = [math.radians(v) for v in (0, 80, -60, 0, -60, 0)]  # arm out over the front, in the LiDAR's view
+REACH_POSE = [math.radians(v) for v in (0, 60, 80, 0, 0, 0)]  # gripper low in front, 40 deg above the LiDAR (it sees up to 52)
 CLEAR_M = 0.9  # at the start nothing but the robot is nearer to the LiDAR than this (the test box is at 1.07 m)
 BOX_FACE_X = 1.25  # front face of test_box in room.sdf
 LIDAR_X = 0.18  # shared/global_config.yaml lidar_mount
@@ -161,6 +163,18 @@ def run(probe, log_path):
     return result
 
 
+def wait_for_arm(probe):
+    """MoveIt takes goals before the arm controller is active, and then fails them with error -4."""
+    client = probe.node.create_client(ListControllers, "/controller_manager/list_controllers")
+    assert client.wait_for_service(timeout_sec=60), "/controller_manager/list_controllers not available"
+    active, end = False, time.monotonic() + 60
+    while not active:
+        assert time.monotonic() < end, "rm_group_controller not active after 60 s"
+        reply = client.call_async(ListControllers.Request())  # a reply can get lost during startup, so ask again
+        rclpy.spin_until_future_complete(probe.node, reply, timeout_sec=2)
+        active = reply.done() and any(c.name == "rm_group_controller" and c.state == "active" for c in reply.result().controller)
+
+
 def run_fastlivo(probe):
     probe.wait_until(lambda: probe.truth is not None, 120, "/sim/ground_truth/poses")
     result = {}
@@ -177,6 +191,8 @@ def judge(result):
         assert found["after_mean"] is not None and found["far_lost_max"] is not None, f"{name}: no filtered scan arrived"
         assert found["after_max"] == 0, f"{name}: {found['after_max']} points of the robot are left"
         assert found["far_lost_max"] == 0, f"{name}: the filter took {found['far_lost_max']} points that are not the robot"
+    arm = result["arm_reaching"]["before_mean"] - result["still_driving_pose"]["before_mean"]
+    assert arm >= 50, f"the reaching arm adds only {arm:.0f} points to the raw cloud: the LiDAR does not see it, so nothing is tested"
     if "box_in_scan_m" not in result:
         return  # fastlivo mode has no drive
     assert result["box_in_scan_m"] is not None and abs(result["box_in_scan_m"] - result["box_true_m"]) <= 0.05, \
@@ -212,6 +228,7 @@ def main():
                                        stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             probe.launch = process
             probe.wait_until(lambda: probe.sim_time is not None, 60, f"/clock (launch log: {LOG})")
+            wait_for_arm(probe)
             result = run_fastlivo(probe) if fastlivo else run(probe, LOG)
         print(json.dumps(result), flush=True)
         if not options.measure:

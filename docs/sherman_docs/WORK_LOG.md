@@ -1716,6 +1716,14 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Not fixed: the stall at the bedroom 3 door. 7 of the 30 passing drives stalled for 30 s or more. T3.10 stays open.
 - Next: why the map position sometimes arrives late, and whether lining up with the door removes the stall.
 
+## [2026-12-24] T3.12 | LiDAR self-filter, simulation only
+
+- Evidence: [`T3.12_SELF_FILTER.md`](t3.12/T3.12_SELF_FILTER.md), [drives](../bench-runs/2026-12-24-pluto-t3.12-self-filter.txt)
+- Verified: in simulation the filter removes every return on the frame and arm and keeps a box 0.22 m ahead, which the 0.3 m cutoff
+  hides. SLAM error 1 cm or less in 6 drives, 0.50 to 0.60 m with no filter in 3.
+- Outcome: off by default. On the real recording it removes only 69 to 80% of the frame hits, so it is not ready for the robot.
+- Next: tape the frame and arm mount, correct `sim_config.yaml`, and repeat the recording check.
+
 ## Record Template
 
 
