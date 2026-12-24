@@ -1,0 +1,29 @@
+T12.6: parking in FAST-LIVO2 mode against wheel mode. Simulation only, pluto, 2026-12-24 09:20 to 10:41, no windows.
+30 runs of bench/nodes/test_robot_sim_park_reach.py: 5 rooms, 3 position sources in turn, 2 rounds. Driving pose F.
+  wheel    odom_source:=wheel, slam_toolbox matches scans
+  exact    odom_source:=fastlivo, poses from the bench stand-in: the true pose
+  wander   the same, plus the stand-in's wander: 6.7 cm to and fro along the start heading, one cycle every 20 s
+The stand-in is not FAST-LIVO2. It takes the true pose from Gazebo. A mapper rebuild shared the computer with the first drives.
+
+                                              wheel          exact          wander
+  runs                                         10             10             10
+  reached the box                               9             10             10
+  most that map -> odom moved, cm              13.0            0.0            0.0
+  map error at the stop, median / worst, cm    3.8 / 13.7     0.5 / 0.5      3.4 / 5.6
+  true stop along the heading, cm              10.6 too far   1.5 to 2.0     2.7 to 4.6
+                                               to 2.5 short   short          too far
+  true stop sideways, worst, cm                2.9            0.6            2.8
+  true heading error, worst, degrees           3.5            1.8            2.5
+  smallest distance to furniture, cm           0.3            9.7            9.5
+
+1. slam_toolbox corrects nothing in fastlivo mode: map -> odom stayed at 0.0 in all 20 runs. All 10 wheel runs had it move, 1.0 to 13.0 cm.
+   So the wheel-mode jump (2026-12-24-lab-t12.6-map-jump.txt) does not exist in this mode, in simulation.
+2. With good poses the parking mode itself is steady: 1.5 to 2.0 cm short, every time.
+3. With the wander the robot stopped too far forward in all 10 runs, more than 3 cm in 8 of them. The parking picker only checks
+   for bad stops of up to 3 cm (stop_short_m in nav/nav_config.yaml), so it does not cover this. Nothing was hit in these runs.
+   Why always forward is not known. The repeats are close to copies, so this is 5 cases seen twice, not 10 independent ones.
+4. The one failure, wheel mode, front_blocked: the open gripper touched the table top on the free move to 10 cm in front of the
+   box, 0.0 mm deep. First unwanted arm touch since the two arm fixes of T12.5. Cause not looked into.
+
+Not proven: how accurate the real FAST-LIVO2 is while parking. T3.5f measured the 6.7 cm over a whole route. Repeating it every 20 s,
+always along one axis, is a guess. The real parking error needs the T3.6 measurements. No setting was changed.

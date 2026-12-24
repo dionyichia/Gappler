@@ -1750,9 +1750,12 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   parks 2.4 cm closer to furniture. A new score that reads the reach table brought nothing more.
 - Outcome: advice is to extend the current picker. The default is unchanged until 13 of the rooms have run in Gazebo.
 - T12.6: all recorded runs used wheel mode. In fastlivo mode slam_toolbox has scan matching and loop closing off
-  (`slam_toolbox_fastlivo.yaml`), so the map jump should not happen there `[inferred]`. Parking runs in that mode are queued on pluto.
+  (`slam_toolbox_fastlivo.yaml`), so the map jump should not happen there. Confirmed in simulation, see below.
 - Map jump explained ([record](../bench-runs/2026-12-24-lab-t12.6-map-jump.txt), simulation, wheel mode): with the table top in the
   LiDAR scan 6 of 6 runs jumped, without it 0 of 12. No setting changed. Not checked on the real robot.
+- FAST-LIVO2 mode ([record](../bench-runs/2026-12-24-pluto-t12.6-fastlivo-parking.txt), stand-in poses): no map jump in 20 runs. With
+  the 6.7 cm wander the robot stopped 2.7 to 4.6 cm too far forward every time. The picker only allows for 3 cm.
+- Next: run the 13 rooms in Gazebo, and measure the real parking error in T3.6 before changing the 3 cm.
 
 ## [2026-12-24] T3.10 | The hdb5 drive test uses a FAST-LIVO2-like position
 

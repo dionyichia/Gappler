@@ -22,7 +22,7 @@ the robot has stopped, and puts it too far back. Nav2 then drives on.
 Ruled out as the cause: the odometry, and the Nav2 parking mode (both the same in B and C).
 
 First comparison with FAST-LIVO2 mode (pluto, room side_blocked, one run each, stand-in poses): the correction moved 13.0 cm in wheel
-mode and 0.0 in fastlivo mode, although the scan saw the same 0.459 m. There scan matching is off. 27 more runs are on their way.
+mode and 0.0 in fastlivo mode, although the scan saw the same 0.459 m. There scan matching is off. All 30 runs: 2026-12-24-pluto-t12.6-fastlivo-parking.txt
 
 Not proven: the real robot. It has the same scan height but drops returns only below 0.1 m, so the size may differ. Only tables
 with their underside between 0.10 and 0.70 m above the floor can be affected.
