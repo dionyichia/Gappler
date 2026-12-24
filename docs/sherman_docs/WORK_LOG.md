@@ -1775,6 +1775,14 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   objects. No setting or size was changed.
 - Next: tape the computer front, the battery front and the unknown parts beside the LiDAR.
 
+## [2026-12-25] T3.12 | Nav2 with the self-filter on, night run
+
+- Evidence: [`T3.12_SELF_FILTER.md`](t3.12/T3.12_SELF_FILTER.md), [output](../bench-runs/2026-12-25-lab-t3.12-nav2-filter-night.txt)
+- Verified (simulation only): pass mark met. Filter on: 29 of 29 completed drives passed, 3 starts hung. Filter off: 30 of 32 passed.
+- The 3 hung starts: Gazebo's arm plugin never got the robot description. Seen before with the filter off, so not caused by it alone.
+- Weak spot: `hdb5` ran at about half speed, slower with the filter on (0.51 against 0.58).
+- Next: merge `dev` (5 files conflict), rerun the simulated tests, then ask Sherman about a PR.
+
 ## Record Template
 
 
