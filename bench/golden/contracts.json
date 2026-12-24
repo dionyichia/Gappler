@@ -481,7 +481,8 @@
     ],
     "grasp_frame": [
       "arm/vendor/rm_description/urdf/rm_65_w_gripper.urdf.xacro(urdf)",
-      "arm/vendor/rm_description/urdf/rm_65_w_gripper.urdf.xacro(urdf)"
+      "arm/vendor/rm_description/urdf/rm_65_w_gripper.urdf.xacro(urdf)",
+      "nav/robot_sim/scripts/gripper_standin.py:121"
     ],
     "gripper_Link1": [
       "arm/vendor/eg2_4b_description/urdf/eg2_4b_description.urdf(urdf)",
@@ -611,6 +612,7 @@
       "nav/object_approach/object_approach_node.py:177",
       "nav/object_approach/object_approach_node.py:221",
       "nav/pose_publisher/pose_publisher.py:22",
+      "nav/robot_sim/scripts/gripper_standin.py:121",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
@@ -677,7 +679,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "0d1a12a-dirty",
+  "git": "4278b1a-dirty",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -1278,6 +1280,13 @@
       "remappings": []
     },
     {
+      "executable": "gripper_standin.py",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "robot_sim",
+      "remappings": []
+    },
+    {
       "executable": "robot_state_publisher",
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "name": "",
@@ -1295,6 +1304,13 @@
       "executable": "parameter_bridge",
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "name": "wrist_camera_bridge",
+      "package": "ros_gz_bridge",
+      "remappings": []
+    },
+    {
+      "executable": "parameter_bridge",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "gripper_bridge",
       "package": "ros_gz_bridge",
       "remappings": []
     },
@@ -4838,12 +4854,14 @@
     },
     "/rm_driver/set_gripper_pick_on_cmd": {
       "n_publishers": 1,
-      "n_subscribers": 0,
+      "n_subscribers": 1,
       "owned": true,
       "publishers": [
         "grasp/grasp_state_machine/src/grasp_state_machine.cpp:215"
       ],
-      "subscribers": [],
+      "subscribers": [
+        "nav/robot_sim/scripts/gripper_standin.py:83"
+      ],
       "types": [
         "rm_ros_interfaces/Gripperpick"
       ],
@@ -4853,13 +4871,15 @@
     },
     "/rm_driver/set_gripper_position_cmd": {
       "n_publishers": 2,
-      "n_subscribers": 0,
+      "n_subscribers": 1,
       "owned": true,
       "publishers": [
         "grasp/grasp_state_machine/src/grasp_state_machine.cpp:212",
         "launchers/grasp_orchestrator.py:54"
       ],
-      "subscribers": [],
+      "subscribers": [
+        "nav/robot_sim/scripts/gripper_standin.py:85"
+      ],
       "types": [
         "rm_ros_interfaces/Gripperset"
       ],
@@ -4939,6 +4959,49 @@
       "yaml_refs": [
         "shared/global_config.yaml:90"
       ]
+    },
+    "/sim/gripper/attach": {
+      "n_publishers": 1,
+      "n_subscribers": 0,
+      "owned": true,
+      "publishers": [
+        "nav/robot_sim/scripts/gripper_standin.py:80"
+      ],
+      "subscribers": [],
+      "types": [
+        "std_msgs/Empty"
+      ],
+      "yaml_refs": [
+        "nav/robot_sim/config/bridge_gripper.yaml:4"
+      ]
+    },
+    "/sim/gripper/detach": {
+      "n_publishers": 1,
+      "n_subscribers": 0,
+      "owned": true,
+      "publishers": [
+        "nav/robot_sim/scripts/gripper_standin.py:81"
+      ],
+      "subscribers": [],
+      "types": [
+        "std_msgs/Empty"
+      ],
+      "yaml_refs": [
+        "nav/robot_sim/config/bridge_gripper.yaml:10"
+      ]
+    },
+    "/sim/ground_truth/poses": {
+      "n_publishers": 0,
+      "n_subscribers": 1,
+      "owned": true,
+      "publishers": [],
+      "subscribers": [
+        "nav/robot_sim/scripts/gripper_standin.py:82"
+      ],
+      "types": [
+        "tf2_msgs/TFMessage"
+      ],
+      "yaml_refs": []
     },
     "/sim/lidar_points": {
       "n_publishers": 0,

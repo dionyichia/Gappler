@@ -1725,6 +1725,66 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Next: check in a real bag whether the real LiDAR sees the cross beam (real cut-off is 0.1 m). In January tape the arm foot to the plate front edge (arm x = 195 - reading - 55 mm),
   the plate size, middle plate height, battery lid height, top rail spacing and tall post height.
 
+## [2026-12-23] T0.25j | Grasp pipeline in the Gazebo sim, state machine runs but does not lift the box yet
+
+- Evidence: `nav/robot_sim/worlds/grasp.sdf`, `bench/nodes/test_robot_sim_grasp.py`,
+  `bench/nodes/test_robot_sim_perception.py`; box results in `../bench-runs/` once run.
+- Verified (lab box, sim only, `../bench-runs/2026-12-23-labbox-t0.25j-grasp-sim.txt`): grasp world,
+  MoveIt, gripper stand-in, dummy mask, real SAM 3 and AnyGrasp 3, drive, arm, wrist camera and the mock-arm
+  state machine bench all pass.
+- Outcome: T0.25j stays open. `grasp_state_machine` ran in Gazebo in both modes (exception in `CLAUDE.md`, added
+  by Sherman 2026-12-23, Dion to see it in the PR) and neither lifted the box. Simple mode closes 13 cm short:
+  `execute_depth_thresh_m` was raised to 0.30 (T1.45) but `approach_step_final_m` stayed 0.12, so the real arm
+  should fall short too. AnyGrasp mode: 5 of 5 grasps failed to plan with the box centre 0.55 m from the arm base.
+- Stand-in's 20 mm `across_tol_m` limit removed (Sherman: follow the real robot, which has no such limit). It
+  refused all 94 top AnyGrasp grasps, 24 mm off along the box's height. Replayed on the saved candidates, the new
+  check attaches all 94. Grasp and perception pass in Gazebo with it. Half of all candidates put a finger link into the box.
+- Arm position: stacked on T0.25k (`origin/t0.25k-sim-frame-photos`, `57e08fd`). The sim arm base is at
+  x = 0.10 m (from photos, about 2 cm, not taped). Table and box moved 8 cm towards the robot to keep
+  the same reach. No Gazebo grasp result exists at 0.18 m, and older real-arm results are not affected.
+- Next: Dion to decide the simple mode distances. Try AnyGrasp mode with the box nearer.
+
+## [2026-12-24] T0.25j | Overnight state machine runs, elbow stopped by the MoveIt wall
+
+- Evidence: `../bench-runs/2026-12-24-labbox-t0.25j-overnight.txt` (every run, setups, limits)
+- Verified (lab box, sim only): grasp and perception pass once each with the box 0.50 m from the arm base.
+  The state machine lifted the box in 0 of 29 runs, box 0.40 to 0.50 m, both modes. None got past SELECTING.
+- Cause: with a nearer box the arm folds up more and its elbow reaches `safety_wall_front_x_m` (0.15 m), so MoveIt
+  refuses the next approach step. MoveIt named Link2 and Link3 against `+x_wall` in two separate runs. For the 29
+  overnight runs it is inferred from the same refused step.
+- Not answered: the best parking distance, and whether a longer final step fixes simple mode.
+- Matters for T1.18: its wall move to 0.35 m affects close grasps, not only the driving pose. The real robot has the
+  same 0.15 m wall, not tested there.
+- Wall at 0.35 m, temporary and sim-only, five setups once each: AnyGrasp mode from T12.5's look pose with the box at
+  0.43 m lifted it by 0.239 m, the first lift in Gazebo. The other four failed: simple mode closed 12.3 cm short, and
+  7.5 cm short plus 5.2 cm to one side with a 0.21 m final step. AnyGrasp at 0.50 m found no reachable grasp from the
+  home pose and was refused in SELECTING from the look pose.
+- Not proven: that the lift repeats, or that the arm clears the rear posts, which were not in the scene.
+- With T1.18's posts and deck as obstacles (`c70b9cb`), box 0.43 m: 1 of 2 lifted from the first look pose, so a pick
+  with the posts in the scene is possible, not yet reliable. From the current look pose (0 -60 70 0 110 90 deg) 0 of 2,
+  at 0.43 and 0.50 m: the elbow (joint 3) folds to about 132 deg during the approach, limit 134.9. At 0.43 m MoveIt
+  refused the step with collision checking off too, so it was not an obstacle.
+- Next: decide with T1.18 and T12.3 how the arm gets from the current look pose to a pose it can approach from.
+
+## [2026-12-24] T0.25j | Ready pose against Dion's T1.63, and joint jumps in the 2 cm creep
+
+- Evidence: `../bench-runs/2026-12-24-labbox-t0.25j-approach-trial.txt`. Trial code: local branch `t0.25j-approach-trial`.
+- Verified (sim only, wall 0.35, T1.18's posts and deck, box 0.43 m, six runs each): from the current look pose, a ready
+  pose (0 -10 70 0 90 90 deg) then the creep lifted 1 of 6. T1.63's viewing pose lifted 2 of 6. Both get past the elbow
+  limit every time. A grasp could be planned in 1 of 6 runs with the ready pose and 5 of 6 with T1.63.
+- Safety finding: MoveIt's jump check does not run on the 2 cm steps (too few points). Joint 1 went from 0 to 158 deg in
+  one 2 cm step in Gazebo. The real robot runs the same code. Proposed, not built: refuse a step in which any joint
+  turns more than a set limit.
+- Not proven: which option lifts more often (too few runs), anything at 0.50 m in Gazebo, anything on the real arm.
+- Why "no IK" (offline, all 53 grasps tried in the 12 runs): 30 are out of reach and 15 need joint 3 past its limit. No obstacle
+  is involved, and the twin grasp or more solver time never helps. At 0.43 m the arm is too far for grasps from above and
+  too close for level ones. Grasps slanted 30 to 65 deg down work most often, 6 of 10, from 0.30 to 0.50 m.
+- The two near-miss closes were not only the simulated gripper's limit: one grasp did not fit the jaws even with perfect
+  aim, in the other the arm stopped short and tipped the box.
+- Also found: `moveToReturn` ignores a failed move, so the state machine can announce "done" away from the return pose.
+- Stopped 2026-12-24 (Sherman): grasping is Dion's. The findings for Dion are at the top of the evidence file. Suggested to
+  Dion, not built: a joint limit per creep step, and a reach check before a grasp is chosen (T1.51, T1.64).
+
 ## [2026-12-24] T3.10 | The hdb5 drive test uses a FAST-LIVO2-like position
 
 - Evidence: [pluto](../bench-runs/2026-12-23-pluto-t3.10-hdb5-fastlivo-nav2.txt),
@@ -1751,6 +1811,34 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Verified (simulation only): on the lab box every `robot_sim` test passed except `hdb5`, which stalled on wheel odometry.
   With the FAST-LIVO2 stand-in, now the committed test, `hdb5` passed 5 of 5 on pluto.
 - Outcome: ready to merge. T0.25k stays open until the taped sizes replace the photo values in January.
+
+## [2026-12-24] T0.25j | Dion can test their own grasp code in the simulator
+
+- Evidence: [tool check](../bench-runs/2026-12-24-labbox-t0.25j-try-your-own-code.txt), guide: `docs/SIMULATOR_GUIDE.md`
+- Added: options for box distance, start pose, mode, number of runs and windows, a plain result after each run, a hands-on
+  mode that stays up, and `in-sim` to start your own node on the simulation's channel behind the real-arm check.
+- Verified (simulation only), from a fresh checkout: dev's grasp code stops where it always did, and Dion's T1.63 branch
+  lifted the box in its one run. One run shows the tool works, not how good the grasp is.
+- Not verified: Ctrl-C after its fix. T1.18's corrected boxes (639ef5a) in this simulator.
+- No grasp behaviour or robot setting changed.
+- Decision (Sherman): T0.25j is building the simulator so Dion can test and work on the grasping. A lift is no longer needed
+  to finish it. The grasp itself is T1.63 and T1.18.
+- Outcome: shipped as a pull request to `dev`, with `docs/SIMULATOR_GUIDE.md` written for Dion and Dion's agent. Dion to read the new `CLAUDE.md` exception.
+
+## [2026-12-24] T0.25j | Does the simulator connect to Dion's whole grasp pipeline
+
+- How: read from the code and `bench/golden/contracts.json`, both ends of each topic, plus tonight's runs. No new run.
+- Connected, names and message types match: wrist camera, SAM 3 service, grasp client, mask, centroid, AnyGrasp, target box,
+  `/pipeline_state`, state machine, MoveIt with its task capability, arm controller, gripper commands. T1.63 adds two inputs
+  (mask and depth in the state machine), both are there, and it ran.
+- Not in the simulator: glasses and voice, `rm_driver`, the RealSense driver, navigation in the grasp world, `grasp_viz` (can be started
+  by hand). So the launcher `start_camera_arm_grasp.py` and `grasp_orchestrator.py` are not tested by it.
+- Found in the real pipeline [read from code, not run]: the glasses send the target and the grasp request when the word is spoken, but
+  `/manipulation/start` starts the grasp programs only after the drive. Both messages are sent once and are gone by then, so
+  the arm would wait until the word is said again.
+- Found: the real launcher does not start AnyGrasp (commented out for bring-up) and `use_simple_execute` is true, so the committed
+  robot runs the simple path. Hands-on and state-machine runs always start AnyGrasp.
+- Next: Dion and Sherman settle the hand-over (T3.7, T11.4).
 
 ## [2026-12-24] T12.7, T12.3 | Measure each table and object, then plan
 

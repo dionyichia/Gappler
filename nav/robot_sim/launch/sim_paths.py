@@ -1,5 +1,7 @@
 """Guards for the simulation launch (T0.25a). Stdlib only, so bench L0 can import it without ROS."""
+import math
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 REAL_ROBOT_DOMAIN = "91"  # quickstart_terminals.sh runs real robot sessions here
 
@@ -22,6 +24,46 @@ def check_no_arm_driver(process_list: str) -> None:
     """Refuse the simulated arm while a real arm driver runs on this machine."""
     if "rm_driver" in process_list:
         raise ValueError(f"REFUSED: a real arm driver is running: {process_list.strip()[:200]}")
+
+
+def open_fingers(urdf: str, width_m: float) -> str:
+    """The description with the gripper drawn open (T0.25j), pads width_m apart.
+
+    The vendor model's fixed finger joints are closed, which would push a box away. This turns them the
+    way the real linkage moves: each finger swings out about its first joint (gripper_joint1, 3) and its
+    pad turns back by the same angle (gripper_joint2, 4), so the pads stay parallel. Moving the pads
+    alone leaves the first links in the box's way. Signs follow the vendor joint axes
+    (arm/vendor/eg2_4b_description: joint1 and 4 about +x, joint2 and 3 about -x). The pads also move
+    about 4 mm forward, as on the real gripper. Assumes the pads touch at angle 0, as the meshes do.
+    """
+    root = ET.fromstring(urdf)
+    origins = {}
+    for number in range(1, 5):
+        origins[number] = root.find(f".//joint[@name='gripper_joint{number}']/origin")
+        if origins[number] is None:
+            raise ValueError(f"no joint gripper_joint{number} with an origin in the robot description")
+    # One pad moves out a * (1 - cos q) + b * sin q, where (a, b) is the pad joint's offset from the
+    # finger joint. Solved for q. 71 mm gives 0.88 rad, a hair past the vendor limit of 0.872.
+    _, a, b = (float(v) for v in origins[2].get("xyz").split())
+    a, b = abs(a), abs(b)
+    reach = (width_m / 2 - a) / math.hypot(a, b)
+    if not -1 <= reach <= 1:
+        raise ValueError(f"the gripper cannot open to {width_m} m")
+    angle = math.asin(reach) + math.atan2(a, b)
+    for number, sign in ((1, 1), (2, -1), (3, -1), (4, 1)):
+        origins[number].set("rpy", f"{sign * angle} 0 0")
+    return ET.tostring(root, encoding="unicode")
+
+
+def move_box(world: str, box: str, mount_x_m: float, distance_m: float) -> str:
+    """The grasp world with its box distance_m ahead of the simulated arm's base, the table moved along with it."""
+    root = ET.fromstring(world)
+    poses = [root.find(f"world/model[@name='{name}']/pose") for name in (box, "table")]
+    shift = mount_x_m + distance_m - float(poses[0].text.split()[0])
+    for pose in poses:
+        x, *rest = pose.text.split()
+        pose.text = " ".join([f"{float(x) + shift:.4f}", *rest])
+    return ET.tostring(root, encoding="unicode")
 
 
 def spawn_for(world: str, spawn: dict) -> dict:

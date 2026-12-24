@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<!--
+  Grasp world (T0.25j): the robot at the origin, a table in front of it and one loose box.
+  Table top 0.678 m above the floor = arm base (0.558) + grasp_config.yaml table_top_z_m (0.12).
+  The box is at x 0.60, 0.50 m ahead of the simulated arm base (sim_config.yaml arm.mount_x_m 0.10). Move the table
+  and box with that value. At 0.55 m the arm could not plan AnyGrasp's grasps (2026-12-23). Nearer than about
+  0.49 m the box centre drops below the wrist camera's image at home_joints_rad.
+  Box size is repeated in config/sim_config.yaml gripper_standin (checked by bench/test_robot_sim_grasp.py).
+  The world is named "room" because config/bridge.yaml names /world/room/.
+-->
+<sdf version="1.8">
+  <world name="room">
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="ignition-gazebo-imu-system" name="ignition::gazebo::systems::Imu"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 100 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision"><geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry></collision>
+        <visual name="visual"><geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry></visual>
+      </link>
+    </model>
+
+    <model name="table">
+      <static>true</static>
+      <pose>0.62 0 0 0 0 0</pose>
+      <link name="link">
+        <collision name="top"><pose>0 0 0.658 0 0 0</pose><geometry><box><size>0.5 0.6 0.04</size></box></geometry></collision>
+        <visual name="top_v"><pose>0 0 0.658 0 0 0</pose><geometry><box><size>0.5 0.6 0.04</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.8</roughness></metal></pbr></material></visual>
+        <collision name="leg_1"><pose>0.22 0.27 0.319 0 0 0</pose><geometry><box><size>0.04 0.04 0.638</size></box></geometry></collision>
+        <visual name="leg_1_v"><pose>0.22 0.27 0.319 0 0 0</pose><geometry><box><size>0.04 0.04 0.638</size></box></geometry><material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material></visual>
+        <collision name="leg_2"><pose>0.22 -0.27 0.319 0 0 0</pose><geometry><box><size>0.04 0.04 0.638</size></box></geometry></collision>
+        <visual name="leg_2_v"><pose>0.22 -0.27 0.319 0 0 0</pose><geometry><box><size>0.04 0.04 0.638</size></box></geometry><material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material></visual>
+        <collision name="leg_3"><pose>-0.18 0.27 0.319 0 0 0</pose><geometry><box><size>0.04 0.04 0.638</size></box></geometry></collision>
+        <visual name="leg_3_v"><pose>-0.18 0.27 0.319 0 0 0</pose><geometry><box><size>0.04 0.04 0.638</size></box></geometry><material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material></visual>
+        <collision name="leg_4"><pose>-0.18 -0.27 0.319 0 0 0</pose><geometry><box><size>0.04 0.04 0.638</size></box></geometry></collision>
+        <visual name="leg_4_v"><pose>-0.18 -0.27 0.319 0 0 0</pose><geometry><box><size>0.04 0.04 0.638</size></box></geometry><material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="grasp_box">
+      <pose>0.60 0 0.7285 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.08</mass>
+          <inertia><ixx>0.00009067</ixx><iyy>0.00009067</iyy><izz>0.00004800</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry><box><size>0.06 0.06 0.10</size></box></geometry>
+          <surface><friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction></surface>
+        </collision>
+        <visual name="visual"><geometry><box><size>0.06 0.06 0.10</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>grasp_textures/cardboard.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+      </link>
+    </model>
+  </world>
+</sdf>
