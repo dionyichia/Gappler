@@ -13,7 +13,7 @@ Needs ROS 2 Humble and Gazebo Fortress. From the repository root:
 
 ```bash
 ./build.sh nav && ./build.sh arm      # the arm build is only needed for the arm tests
-./bench/robot_sim.sh                  # all eight tests, one after another
+./bench/robot_sim.sh                  # all nine tests, one after another
 ./bench/robot_sim.sh nav2 doorway     # only the Nav2 test, in one world
 ```
 
@@ -42,6 +42,7 @@ ros2 launch robot_sim robot_sim.launch.py world:=hdb5 slam:=true nav2:=true
 | `nav2` | `false` | also start Nav2, needs `slam:=true` |
 | `odom_source` | `wheel` | `fastlivo` publishes Livox CustomMsg and takes the pose through `fastlivo_odom_bridge` |
 | `arm` | `false` | add the RM65 arm, MoveIt and the wrist camera |
+| `self_filter` | `false` | cut the robot's own shape out of `/scan` instead of everything nearer than 0.3 m (T3.12) |
 
 The simulator has no window. Maps go to a simulation-only folder, so the real lab map is never overwritten.
 
@@ -52,6 +53,7 @@ The simulator has no window. Maps go to a simulation-only folder, so the real la
 | `config/sim_config.yaml` | sizes, masses, sensor rates, start positions |
 | `../../shared/global_config.yaml` | mount positions, shared with the real robot |
 | `scripts/flat_world.py` | generates `worlds/hdb5.sdf`. Edit this, not the world file |
+| `launch/self_filter.launch.py` | LiDAR self-filter, uses the sizes above. [How it works](../../docs/sherman_docs/t3.12/T3.12_SELF_FILTER.md) |
 
 ## Differences from the real robot
 

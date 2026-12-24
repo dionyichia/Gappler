@@ -39,7 +39,7 @@ class CloudScanTests(unittest.TestCase):
         self.assertEqual(converter_routes("slam_mapping"), ("/cloud_relay", "/scan"))
         self.assertEqual(converter_routes("navigation"), ("/livox/lidar", "/livox/lidar_2d"))
         source = (Path(__file__).resolve().parents[1] / "nav/robot_slam/launch/slam_mapping.launch.py").read_text()
-        mutations = [source.replace('("/cloud_in", "/cloud_relay")', '("/cloud_in", "/wrong_cloud")'),
+        mutations = [source.replace('"scan_cloud_topic", default_value="/cloud_relay"', '"scan_cloud_topic", default_value="/wrong_cloud"'),
                      source.replace("            pointcloud_to_laserscan,\n", ""),
                      source.replace("            qos_relay_node,\n", "")]
         for text in mutations:
