@@ -481,7 +481,8 @@
     ],
     "grasp_frame": [
       "arm/vendor/rm_description/urdf/rm_65_w_gripper.urdf.xacro(urdf)",
-      "arm/vendor/rm_description/urdf/rm_65_w_gripper.urdf.xacro(urdf)"
+      "arm/vendor/rm_description/urdf/rm_65_w_gripper.urdf.xacro(urdf)",
+      "nav/robot_sim/scripts/gripper_standin.py:168"
     ],
     "gripper_Link1": [
       "arm/vendor/eg2_4b_description/urdf/eg2_4b_description.urdf(urdf)",
@@ -611,6 +612,7 @@
       "nav/object_approach/object_approach_node.py:177",
       "nav/object_approach/object_approach_node.py:221",
       "nav/pose_publisher/pose_publisher.py:22",
+      "nav/robot_sim/scripts/gripper_standin.py:168",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
       "nav/robot_sim/urdf/gappler_robot.urdf.xacro(urdf)",
@@ -677,7 +679,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "377b720-dirty",
+  "git": "67595c6-dirty",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -1278,6 +1280,13 @@
       "remappings": []
     },
     {
+      "executable": "gripper_standin.py",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "robot_sim",
+      "remappings": []
+    },
+    {
       "executable": "robot_state_publisher",
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "name": "",
@@ -1299,10 +1308,24 @@
       "remappings": []
     },
     {
+      "executable": "parameter_bridge",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "gripper_bridge",
+      "package": "ros_gz_bridge",
+      "remappings": []
+    },
+    {
       "executable": "create",
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "name": "",
       "package": "ros_gz_sim",
+      "remappings": []
+    },
+    {
+      "executable": "rviz2",
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "name": "",
+      "package": "rviz2",
       "remappings": []
     },
     {
@@ -1747,7 +1770,7 @@
       "nav/robot_slam/config/slam_toolbox.yaml:12",
       "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:16",
       "nav/robot_slam/config/slam_toolbox_localization.yaml:11",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:225"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:226"
     ],
     "base_frame_id": [
       "nav/robot_navigation/config/nav2_params.yaml:4"
@@ -1766,7 +1789,7 @@
     ],
     "body_in_base_m": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:8",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:222"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:223"
     ],
     "bond_timeout": [
       "nav/robot_slam/config/nav2_params.yaml:7",
@@ -2135,7 +2158,7 @@
     ],
     "freshness_window_s": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:15",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:226"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:227"
     ],
     "fused_pose": [
       "shared/global_config.yaml:57"
@@ -2415,7 +2438,7 @@
     ],
     "mapper_topic": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:9",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:223"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:224"
     ],
     "mark_threshold": [
       "nav/robot_slam/config/nav2_params.yaml:153",
@@ -2489,7 +2512,7 @@
     ],
     "max_jump_m": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:19",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:228"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:229"
     ],
     "max_laser_range": [
       "nav/robot_slam/config/slam_toolbox.yaml:21",
@@ -2529,7 +2552,7 @@
     ],
     "max_startup_tilt_deg": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:17",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:227"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:228"
     ],
     "max_vel_theta": [
       "nav/robot_navigation/config/nav2_params.yaml:29"
@@ -2686,7 +2709,7 @@
       "nav/robot_slam/config/slam_toolbox.yaml:10",
       "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:14",
       "nav/robot_slam/config/slam_toolbox_localization.yaml:9",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:224"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:225"
     ],
     "odom_frame_id": [
       "nav/robot_navigation/config/nav2_params.yaml:6"
@@ -2697,7 +2720,7 @@
       "nav/robot_slam/config/nav2_params.yaml:262",
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:14",
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:207",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:230"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:231"
     ],
     "offset_from_furthest": [
       "nav/robot_slam/config/nav2_params.yaml:103",
@@ -2723,7 +2746,7 @@
     ],
     "pair_window_s": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:27",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:232"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:233"
     ],
     "palm_length_m": [
       "grasp/grasp_config.yaml:214"
@@ -2843,7 +2866,7 @@
     ],
     "publish_odom": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:21",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:229"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:230"
     ],
     "publish_voxel_map": [
       "nav/robot_slam/config/nav2_params.yaml:148",
@@ -3046,7 +3069,7 @@
     ],
     "select_final_pose": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:24",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:231"
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:232"
     ],
     "serial": [
       "shared/global_config.yaml:115",
@@ -3111,8 +3134,8 @@
       "nav/robot_slam/config/slam_toolbox_localization.yaml:30"
     ],
     "stamp_offset_s": [
-      "nav/robot_slam/config/fastlivo_bridge.yaml:31",
-      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:233"
+      "nav/robot_slam/config/fastlivo_bridge.yaml:33",
+      "nav/robot_slam/scripts/fastlivo_odom_bridge.py:234"
     ],
     "startup_wait_s": [
       "grasp/grasp_config.yaml:368"
@@ -4856,12 +4879,14 @@
     },
     "/rm_driver/set_gripper_pick_on_cmd": {
       "n_publishers": 1,
-      "n_subscribers": 0,
+      "n_subscribers": 1,
       "owned": true,
       "publishers": [
         "grasp/grasp_state_machine/src/grasp_state_machine.cpp:223"
       ],
-      "subscribers": [],
+      "subscribers": [
+        "nav/robot_sim/scripts/gripper_standin.py:130"
+      ],
       "types": [
         "rm_ros_interfaces/Gripperpick"
       ],
@@ -4871,13 +4896,15 @@
     },
     "/rm_driver/set_gripper_position_cmd": {
       "n_publishers": 2,
-      "n_subscribers": 0,
+      "n_subscribers": 1,
       "owned": true,
       "publishers": [
         "grasp/grasp_state_machine/src/grasp_state_machine.cpp:220",
         "launchers/grasp_orchestrator.py:54"
       ],
-      "subscribers": [],
+      "subscribers": [
+        "nav/robot_sim/scripts/gripper_standin.py:132"
+      ],
       "types": [
         "rm_ros_interfaces/Gripperset"
       ],
@@ -4957,6 +4984,49 @@
       "yaml_refs": [
         "shared/global_config.yaml:90"
       ]
+    },
+    "/sim/gripper/attach": {
+      "n_publishers": 1,
+      "n_subscribers": 0,
+      "owned": true,
+      "publishers": [
+        "nav/robot_sim/scripts/gripper_standin.py:127"
+      ],
+      "subscribers": [],
+      "types": [
+        "std_msgs/Empty"
+      ],
+      "yaml_refs": [
+        "nav/robot_sim/config/bridge_gripper.yaml:4"
+      ]
+    },
+    "/sim/gripper/detach": {
+      "n_publishers": 1,
+      "n_subscribers": 0,
+      "owned": true,
+      "publishers": [
+        "nav/robot_sim/scripts/gripper_standin.py:128"
+      ],
+      "subscribers": [],
+      "types": [
+        "std_msgs/Empty"
+      ],
+      "yaml_refs": [
+        "nav/robot_sim/config/bridge_gripper.yaml:10"
+      ]
+    },
+    "/sim/ground_truth/poses": {
+      "n_publishers": 0,
+      "n_subscribers": 1,
+      "owned": true,
+      "publishers": [],
+      "subscribers": [
+        "nav/robot_sim/scripts/gripper_standin.py:129"
+      ],
+      "types": [
+        "tf2_msgs/TFMessage"
+      ],
+      "yaml_refs": []
     },
     "/sim/lidar_points": {
       "n_publishers": 0,

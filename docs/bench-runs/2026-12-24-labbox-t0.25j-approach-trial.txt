@@ -1,0 +1,110 @@
+NOTE: every run here with T1.18's posts and deck used its older boxes (c70b9cb). 639ef5a corrected them: posts moved 0.5 cm,
+  4.5 cm taller, and the beam between them added. Not rerun.
+
+SUMMARY FOR DION (2026-12-24). Work stopped here on Sherman's word: grasping is Dion's. Nothing below is built, and no robot
+setting or robot code was changed. All of it is simulation or offline MoveIt, sim arm base at x = 0.10 m (photos, not taped).
+  1. Elbow limit. From the look pose 0 -60 70 0 110 90 deg the 2 cm creep runs joint 3 to about 132 deg (limit 134.9) and stops.
+  2. SAFETY: a 2 cm creep step once turned joint 1 by 158 deg. MoveIt's jump check skips these steps, they have too few
+     points, so cartesian_step_jump_threshold does nothing for them. The real robot runs the same code. Section 3.
+     The skipped check is already your T1.29 (2026-10-14). New here is how large a swing it can let through.
+  3. Lifts at 0.43 m from that look pose, wall 0.35, with T1.18's posts and deck: ready pose then creep 1 of 6, T1.63 2 of 6.
+     Partial: too few runs to compare, one box, one distance.
+  4. "no IK for the pre-grasp" (T1.64): on these 53 simulated grasps it is reach (30) or joint 3's limit (15), not the
+     solver and not an obstacle. Not checked on your five real targets, so the cause on the real arm is still open. Section 4.
+  5. moveToReturn ignores a failed move, so "done" can be announced away from the return pose. Section 4.
+  6. With the wall at 0.15 m: 0 of 29 picks, the elbow meets the wall (2026-12-24-labbox-t0.25j-overnight.txt).
+  7. Simple mode closes about 12 cm short: execute_depth_thresh_m is 0.30, approach_step_final_m still 0.12 (same file).
+  Trial code: branch t0.25j-approach-trial (this branch + T1.18 c70b9cb + T1.63 fbdc33b), on Sherman's Mac only, for simulation.
+
+T0.25j approach trial: two ways round the elbow limit, lab box, 2026-12-24. Simulation only (Gazebo, domain 131, localhost).
+Question: the arm stands in T1.18's look pose (0 -60 70 0 110 90 deg). How does it get from there to the box?
+  A  ready pose: move to a less folded pose (0 -10 70 0 90 90 deg), then the usual 2 cm creep. No new robot code: the
+     state machine already moves to home_joints_rad on every request, so A sets that to the ready pose.
+  B  Dion's T1.63 viewing pose (fbdc33b, draft PR 148) from the look pose, in place of the creep.
+Same scene for both: wall 0.35, T1.18's posts and deck (c70b9cb, checked in MoveIt in every run), AnyGrasp mode,
+  box centre 0.43 m from the arm base. Code: local branch t0.25j-approach-trial, one build, view_pose_enabled on or off.
+Measure, fixed beforehand: the box rises 0.05 m or more, and where it stopped if not.
+Raw, box worktree ~/rcp-Gappler/log/t025j-grasp: log/trial1.txt, log/trial2.txt and folders, log/trial/ready_poses.txt.
+
+1. MOVEIT ONLY, mock arm, no Gazebo (log/trial/ready_poses.py). Replays the creep; the box point the camera sees is assumed.
+  current look pose   0.43, 0.46: joint 3 runs out (0.2 deg left). 0.50: collision, 5 deg left.
+  first look pose     0.43, 0.46: reaches 0.30 m. 0.50: joint 5 runs out (5.7 deg left).
+  pose F              fails at 0.43 (collision), 0.46 and 0.50 (joint 3).
+  Matches the Gazebo outcomes at 0.43 and 0.50 m for both look poses. At 0.50 m from the current look pose it says
+    collision, not a joint limit, so the cause given for that earlier run is less certain than it reads there.
+  75 of the poses tried reach 0.30 m at 0.43 and 0.50 m. Chosen for A: 0 -10 70 0 90 90, least 38 deg left.
+    Not the one with the most room (55 deg): those start with the camera already within 0.30 m of the box.
+  Move look pose -> first look pose planned 3 of 3, every point clear of posts, deck and table. The same check was run
+    for three other ready poses, not for the chosen one. In Gazebo MoveIt planned the chosen one in 6 of 6 runs.
+
+2. GAZEBO, 0.43 m, 11:09 to 11:22 (first pair) and 15:18 to 15:46 (five more pairs, taking turns).
+  "left" = least travel left before the limit in SELECTING and EXECUTING, degrees (joint 3 limit 134.9, joint 5 127.9).
+  run         result  where it stopped                                             left j3  left j5
+  1  A        FAIL    5 of 5 grasps not planned (4 no IK, 1 planning failed)        50.7    37.8
+  1  B        FAIL    closed beside the box: 6.4 cm reach, jaws open to 3.55 cm     19.6     0.2
+  2  A        FAIL    5 of 5 no IK                                                  50.7    37.7
+  2  B        LIFTED  0.249 m, 4th grasp                                             8.3    17.9
+  3  A        FAIL    5 of 5 no IK                                                  50.7    37.7
+  3  B        FAIL    5 of 5 not planned (4 no IK, 1 planning failed)                8.2    17.9
+  4  A        FAIL    5 of 5 no IK                                                  50.7    37.7
+  4  B        FAIL    closed at the box, 0.5 mm outside the stand-in's limit         8.3    17.8
+  5  A        LIFTED  0.147 m, 5th grasp                                            34.4    37.6
+  5  B        FAIL    closed at the box, 0.5 mm outside the stand-in's limit         8.3    17.8
+  6  A        FAIL    5 of 5 no IK                                                  51.0    37.6
+  6  B        LIFTED  0.238 m, 4th grasp                                             8.3    17.9
+  TOTAL       A 1 of 6 lifted, B 2 of 6. A found a grasp it could plan in 1 of 6 runs, B in 5 of 6.
+  Both get past the elbow limit in 6 of 6. What stops A now is "no IK for the pre-grasp 0.10 m back".
+  B: the straight move to 0.22 m worked in 5 of 6. In 3 of 6 the view move turned joint 6 by 118 to 147 deg (a flipped
+    wrist solution). That move is planned and collision checked, so it is not the jump described below.
+  CPU 48 to 88 C.
+
+3. JOINT JUMPS IN THE 2 cm CREEP (safety, found on the way)
+  A creep step is a straight line of 2 to 3 points. MoveIt logs "too short to detect jumps ... Need at least 10 steps",
+    so cartesian_step_jump_threshold (5.0) does nothing for these steps.
+  Seen in Gazebo: first look pose, box 0.43 m, wall 0.15. After one 2 cm step joint 1 was at 158 deg (it starts at 0),
+    joint 4 at -164 (starts at 0), gripper about 2 cm from where it was (log/why/look_043.txt).
+  The MoveIt replay ends in similar flipped poses from the first look pose at 0.43 and 0.46 m.
+  The path between the points is not collision checked. The real robot runs the same code and settings.
+    Not tested on the real arm. In A's six runs no joint moved more than 14 deg in SELECTING.
+  PROPOSED, NOT BUILT: refuse a creep step in which any joint turns more than a set limit (for example 20 deg).
+
+NOT PROVEN
+  Six runs each cannot separate 1 of 6 from 2 of 6. Not tried: 0.50 m in Gazebo, any other box or table.
+  B's two 0.5 mm misses: looked at in section 4. They are not just the stand-in's rule.
+  "no IK" is reach or joint limits, never an obstacle (section 4). Grip force, slip and touching the
+  table are not tested. Nothing here ran on the real arm.
+
+4. WHY "NO IK", offline the same afternoon. MoveIt with the mock arm, nothing executed, no new Gazebo runs.
+   Scripts and output, box worktree log/trial/: why_no_ik.py/.txt, reach_by_distance.py/.txt.
+  From the code: this check (setFromIK in planApproach) is given no collision test, so the wall, posts, deck, table and
+    the arm itself cannot cause "no IK".
+  All 53 grasps tried in the 12 runs, pre-grasp 0.10 m back, MoveIt's IK and a separate numeric IK with limits off:
+    out of reach                      30
+    needs joint 3 past its limit      15
+    reachable                          8   (6 executed, one of them as its twin; 2 "planning failed")
+    The offline answer agrees with Gazebo on 53 of 53. Giving the solver 3 s instead of 0.1 s changed nothing.
+  Twin grasp: same answer in 53 of 53. It only turns joint 6, so it cannot bring a grasp into reach.
+  Collisions of the 8 reachable pre-grasps, T1.18's scene, target box not included: 7 clear. 1 touches the table (a grasp
+    from below, pointing 15 deg up). None touches the wall, posts, deck or the arm itself. So one obstacle at a time was
+    not needed. The other "planning failed" (run 3 B) is clear at the pre-grasp; its cause was not found.
+  Shorter pre-grasp, how many of 53 are reachable: 0.10 m 8, 0.08 13, 0.06 14, 0.04 15, 0.02 18, at the grasp itself 19.
+    So 34 of 53 cannot be reached at all.
+  By direction and box distance, 0.10 m back (steep = 65 deg or more down: 27, slanted 30 to 65: 10, level: 16):
+    box   0.30  0.33  0.36  0.40  0.43  0.46  0.50  0.55 m
+    all     20    18    15    14     8     7    10     7
+    steep   13    11     8     7     1     0     0     0     (too far away for the arm to come from above)
+    slanted  6     6     6     6     6     6     6     2
+    level    1     1     1     1     1     1     4     5     (too close, the elbow cannot fold enough)
+    The grasps were moved with the box. Real grasps from another view would differ. Reach only: whether the camera
+    sees the box and the arm gets there without touching anything was not checked at the other distances.
+  The two closes that missed by 0.5 mm:
+    Run 4 B (folder 06_B43): the chosen grasp fitted with under 1 mm to spare. The gripper was about 3 cm short of the box at the close,
+      and the box ended tipped 14 deg. 8 s later the arm stood 44 mm and 9 deg off its target, although the controller
+      had reported "Goal reached". Likely it pressed on the box and stalled [inferred]. The move back was then ABORTED,
+      but the state machine still announced it was holding the object.
+    Run 5 B (folder 08_B43): the chosen grasp did not fit. With perfect aim the box reaches 38 mm from the middle, the jaws open to
+      35.5. The box had moved about 1 cm before the close and ended 5.5 cm away.
+    So neither is only a limit of the simulated gripper. Of 6 grasps that ran, 2 did not fit with perfect aim and 3
+      fitted with under 1 mm to spare. The 6 cm box in a 7.1 cm opening leaves little room for a turned grasp.
+  Found in the code: moveToReturn ignores whether the move worked, so "done" can be announced away from the return pose.
+    The real robot runs the same code. Not changed.

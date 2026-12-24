@@ -1,0 +1,229 @@
+T0.25j grasp pipeline in the Gazebo sim, lab box (RTX 4060 Ti), 2026-12-23 19:03 to 19:22 box time.
+Simulation only, ROS domain 131 (state_machine_sim.sh on 77), localhost only. No rm_driver.
+Code: branch t0.25j-sim-grasp, copied to ~/rcp-Gappler/log/t025j-grasp by git bundle (nothing pushed to GitHub).
+Commands: ./bench/robot_sim.sh grasp | perception, the drive, arm and wrist_camera tests with the same environment,
+./bench/state_machine_sim.sh [candidates].
+
+RESULTS
+  a to d  grasp        PASS  (run 3, commit 963b900)
+  e, f    perception   PASS  (runs 1 and 2, commits 142834b and b83b9e5, before the pad-slice change in the stand-in)
+  g       drive, arm   PASS
+  g       wrist_camera FAIL 5 of 5, then PASS 3 of 3 after aiming the check at the box face (6ae5679)
+  g       state_machine_sim.sh and candidates (mock arm)  PASS. Arm network checks read SKIP, not PASS.
+  grasp_state_machine in Gazebo: not run in this session. See SECOND SESSION at the end.
+
+FAILURES AND FIXES
+  grasp run 1 (commit fbeb604): MoveIt error -4 on the first move, "Action client not connected to action server".
+    The test moved the arm 10 s after launch, before rm_group_controller was active. Fixed in 142834b.
+  wrist_camera: the ray of pixel (240, 240) met the box face plane 9 mm below the floor even with the joints
+    exactly on target (arm base z 0.558, T5.10), so the result followed the joint goal tolerance.
+    LOOK_AT_BOX joint 5 changed from 0.85 to 0.80. The ray now meets the face 62 to 122 mm above the floor.
+
+PERCEPTION
+  SAM 3 prompt "box": score 0.922 and 0.918 (min_score 0.5), 100 % of the mask inside the true box outline.
+  AnyGrasp 3, 30 sim s: run 1 93 sets of 22, scores 0.012 to 0.374. Run 2 94 sets of 20, scores 0.006 to 0.097.
+    All within 0.05 m of the true box. Target box centre 8 mm from the true centre (size is padded).
+  GPU memory peak 8760 and 8796 MiB of 16380, with Gazebo, SAM 3, CLIP, AnyGrasp, viewers and the desktop.
+
+CANDIDATES AGAINST THE TRUE BOX (run 2, final grasp pose only, not the path in, open gripper 71 mm, 1880 candidates)
+  palm more than 1 mm into the box: 0 (deepest 0.9 mm)
+  a finger link more than 1 mm into the box: 1034, 55 % (deepest 11.7 mm)
+  neither: 846. The stand-in would attach 376 of those (20 % of all).
+  The top-scored grasp of each of the 94 sets: no palm or finger hit, but the stand-in would attach NONE.
+    All 94 fail only across_tol_m (box centre within 20 mm across the pads): their median is 24 mm, along the
+    box's 10 cm height, where the 18 mm pads are still fully on the box. Not changed in these runs.
+  AFTER THE RUNS: across_tol_m removed, because the robot has no such limit (anygrasp_to_grasp_frame.py
+    fits_gripper). The same 1880 saved candidates replayed through the new check, no Gazebo: it attaches 658 (35 %),
+    none with a palm or finger hit, and 94 of the 94 top-scored grasps. Rerun in Gazebo: see SECOND SESSION.
+  Bench grasp (3 cm short, 45 deg): no palm or finger overlap, 16.0 of 16 mm of pad on the box.
+  Stand-in change 963b900: it compared the whole box with the opening, so 0 of 1880 would have attached. It now
+    compares only the part of the box between the two pads.
+
+CPU TEMPERATURE (x86_pkg_temp every 5 s)
+  46 to 51 C before the first run. Peaks of 100 C in each 10 minute window from 19:00, including a sample
+  at load 0.16, so single readings are spiky. Peak seen by the perception test: 84 C and 91 C.
+
+NOT PROVEN
+  Grip force, slip and finger contact: the sim gripper is fixed and the box is held by a joint.
+  Gazebo and RViz viewers ran side by side during grasp and perception, and were off for the step g runs.
+
+=== grasp_run1 ===
+guards ok: channel 131 empty, no simulation running, localhost only
+PASS a1 box rests on the table: centre [0.65, 0.0, 0.728] m (table top 0.678), robot at (0.000, -0.000)
+AssertionError: MoveIt error code -4
+
+=== grasp_run2 ===
+guards ok: channel 131 empty, no simulation running, localhost only
+PASS a1 box rests on the table: centre [0.65, 0.0, 0.728] m (table top 0.678), robot at (0.000, -0.000)
+PASS a2 wrist camera at home: box centre at pixel (343, 397), 0.467 m away, surface depth 0.395 m (expected 0.396), colour (96, 69, 43)
+PASS b1 /execute_task_solution action server is up
+PASS c1 close away from the box attaches nothing, box stayed put
+PASS b2 MoveIt reached home, pre-grasp and the box: grasp_frame 0.0 mm from target
+PASS c2 close at the box attaches it: box rose 0.100 m with the arm
+PASS c3 open releases it: box fell 0.100 m
+PASS d dummy mask centroid is fresh on sim time: age 0.043 s (limit 7.0 s), depth 0.639 m
+
+=== grasp_run3 ===
+guards ok: channel 131 empty, no simulation running, localhost only
+PASS a1 box rests on the table: centre [0.65, 0.0, 0.728] m (table top 0.678), robot at (0.000, -0.000)
+PASS a2 wrist camera at home: box centre at pixel (343, 396), 0.468 m away, surface depth 0.396 m (expected 0.396), colour (96, 69, 43)
+PASS b1 /execute_task_solution action server is up
+PASS c1 close away from the box attaches nothing, box stayed put
+PASS b2 MoveIt reached home, pre-grasp and the box: grasp_frame 0.0 mm from target
+PASS c2 close at the box attaches it: box rose 0.100 m with the arm
+PASS c3 open releases it: box fell 0.100 m
+PASS d dummy mask centroid is fresh on sim time: age 0.056 s (limit 7.0 s), depth 0.635 m
+
+=== perception_run1 ===
+guards ok: channel 131 empty, no simulation running, localhost only
+GPU before the models (Gazebo running): 695 MiB
+SAM 3 detections (score, mask pixels, share inside the true box outline): [(0.922, 12231, 1.0)] box outline [303.0, 319.0] to [396.0, 462.0]
+PASS e SAM 3 finds the box: score 0.922 (min_score 0.5), 100% of the mask inside the true outline
+target box: centre [0.649, 0.0, 0.736] size [0.079, 0.079, 0.106] m (padded). true centre [0.65, 0.0, 0.728] size [0.06, 0.06, 0.1]
+GPU peak with Gazebo, SAM 3, CLIP and AnyGrasp: 8760 MiB (all processes on the card). CPU package peak 84 C
+AnyGrasp: 93 candidate sets in 30 sim s, grasps per set 22 to 22, scores 0.012 to 0.374, 2046/2046 within 0.05 m of the box. Top grasp: 0.000 m from the box, 0.029 m from its centre (medians), score 0.374
+PASS f AnyGrasp grasps the box
+
+=== perception_run2 ===
+guards ok: channel 131 empty, no simulation running, localhost only
+GPU before the models (Gazebo running): 695 MiB
+SAM 3 detections (score, mask pixels, share inside the true box outline): [(0.918, 12057, 1.0)] box outline [309.0, 325.0] to [401.0, 468.0]
+PASS e SAM 3 finds the box: score 0.918 (min_score 0.5), 100% of the mask inside the true outline
+target box: centre [0.649, 0.0, 0.736] size [0.079, 0.079, 0.106] m (padded). true centre [0.65, 0.0, 0.728] size [0.06, 0.06, 0.1]
+GPU peak with Gazebo, SAM 3, CLIP and AnyGrasp: 8796 MiB (all processes on the card). CPU package peak 91 C
+AnyGrasp: 94 candidate sets in 30 sim s, grasps per set 20 to 20, scores 0.006 to 0.097, 1880/1880 within 0.05 m of the box. Top grasp: 0.000 m from the box, 0.025 m from its centre (medians), score 0.097
+PASS f AnyGrasp grasps the box
+
+=== drive ===
+PASS test_processed_urdf_has_expected_links: livox_frame at [0.18, 0.0, 0.2], livox_imu at [0.011, 0.02329, -0.04412]
+PASS test_robot_rests_level: true z=0.0000 m roll=-0.0000 pitch=-0.0000 rad
+PASS test_imu_at_rest: 200.5 Hz, accel z=9.800 x=0.000 y=-0.000 m/s2, gyro 0.0000 rad/s, frame livox_frame
+PASS test_cmd_vel_moves_odom: x moved 0.400 m, TF available
+
+=== arm ===
+PASS test_arm_mount_tf: [0.1, 0.0, 0.558], yaw 180.0
+PASS test_arm_holds_still: worst drift 0.0000 rad
+PASS test_cmd_vel_moves_odom: x moved 0.400 m, TF available
+PASS test_moveit_moves_joint1: worst error 0.0044 rad
+
+=== wrist_camera_run1 ===
+PASS test_streams
+PASS test_nothing_in_view_is_zero
+PASS test_depth_to_known_box (320, 240): 0.998 m, expected 0.999 m
+AssertionError: pixel (240, 240) ray misses the box face at [ 1.25        0.06297188 -0.00494995]
+
+=== wrist_camera_run3 ===
+PASS test_streams
+PASS test_nothing_in_view_is_zero
+PASS test_depth_to_known_box (320, 240): 1.006 m, expected 1.007 m
+AssertionError: pixel (240, 240) ray misses the box face at [ 1.25        0.06110278 -0.02497049]
+
+=== wrist_camera_run4 ===
+PASS test_streams
+PASS test_nothing_in_view_is_zero
+PASS test_depth_to_known_box (320, 240): 1.011 m, expected 1.012 m
+AssertionError: pixel (240, 240) ray misses the box face at [ 1.25        0.05098235 -0.03560055]
+
+=== wrist_camera_run5 ===
+PASS test_streams
+PASS test_nothing_in_view_is_zero
+PASS test_depth_to_known_box (320, 240): 1.001 m, expected 1.001 m
+AssertionError: pixel (240, 240) ray misses the box face at [ 1.25        0.06414493 -0.01271079]
+
+=== wrist_camera_fixed_run1 ===
+PASS test_streams
+PASS test_nothing_in_view_is_zero
+PASS test_depth_to_known_box (320, 240): 0.939 m, expected 0.940 m
+PASS test_depth_to_known_box (240, 240): 1.063 m, expected 1.063 m
+PASS test_view_follows_the_arm: 939 mm then 1384 mm
+
+=== wrist_camera_fixed_run2 ===
+PASS test_streams
+PASS test_nothing_in_view_is_zero
+PASS test_depth_to_known_box (320, 240): 0.944 m, expected 0.944 m
+PASS test_depth_to_known_box (240, 240): 1.069 m, expected 1.069 m
+PASS test_view_follows_the_arm: 944 mm then 1341 mm
+
+=== wrist_camera_fixed_run3 ===
+PASS test_streams
+PASS test_nothing_in_view_is_zero
+PASS test_depth_to_known_box (320, 240): 0.939 m, expected 0.940 m
+PASS test_depth_to_known_box (240, 240): 1.063 m, expected 1.063 m
+PASS test_view_follows_the_arm: 939 mm then 1371 mm
+
+=== sm_sim ===
+guards ok: mock_components, no rm_driver, arm unreachable (arm-ping=SKIP arm-port=SKIP), channel 77 empty, localhost only
+  [PASS ] safety walls accepted by the planning scene                    logged
+  [PASS ] startup: homes, then publishes IDLE                            IDLE seen; joints 0.0001 rad from main's home; 0 'Homing failed' retries
+  [PASS ] centroids with no request are ignored, stays IDLE              5 s of centroids, no SELECTING, 'Centroid ignored' logged
+  [PASS ] a release with nothing held is ignored                         'Release ignored' logged
+  [PASS ] request + centroid -> re-homes, then SELECTING                 seen
+  [PASS ] a request during the approach is refused as busy               'busy' logged
+  [PASS ] SELECTING: an approach step moves the arm                      joints moved
+  [PASS ] centroids stop -> approach ends, back to IDLE                  'object lost' logged, IDLE seen
+  [PASS ] a request with no centroid lapses, stays IDLE                  'lapsed' logged, no SELECTING
+  [PASS ] object back + new request -> SELECTING again                   seen
+  [PASS ] object near -> EXECUTING                                       seen
+  [PASS ] centroids after the EXECUTING snapshot are ignored             'Centroid ignored' logged after EXECUTING
+  [PASS ] gripper told to open                                           position=1000
+  [PASS ] final approach, then gripper told to close                     speed=200 force=150
+  [PASS ] moves to the return pose and announces /manipulator/return_to_user return_to_user published; joints 0.0001 rad from RETURN_JOINTS
+  [PASS ] announces /manipulation/done at the return pose                published
+  [PASS ] holds with no release: gripper shut, requests refused          5 s: gripper shut, request refused, IDLE not seen
+  [PASS ] release opens the gripper                                      set_gripper_position_cmd sent
+  [PASS ] after the release: re-homes and returns to IDLE                IDLE seen; joints 0.0001 rad from main's home
+  [PASS ] second request in the same launch -> SELECTING                 seen
+  [PASS ] E mid-approach: STOPPED, arm still, request refused, gripper untouched STOPPED after 0.0 s; joints moved 0.0008 rad over 5 s; request refused; 0 gripper commands
+  [PASS ] R: back to IDLE, no motion, old request dropped                IDLE seen; joints moved 0.0000 rad over 3 s
+  [PASS ] S mid-approach stops it the same way                           STOPPED seen; joints moved 0.0000 rad over 3 s
+RESULT: PASS (XFAIL = known finding reproduced)
+
+=== sm_sim_candidates ===
+guards ok: mock_components, no rm_driver, arm unreachable (arm-ping=SKIP arm-port=SKIP), channel 77 empty, localhost only
+  [PASS ] safety walls accepted by the planning scene                    logged
+  [PASS ] startup: homes, then publishes IDLE                            IDLE seen; joints 0.0001 rad from main's home; 0 'Homing failed' retries
+  [PASS ] centroids with no request are ignored, stays IDLE              5 s of centroids, no SELECTING, 'Centroid ignored' logged
+  [PASS ] a release with nothing held is ignored                         'Release ignored' logged
+  [PASS ] request + centroid -> re-homes, then SELECTING                 seen
+  [PASS ] a request during the approach is refused as busy               'busy' logged
+  [PASS ] SELECTING: an approach step moves the arm                      joints moved
+  [PASS ] centroids stop -> approach ends, back to IDLE                  'object lost' logged, IDLE seen
+  [PASS ] a request with no centroid lapses, stays IDLE                  'lapsed' logged, no SELECTING
+  [PASS ] object back + new request -> SELECTING again                   seen
+  [PASS ] object near -> EXECUTING                                       seen
+  [PASS ] centroids after the EXECUTING snapshot are ignored             'Centroid ignored' logged after EXECUTING
+  [PASS ] gripper told to open                                           position=1000
+  [PASS ] a grasp that never locks -> EXECUTING gives up, back to IDLE   'no grasp locked' logged, IDLE after 93 s
+  [PASS ] candidates -> stability lock                                   locked; candidate approach angle 45.0 deg
+  [PASS ] top two swap -> rank-sum lock takes the better grasp (T1.62)   rank sum 6 or 7 logged
+  [PASS ] final approach, then gripper told to close                     speed=200 force=150
+  [PASS ] gripper points the way AnyGrasp asked                          approach off by 0.0 deg, closing line off by 0.0 deg (limit 5)
+  [PASS ] fingertips reach the published grasp point                     grasp_frame 0.0 mm from it (limit 5)
+  [PASS ] given either twin, the planner runs the nearer: wrist turns 90 or less (T1.51) joint6 turned 0.0 deg, ran the twin grasp
+  [PASS ] moves to the return pose and announces /manipulator/return_to_user return_to_user published; joints 0.0001 rad from RETURN_JOINTS
+  [PASS ] announces /manipulation/done at the return pose                published
+  [PASS ] holds with no release: gripper shut, requests refused          5 s: gripper shut, request refused, IDLE not seen
+  [PASS ] release opens the gripper                                      set_gripper_position_cmd sent
+  [PASS ] after the release: re-homes and returns to IDLE                IDLE seen; joints 0.0001 rad from main's home
+  [PASS ] second request in the same launch -> SELECTING                 seen
+  [PASS ] E mid-approach: STOPPED, arm still, request refused, gripper untouched STOPPED after 0.0 s; joints moved 0.0008 rad over 5 s; request refused; 0 gripper commands
+  [PASS ] R: back to IDLE, no motion, old request dropped                IDLE seen; joints moved 0.0000 rad over 3 s
+  [PASS ] S mid-approach stops it the same way                           STOPPED seen; joints moved 0.0000 rad over 3 s
+RESULT: PASS (XFAIL = known finding reproduced)
+
+SECOND SESSION, 23:28 to 23:48 box time. Without across_tol_m, with T0.25k merged.
+  Commits 6d38cf9 (grasp, perception) and 1383aa6 (state machine). Raw logs: log/evidence2/ in the box worktree.
+  grasp        PASS, all 8 checks. perception PASS: SAM 3 0.926, 86 AnyGrasp sets of 15, all on the box.
+  state-machine, first try, both modes: REFUSED by its own guard. The guard took preflight's exit code, which is
+    1 whenever any check fails, here the unplugged arm cable. Fixed in 1383aa6: it reads the two arm checks.
+  state-machine, simple mode (use_simple_execute true, the robot's default): FAIL, the box did not rise.
+    The whole cycle ran: home, IDLE, SELECTING, "object at 0.291m", EXECUTING, open, final step, close, return,
+    "Object grasped successfully", holding. The gripper closed with the box centre 0.130 m ahead of grasp_frame.
+    Likely cause [inferred from the config and its history]: execute_depth_thresh_m went from 0.21 to 0.30 for the
+    AnyGrasp path (T1.45), and approach_step_final_m, which only the simple path uses, stayed 0.12. The stop is now
+    about 9 cm further back. This is a robot setting, so the real arm should fall short too. NOT changed.
+  state-machine, AnyGrasp mode (candidates): FAIL, no move to a grasp. SELECTING and EXECUTING ran, 5 grasps
+    locked and all 5 failed to plan, then back to IDLE. 1 to 4: no IK for the pre-grasp 0.10 m back. 5: straight-in
+    line only 80 % planned, and its twin needed 361 deg of joint 6 (limit 360). Box centre is 0.55 m ahead of
+    base_link. Whether a nearer box works has not been tried.
+  CPU 85 to 98 C during these runs.

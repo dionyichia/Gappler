@@ -5,7 +5,7 @@ wrist camera. It lets you test SLAM, Nav2 and MoveIt with the real robot switche
 "allowed to try on the robot with the e-stop", never "safe".
 
 Tasks: T0.25a (base and Nav2), T0.25g (fastlivo mode), T0.25c (HDB flat), T0.25i (base camera), T0.25b (arm
-and wrist camera). Status and limits are in [`docs/task-log.html`](../../docs/task-log.html).
+and wrist camera), T0.25j (grasping). Status and limits are in [`docs/task-log.html`](../../docs/task-log.html).
 
 ## Run the tests
 
@@ -13,7 +13,7 @@ Needs ROS 2 Humble and Gazebo Fortress. From the repository root:
 
 ```bash
 ./build.sh nav && ./build.sh arm      # the arm build is only needed for the arm tests
-./bench/robot_sim.sh                  # all eight tests, one after another
+./bench/robot_sim.sh                  # all nine tests, one after another
 ./bench/robot_sim.sh nav2 doorway     # only the Nav2 test, in one world
 ```
 
@@ -23,6 +23,15 @@ Exit 0 is a pass, 1 a failure or refusal, 3 a skip.
 **Known failure:** with wheel odometry, Nav2 in `hdb5` often stops at a bedroom door (0 of 3 on 2026-12-22, and 7 of 12 drives arrived on 2026-12-23 and 24).
 T3.10 is working on it. The bench Nav2 test drives `hdb5` with `odom_source:=fastlivo` and the FAST-LIVO2 stand-in instead, as the real
 robot gets its position from FAST-LIVO2, so a green test does not mean this is fixed.
+
+## Test your own grasp code
+
+The full guide is [`docs/SIMULATOR_GUIDE.md`](../../docs/SIMULATOR_GUIDE.md): how the simulation works, what is real in it and
+what is not, how to run your checkout's grasp code or your own node in it, and how to read the result.
+
+```bash
+GAPPLER_SIM_STATE_MACHINE_OK=yes ./bench/robot_sim.sh state-machine # a whole grasp
+```
 
 ## Start it by hand
 
@@ -37,13 +46,15 @@ ros2 launch robot_sim robot_sim.launch.py world:=hdb5 slam:=true nav2:=true
 
 | Option | Default | Meaning |
 |---|---|---|
-| `world` | `room` | `room`, `pillars`, `doorway` or `hdb5` (five-room HDB flat) |
+| `world` | `room` | `room`, `pillars`, `doorway`, `hdb5` (five-room HDB flat) or `grasp` (table and box, needs `arm:=true`) |
 | `slam` | `false` | also run the real `slam_mapping.launch.py` on the simulated LiDAR |
 | `nav2` | `false` | also start Nav2, needs `slam:=true` |
 | `odom_source` | `wheel` | `fastlivo` publishes Livox CustomMsg and takes the pose through `fastlivo_odom_bridge` |
 | `arm` | `false` | add the RM65 arm, MoveIt and the wrist camera |
+| `gui` | `false` | open the Gazebo and RViz windows (needs a desktop) |
+| `box_distance_m` | empty | `world:=grasp` only: box centre ahead of the arm's base, table moved along |
 
-The simulator has no window. Maps go to a simulation-only folder, so the real lab map is never overwritten.
+It opens no window unless you add `gui:=true`. Maps go to a simulation-only folder, so the real lab map is never overwritten.
 
 ## Where things are
 

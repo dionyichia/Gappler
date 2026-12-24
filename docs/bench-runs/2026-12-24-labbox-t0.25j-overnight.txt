@@ -1,0 +1,107 @@
+NOTE: every run here with T1.18's posts and deck used its older boxes (c70b9cb). 639ef5a corrected them: posts moved 0.5 cm,
+  4.5 cm taller, and the beam between them added. Not rerun.
+
+T0.25j overnight: 31 simulation runs on the lab box, 2026-12-24 01:30 to 06:13 box time, commit 6a470f0.
+Simulation only (Gazebo Fortress, domain 131, localhost only), no viewers, one run at a time.
+Raw logs, box worktree ~/rcp-Gappler/log/t025j-grasp: log/night.txt, log/night/NN_name/ (output, node logs, setup.diff).
+Scene, pose and step changes were temporary edits, put back after every run. Tree checked clean afterwards.
+
+RESULT
+  grasp        PASS (1 of 1), all checks, box 0.50 m from the arm base
+  perception   PASS (1 of 1), SAM 3 0.918, AnyGrasp grasps the box
+  state machine FAIL, 0 of 29 lifted the box. None reached EXECUTING, so no grasp was attempted.
+
+SETUPS
+  anygrasp_home   AnyGrasp mode from home_joints_rad
+  anygrasp_look   AnyGrasp mode from T12.5's look pose [0, -0.349, 0.785, 0, 1.920, 1.571]
+  simple_as_robot use_simple_execute true, all robot settings
+  simple_final_021 simple mode with approach_step_final_m 0.21 instead of 0.12
+  The last three digits are the box centre's distance from the arm base, cm.
+
+EVERY STATE MACHINE RUN (steps = approach steps done, planned = part of the refused step MoveIt could plan)
+  03_anygrasp_home_050       steps 6, planned  50%, back to IDLE
+  04_anygrasp_look_043       steps 0, planned  50%, back to IDLE
+  05_simple_as_robot_050     steps 6, planned  50%, back to IDLE
+  06_simple_final_021_050    steps 6, planned  50%, back to IDLE
+  07_anygrasp_look_043       steps 0, planned  50%, back to IDLE
+  08_anygrasp_look_046       steps 2, planned   0%, back to IDLE
+  09_anygrasp_look_040       steps 0, planned  50%, back to IDLE
+  10_anygrasp_look_050       steps 2, planned  50%, back to IDLE
+  11_anygrasp_home_050       steps 6, planned   0%, back to IDLE
+  12_simple_final_021_050    steps 6, planned  50%, back to IDLE
+  13_anygrasp_look_043       steps 1, planned   0%, back to IDLE
+  14_anygrasp_look_046       steps 2, planned  50%, back to IDLE
+  15_anygrasp_look_040       steps 0, planned  50%, back to IDLE
+  16_anygrasp_look_050       steps 6, planned   0%, back to IDLE
+  17_anygrasp_home_050       steps 6, planned  50%, back to IDLE
+  18_simple_final_021_050    steps 6, planned   0%, back to IDLE
+  19_anygrasp_look_043       steps 0, planned  50%, back to IDLE
+  20_anygrasp_look_046       steps 0, planned  50%, back to IDLE
+  21_anygrasp_look_040       steps 0, planned  50%, back to IDLE
+  22_anygrasp_look_050       steps 2, planned  50%, back to IDLE
+  23_anygrasp_home_050       steps 6, planned  50%, back to IDLE
+  24_simple_final_021_050    steps 6, planned  50%, back to IDLE
+  25_anygrasp_look_043       steps 0, planned  50%, back to IDLE
+  26_anygrasp_look_046       steps 2, planned   0%, back to IDLE
+  27_anygrasp_look_040       steps 1, planned   0%, back to IDLE
+  28_anygrasp_look_050       steps 1, planned  50%, back to IDLE
+  29_anygrasp_home_050       steps 6, planned  50%, back to IDLE
+  30_simple_final_021_050    steps 6, planned  50%, back to IDLE
+  31_anygrasp_look_043       steps 0, planned  50%, back to IDLE
+
+CAUSE: the elbow reaches the MoveIt wall behind the arm (safety_wall_front_x_m, 0.15 m in base_link).
+  Two more runs, 2026-12-24 morning, queried after the arm gave up (services only, no motion commanded;
+  script log/why_blocked.py, answers log/why/home_050.txt and look_043.txt, box worktree):
+    home pose, 0.50 m: the pose it stopped in is valid. Next 2 cm step 33 % planned with collision checking,
+      100 % without. First contacts Link3 then Link2 against +x_wall.
+    look pose, 0.43 m: valid pose. 0 % with checking, 100 % without. Same contacts, Link3 then Link2, +x_wall.
+  Continuing the same line to 10 cm without checking, every contact MoveIt reported was with +x_wall.
+  A nearer box makes the arm fold more, which pushes the elbow back. At 0.55 m (2026-12-23) both modes got
+  through SELECTING.
+
+LIMITS
+  Contact pair seen in 2 runs. For the 29 overnight runs it is inferred from the same refused step.
+  Not answered: which distance is best, and whether a 0.21 m final step fixes simple mode. No run got that far.
+  The look pose at 0.50 m took 1 to 6 steps, so the start of the approach varies from run to run. Not explained.
+  The real robot has the same wall value, so it could stop the same way. Not tested on the real arm.
+  The test only times out after 420 s when the machine gives up early, which cost about 3 h 20 min overnight.
+
+WALL TRIAL, 09:05 to 09:43 box time, commit 6a470f0. safety_wall_front_x_m 0.35 as a temporary sim-only parameter.
+  Raw logs: log/wall035.txt and log/wall035/. One run of each setup. T1.18's posts and deck were NOT in the scene.
+  1 simple, box 0.50, home pose               FAIL. Closed with the box centre 0.123 m ahead of grasp_frame.
+  2 simple, final step 0.21, 0.50, home pose  FAIL. Closed 0.075 m short and 0.052 m to one side. The longer step
+      did not fix simple mode by itself. Why it also ends to one side is not explained.
+  3 AnyGrasp, look pose, box 0.43             PASS. The box rose 0.239 m. First grasp had no IK, the second ran.
+      16 of 16 mm of pad beside the box. First lift by the state machine in Gazebo.
+  4 AnyGrasp, look pose, box 0.50             FAIL in SELECTING, a step only 50 % planned. MoveIt was not asked why.
+  5 AnyGrasp, home pose, box 0.50             FAIL. 5 of 5 grasps had no IK for the pre-grasp 0.10 m back.
+  With the wall moved, 4 of 5 runs reached EXECUTING (0 of 29 before), so the wall was the blocker for those.
+  In runs 1 and 2 the state machine logged "Object grasped successfully" while holding nothing.
+NOT PROVEN by run 3: that it repeats (one run), that the arm clears the rear posts (MoveIt did not know about them),
+  grip force or slip (the stand-in does not test them), or anything on the real arm.
+
+WITH T1.18's POSTS AND DECK (c70b9cb, both files, rebuilt), wall 0.35, 10:22 to 10:30 box time. Raw: log/posts.txt, log/posts/.
+  Scene checked in MoveIt: +x_wall, deck, post_left, post_right all present.
+  AnyGrasp, current look pose [0, -1.047, 1.222, 0, 1.920, 1.571], box 0.43: FAIL in SELECTING, 1 of 1 run.
+    The next step is refused with collision checking on AND off (50 % both), every checked pose valid. So nothing was
+    hit: not the wall, posts or deck. Joint 3 had folded from 70 to 132 deg and the plan
+    stops at 134 deg. Its limit is 134.9 deg (2.355 rad), so it ran out of travel.
+  Four more, 10:34 to 10:51, same scene, checked each time. Raw: log/posts2.txt, log/posts2/.
+  First look pose [0, -0.349, 0.785, 0, 1.920, 1.571]:
+    box 0.43  FAIL. Reached EXECUTING. 5 of 5 grasps failed: 4 no IK for the pre-grasp, 1 planning failed.
+    box 0.43  PASS. The box rose 0.676 m. The fourth grasp was the first that planned.
+    box 0.50  FAIL in SELECTING. Joint 5 was at 2.224 rad, limit 2.233.
+  Current look pose, box 0.50: FAIL in SELECTING. Joint 3 was at 2.299 rad (131.7 deg), limit 2.355.
+  In the two 0.50 runs the follow-up question to MoveIt failed (no object position arrived), so joint limits as the
+  cause there are inferred from the joint angles. A wall or post contact is not ruled out.
+  MoveIt's "no IK" and "planning failed" lines name no obstacle, so whether the posts blocked those grasps is unknown.
+    Found later the same day: "no IK" is never an obstacle, only reach or a joint limit
+    (2026-12-24-labbox-t0.25j-approach-trial.txt, section 4). "planning failed" can still be one.
+
+TOTALS, wall 0.35, AnyGrasp mode
+  first look pose, 0.43 m    2 of 3 lifted (1 of 1 without posts and deck, 1 of 2 with them)
+  first look pose, 0.50 m    0 of 2
+  current look pose          0 of 2 (0.43 and 0.50 m), both with joint 3 within 4 deg of its limit
+  home pose, 0.50 m          0 of 1
+  Too few runs for a success rate. These tests do not check for touching the table, and MoveIt plans with closed
+  fingers here as on the real robot, so a lift does not show that the open gripper stayed clear of the table.

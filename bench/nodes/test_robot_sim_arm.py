@@ -5,13 +5,16 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 
 try:
     import rclpy
     from ament_index_python.packages import get_package_share_directory
+    from controller_manager_msgs.srv import ListControllers
     from moveit_msgs.action import MoveGroup
     from moveit_msgs.msg import Constraints, JointConstraint
     from rclpy.action import ActionClient
+    from rclpy.signals import SignalHandlerOptions
     from rclpy.time import Time
     from sensor_msgs.msg import JointState
     for package in ("rm_description", "rm_65_w_gripper_config"):
@@ -39,8 +42,25 @@ class ArmProbe(Probe):
         return [self.joints[j] for j in JOINTS]
 
 
+def wait_for_controller(probe):
+    """MoveIt accepts goals before the arm controller is running; executing then ends in error -4."""
+    client = probe.node.create_client(ListControllers, "/controller_manager/list_controllers")
+    end = time.monotonic() + 90
+    while time.monotonic() < end:
+        if client.wait_for_service(timeout_sec=1):
+            future = client.call_async(ListControllers.Request())
+            rclpy.spin_until_future_complete(probe.node, future, timeout_sec=5)  # a lost reply is asked again
+            if future.done() and any(c.name == "rm_group_controller" and c.state == "active"
+                                     for c in future.result().controller):
+                probe.spin_sim(1.0)  # MoveIt's own client connects
+                return
+        rclpy.spin_once(probe.node, timeout_sec=0.5)
+    raise AssertionError("rm_group_controller never became active")
+
+
 def move_to(probe, target):
     """Plan and execute with MoveIt. Returns when MoveIt reports the result."""
+    wait_for_controller(probe)
     assert probe.moveit.wait_for_server(timeout_sec=60), "/move_action not available"
     goal = MoveGroup.Goal()
     goal.request.group_name = "rm_group"
@@ -90,20 +110,21 @@ def test_moveit_moves_joint1(probe):
     print(f"PASS test_moveit_moves_joint1: worst error {error:.4f} rad", flush=True)
 
 
-def run(probe_class, log_path, tests):
-    """Launch world room with the arm, run the tests, stop only our own launch."""
+def run(probe_class, log_path, tests, world="room", extra=()):
+    """Launch a world with the arm, run the tests, stop only our own launch."""
     if shutil.which("ign") is None:
         print("SKIP: ign (Gazebo Fortress) is not on PATH")
         sys.exit(3)
     if os.environ.get("ROS_DOMAIN_ID") != "131" or os.environ.get("ROS_LOCALHOST_ONLY") != "1":
         raise RuntimeError("REFUSED: needs ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1")
-    rclpy.init()
+    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)  # Ctrl-C reaches the cleanup below as KeyboardInterrupt
     probe = probe_class()
     process = None
     log_path.parent.mkdir(exist_ok=True)
     try:
         with log_path.open("w") as log:
-            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", "world:=room", "arm:=true"],
+            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", f"world:={world}", "arm:=true",
+                                        *extra],
                                        stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             probe.launch = process
             probe.wait_until(lambda: probe.sim_time is not None, 60, f"/clock (launch log: {log_path})")

@@ -7,7 +7,9 @@ from pathlib import Path
 import unittest
 
 REPO = Path(__file__).resolve().parents[1]
-ALLOWED = {REPO / "nav/robot_sim/config/bridge.yaml"}
+# gripper_standin.py is part of the simulator itself (it stands in for the gripper's physics, T0.25j),
+# not a robot node: it needs the true box pose so that a close away from the box attaches nothing.
+ALLOWED = {REPO / "nav/robot_sim/config/bridge.yaml", REPO / "nav/robot_sim/scripts/gripper_standin.py"}
 SKIP_PARTS = {"docs", "log", "vendor", ".git"}
 
 
