@@ -10,7 +10,7 @@
 #                                     grasp clients must pick that one (T0.25l). As perception, but AnyGrasp is not needed.
 #   ./bench/robot_sim.sh state-machine  the whole grasp pipeline on the Gazebo arm (exception in CLAUDE.md, safety).
 #                                     Refused unless GAPPLER_SIM_STATE_MACHINE_OK=yes, so nobody starts it by accident.
-#                                     Options: state-machine --help. Guide: nav/robot_sim/README.md, "Test your own grasp code".
+#                                     Options: state-machine --help. Guide: docs/SIMULATOR_GUIDE.md
 #   ./bench/robot_sim.sh state-machine in-sim COMMAND   runs COMMAND on the ROS channel of a simulation that is already running
 #   ./bench/robot_sim.sh nav2 [world] only the Nav2 test (worlds: room, pillars, doorway, hdb5)
 #   ./bench/robot_sim.sh real-mapper  manual, never in the default run: the real FAST-LIVO2 against the sim's true pose.

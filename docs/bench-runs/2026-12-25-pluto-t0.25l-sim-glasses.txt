@@ -1,0 +1,23 @@
+T0.25l: simulated glasses and the hand-over to the grasp pipeline. Simulation only, computer pluto, commit 7b18abf.
+
+RESULT: PASS, one run of ./bench/robot_sim.sh glasses, 65 seconds.
+  The user looks at a box and says "box". The real glasses client, SAM 3 and grasp client then make the wrist camera follow
+  that box: 35 of 35 centroids on the brown one, 36 of 36 on the blue one. The scene is the same for both, only the gaze moves.
+
+WHAT IT DOES NOT SHOW
+  - Only one run, with the arm at home and the boxes 16 cm apart.
+  - No state machine and no AnyGrasp: state-machine --glasses has not been run.
+  - The gaze is perfect and the colours differ clearly. Two boxes that look alike were not tried (T8.7 says CLIP cannot separate them).
+  - At home the lower part of both boxes is below the wrist picture (outlines reach row 527 of 480).
+
+OUTPUT
+boxes in the wrist picture: {'grasp_box': [[296, 376], [398, 527]], 'second_box': [[24, 376], [172, 527]]}
+PASS a brown: one target 'box' with a 90x110 picture, one grasp request
+PASS b brown: wrist centroids per box {'grasp_box': 35}, expected only grasp_box
+PASS a blue: one target 'box' with a 92x115 picture, one grasp request
+PASS b blue: wrist centroids per box {'second_box': 36}, expected only second_box
+PASS c the stop word clears the target
+Glasses client: brown score 0.91, 11 of 11 gaze samples. Blue score 0.90, 10 of 10.
+
+A FIRST TRY WAS REFUSED (2026-12-24 23:55): ROS channel 131 was not empty. Another test's waiting program still held a Nav2
+  client. The guard was right, and nothing was measured in that try.

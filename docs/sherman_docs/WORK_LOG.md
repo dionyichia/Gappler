@@ -1814,7 +1814,7 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 
 ## [2026-12-24] T0.25j | Dion can test their own grasp code in the simulator
 
-- Evidence: [tool check](../bench-runs/2026-12-24-labbox-t0.25j-try-your-own-code.txt), guide: `nav/robot_sim/README.md`, "Test your own grasp code"
+- Evidence: [tool check](../bench-runs/2026-12-24-labbox-t0.25j-try-your-own-code.txt), guide: `docs/SIMULATOR_GUIDE.md`
 - Added: options for box distance, start pose, mode, number of runs and windows, a plain result after each run, a hands-on
   mode that stays up, and `in-sim` to start your own node on the simulation's channel behind the real-arm check.
 - Verified (simulation only), from a fresh checkout: dev's grasp code stops where it always did, and Dion's T1.63 branch
