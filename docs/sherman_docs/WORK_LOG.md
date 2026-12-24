@@ -1806,3 +1806,12 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome:
 - Next:
 ```
+
+## [2026-12-25] T12.2 | Parking pose from the object's own grasps, on paper
+
+- Evidence: [`2026-12-25-mac-t12.2-fused-grasps.txt`](../bench-runs/2026-12-25-mac-t12.2-fused-grasps.txt)
+- Verified: 200 random rooms, marks written first. For objects with only 3 valid grasps, success is 42 % with today's picker, 50 % with a
+  blind second park and 60 % when the second spot is chosen from the grasps just seen. With one open side: 35, 41 and 47 %.
+- Outcome: Worth building as the second try (T12.4). Looking from 1 m first and adding base metrics to the score missed their marks.
+- Not proven: made-up grasps, no AnyGrasp, no Gazebo, no real grasp. No default changed.
+- Next: Ask Dion how many valid grasps AnyGrasp usually gives per object, and whether its grasps may be read for this.

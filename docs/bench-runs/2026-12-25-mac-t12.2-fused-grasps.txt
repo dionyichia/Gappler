@@ -34,3 +34,32 @@ On paper, no Gazebo, no robot, no AnyGrasp. Mac, 2026-12-25. Rooms, stops and th
      d) The base metrics are worth adding if, on "few" and "one_side", success is at most 2 points lower than without them, and either
         mean free distance after the stop is at least 1.5 cm larger or room to swing is there in at least 10 points more of the parks.
    Still not covered: the arm's way from its folded pose to the last 10 cm, the drive itself, the camera's view of the object.
+
+3. RESULT, 200 rooms (17 of them without any safe or risky spot), 30 stops each. Success over all rooms
+     rule        few grasps   one side   any grasp   second park (few / one side)
+     today         42.0 %      34.7 %     91.4 %       none
+     blind         50.3 %      41.3 %     91.4 %       19 % / 21 %
+     A             60.1 %      47.1 %     91.4 %       31 % / 27 %
+     B             53.7 %      42.8 %     91.4 %       none
+     B_miss        51.7 %      42.2 %     91.4 %       none
+     B_then_A      60.0 %      48.3 %     91.4 %       16 % / 18 %
+     all_known     61.0 %      48.9 %     91.4 %       none
+   a) PASSED. A minus blind: +9.8 points on "few" (95 %: 6.4 to 13.4), +5.8 on "one_side" (3.1 to 8.9). A gets nearly all that one park
+      with every grasp known would get.
+   b) FAILED. B_then_A minus A: -0.1 and +1.1 points. Looking first saves some second parks but does not find more.
+   c) Touches: 0.11 % of the stops for every rule. Nothing dropped.
+   d) FAILED, but harmless. With the base metrics success changes by 0.2 points at most. Free distance grows by 0.1 to 0.3 cm (A) and
+      0.5 to 1.2 cm (B), below the 1.5 cm asked for. Room to swing 16 degrees was there in every park of every rule, so it decided nothing.
+   Reading: when any grasp will do, today's picker is as good as knowing everything. When the object allows few grasps, the second try
+   should use the grasps just seen.
+   Even with all grasps known, 4 to 5 in 10 rooms fail on picky objects: no allowed spot reaches any valid grasp. Mostly objects deep on
+   the table.
+
+4. Not proven, and limits
+   The grasp sets and their quality are made up. No AnyGrasp ran, no real grasp was done, and the grasping code (Dion's) was not touched.
+   A may pick a second spot less than 45 degrees away and blind may not, so part of A's gain can come from that freedom.
+   Seeing is by angle only: nothing hides behind furniture, and distance does not matter.
+   The arm's way from its folded pose, the drive, and the swing beyond 16 degrees are not covered. In Gazebo swings up to 85 degrees were
+   seen, in harder rooms. A second park costs about 50 s more in simulation.
+   Scripts and tables: outputs/parking-fused on Sherman's Mac. Before the runs, "today" gave the same answer as bench/parking_compare.py in 8 of
+   8 practice rooms, and round 2 repeated round 1 for the shared rules.
