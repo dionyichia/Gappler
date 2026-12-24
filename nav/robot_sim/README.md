@@ -42,7 +42,7 @@ ros2 launch robot_sim robot_sim.launch.py world:=hdb5 slam:=true nav2:=true
 | `nav2` | `false` | also start Nav2, needs `slam:=true` |
 | `odom_source` | `wheel` | `fastlivo` publishes Livox CustomMsg and takes the pose through `fastlivo_odom_bridge` |
 | `arm` | `false` | add the RM65 arm, MoveIt and the wrist camera |
-| `self_filter` | `false` | cut the robot's own shape out of `/scan` instead of everything nearer than 0.3 m (T3.12) |
+| `self_filter` | `false` | cut the robot's own shape out of `/scan` instead of everything nearer than `scan_range_min_m` (T3.12) |
 
 The simulator has no window. Maps go to a simulation-only folder, so the real lab map is never overwritten.
 
