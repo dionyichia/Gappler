@@ -1732,7 +1732,12 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Not answered: the best parking distance, and whether a longer final step fixes simple mode.
 - Matters for T1.18: its wall move to 0.35 m affects close grasps, not only the driving pose. The real robot has the
   same 0.15 m wall, not tested there.
-- Next: the same runs with the wall at 0.35 m, as a temporary sim-only edit.
+- Wall at 0.35 m, temporary and sim-only, five setups once each: AnyGrasp mode from T12.5's look pose with the box at
+  0.43 m lifted it by 0.239 m, the first lift in Gazebo. The other four failed: simple mode closed 12.3 cm short, and
+  7.5 cm short plus 5.2 cm to one side with a 0.21 m final step. AnyGrasp at 0.50 m found no reachable grasp from the
+  home pose and was refused in SELECTING from the look pose.
+- Not proven: that the lift repeats, or that the arm clears the rear posts, which were not in the scene.
+- Next: repeat the lift with T1.18's posts and deck as obstacles (`t1.18-wall-and-deck-obstacles`, `c70b9cb`).
 
 
 ## Record Template
