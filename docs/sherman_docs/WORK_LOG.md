@@ -1725,6 +1725,17 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Next: check in a real bag whether the real LiDAR sees the cross beam (real cut-off is 0.1 m). In January tape the arm foot to the plate front edge (arm x = 195 - reading - 55 mm),
   the plate size, middle plate height, battery lid height, top rail spacing and tall post height.
 
+## [2026-12-24] T3.10 | The hdb5 drive test uses a FAST-LIVO2-like position
+
+- Evidence: [pluto](../bench-runs/2026-12-23-pluto-t3.10-hdb5-fastlivo-nav2.txt),
+  [lab box](../bench-runs/2026-12-24-lab-t3.10-hdb5-fastlivo-nav2.txt)
+- Verified (simulation only): the bench Nav2 test in `hdb5` passed 30 of 30 with the settings in `dev`, 16 on pluto and 14 on
+  the lab box. On wheel odometry the same test failed at random.
+- Outcome: `bench/nodes/test_robot_sim_nav2.py` drives `hdb5` with `odom_source:=fastlivo`. `room`, `pillars` and `doorway` stay on
+  wheels. When a drive times out, the test now says where the robot is. No robot setting changed.
+- Not fixed: the stall at the bedroom 3 door. 7 of the 30 passing drives stalled for 30 s or more. T3.10 stays open.
+- Next: why the map position sometimes arrives late, and whether lining up with the door removes the stall.
+
 ## Record Template
 
 
