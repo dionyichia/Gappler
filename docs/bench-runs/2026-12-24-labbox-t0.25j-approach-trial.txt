@@ -6,6 +6,7 @@ setting or robot code was changed. All of it is simulation or offline MoveIt, si
   1. Elbow limit. From the look pose 0 -60 70 0 110 90 deg the 2 cm creep runs joint 3 to about 132 deg (limit 134.9) and stops.
   2. SAFETY: a 2 cm creep step once turned joint 1 by 158 deg. MoveIt's jump check skips these steps, they have too few
      points, so cartesian_step_jump_threshold does nothing for them. The real robot runs the same code. Section 3.
+     The skipped check is already your T1.29 (2026-10-14). New here is how large a swing it can let through.
   3. Lifts at 0.43 m from that look pose, wall 0.35, with T1.18's posts and deck: ready pose then creep 1 of 6, T1.63 2 of 6.
      Partial: too few runs to compare, one box, one distance.
   4. "no IK for the pre-grasp" (T1.64): on these 53 simulated grasps it is reach (30) or joint 3's limit (15), not the

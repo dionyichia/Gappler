@@ -133,6 +133,7 @@ the grasp client or AnyGrasp, edit it in your checkout and restart hands-on. Nev
 | Gripper close, open | `/rm_driver/set_gripper_pick_on_cmd`, `/rm_driver/set_gripper_position_cmd` | hands-on, or `world:=grasp arm:=true` |
 | True poses, for checking only | `/sim/ground_truth/poses` | every simulation |
 | SAM 3 service, target mask, centroid | `/segmentation/segment`, `/camera/sam/mask`, `/object_centroid_2d` | hands-on |
+| Grasp request, release, stop | `/manipulator/grasp_request`, `/manipulator/release`, `/rm_driver/emergency_stop_cmd`, `/rm_driver/move_stop_cmd` | nobody sends them: publish them by hand through `in-sim` |
 | AnyGrasp results | `/grasp_candidates`, `/grasp/target_object`. Only while `/pipeline_state` says `EXECUTING` | hands-on |
 | Drive, wheel odometry, LiDAR | `/cmd_vel`, `/odom`, `/livox/lidar`, `/livox/imu` | every simulation |
 | Base camera | `/base_camera/base_d455/...` | every simulation |
@@ -160,8 +161,8 @@ For your node without SAM 3 and AnyGrasp, use "Start it by hand" with `world:=gr
 - **The real arm.** Speed, sag, cables and joint errors are missing. A pass is not permission to run on the robot.
 - **Simple mode's own success message.** It says "Object grasped successfully" without checking. Trust `RESULT`.
 - **Exact frame sizes.** They come from photos until Sherman tapes them (see "Differences from the real robot").
-- **Missing, not built:** the glasses and voice (`/aria/...`), the e-stop topics (nothing listens to
-  `/rm_driver/move_stop_cmd`), other objects than one 6 x 6 x 10 cm box, and `/scan` or Nav2 inside hands-on.
+- **Missing, not built:** the glasses and voice (`/aria/...`), the arm driver's own e-stop (the state machine does
+  listen to the stop topics, but there is no `rm_driver` here to stop the arm), other objects than one 6 x 6 x 10 cm box, and `/scan` or Nav2 inside hands-on.
 
 ## Start it by hand
 

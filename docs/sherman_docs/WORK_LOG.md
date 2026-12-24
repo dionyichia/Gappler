@@ -1825,6 +1825,21 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   to finish it. The grasp itself is T1.63 and T1.18.
 - Next: push, pull request to `dev`, Dion reads the new `CLAUDE.md` exception. DONE once it is on `dev`.
 
+## [2026-12-24] T0.25j | Does the simulator connect to Dion's whole grasp pipeline
+
+- How: read from the code and `bench/golden/contracts.json`, both ends of each topic, plus tonight's runs. No new run.
+- Connected, names and message types match: wrist camera, SAM 3 service, grasp client, mask, centroid, AnyGrasp, target box,
+  `/pipeline_state`, state machine, MoveIt with its task capability, arm controller, gripper commands. T1.63 adds two inputs
+  (mask and depth in the state machine), both are there, and it ran.
+- Not in the simulator: glasses and voice, `rm_driver`, the RealSense driver, navigation in the grasp world, `grasp_viz` (can be started
+  by hand). So the launcher `start_camera_arm_grasp.py` and `grasp_orchestrator.py` are not tested by it.
+- Found in the real pipeline [read from code, not run]: the glasses send the target and the grasp request when the word is spoken, but
+  `/manipulation/start` starts the grasp programs only after the drive. Both messages are sent once and are gone by then, so
+  the arm would wait until the word is said again.
+- Found: the real launcher does not start AnyGrasp (commented out for bring-up) and `use_simple_execute` is true, so the committed
+  robot runs the simple path. Hands-on and state-machine runs always start AnyGrasp.
+- Next: Dion and Sherman settle the hand-over (T3.7, T11.4).
+
 ## Record Template
 
 
