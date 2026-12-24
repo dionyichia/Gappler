@@ -72,6 +72,52 @@ class Geometry(unittest.TestCase):
         self.assertLess(pp.object_from_arm((0.0, 0.0), pose, pp.Stop(0.0, 0.0, 0.1), 0.10)[1], 0)
 
 
+class ReachTablePicker(unittest.TestCase):
+    """pick_from_table: the picker's own score, with the reach read from the sweep and turned headings (T12.2)."""
+
+    def pick(self, share=lambda a, l: 0.5, turns=(0.0,), turn_weight=0.5, grid=FREE, mask=None, cfg=BASE, real_robot=False, **changes):
+        t = timing(share, turns=turns, **changes)
+        return pp.pick_from_table((0.0, 0.0), 0.74, 0.03, (-2.0, 0.0), grid, mask, cfg, t, turn_weight, real_robot=real_robot)
+
+    def test_more_grasps_win_over_a_shorter_drive(self):
+        cfg = BASE._replace(gaps=(0.30, 0.40))  # the object 0.385 or 0.485 m from the arm axis
+        self.assertEqual(self.pick(lambda a, l: 0.9 if a < 0.43 else 0.2, cfg=cfg)[0][0].pose.gap, 0.30)
+        self.assertEqual(self.pick(lambda a, l: 0.9 if a > 0.43 else 0.2, cfg=cfg)[0][0].pose.gap, 0.40)
+
+    def test_straight_on_wins_unless_a_turn_clearly_helps(self):
+        turns = (-0.4, 0.0, 0.4)
+        turn = lambda share: abs(math.remainder(self._towards(self.pick(share, turns=turns)[0][0].pose), 2 * math.pi))
+        self.assertAlmostEqual(turn(lambda a, l: 0.5), 0.0)
+        self.assertAlmostEqual(turn(lambda a, l: 0.52 if l < -0.05 else 0.5), 0.0)
+        self.assertAlmostEqual(turn(lambda a, l: 0.9 if l < -0.05 else 0.1), 0.4)
+
+    def _towards(self, pose):
+        axis = pose.x + 0.10 * math.cos(pose.yaw), pose.y + 0.10 * math.sin(pose.yaw)
+        return pose.yaw - math.atan2(-axis[1], -axis[0])
+
+    def test_no_grasp_at_all_is_rejected_and_none_after_a_bad_stop_is_risky(self):
+        ranked, risky, rejected = self.pick(lambda a, l: 0.0)
+        self.assertFalse(ranked or risky)
+        self.assertEqual({r.reason for r in rejected}, {"out of arm reach"})
+        far = BASE._replace(stops=(pp.Stop(0.05, 0.0),))
+        ranked, risky, _ = self.pick(lambda a, l: 0.5 if a < 0.47 else 0.0, cfg=far)
+        self.assertFalse(ranked)
+        self.assertIn("5 cm short", risky[0].reason)
+
+    def test_the_early_end_gives_the_same_best_as_a_full_search(self):
+        grid = FREE._replace(data=[100 if 60 < i % CELLS < 75 and i // CELLS > 66 else 0 for i in range(CELLS * CELLS)])
+        share = lambda a, l: 0.3 + abs(l) + (0.5 - a)
+        short = self.pick(share, turns=(-0.4, 0.0, 0.4), grid=grid, shortlist=3)[0]
+        full = self.pick(share, turns=(-0.4, 0.0, 0.4), grid=grid, shortlist=9999)[0]
+        self.assertGreater(len(full), len(short))
+        self.assertEqual(short[:3], full[:3])
+
+    def test_the_mask_counts_and_the_real_robot_needs_one(self):
+        blocked = FREE._replace(data=[100] * CELLS * CELLS)
+        self.assertFalse(self.pick(mask=blocked)[0])
+        self.assertEqual({r.reason for r in self.pick(real_robot=True)[2]}, {"no furniture mask"})
+
+
 class Ranking(unittest.TestCase):
     def test_the_time_is_the_drive_plus_the_chance_of_a_retry(self):
         best = rank(timing())[0][0]

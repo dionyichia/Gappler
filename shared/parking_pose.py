@@ -349,6 +349,65 @@ def rank_by_time(object_xy, grasp_height, half_depth, robot_xy, grid, mask, cfg,
     return ranked, risky, rejected
 
 
+def pick_from_table(object_xy, grasp_height, half_depth, robot_xy, grid, mask, cfg, t, turn_weight, *, real_robot):
+    """pick_parking_poses with two changes: the reach term is the share of grasps in the swept table, and the headings of
+    t.turns are tried at each place. Same three lists. In a Ranked, reach_margin is that share, not metres.
+
+    turn_weight is what the largest turn costs, so straight-on wins unless a turn clearly helps. The search ends once
+    nothing left can beat the best t.shortlist poses, so poses worse than those are in no list.
+    """
+    ring = make_turned_ring(*object_xy, cfg, half_depth, t._replace(gaps=cfg.gaps))
+    if real_robot and mask is None:
+        return [], [], [Rejected(pose, "no furniture mask") for pose in ring]
+    layers = [layer for layer in (grid, mask) if layer is not None]
+    best_share = max(share for (height, *_), share in t.shares.cells.items()
+                     if height == min(t.shares.heights, key=lambda h: abs(h - grasp_height))) or 1.0
+    most = max(map(abs, t.turns)) or 1.0
+
+    def share(pose, stop):
+        return t.shares.at(grasp_height, *object_from_arm(object_xy, pose, stop, cfg.arm_axis_x))
+
+    def score(pose, grasps, clearance):
+        towards = math.atan2(object_xy[1] - pose.y - cfg.arm_axis_x * math.sin(pose.yaw),
+                             object_xy[0] - pose.x - cfg.arm_axis_x * math.cos(pose.yaw))
+        terms = (grasps / best_share, clearance / cfg.clearance_cap,
+                 max(0.0, 1 - math.dist(robot_xy, pose[:2]) / cfg.travel_scale))
+        turned = abs(math.remainder(pose.yaw - towards, 2 * math.pi)) / most
+        return sum(w * v for w, v in zip(cfg.weights, terms)) - turn_weight * turned
+
+    todo, ranked, risky, rejected = [], [], [], []
+    for pose in ring:
+        perfect = share(pose, Stop(0.0, 0.0))
+        if perfect <= 0:
+            rejected.append(Rejected(pose, "out of arm reach"))
+            continue
+        after = [share(pose, stop) for stop in cfg.stops]
+        todo.append((score(pose, min([perfect, *after]), cfg.clearance_cap), pose, perfect, after))
+    todo.sort(key=lambda row: -row[0])
+    for bound, pose, perfect, after in todo:  # bound: its score if it had all the free space that counts
+        if len(ranked) >= t.shortlist and sorted((r.score for r in ranked), reverse=True)[t.shortlist - 1] >= bound:
+            break
+        hit = _outline_hit(pose, Stop(0.0, 0.0), ((grid, "an obstacle"), (mask, "furniture")), cfg)
+        if hit:
+            rejected.append(Rejected(pose, hit))
+            continue
+        reasons = []
+        for stop, grasps in zip(cfg.stops, after):
+            reason = "out of arm reach" + _when(stop) if grasps <= 0 else _outline_hit(
+                pose, stop, ((grid, "an obstacle"), (mask, "furniture")), cfg)
+            reasons += [reason] if reason else []
+        if reasons:
+            risky.append(Risky(pose, 1 - len(reasons) / len(cfg.stops), score(pose, perfect, 0.0), reasons[0]))
+            continue
+        clearance = min(outline_clearance(*stopped_at(pose, stop), pose.yaw + stop.turn, cfg.outline, layer, cfg.clearance_cap)
+                        for stop in (Stop(0.0, 0.0), *cfg.stops) for layer in layers)
+        grasps = min([perfect, *after])
+        ranked.append(Ranked(pose, score(pose, grasps, clearance), grasps, clearance))
+    ranked.sort(key=lambda r: r.score, reverse=True)
+    risky.sort(key=lambda r: (r.survived, r.score), reverse=True)
+    return ranked, risky, rejected
+
+
 def time_settings_from_config():
     """The time_ values in the parking_pose section of nav/nav_config.yaml."""
     from gappler_common import ROOT, config

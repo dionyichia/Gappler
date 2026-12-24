@@ -105,3 +105,5 @@ parking_pose:
     time_retry_s: 60.0                  # GUESS: one more drive and park took about 50 s in simulation, plus choosing again
     time_drive_speed_mps: 0.2           # vx_max in robot_slam/config/nav2_params.yaml
     time_shortlist: 20                  # safe poses to find before stopping. More only gives more fallbacks
+    # pick_from_table (T12.2), the picker above with the swept reach and turned headings. Not the default yet.
+    table_turn_weight: 0.5              # score lost by the largest turn. A GUESS that hardly matters: 0 to 1 gave the same success on 100 random rooms (bench/parking_compare.py)

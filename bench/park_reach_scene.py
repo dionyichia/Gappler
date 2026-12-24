@@ -64,6 +64,17 @@ SCENES = {
 }
 
 
+def room(name):
+    """(scene, table height): one of SCENES, or a random room of bench/parking_compare.py named KIND-SEED, such as deep-212."""
+    if name in SCENES:
+        return SCENES[name], TABLE_TOP_Z
+    import parking_compare as pc  # here, because it imports this file
+    kind, _, seed = name.rpartition("-")
+    if kind not in pc.KINDS or not seed.isdigit():
+        raise KeyError(name)
+    return pc.make_room(kind, int(seed))
+
+
 def _box_model(name, x, y, z, yaw, size, colour):
     geometry = f"<geometry><box><size>{size[0]} {size[1]} {size[2]}</size></box></geometry>"
     touch = (f'<sensor name="touch" type="contact"><always_on>1</always_on><update_rate>50</update_rate><contact>'
@@ -178,12 +189,17 @@ def table_mask(scene, grid):
 def choose(rule, scene, robot_xy, grid, cfg):
     """(pose, note) for one rule. All rules see the same map and mask.
     time: least expected time (rank_by_time).
+    picker_both: the picker plus turned headings, and a 45 cm gap where nothing closer is safe (bench/parking_compare.py).
     picker: the best safe pose, else the best risky one. nearest: the closest pose that is free on a perfect stop."""
     if rule == "time":
         ranked, risky, _ = pp.rank_by_time(scene.box[:2], TABLE_TOP_Z + BOX_HEIGHT / 2, BOX_SIDE / 2, robot_xy, grid,
                                            table_mask(scene, grid), cfg, pp.time_settings_from_config(), real_robot=False)
         best = ranked or risky
         return (best[0].pose, "safe" if ranked else "risky") if best else (None, "no pose")
+    if rule == "picker_both":
+        import parking_compare as pc
+        _, t, turn_weight = pc.settings()
+        return pc.choose(rule, scene, TABLE_TOP_Z, grid, table_mask(scene, grid), cfg, t, turn_weight)[:2]
     if rule == "nearest":
         cfg = cfg._replace(stops=(), weights=(0.0, 0.0, 1.0))
     elif rule != "picker":

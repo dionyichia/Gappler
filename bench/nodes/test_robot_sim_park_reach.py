@@ -3,6 +3,8 @@
   python3 bench/nodes/test_robot_sim_park_reach.py                 the smoke test: scene plain, rule picker
   python3 bench/nodes/test_robot_sim_park_reach.py all             every scene with both rules (bench/park_reach_scene.py)
   python3 bench/nodes/test_robot_sim_park_reach.py corner:nearest  named runs
+  PARK_REACH_ODOM=exact or wander   drive in odom_source:=fastlivo, the mode the real robot runs, instead of wheel. The poses come
+                     from the bench stand-in, not from FAST-LIVO2: exact is the true pose, wander adds its 6.7 cm wander
   --on-start "CMD"   also start CMD with each simulation, for watching it, and stop it afterwards
 
 One row per run goes to log/park_reach/results.csv. A named run already there is done again and added.
@@ -35,14 +37,16 @@ try:
     from nav2_msgs.action import NavigateToPose
     from nav_msgs.msg import OccupancyGrid
     from rclpy.action import ActionClient
-    from rclpy.qos import DurabilityPolicy, QoSProfile
+    from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
     from rclpy.time import Time
+    from sensor_msgs.msg import LaserScan
     from shape_msgs.msg import SolidPrimitive
     import yaml
 except ImportError as error:
     print(f"SKIP: {error}")
     sys.exit(3)
 
+import test_robot_sim_fastlivo as fastlivo
 import test_robot_sim_nav2 as nav
 from test_robot_sim_arm import JOINTS, move_to
 from test_robot_sim_wrist_camera import CAMERA, FRAME, WristProbe, fresh_depth
@@ -58,7 +62,9 @@ OUT = REPO / "log/park_reach"
 HOME = yaml.safe_load((REPO / "grasp/grasp_config.yaml").read_text())["grasp_state_machine"]["ros__parameters"]["home_joints_rad"]
 SIM = yaml.safe_load((REPO / "nav/robot_sim/config/sim_config.yaml").read_text())
 ARM_XYZ = (SIM["arm"]["mount_x_m"], 0.0, 0.558)  # turned by pi. x is the sim's own (T0.25k), not the shared arm_mount
-FIELDS = ["scene", "rule", "attempt", "arm_x_m", "driving_pose", "look_pose", "ok", "stopped_at", "note", "goal_x", "goal_y", "goal_yaw_deg", "gap_m", "off_square_deg",
+ODOM = os.environ.get("PARK_REACH_ODOM", "wheel")
+STANDIN = {"wheel": None, "exact": "none", "wander": "corrected"}[ODOM]  # the stand-in's profile in fastlivo_standin.yaml
+FIELDS = ["scene", "rule", "odom", "attempt", "arm_x_m", "driving_pose", "look_pose", "ok", "stopped_at", "note", "goal_x", "goal_y", "goal_yaw_deg", "gap_m", "off_square_deg",
           "drive_m", "short_cm", "left_cm", "turn_deg", "map_short_cm", "map_left_cm", "map_age_s", "closest_m", "closest_to", "seen_px", "seen_error_cm",
           "tilt_deg", "arm_turn_deg", "push_cm", "tip_error_cm", "touched", "sim_s"]
 
@@ -79,12 +85,18 @@ class Probe(nav.Probe, WristProbe):
         self.parked = None  # how much of path was driven before the arm moved
         self.stages = []  # (simulation time, what the arm does from then on)
         self.track = []  # where the robot is, where the map says it is, and the map's correction of the odometry
+        self.scan_ahead = math.inf  # nearest return within 10 degrees of straight ahead, metres from the LiDAR
+        self.node.create_subscription(LaserScan, "/scan", self._on_scan, qos_profile_sensor_data)
         self.node.create_subscription(OccupancyGrid, "/map", lambda m: setattr(self, "map", m),
                                       QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.ik = self.node.create_client(GetPositionIK, "/compute_ik")
         self.line = self.node.create_client(GetCartesianPath, "/compute_cartesian_path")
         self.scene = self.node.create_client(ApplyPlanningScene, "/apply_planning_scene")
         self.execute = ActionClient(self.node, ExecuteTrajectory, "/execute_trajectory")
+
+    def _on_scan(self, msg):
+        middle, side = round(-msg.angle_min / msg.angle_increment), round(math.radians(10) / msg.angle_increment)
+        self.scan_ahead = min(r for r in msg.ranges[middle - side:middle + side + 1])
 
     def _on_truth(self, msg):
         super()._on_truth(msg)
@@ -97,7 +109,7 @@ class Probe(nav.Probe, WristProbe):
             except Exception:  # no map yet
                 return
             row += [t.translation.x, t.translation.y, 2 * math.atan2(t.rotation.z, t.rotation.w)]
-        self.track.append(row)
+        self.track.append(row + [self.scan_ahead])
 
     def stage(self, name):
         self.stages.append((self.sim_time, name))
@@ -393,7 +405,7 @@ def replay_steps(probe, scene, name, row):
 def one_run(name, attempt, on_start):
     """One simulation, one row. Returns the child's exit code: 0 reached, 1 not, NEVER_DROVE to try again."""
     scene_name, rule = name.split(":")
-    scene, name = ps.SCENES[scene_name], f"{scene_name}_{rule}"
+    (scene, ps.TABLE_TOP_Z), name = ps.room(scene_name), f"{scene_name}_{rule}"  # this process runs one room only
     if rule == "arm":
         scene = ps.seen_from(scene, [float(v) for v in os.environ["PARK_REACH_STOP"].split(",")])  # x, y, yaw in rad
     OUT.mkdir(parents=True, exist_ok=True)
@@ -402,19 +414,23 @@ def one_run(name, attempt, on_start):
     chassis = SIM["chassis"]
     half = chassis["length_m"] / 2
     outline = (-half - SIM["frame"]["rails"]["rear_overhang_m"], half, chassis["width_m"] / 2)
-    row = dict.fromkeys(FIELDS, "") | dict(scene=scene_name, rule=rule, attempt=attempt, ok="no", arm_x_m=ARM_XYZ[0],
+    row = dict.fromkeys(FIELDS, "") | dict(scene=scene_name, rule=rule, odom=ODOM, attempt=attempt, ok="no", arm_x_m=ARM_XYZ[0],
                                               driving_pose=ps.DRIVING_POSE_NAME, look_pose=ps.LOOK_POSE_NAME)
     nav.drive.LOG = log_path = OUT / f"{name}.log"
     rclpy.init()
     probe, process, watch, touch = Probe(), None, None, None
+    helpers, helper_logs = [], []
     touch_path = OUT / f"{name}_touch.txt"
     try:
         with log_path.open("w") as log:
             process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", f"world:={world.with_suffix('')}",
-                                        "arm:=true"] + ([] if rule == "arm" else ["slam:=true", "nav2:=true"]), stdout=log, stderr=subprocess.STDOUT,
+                                        "arm:=true", f"odom_source:={'wheel' if STANDIN is None else 'fastlivo'}"] + ([] if rule == "arm" else ["slam:=true", "nav2:=true"]), stdout=log, stderr=subprocess.STDOUT,
                                        start_new_session=True)
         probe.launch = process
         probe.wait_until(lambda: probe.sim_time is not None and probe.path, 60, "/clock and the true pose")
+        if STANDIN is not None:  # as on the robot: a mapper's poses, which the real bridge turns into odom -> robot_base_link
+            helpers.append(fastlivo.start_standin(STANDIN, "park_reach_standin.log", helper_logs))
+            helpers.append(fastlivo.start_bridge("park_reach_bridge.log", helper_logs))
         with touch_path.open("w") as out:
             touch = subprocess.Popen(["ign", "topic", "-e", "--json-output", "-t", ps.TOUCH_TOPIC], stdout=out,
                                      stderr=subprocess.DEVNULL, start_new_session=True)
@@ -431,9 +447,11 @@ def one_run(name, attempt, on_start):
     except AssertionError as error:
         row["stopped_at"] = f"ERROR {error}"
     finally:
-        for started in (watch, touch, process):
+        for started in (watch, touch, *helpers, process):
             if started is not None:
                 nav.drive.stop_process(started)
+    for log in helper_logs:
+        log.close()
     refused = [line for line in log_path.read_text(errors="replace").splitlines() if "REFUSED" in line]
     if refused:  # a launch guard, not a result: no row
         print(refused[0][:300], flush=True)
@@ -448,7 +466,7 @@ def one_run(name, attempt, on_start):
     if probe.track:
         with (OUT / f"{name}_track.csv").open("w", newline="") as f:
             out = csv.writer(f)
-            out.writerow("sim_s true_x true_y true_yaw map_x map_y map_yaw fix_x fix_y fix_yaw".split())
+            out.writerow("sim_s true_x true_y true_yaw map_x map_y map_yaw fix_x fix_y fix_yaw scan_ahead".split())
             out.writerows([f"{v:.4f}" for v in row_] for row_ in probe.track)
     found = ps.touches(touch_path.read_text().splitlines(), probe.stages) if touch_path.exists() else []
     row["touched"] = "; ".join(f"{t.thing} by {t.part} during {t.stage}, {t.depth_mm:.1f} mm" for t in found)
@@ -490,8 +508,12 @@ def main():
     names = [f"{s}:{r}" for s in ps.SCENES for r in ("picker", "nearest")] if args == ["all"] else args or ["plain:picker"]
     for name in names:
         scene, _, rule = name.partition(":")
-        if scene not in ps.SCENES or rule not in ("picker", "nearest", "time", "arm"):
-            raise SystemExit(f"unknown run {name!r}: scenes {', '.join(ps.SCENES)}, rules picker, nearest, time and arm (a replay from PARK_REACH_STOP)")
+        try:
+            ps.room(scene)
+        except KeyError:
+            rule = None
+        if rule not in ("picker", "picker_both", "nearest", "time", "arm"):
+            raise SystemExit(f"unknown run {name!r}: scenes {', '.join(ps.SCENES)}, or KIND-SEED of bench/parking_compare.py, rules picker, picker_both, nearest, time and arm (a replay from PARK_REACH_STOP)")
     failed = []
     for name in names:
         for attempt in ("1", "2"):  # Nav2 sometimes never starts (T3.6). Only a run that never drove is tried again.
