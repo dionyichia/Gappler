@@ -92,7 +92,8 @@ class MapperJumpError(ValueError):
 
 def shift_stamp(sec, nanosec, offset_s):
     """A message stamp moved by offset_s seconds, in exact integer nanoseconds. T3.5f measured the mapper's pose stamps about
-    0.15 s later than the pose they carry (time_offset_sweep.py, three recordings), so stamp_offset_s: -0.15 restamps them."""
+    0.15 s later than the pose they carry (time_offset_sweep.py, three recordings), so stamp_offset_s: -0.15 restamps them.
+    Keep 0.0 until SLAM Toolbox scan_queue_size is raised and tested: late odometry can make it drop every scan."""
     return divmod(sec * 1_000_000_000 + nanosec + round(offset_s * 1e9), 1_000_000_000)
 
 

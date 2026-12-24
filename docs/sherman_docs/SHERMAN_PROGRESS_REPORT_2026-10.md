@@ -655,6 +655,7 @@ at rest, which is the signature of a timestamp offset and not drift. (T3.5f, dri
   with a transform by stamp.
 - Fix prepared, off by default: `stamp_offset_s` in the bridge (default 0.0), proposed -0.15. A mapper
   patch to stamp measurement time would make -0.15 wrong, so the two must change together.
+- **Warning (2026-12-24):** Keep `stamp_offset_s` at 0.0 until SLAM Toolbox's `scan_queue_size` (default 1) is raised and tested. T3.10 synthetic test (2026-12-24): odometry 0.10 s or more late made it drop every scan, so the map pose never appeared or expired. That -0.15 triggers this is inferred; not tested with the real bridge.
 - Weak directions in the room are mild (smallest horizontal eigenvalue median 0.128, ratio to the middle
   one about 1.3). The error does not line up with them.
 - Spins: translation drift 0.081 m (corrected extrinsic) against 0.124 m (pre-correction), but each is
@@ -693,6 +694,7 @@ The pose dump and a rate cap raised to 0.3 are in the harness (`T3.5f_REPLAY_AB_
 
 - `stamp_offset_s` is unset. Set -0.15 only after recording `/tf` with it on and rerunning the offset
   sweep (expect best delta near 0), and a SLAM Toolbox pairing with no extrapolation errors.
+  **Warning (2026-12-24):** Keep `stamp_offset_s` at 0.0 until SLAM Toolbox's `scan_queue_size` (default 1) is raised and tested. T3.10 synthetic test (2026-12-24): odometry 0.10 s or more late made it drop every scan, so the map pose never appeared or expired. That -0.15 triggers this is inferred; not tested with the real bridge.
 - Nav2 has not followed the resulting `map` frame.
 - `navigation.launch.py:70` reads `/livox/lidar` as PointCloud2. In fastlivo mode that topic carries
   CustomMsg, so the scan silently gets nothing. Likely fix: read `/cloud_relay`, with a launch wiring
@@ -860,7 +862,7 @@ external showing.
 | Order | Step | Task |
 |---|---|---|
 | 0 | Run the box verification that PR #117 skipped (L0 to L4 on the T3.5 changes), and the 20-run `cloud_scan` loop for PR #118 | PR #117, PR #118 |
-| 1 | Decide and set `stamp_offset_s` (-0.15 proposed), with the two checks listed in the drift note | T3.5f residual, T3.6 prerequisite |
+| 1 | Decide and set `stamp_offset_s` (-0.15 proposed), with the two checks listed in the drift note. **Warning (2026-12-24):** keep 0.0 until `scan_queue_size` is raised and tested (see 11.8) | T3.5f residual, T3.6 prerequisite |
 | 2 | Fix `navigation.launch.py:70` to read the converted cloud, with a launch wiring test | T3.6 prerequisite |
 | 3 | Write and run a timed physical-stop test, then record the stopping distance | T3.6 prerequisite, T3.4 |
 | 4 | Build the trial fixture: fixed outline for the base, marked start and goal points, one written centring rule | T5.8 |
