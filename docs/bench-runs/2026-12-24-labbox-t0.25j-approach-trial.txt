@@ -1,0 +1,57 @@
+T0.25j approach trial: two ways round the elbow limit, lab box, 2026-12-24. Simulation only (Gazebo, domain 131, localhost).
+Question: the arm stands in T1.18's look pose (0 -60 70 0 110 90 deg). How does it get from there to the box?
+  A  ready pose: move to a less folded pose (0 -10 70 0 90 90 deg), then the usual 2 cm creep. No new robot code: the
+     state machine already moves to home_joints_rad on every request, so A sets that to the ready pose.
+  B  Dion's T1.63 viewing pose (fbdc33b, draft PR 148) from the look pose, in place of the creep.
+Same scene for both: wall 0.35, T1.18's posts and deck (c70b9cb, checked in MoveIt in every run), AnyGrasp mode,
+  box centre 0.43 m from the arm base. Code: local branch t0.25j-approach-trial, one build, view_pose_enabled on or off.
+Measure, fixed beforehand: the box rises 0.05 m or more, and where it stopped if not.
+Raw, box worktree ~/rcp-Gappler/log/t025j-grasp: log/trial1.txt, log/trial2.txt and folders, log/trial/ready_poses.txt.
+
+1. MOVEIT ONLY, mock arm, no Gazebo (log/trial/ready_poses.py). Replays the creep; the box point the camera sees is assumed.
+  current look pose   0.43, 0.46: joint 3 runs out (0.2 deg left). 0.50: collision, 5 deg left.
+  first look pose     0.43, 0.46: reaches 0.30 m. 0.50: joint 5 runs out (5.7 deg left).
+  pose F              fails at 0.43 (collision), 0.46 and 0.50 (joint 3).
+  Matches the Gazebo outcomes at 0.43 and 0.50 m for both look poses. At 0.50 m from the current look pose it says
+    collision, not a joint limit, so the cause given for that earlier run is less certain than it reads there.
+  75 of the poses tried reach 0.30 m at 0.43 and 0.50 m. Chosen for A: 0 -10 70 0 90 90, least 38 deg left.
+    Not the one with the most room (55 deg): those start with the camera already within 0.30 m of the box.
+  Move look pose -> first look pose planned 3 of 3, every point clear of posts, deck and table. The same check was run
+    for three other ready poses, not for the chosen one. In Gazebo MoveIt planned the chosen one in 6 of 6 runs.
+
+2. GAZEBO, 0.43 m, 11:09 to 11:22 (first pair) and 15:18 to 15:46 (five more pairs, taking turns).
+  "left" = least travel left before the limit in SELECTING and EXECUTING, degrees (joint 3 limit 134.9, joint 5 127.9).
+  run         result  where it stopped                                             left j3  left j5
+  1  A        FAIL    5 of 5 grasps not planned (4 no IK, 1 planning failed)        50.7    37.8
+  1  B        FAIL    closed beside the box: 6.4 cm reach, jaws open to 3.55 cm     19.6     0.2
+  2  A        FAIL    5 of 5 no IK                                                  50.7    37.7
+  2  B        LIFTED  0.249 m, 4th grasp                                             8.3    17.9
+  3  A        FAIL    5 of 5 no IK                                                  50.7    37.7
+  3  B        FAIL    5 of 5 not planned (4 no IK, 1 planning failed)                8.2    17.9
+  4  A        FAIL    5 of 5 no IK                                                  50.7    37.7
+  4  B        FAIL    closed at the box, 0.5 mm outside the stand-in's limit         8.3    17.8
+  5  A        LIFTED  0.147 m, 5th grasp                                            34.4    37.6
+  5  B        FAIL    closed at the box, 0.5 mm outside the stand-in's limit         8.3    17.8
+  6  A        FAIL    5 of 5 no IK                                                  51.0    37.6
+  6  B        LIFTED  0.238 m, 4th grasp                                             8.3    17.9
+  TOTAL       A 1 of 6 lifted, B 2 of 6. A found a grasp it could plan in 1 of 6 runs, B in 5 of 6.
+  Both get past the elbow limit in 6 of 6. What stops A now is "no IK for the pre-grasp 0.10 m back".
+  B: the straight move to 0.22 m worked in 5 of 6. In 3 of 6 the view move turned joint 6 by 118 to 147 deg (a flipped
+    wrist solution). That move is planned and collision checked, so it is not the jump described below.
+  CPU 48 to 88 C.
+
+3. JOINT JUMPS IN THE 2 cm CREEP (safety, found on the way)
+  A creep step is a straight line of 2 to 3 points. MoveIt logs "too short to detect jumps ... Need at least 10 steps",
+    so cartesian_step_jump_threshold (5.0) does nothing for these steps.
+  Seen in Gazebo: first look pose, box 0.43 m, wall 0.15. After one 2 cm step joint 1 was at 158 deg (it starts at 0),
+    joint 4 at -164 (starts at 0), gripper about 2 cm from where it was (log/why/look_043.txt).
+  The MoveIt replay ends in similar flipped poses from the first look pose at 0.43 and 0.46 m.
+  The path between the points is not collision checked. The real robot runs the same code and settings.
+    Not tested on the real arm. In A's six runs no joint moved more than 14 deg in SELECTING.
+  PROPOSED, NOT BUILT: refuse a creep step in which any joint turns more than a set limit (for example 20 deg).
+
+NOT PROVEN
+  Six runs each cannot separate 1 of 6 from 2 of 6. Not tried: 0.50 m in Gazebo, any other box or table.
+  B's two 0.5 mm misses are the stand-in's rule. A real gripper might have held the box or pushed it.
+  "no IK" names no obstacle, so whether the posts or deck cost any grasps is unknown. Grip force, slip and touching the
+  table are not tested. Nothing here ran on the real arm.

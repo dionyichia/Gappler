@@ -1743,6 +1743,18 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   refused the step with collision checking off too, so it was not an obstacle.
 - Next: decide with T1.18 and T12.3 how the arm gets from the current look pose to a pose it can approach from.
 
+## [2026-12-24] T0.25j | Ready pose against Dion's T1.63, and joint jumps in the 2 cm creep
+
+- Evidence: `../bench-runs/2026-12-24-labbox-t0.25j-approach-trial.txt`. Trial code: local branch `t0.25j-approach-trial`.
+- Verified (sim only, wall 0.35, T1.18's posts and deck, box 0.43 m, six runs each): from the current look pose, a ready
+  pose (0 -10 70 0 90 90 deg) then the creep lifted 1 of 6. T1.63's viewing pose lifted 2 of 6. Both get past the elbow
+  limit every time. A grasp could be planned in 1 of 6 runs with the ready pose and 5 of 6 with T1.63.
+- Safety finding: MoveIt's jump check does not run on the 2 cm steps (too few points). Joint 1 went from 0 to 158 deg in
+  one 2 cm step in Gazebo. The real robot runs the same code. Proposed, not built: refuse a step in which any joint
+  turns more than a set limit.
+- Not proven: which option lifts more often (too few runs), anything at 0.50 m in Gazebo, anything on the real arm.
+- Next: build the joint limit per step, then find why the pre-grasp has no IK for most top grasps.
+
 
 ## Record Template
 
