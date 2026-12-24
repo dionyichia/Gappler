@@ -1752,6 +1752,14 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   With the FAST-LIVO2 stand-in, now the committed test, `hdb5` passed 5 of 5 on pluto.
 - Outcome: ready to merge. T0.25k stays open until the taped sizes replace the photo values in January.
 
+## [2026-12-24] T12.7, T12.3 | Measure each table and object, then plan
+
+- Decision (Sherman): plan case by case from what the robot measures. Only the first look uses a fixed pose.
+- T12.7 now also finds the table's front edge. T12.3 now has a second look, with when to take it, how to choose it and when to stop.
+- Why: the grasp code assumes a 68 cm table, and the look pose covers tables of 65 to 85 cm only by calculation.
+- Not built and not tested. How the measurements are passed to the grasp code is for Dion to agree.
+- Next: check on an existing FAST-LIVO2 recording whether the LiDAR finds a table edge, on a table that can still be taped.
+
 ## Record Template
 
 
