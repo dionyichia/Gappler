@@ -43,6 +43,14 @@ def frame_boxes(frame: dict, posts: dict, chassis: dict, arm_z: float) -> dict[s
     return boxes
 
 
+def body_boxes(frame: dict, posts: dict, chassis: dict, arm_z: float) -> list[float]:
+    """Every frame part and the chassis as x0 x1 y0 y1 z0 z1, one after another: the shape the LiDAR self-filter removes."""
+    x, y = chassis["length_m"] / 2, chassis["width_m"] / 2
+    boxes = [(-x, x, -y, y, chassis["collision_bottom_z_m"], chassis["collision_top_z_m"])]
+    boxes += [box[:6] for box in frame_boxes(frame, posts, chassis, arm_z).values()]
+    return [float(value) for box in boxes for value in box]
+
+
 def distance_to_box(point: tuple[float, float, float], box: tuple[float, ...]) -> float:
     """Shortest distance from a point to a box; 0 when the point is inside."""
     gaps = [max(low - p, 0.0, p - high) for p, low, high in zip(point, box[0:6:2], box[1:6:2])]

@@ -95,6 +95,7 @@ def start_sim(context, share, settings):
         "camera_hfov": 2 * math.atan(camera["width"] / (2 * camera["fx"])),
         **{name: words(box) for name, box in boxes.items()},
     }
+    self_filter = LaunchConfiguration("self_filter").perform(context) == "true"
     arm = LaunchConfiguration("arm").perform(context) == "true"
     before_sim = []
     if arm:
@@ -137,10 +138,17 @@ def start_sim(context, share, settings):
             launch_arguments={"use_sim_time": "true", "lidar_driver": "false", "robot_model": "false",
                               "base_driver": "false", "rviz": "false", "nav2": LaunchConfiguration("nav2"),
                               "odom_source": LaunchConfiguration("odom_source"),
-                              "scan_range_min": str(settings["scan_range_min_m"])}.items(),
+                              # The self-filter removes the frame itself, so the scan starts where the LiDAR does.
+                              "scan_range_min": str(lidar["range_min_m"] if self_filter else settings["scan_range_min_m"]),
+                              "scan_cloud_topic": "/cloud_self_filtered" if self_filter else "/cloud_relay"}.items(),
             condition=IfCondition(LaunchConfiguration("slam")),
         ),
     ]
+    if self_filter:
+        actions.append(IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(str(share / "launch/self_filter.launch.py")),
+            launch_arguments={"use_sim_time": "true",
+                              "fastlivo_input": "true" if odom_source == "fastlivo" else "false"}.items()))
     if odom_source == "fastlivo":  # the real driver publishes CustomMsg here, so the sim does too
         actions.append(Node(package="robot_sim", executable="cloud_to_livox_custom.py", output="screen",
                             parameters=[{"lines": lidar["custom_msg_lines"], "use_sim_time": True}]))
@@ -184,5 +192,7 @@ def generate_launch_description():
         SetEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", resources),
         DeclareLaunchArgument("arm", default_value="false", choices=["true", "false"],
                               description="true: add the RM65 arm and wrist camera (needs ./build.sh arm)"),
+        DeclareLaunchArgument("self_filter", default_value="false", choices=["true", "false"],
+                              description="true: cut the robot's own shape out of /scan instead of everything closer than scan_range_min_m"),
         OpaqueFunction(function=start_sim, args=[share, settings]),
     ])

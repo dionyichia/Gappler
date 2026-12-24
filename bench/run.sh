@@ -121,6 +121,8 @@ s=$(step "L0  FAST-LIVO2 odom bridge transform" python3 bench/test_fastlivo_odom
 row L0 "FAST-LIVO2 odom bridge transform" "$s" ""
 s=$(step "L0  Livox CustomMsg to PointCloud2 converter" python3 bench/test_livox_custom_to_cloud.py)
 row L0 "Livox CustomMsg to PointCloud2 converter" "$s" "numpy fast-path check skipped where numpy is missing"
+s=$(step "L0  LiDAR self-filter" python3 bench/test_self_filter.py)
+row L0 "LiDAR self-filter" "$s" "shape and message checks skipped where numpy or PyYAML is missing"
 s=$(step "L0  FAST-LIVO2 odom_source launch wiring" python3 bench/test_fastlivo_launch_wiring.py)
 row L0 "FAST-LIVO2 odom_source launch wiring" "$s" ""
 s=$(step "L0  FAST-LIVO2 mapper /tf remap" python3 bench/test_fastlivo_mapper_remap.py)

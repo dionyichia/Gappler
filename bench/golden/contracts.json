@@ -677,7 +677,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "0d1a12a-dirty",
+  "git": "88eff06-dirty",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -878,6 +878,14 @@
     {
       "from": "nav/robot_navigation/launch/navigation.launch.py",
       "target": "lidar_only.launch.py"
+    },
+    {
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "target": "launch/self_filter.launch.py"
+    },
+    {
+      "from": "nav/robot_sim/launch/robot_sim.launch.py",
+      "target": "launch/self_filter.launch.py"
     },
     {
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
@@ -1306,6 +1314,13 @@
       "remappings": []
     },
     {
+      "executable": "self_filter.py",
+      "from": "nav/robot_sim/launch/self_filter.launch.py",
+      "name": "",
+      "package": "robot_slam",
+      "remappings": []
+    },
+    {
       "executable": "robot_state_publisher",
       "from": "nav/robot_slam/launch/base_camera.launch.py",
       "name": "base_d455_mount_publisher",
@@ -1361,12 +1376,7 @@
       "from": "nav/robot_slam/launch/slam_localization.launch.py",
       "name": "pointcloud_to_laserscan",
       "package": "pointcloud_to_laserscan",
-      "remappings": [
-        [
-          "/cloud_in",
-          "/cloud_relay"
-        ]
-      ]
+      "remappings": []
     },
     {
       "executable": "pose_publisher.py",
@@ -1464,12 +1474,7 @@
       "from": "nav/robot_slam/launch/slam_mapping.launch.py",
       "name": "pointcloud_to_laserscan",
       "package": "pointcloud_to_laserscan",
-      "remappings": [
-        [
-          "/cloud_in",
-          "/cloud_relay"
-        ]
-      ]
+      "remappings": []
     },
     {
       "executable": "pose_publisher.py",
@@ -1763,6 +1768,9 @@
       "nav/robot_navigation/config/nav2_params.yaml:91",
       "nav/robot_slam/config/nav2_params.yaml:219",
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:164"
+    ],
+    "body_frame": [
+      "nav/robot_slam/config/self_filter.yaml:5"
     ],
     "body_in_base_m": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:8",
@@ -2200,6 +2208,9 @@
     "grasp_target_object": [
       "grasp/grasp_config.yaml:31"
     ],
+    "grid_points": [
+      "arm/arm_config.yaml:22"
+    ],
     "gripper_close_force": [
       "grasp/grasp_config.yaml:392"
     ],
@@ -2259,7 +2270,9 @@
     ],
     "input_topic": [
       "nav/robot_sim/scripts/cloud_to_livox_custom.py:88",
-      "nav/robot_sim/scripts/cloud_to_livox_custom.py:94"
+      "nav/robot_sim/scripts/cloud_to_livox_custom.py:94",
+      "nav/robot_slam/config/self_filter.yaml:13",
+      "nav/robot_slam/config/self_filter.yaml:18"
     ],
     "is_stationary": [
       "aria/aria_config.yaml:41"
@@ -2269,6 +2282,9 @@
     ],
     "iteration_interval_s": [
       "aria/aria_config.yaml:119"
+    ],
+    "joint_limit_margin_rad": [
+      "arm/arm_config.yaml:19"
     ],
     "joint_state_wait_s": [
       "grasp/grasp_config.yaml:337"
@@ -2405,6 +2421,9 @@
       "nav/robot_slam/config/fastlivo_bridge.yaml:9",
       "nav/robot_slam/scripts/fastlivo_odom_bridge.py:223"
     ],
+    "margin_m": [
+      "nav/robot_slam/config/self_filter.yaml:8"
+    ],
     "mark_threshold": [
       "nav/robot_slam/config/nav2_params.yaml:153",
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:98"
@@ -2531,6 +2550,10 @@
     ],
     "max_wrist_turn_deg": [
       "grasp/grasp_config.yaml:262"
+    ],
+    "message": [
+      "nav/robot_slam/config/self_filter.yaml:12",
+      "nav/robot_slam/config/self_filter.yaml:17"
     ],
     "min_approach_angle_deg": [
       "grasp/grasp_config.yaml:297"
@@ -2707,7 +2730,9 @@
     ],
     "output_topic": [
       "nav/robot_sim/scripts/cloud_to_livox_custom.py:89",
-      "nav/robot_sim/scripts/cloud_to_livox_custom.py:93"
+      "nav/robot_sim/scripts/cloud_to_livox_custom.py:93",
+      "nav/robot_slam/config/self_filter.yaml:14",
+      "nav/robot_slam/config/self_filter.yaml:19"
     ],
     "pair_window_s": [
       "nav/robot_slam/config/fastlivo_bridge.yaml:27",
@@ -2875,6 +2900,9 @@
     ],
     "reliability": [
       "aria/aria_config.yaml:54"
+    ],
+    "report_period_s": [
+      "nav/robot_slam/config/self_filter.yaml:9"
     ],
     "required_angular_velocity": [
       "nav/robot_slam/config/nav2_params.yaml:36",
@@ -3937,7 +3965,21 @@
       ],
       "yaml_refs": [
         "nav/nav_config.yaml:34",
-        "nav/robot_slam/config/livox_custom_to_cloud.yaml:6"
+        "nav/robot_slam/config/livox_custom_to_cloud.yaml:6",
+        "nav/robot_slam/config/self_filter.yaml:13"
+      ]
+    },
+    "/cloud_self_filtered": {
+      "n_publishers": 0,
+      "n_subscribers": 0,
+      "owned": true,
+      "publishers": [],
+      "subscribers": [],
+      "types": [
+        "?"
+      ],
+      "yaml_refs": [
+        "nav/robot_slam/config/self_filter.yaml:14"
       ]
     },
     "/cmd_vel": {
@@ -4225,7 +4267,8 @@
       ],
       "yaml_refs": [
         "nav/nav_config.yaml:32",
-        "nav/robot_slam/config/livox_custom_to_cloud.yaml:5"
+        "nav/robot_slam/config/livox_custom_to_cloud.yaml:5",
+        "nav/robot_slam/config/self_filter.yaml:18"
       ]
     },
     "/livox/lidar_2d": {
@@ -4241,6 +4284,19 @@
         "nav/robot_navigation/config/nav2_params.yaml:54",
         "nav/robot_navigation/config/nav2_params.yaml:7",
         "nav/robot_navigation/config/nav2_params.yaml:72"
+      ]
+    },
+    "/livox/lidar_self_filtered": {
+      "n_publishers": 0,
+      "n_subscribers": 0,
+      "owned": true,
+      "publishers": [],
+      "subscribers": [],
+      "types": [
+        "?"
+      ],
+      "yaml_refs": [
+        "nav/robot_slam/config/self_filter.yaml:19"
       ]
     },
     "/manipulation/done": {

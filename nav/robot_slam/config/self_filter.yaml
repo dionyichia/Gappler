@@ -1,0 +1,19 @@
+# LiDAR self-filter parameters (T3.12). Read by nav/robot_slam/scripts/self_filter.py, started by nav/robot_sim/launch/self_filter.launch.py.
+# The shapes are not here: the frame comes from nav/robot_sim/config/sim_config.yaml, the arm from its robot description.
+/**:
+  ros__parameters:
+    body_frame: "robot_base_link"   # the frame boxes are fixed to this
+    # How far outside each box a return still counts as the robot. Covers range noise and errors in the measured frame.
+    # Anything closer to the robot than this is invisible to whoever reads the filtered topic.
+    margin_m: 0.025
+    report_period_s: 10.0           # how often the node logs points removed and processing time
+self_filter:                        # for the 2D scan
+  ros__parameters:
+    message: "cloud"
+    input_topic: "/cloud_relay"
+    output_topic: "/cloud_self_filtered"
+self_filter_fastlivo:               # for FAST-LIVO2, only with fastlivo_input:=true. Nothing reads its output by default
+  ros__parameters:
+    message: "custom"
+    input_topic: "/livox/lidar"
+    output_topic: "/livox/lidar_self_filtered"
