@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 
 try:
     import rclpy
@@ -75,8 +76,10 @@ def send_goal(probe: Probe, target: tuple):
 def test_reaches_goal(probe: Probe, world: str, settings: dict, tolerance: float) -> None:
     target = GOALS[world]
     result = send_goal(probe, target).get_result_async()
-    started = probe.sim_time
+    started, clock = probe.sim_time, time.monotonic()
     probe.wait_until(lambda: result.done() or probe.sim_time - started > 120, 400, "Nav2 to finish")
+    simulated, real = probe.sim_time - started, time.monotonic() - clock
+    print(f"drive {world}: {simulated:.1f} s simulated in {real:.1f} s, speed {simulated / real:.2f}", flush=True)
     x, y, yaw = probe.path[-1]
     assert result.done(), (f"no result after 120 s of simulation time, robot truly at ({x:.2f}, {y:.2f}), heading {yaw:.2f} rad, "
                            f"{math.hypot(x - target[0], y - target[1]):.2f} m from the goal")
