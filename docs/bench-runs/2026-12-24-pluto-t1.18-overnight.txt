@@ -1,0 +1,30 @@
+T1.18 overnight repeat: front wall 0.35, rear posts and base in MoveIt's scene. Commit 8673bd1, pluto, mock arm, no Gazebo.
+Why: MoveIt's planner is random, so one pass could be luck. 5 rounds of 3 checks, one at a time.
+  simple      ./bench/state_machine_sim.sh              27 PASS lines in every round, no FAIL
+  candidates  ./bench/state_machine_sim.sh candidates   33 PASS lines in every round, no FAIL
+  moves       HOME, LOOK and F with the config's boxes, tables 65, 75, 85 cm, with and without an object
+              120 of 120 cases clear, 5 of 5 plans each: 600 of 600 plans found. Worst joint error after a move 0.0050 rad.
+Homing: 0 retries in all 10 state machine runs.
+Limits: simulated arm only. The candidates check uses the same one made-up grasp each time. Boxes assume the arm at x 0.10, not taped.
+"XFAIL" in the RESULT text is the script's fixed wording. No check reported XFAIL.
+
+##### ~/t118-sim/night.log
+2026-12-24 00:56:32 waiting for the parking run to end
+2026-12-24 06:18:03 parking run ended
+2026-12-24 08:24:33 T3.10 ended
+2026-12-24 08:26:53 round 1 simple exit 0 | RESULT: PASS (XFAIL = known finding reproduced) | fails: 0
+2026-12-24 08:30:47 round 1 candidates exit 0 | RESULT: PASS (XFAIL = known finding reproduced) | fails: 0
+2026-12-24 08:33:19 round 1 moves exit 0 | RESULT: PASS | fails: 0
+2026-12-24 08:35:38 round 2 simple exit 0 | RESULT: PASS (XFAIL = known finding reproduced) | fails: 0
+2026-12-24 08:39:33 round 2 candidates exit 0 | RESULT: PASS (XFAIL = known finding reproduced) | fails: 0
+2026-12-24 08:42:05 round 2 moves exit 0 | RESULT: PASS | fails: 0
+2026-12-24 08:44:24 round 3 simple exit 0 | RESULT: PASS (XFAIL = known finding reproduced) | fails: 0
+2026-12-24 08:48:18 round 3 candidates exit 0 | RESULT: PASS (XFAIL = known finding reproduced) | fails: 0
+2026-12-24 08:50:50 round 3 moves exit 0 | RESULT: PASS | fails: 0
+2026-12-24 08:53:10 round 4 simple exit 0 | RESULT: PASS (XFAIL = known finding reproduced) | fails: 0
+2026-12-24 08:57:04 round 4 candidates exit 0 | RESULT: PASS (XFAIL = known finding reproduced) | fails: 0
+2026-12-24 08:59:39 round 4 moves exit 0 | RESULT: PASS | fails: 0
+2026-12-24 09:01:58 round 5 simple exit 0 | RESULT: PASS (XFAIL = known finding reproduced) | fails: 0
+2026-12-24 09:05:52 round 5 candidates exit 0 | RESULT: PASS (XFAIL = known finding reproduced) | fails: 0
+2026-12-24 09:08:28 round 5 moves exit 0 | RESULT: PASS | fails: 0
+2026-12-24 09:08:28 T1.18 DONE

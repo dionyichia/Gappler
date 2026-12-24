@@ -1715,6 +1715,25 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Next: Dion reviews the posts and deck as obstacles, and where the gripper is closed. Tape in January, then correct the
   boxes. Check F while holding an object.
 
+## [2026-12-24] T3.10 | The hdb5 drive test uses a FAST-LIVO2-like position
+
+- Evidence: [pluto](../bench-runs/2026-12-23-pluto-t3.10-hdb5-fastlivo-nav2.txt),
+  [lab box](../bench-runs/2026-12-24-lab-t3.10-hdb5-fastlivo-nav2.txt)
+- Verified (simulation only): the bench Nav2 test in `hdb5` passed 30 of 30 with the settings in `dev`, 16 on pluto and 14 on
+  the lab box. On wheel odometry the same test failed at random.
+- Outcome: `bench/nodes/test_robot_sim_nav2.py` drives `hdb5` with `odom_source:=fastlivo`. `room`, `pillars` and `doorway` stay on
+  wheels. When a drive times out, the test now says where the robot is. No robot setting changed.
+- Not fixed: the stall at the bedroom 3 door. 7 of the 30 passing drives stalled for 30 s or more. T3.10 stays open.
+- Next: why the map position sometimes arrives late, and whether lining up with the door removes the stall.
+
+## [2026-12-24] T1.18 | The wall and post checks repeat, 5 of 5 rounds overnight
+
+- Evidence: [`pluto overnight`](../bench-runs/2026-12-24-pluto-t1.18-overnight.txt), [`T1.18_DRIVING_POSE.md`](setup/T1.18_DRIVING_POSE.md)
+- Verified (simulated arm only): 15 of 15 runs passed, and 600 of 600 plans between HOME, LOOK and F were found.
+- Also found by T0.25j: the old wall at 0.15 stops the arm's approach to a near box in Gazebo.
+- Outcome: the pass was not luck. It is the same few cases repeated, so it does not cover more grasps.
+- Next: a simulated pick with the wall at 0.35 and the posts together.
+
 ## Record Template
 
 
