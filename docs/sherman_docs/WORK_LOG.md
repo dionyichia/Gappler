@@ -1751,7 +1751,8 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome: advice is to extend the current picker. The default is unchanged until 13 of the rooms have run in Gazebo.
 - T12.6: all recorded runs used wheel mode. In fastlivo mode slam_toolbox has scan matching and loop closing off
   (`slam_toolbox_fastlivo.yaml`), so the map jump should not happen there `[inferred]`. Parking runs in that mode are queued on pluto.
-- Not known yet: whether the LiDAR seeing the underside of the table top causes the jump. That test is queued on the lab box.
+- Map jump explained ([record](../bench-runs/2026-12-24-lab-t12.6-map-jump.txt), simulation, wheel mode): with the table top in the
+  LiDAR scan 6 of 6 runs jumped, without it 0 of 12. No setting changed. Not checked on the real robot.
 
 ## [2026-12-24] T3.10 | The hdb5 drive test uses a FAST-LIVO2-like position
 

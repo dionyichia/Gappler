@@ -1,0 +1,30 @@
+T12.6: why the map jumps in the last 15 cm of parking. Simulation only, wheel mode, lab box, 2026-12-24 09:46 to 10:19, no windows.
+18 runs of bench/nodes/test_robot_sim_park_reach.py, driving pose F, two rooms that jumped most the night before. 3 rounds, the
+three cases in turn. The cases were set by two switches in a copy of the code that is not in git.
+
+  A  as it is: the flat scan covers 0.10 to 0.70 m above the floor, table top at 0.68 m, its underside at 0.65 m
+  B  the scan ends at 0.60 m, below the table top
+  C  the scan as in A, the table top at 0.78 m, above it
+
+  Map error at the stop, cm (true position against map position):
+                           A                   B                 C
+     deep_box:nearest      7.4   3.7  16.1     1.0  0.6  0.3     1.3  0.3  0.3
+     side_blocked:time     9.3   5.7   4.9     1.1  0.8  1.0     0.8  1.1  0.8
+  slam_toolbox moved its correction (map -> odom) by 3.4 to 15.3 cm in A, by 1.5 cm at most in B and C.
+  Odometry alone was off by 0.2 to 0.5 cm in deep_box and 1.8 to 3.8 cm in side_blocked, the same in all three cases.
+  Nearest thing the scan sees straight ahead at the stop: 0.459 m in every A run, 1.37 to 1.52 m in every B and C run.
+  17 of 18 reached the box. The third deep_box run in A (map error 16.1 cm) drove the base into the table edge.
+
+Result: the jump comes from the LiDAR seeing the table top. 6 of 6 runs jumped with it in the scan, 0 of 12 without.
+How [inferred]: close to the table the LiDAR sees its underside. The simulation drops returns nearer than 0.45 m (scan_range_min),
+so the nearest one left is always about 0.46 m ahead and moves with the robot. slam_toolbox matches it like a wall, concludes that
+the robot has stopped, and puts it too far back. Nav2 then drives on.
+Ruled out as the cause: the odometry, and the Nav2 parking mode (both the same in B and C).
+
+First comparison with FAST-LIVO2 mode (pluto, room side_blocked, one run each, stand-in poses): the correction moved 13.0 cm in wheel
+mode and 0.0 in fastlivo mode, although the scan saw the same 0.459 m. There scan matching is off. 27 more runs are on their way.
+
+Not proven: the real robot. It has the same scan height but drops returns only below 0.1 m, so the size may differ. Only tables
+with their underside between 0.10 and 0.70 m above the floor can be affected.
+Not changed: no setting. If wheel mode is ever needed near tables, give slam_toolbox its own scan that ends lower, and keep the
+present one for Nav2. Lowering the shared scan alone would hide the table top from Nav2: in B it was no longer in the scan.

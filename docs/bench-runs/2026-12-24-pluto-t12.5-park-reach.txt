@@ -24,4 +24,4 @@ Arm base x 0.10 m (photos, not taped), table 0.68 m, box 6 x 6 x 12 cm, slam_too
      The map jumps there within about 4 s and always puts the robot too far back, so it drives on: up to 7 cm too far for picker.
      Odometry alone, same drives: median 0.8 cm, worst 12.2 cm. It drifts slowly instead of jumping, and 12 drives were above 3 cm.
      It is the simulation's odometry, so this says nothing about the real one.
-   Not known: what in the scan makes slam_toolbox jump.
+   What makes slam_toolbox jump was found later the same day: 2026-12-24-lab-t12.6-map-jump.txt
