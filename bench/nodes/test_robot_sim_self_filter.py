@@ -4,6 +4,9 @@ One drive in world room: arm to the driving pose, up to the test box until it is
 arm moves in front of the LiDAR. The run asserts that the robot's own points are gone from /cloud_self_filtered, that the box still
 shows in /scan, and that SLAM follows the drive.
 
+--odom-source fastlivo checks the FAST-LIVO2 input instead: robot points gone from /livox/lidar_self_filtered, still in /livox/lidar.
+The mapper itself does not run.
+
 --measure prints the same numbers without judging them. Use it with the filter off (--no-filter) for a comparison.
 """
 import argparse
@@ -21,6 +24,7 @@ try:
     import rclpy
     from geometry_msgs.msg import Twist
     from nav_msgs.msg import OccupancyGrid
+    from livox_ros_driver2.msg import CustomMsg
     from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
     from rclpy.time import Time
     from sensor_msgs.msg import LaserScan, PointCloud2
@@ -30,6 +34,7 @@ except ImportError as error:
 
 from test_robot_sim_arm import ArmProbe, move_to
 from test_robot_sim_drive import stop_process
+from test_robot_sim_fastlivo import decode
 
 REPO = Path(__file__).resolve().parents[2]
 LOG = REPO / "log/robot_sim_self_filter.log"
@@ -53,17 +58,30 @@ def ranges(cloud):
     return distance[np.isfinite(distance) & (distance > 0)]
 
 
+def custom_ranges(array):
+    distance = np.linalg.norm(np.column_stack([array[k] for k in "xyz"]), axis=1)
+    return distance[distance > 0]
+
+
 class Probe(ArmProbe):
-    def __init__(self):
+    def __init__(self, fastlivo=False):
         super().__init__()
         self.raw, self.filtered, self.scan, self.map, self.path = {}, {}, None, None, []
         self.watch = False  # keep clouds only while asked: they are large
+        if fastlivo:
+            for topic, store in (("/livox/lidar", self.raw), ("/livox/lidar_self_filtered", self.filtered)):
+                self.node.create_subscription(CustomMsg, topic, lambda data, s=store: self.watch and self._keep(s, data), 10, raw=True)
+            return
         for topic, store in (("/cloud_relay", self.raw), ("/cloud_self_filtered", self.filtered)):
             self.node.create_subscription(PointCloud2, topic, lambda m, s=store: self.watch and s.update({stamp(m): ranges(m)}),
                                           qos_profile_sensor_data)
         self.node.create_subscription(LaserScan, "/scan", lambda m: setattr(self, "scan", m), qos_profile_sensor_data)
         self.node.create_subscription(OccupancyGrid, "/map", lambda m: setattr(self, "map", m),
                                       QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+
+    def _keep(self, store, data):
+        message = decode(data)
+        store[message["sec"], message["nanosec"]] = custom_ranges(message["array"])
 
     def _on_truth(self, msg):
         super()._on_truth(msg)
@@ -143,12 +161,24 @@ def run(probe, log_path):
     return result
 
 
+def run_fastlivo(probe):
+    probe.wait_until(lambda: probe.truth is not None, 120, "/sim/ground_truth/poses")
+    result = {}
+    for name, pose in (("still_driving_pose", DRIVING_POSE), ("arm_reaching", REACH_POSE)):
+        move_to(probe, pose)
+        result[name] = own_points(probe, lambda: probe.spin_sim(3.0))
+    return result
+
+
 def judge(result):
     for name in ("still_driving_pose", "arm_reaching"):
         found = result[name]
         assert found["before_mean"] >= 100, f"{name}: only {found['before_mean']} own points before the filter, nothing to test"
+        assert found["after_mean"] is not None and found["far_lost_max"] is not None, f"{name}: no filtered scan arrived"
         assert found["after_max"] == 0, f"{name}: {found['after_max']} points of the robot are left"
         assert found["far_lost_max"] == 0, f"{name}: the filter took {found['far_lost_max']} points that are not the robot"
+    if "box_in_scan_m" not in result:
+        return  # fastlivo mode has no drive
     assert result["box_in_scan_m"] is not None and abs(result["box_in_scan_m"] - result["box_true_m"]) <= 0.05, \
         f"box at {result['box_true_m']} m reads {result['box_in_scan_m']} in /scan"
     assert result["slam_error_m"] <= 0.15, f"SLAM is {result['slam_error_m']} m off"
@@ -161,7 +191,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--no-filter", action="store_true")
     parser.add_argument("--measure", action="store_true", help="print the numbers, judge nothing")
+    parser.add_argument("--odom-source", choices=["wheel", "fastlivo"], default="wheel")
     options = parser.parse_args()
+    fastlivo = options.odom_source == "fastlivo"
     if sys.flags.optimize:
         raise RuntimeError("REFUSED: Python optimization disables test assertions")
     if shutil.which("ign") is None:
@@ -170,16 +202,17 @@ def main():
     if os.environ.get("ROS_DOMAIN_ID") in (None, "", "91") or os.environ.get("ROS_LOCALHOST_ONLY") != "1":
         raise RuntimeError("REFUSED: needs a ROS_DOMAIN_ID other than 91 and ROS_LOCALHOST_ONLY=1")
     rclpy.init()
-    probe, process = Probe(), None
+    probe, process = Probe(fastlivo), None
     LOG.parent.mkdir(exist_ok=True)
     try:
         with LOG.open("w") as log:
-            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", "world:=room", "arm:=true", "slam:=true",
+            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", "world:=room", "arm:=true",
+                                        f"slam:={'false' if fastlivo else 'true'}", f"odom_source:={options.odom_source}",
                                         f"self_filter:={'false' if options.no_filter else 'true'}"],
                                        stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             probe.launch = process
             probe.wait_until(lambda: probe.sim_time is not None, 60, f"/clock (launch log: {LOG})")
-            result = run(probe, LOG)
+            result = run_fastlivo(probe) if fastlivo else run(probe, LOG)
         print(json.dumps(result), flush=True)
         if not options.measure:
             judge(result)

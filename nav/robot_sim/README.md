@@ -13,7 +13,7 @@ Needs ROS 2 Humble and Gazebo Fortress. From the repository root:
 
 ```bash
 ./build.sh nav && ./build.sh arm      # the arm build is only needed for the arm tests
-./bench/robot_sim.sh                  # all nine tests, one after another
+./bench/robot_sim.sh                  # all ten tests, one after another
 ./bench/robot_sim.sh nav2 doorway     # only the Nav2 test, in one world
 ```
 

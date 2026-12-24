@@ -2,7 +2,7 @@
 # L4 -- the simulated robot (T0.25a): drive, SLAM (wheel and fastlivo odometry), Nav2, fastlivo-mode and camera smoke tests, one after another.
 # Gazebo Fortress runs the nav/robot_sim package. Simulation only: nothing here reaches a real robot.
 #
-#   ./bench/robot_sim.sh              all nine runs: drive, slam, slam:fastlivo, self_filter, nav2, fastlivo, camera, arm, wrist_camera
+#   ./bench/robot_sim.sh              all ten runs: drive, slam, slam:fastlivo, self_filter, self_filter:fastlivo, nav2, fastlivo, camera, arm, wrist_camera
 #   ./bench/robot_sim.sh nav2 [world] only the Nav2 test (worlds: room, pillars, doorway, hdb5)
 #   ./bench/robot_sim.sh real-mapper  manual, never in the default run: the real FAST-LIVO2 against the sim's true pose.
 #                                     Prints the container command; you start the mapper container by hand (it needs sudo).
@@ -49,7 +49,7 @@ fi
 [ $# = 0 ] || { echo "usage: $0 [nav2 [world ...] | real-mapper]"; exit 2; }
 
 failed=0; skipped=0
-for t in drive slam slam:fastlivo self_filter nav2 fastlivo camera arm wrist_camera; do  # name:mode runs the test with --odom-source mode
+for t in drive slam slam:fastlivo self_filter self_filter:fastlivo nav2 fastlivo camera arm wrist_camera; do  # name:mode runs the test with --odom-source mode
   name=${t%%:*}; args=()
   case $t in *:*) args=(--odom-source "${t#*:}") ;; esac
   echo "######## robot_sim: $t ########"
