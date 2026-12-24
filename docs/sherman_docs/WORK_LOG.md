@@ -1812,6 +1812,17 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   With the FAST-LIVO2 stand-in, now the committed test, `hdb5` passed 5 of 5 on pluto.
 - Outcome: ready to merge. T0.25k stays open until the taped sizes replace the photo values in January.
 
+## [2026-12-24] T0.25j | Dion can test their own grasp code in the simulator
+
+- Evidence: [tool check](../bench-runs/2026-12-24-labbox-t0.25j-try-your-own-code.txt), guide: `nav/robot_sim/README.md`, "Test your own grasp code"
+- Added: options for box distance, start pose, mode, number of runs and windows, a plain result after each run, a hands-on
+  mode that stays up, and `in-sim` to start your own node on the simulation's channel behind the real-arm check.
+- Verified (simulation only), from a fresh checkout: dev's grasp code stops where it always did, and Dion's T1.63 branch
+  lifted the box in its one run. One run shows the tool works, not how good the grasp is.
+- Not verified: Ctrl-C after its fix. T1.18's corrected boxes (639ef5a) in this simulator.
+- No grasp behaviour or robot setting changed.
+- Next: Sherman decides on the push and the pull request.
+
 ## Record Template
 
 

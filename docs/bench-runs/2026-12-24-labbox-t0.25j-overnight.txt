@@ -1,3 +1,6 @@
+NOTE: every run here with T1.18's posts and deck used its older boxes (c70b9cb). 639ef5a corrected them: posts moved 0.5 cm,
+  4.5 cm taller, and the beam between them added. Not rerun.
+
 T0.25j overnight: 31 simulation runs on the lab box, 2026-12-24 01:30 to 06:13 box time, commit 6a470f0.
 Simulation only (Gazebo Fortress, domain 131, localhost only), no viewers, one run at a time.
 Raw logs, box worktree ~/rcp-Gappler/log/t025j-grasp: log/night.txt, log/night/NN_name/ (output, node logs, setup.diff).

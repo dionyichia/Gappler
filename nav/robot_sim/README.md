@@ -82,8 +82,13 @@ the committed settings has lifted the box yet. The wall at 0.35 m with the rear 
 test with it, merge that branch into a throwaway branch, not into the one you will open a pull request from:
 
 ```bash
-git switch -c try-with-t1.18 && git merge origin/t1.18-wall-and-deck-obstacles && ./build.sh arm
+git switch -c try-with-t1.18 && git merge origin/t1.18-wall-and-deck-obstacles
+./build.sh arm      # in a new terminal, once the merge is committed
 ```
+
+If the merge stops at `bench/golden/contracts.json`, that file is generated:
+`git checkout --ours bench/golden/contracts.json && python3 bench/contracts.py snapshot && git add bench/golden/contracts.json && git commit`.
+T1.63 and T1.18 also conflict with each other in `grasp_state_machine.cpp`. Settle that one by hand.
 
 | Option | Without it | Meaning |
 |---|---|---|
