@@ -1760,6 +1760,13 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   With the FAST-LIVO2 stand-in, now the committed test, `hdb5` passed 5 of 5 on pluto.
 - Outcome: ready to merge. T0.25k stays open until the taped sizes replace the photo values in January.
 
+## [2026-12-24] T3.12 | Self-filter repeated on the new frame
+
+- Evidence: [`T3.12_SELF_FILTER.md`](t3.12/T3.12_SELF_FILTER.md), [run](../bench-runs/2026-12-24-pluto-t3.12-new-frame.txt)
+- Verified (simulation only): same result on the T0.25k frame. The box 0.22 m ahead stays, the 0.45 m cutoff hides it. SLAM error
+  0.9 cm with the filter, 0.2 cm or less with the cutoff, 34 to 36 cm with neither. Existing simulated tests pass with the filter off.
+- Next: drive Nav2 with the filter on, then decide whether it can replace the 0.45 m cutoff in the simulation.
+
 ## Record Template
 
 

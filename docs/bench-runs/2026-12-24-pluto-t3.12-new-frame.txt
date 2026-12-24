@@ -1,0 +1,83 @@
+T3.12 on the new simulated frame (T0.25k), 2026-12-24, branch at d25e24e (dev b7a609f merged). Pluto, ROS domain 131, localhost only.
+First the existing simulated tests with the self-filter off, then the comparison. raw = no filter from 0.1 m, cutoff = no filter from
+0.45 m, filter = self_filter:=true (the scan then starts at 0.1 m whatever the setting printed), fastfilter = odom_source fastlivo.
+Simulation only. 12 of 12 jobs passed or finished.
+
+15:46:50 waiting for ROOMS END
+19:01:51 T312 SLOT START
+Finished <<< robot_sim [0.03s]
+
+Summary: 2 packages finished [0.17s]
+/home/rcp2026/t312-selffilter/repo/install_nav/robot_sim
+19:02:00 === drive
+PASS test_processed_urdf_has_expected_links: livox_frame at [0.18, 0.0, 0.2], livox_imu at [0.011, 0.02329, -0.04412]
+PASS test_robot_rests_level: true z=0.0000 m roll=-0.0000 pitch=-0.0000 rad
+PASS test_imu_at_rest: 200.0 Hz, accel z=9.800 x=0.000 y=-0.000 m/s2, gyro 0.0000 rad/s, frame livox_frame
+PASS test_cmd_vel_moves_odom: x moved 0.400 m, TF available
+19:02:13 drive exit 0
+19:02:22 === nav2
+room: position from wheel odometry
+status room: 4, true end (2.48, -0.03), 0.04 m from the goal, closest approach 0.241 m to test_box, 2660 poses checked
+PASS test_reaches_goal room: 0.04 m from the goal, closest approach 0.241 m to test_box
+PASS room
+pillars: position from wheel odometry
+status pillars: 4, true end (2.45, 0.01), 0.05 m from the goal, closest approach 0.246 m to wall_front, 3208 poses checked
+PASS test_reaches_goal pillars: 0.05 m from the goal, closest approach 0.246 m to wall_front
+PASS pillars
+doorway: position from wheel odometry
+status doorway: 4, true end (2.44, -0.57), 0.05 m from the goal, closest approach 0.126 m to tilted_box, 3033 poses checked
+PASS test_reaches_goal doorway: 0.05 m from the goal, closest approach 0.126 m to tilted_box
+PASS doorway
+hdb5: position from the FAST-LIVO2 stand-in, profile corrected
+status hdb5: 4, true end (0.28, 5.19), 0.08 m from the goal, closest approach 0.164 m to wall_14, 4487 poses checked
+PASS test_reaches_goal hdb5: 0.08 m from the goal, closest approach 0.164 m to wall_14
+PASS hdb5
+19:06:32 nav2 exit 0
+19:06:41 === camera
+PASS test_image_stream: 20 images 640x480 rgb8, frame base_d455_color_optical_frame, 15.18 Hz sim time
+PASS test_camera_info: K fx=385.085 fy=384.570 cx=320.000 cy=240.000, D [0.0, 0.0, 0.0, 0.0, 0.0]
+PASS test_mount_tf: optical frame at [0.2191, -0.0115, 0.5425], rotation off by 0.000 deg
+PASS test_image_not_blank: pixel std 38.1
+PASS test_image_has_gradients: coverage 0.84 (need 0.66)
+PASS test_depth_stream: 20 images 640x480 32FC1, frame base_d455_color_optical_frame, 15.15 Hz sim time, 1.00 of 19 stamps equal a colour stamp
+PASS test_depth_info: K fx=385.085 fy=384.570 cx=320.000 cy=240.000
+PASS test_depth_matches_lidar: 3924 points, median 0.0037 m, 0.831 within 0.05 m, within 0.03 m: configured K 0.821, best shifted centre 0.741
+19:06:46 camera exit 0
+19:06:55 === arm
+PASS test_arm_mount_tf: [0.1, 0.0, 0.558], yaw 180.0
+PASS test_arm_holds_still: worst drift 0.0000 rad
+PASS test_cmd_vel_moves_odom: x moved 0.400 m, TF available
+PASS test_moveit_moves_joint1: worst error 0.0041 rad
+19:07:15 arm exit 0
+19:07:24 === wrist_camera
+PASS test_streams
+PASS test_nothing_in_view_is_zero
+PASS test_depth_to_known_box (320, 240): 0.896 m, expected 0.896 m, 0.354 m up the box
+PASS test_depth_to_known_box (240, 240): 1.002 m, expected 1.003 m, 0.184 m up the box
+PASS test_view_follows_the_arm: 896 mm then 1467 mm
+19:07:41 wrist_camera exit 0
+19:07:50 === raw1, scan_range_min_m: 0.1
+{"still_driving_pose": {"scans": 29, "before_mean": 3393.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "scan_nearest_m": 0.118, "box_true_m": 0.221, "box_in_scan_m": 0.22, "slam_error_m": 0.361, "slam_error_deg": 2.48, "phantom_cells": 0, "arm_moving": {"scans": 52, "before_mean": 3418.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "arm_reaching": {"scans": 30, "before_mean": 3474.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "filter_slowest_ms": null}
+19:08:49 raw1 exit 0
+19:08:58 === cutoff1, scan_range_min_m: 0.45
+{"still_driving_pose": {"scans": 30, "before_mean": 3393.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "scan_nearest_m": 0.46, "box_true_m": 0.221, "box_in_scan_m": null, "slam_error_m": 0.001, "slam_error_deg": -0.52, "phantom_cells": 0, "arm_moving": {"scans": 49, "before_mean": 3417.1, "after_mean": null, "after_max": null, "far_lost_max": null}, "arm_reaching": {"scans": 30, "before_mean": 3471.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "filter_slowest_ms": null}
+19:09:49 cutoff1 exit 0
+19:09:58 === filter1, scan_range_min_m: 0.45
+{"still_driving_pose": {"scans": 28, "before_mean": 3393.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "scan_nearest_m": 1.069, "box_true_m": 0.221, "box_in_scan_m": 0.22, "slam_error_m": 0.009, "slam_error_deg": -0.52, "phantom_cells": 0, "arm_moving": {"scans": 50, "before_mean": 3418.9, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "arm_reaching": {"scans": 30, "before_mean": 3472.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "filter_slowest_ms": 4.7}
+PASS test_robot_sim_self_filter
+19:10:57 filter1 exit 0
+19:11:06 === fastfilter1, scan_range_min_m: 0.45
+{"still_driving_pose": {"scans": 30, "before_mean": 3393.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "arm_reaching": {"scans": 30, "before_mean": 3479.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}}
+PASS test_robot_sim_self_filter
+19:11:26 fastfilter1 exit 0
+19:11:35 === raw2, scan_range_min_m: 0.1
+{"still_driving_pose": {"scans": 30, "before_mean": 3393.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "scan_nearest_m": 0.118, "box_true_m": 0.221, "box_in_scan_m": 0.22, "slam_error_m": 0.34, "slam_error_deg": 1.91, "phantom_cells": 0, "arm_moving": {"scans": 51, "before_mean": 3419.5, "after_mean": null, "after_max": null, "far_lost_max": null}, "arm_reaching": {"scans": 30, "before_mean": 3479.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "filter_slowest_ms": null}
+19:12:25 raw2 exit 0
+19:12:34 === cutoff2, scan_range_min_m: 0.45
+{"still_driving_pose": {"scans": 30, "before_mean": 3393.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "scan_nearest_m": 0.46, "box_true_m": 0.221, "box_in_scan_m": null, "slam_error_m": 0.002, "slam_error_deg": -0.55, "phantom_cells": 0, "arm_moving": {"scans": 50, "before_mean": 3419.1, "after_mean": null, "after_max": null, "far_lost_max": null}, "arm_reaching": {"scans": 30, "before_mean": 3472.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "filter_slowest_ms": null}
+19:13:25 cutoff2 exit 0
+19:13:34 === filter2, scan_range_min_m: 0.45
+{"still_driving_pose": {"scans": 30, "before_mean": 3393.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "scan_nearest_m": 1.069, "box_true_m": 0.221, "box_in_scan_m": 0.22, "slam_error_m": 0.009, "slam_error_deg": -0.72, "phantom_cells": 0, "arm_moving": {"scans": 51, "before_mean": 3418.3, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "arm_reaching": {"scans": 29, "before_mean": 3471.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "filter_slowest_ms": 4.0}
+PASS test_robot_sim_self_filter
+19:14:33 filter2 exit 0
+19:14:33 T312 SLOT END
