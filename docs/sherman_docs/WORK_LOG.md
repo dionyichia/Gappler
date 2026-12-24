@@ -1782,8 +1782,8 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - The two near-miss closes were not only the simulated gripper's limit: one grasp did not fit the jaws even with perfect
   aim, in the other the arm stopped short and tipped the box.
 - Also found: `moveToReturn` ignores a failed move, so the state machine can announce "done" away from the return pose.
-- Next: check reach for every AnyGrasp candidate before choosing one (T1.51, T1.64). The joint limit per step waits for
-  Sherman's word.
+- Stopped 2026-12-24 (Sherman): grasping is Dion's. The findings for Dion are at the top of the evidence file. Suggested to
+  Dion, not built: a joint limit per creep step, and a reach check before a grasp is chosen (T1.51, T1.64).
 
 ## [2026-12-24] T3.10 | The hdb5 drive test uses a FAST-LIVO2-like position
 

@@ -1,3 +1,17 @@
+SUMMARY FOR DION (2026-12-24). Work stopped here on Sherman's word: grasping is Dion's. Nothing below is built, and no robot
+setting or robot code was changed. All of it is simulation or offline MoveIt, sim arm base at x = 0.10 m (photos, not taped).
+  1. Elbow limit. From the look pose 0 -60 70 0 110 90 deg the 2 cm creep runs joint 3 to about 132 deg (limit 134.9) and stops.
+  2. SAFETY: a 2 cm creep step once turned joint 1 by 158 deg. MoveIt's jump check skips these steps, they have too few
+     points, so cartesian_step_jump_threshold does nothing for them. The real robot runs the same code. Section 3.
+  3. Lifts at 0.43 m from that look pose, wall 0.35, with T1.18's posts and deck: ready pose then creep 1 of 6, T1.63 2 of 6.
+     Partial: too few runs to compare, one box, one distance.
+  4. "no IK for the pre-grasp" (T1.64): on these 53 simulated grasps it is reach (30) or joint 3's limit (15), not the
+     solver and not an obstacle. Not checked on your five real targets, so the cause on the real arm is still open. Section 4.
+  5. moveToReturn ignores a failed move, so "done" can be announced away from the return pose. Section 4.
+  6. With the wall at 0.15 m: 0 of 29 picks, the elbow meets the wall (2026-12-24-labbox-t0.25j-overnight.txt).
+  7. Simple mode closes about 12 cm short: execute_depth_thresh_m is 0.30, approach_step_final_m still 0.12 (same file).
+  Trial code: branch t0.25j-approach-trial (this branch + T1.18 c70b9cb + T1.63 fbdc33b), on Sherman's Mac only, for simulation.
+
 T0.25j approach trial: two ways round the elbow limit, lab box, 2026-12-24. Simulation only (Gazebo, domain 131, localhost).
 Question: the arm stands in T1.18's look pose (0 -60 70 0 110 90 deg). How does it get from there to the box?
   A  ready pose: move to a less folded pose (0 -10 70 0 90 90 deg), then the usual 2 cm creep. No new robot code: the
