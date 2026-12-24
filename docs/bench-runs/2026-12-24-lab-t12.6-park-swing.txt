@@ -38,3 +38,22 @@ T12.6: why does the base swing off its heading in the last 25 cm of parking? Sim
    The lab box stops after 6 runs if their median speed is below 0.8. Pluto has the same stop. The marks in part 1 are unchanged.
    Four trial runs on the lab box had the same arm (C), pose and wander cycle, the last three with full recordings. Their results are not
    counted. The full run has not been tried on pluto yet, because it was busy: only the imports and the analysis scripts were checked there.
+
+5. LAB BOX RESULT, 2026-12-24 23:37 to 02:26, 70 runs, 2 whole rounds and most of a third. Provisional: pluto is the one to judge by
+   Simulation speed 0.81 to 0.95, no late positions. No base touch in any run.
+     swing in the last 25 cm, median of the whole rounds     W 18.8    E 3.3    C 9.3 degrees
+     runs of the whole rounds that did not reach the box     W 5 of 16 (4 parks given up by Nav2, 1 failed start)    E 0 of 16
+                                                             C 1 of 16 (a failed start)
+     stop error where it reached, median / worst             W 4.7 / 7.8    E 1.9 / 2.2    C 4.3 / 6.9 cm
+   a) PASSED. W swings more than E in 8 of 8 poses, 5.6 times as much overall. The wander causes the swing.
+   b) PASSED by its mark (half the swing, 0 failed parks against 4), but NOT safe: in the third, incomplete round C stopped 12.9 and 14.4 cm
+      off its goal, and one of the two had no arm path. Over all 70 runs its worst stop is 6.6 cm worse than W's, 1.5 was allowed.
+   c) PASSED on few runs: 2 of 4 W runs at 35 cm swing more than 10 degrees. So the current picker's own spots have the swing too.
+   d) The 5 parks Nav2 gave up in all 70 runs were all W, 3 refusals each. In 2 of them (turned_table, deep-216) the blocked cells lay on
+      the padded outline where no furniture is within 5 cm. In 4 of 5 the local map sat 4 to 9.5 cm off the furniture at the end. So the
+      wander also shifts Nav2's obstacles. In the other 3 the outline really was within 5 cm of furniture.
+   2 runs (006, 017) stopped because Gazebo's clock stayed away for 60 s. They are failed starts, not parks.
+
+6. PLUTO stopped after 6 runs by my mistake: that computer writes a decimal comma, so the speed check read 0.99 as 0. Fixed (LC_ALL=C.UTF-8) and
+   tested on its own log lines: 0.99, and a made-up slow list still stops it. Queued again on 2026-12-25 07:24 behind T3.10's drives. The 6 runs are
+   kept apart and not counted.

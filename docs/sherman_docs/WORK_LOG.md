@@ -1813,6 +1813,15 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   the most rooms. No default changed.
 - Next: Read the night runs on the stopping swing, then test closer gaps (29 and 32 cm) in Gazebo.
 
+## [2026-12-25] T12.6, T12.2 | Night runs: the parking swing, and the arm's path
+
+- Evidence: [`2026-12-24-lab-t12.6-park-swing.txt`](../bench-runs/2026-12-24-lab-t12.6-park-swing.txt),
+  [`2026-12-25-pluto-t12.2-arm-path.txt`](../bench-runs/2026-12-25-pluto-t12.2-arm-path.txt)
+- Verified: On the lab box the 6.7 cm position wander causes the swing: median 18.8 degrees against 3.3 with exact poses, and all 5 parks that Nav2 gave
+  up had the wander. An earlier last turn halves the swing but twice stopped 13 to 14 cm off. The arm found a path in all 1145 stops tried.
+- Outcome: The arm path check is dropped. The swing result is provisional until pluto has run (its first try stopped on a decimal comma).
+- Next: Judge pluto's runs by the same marks.
+
 ## Record Template
 
 
