@@ -1,0 +1,268 @@
+# Simulator guide: testing the grasp pipeline
+
+For whoever works on grasping, and for their coding agent. It explains how the simulation is built, how to test a change in
+it, and what a result means. It covers the grasp part of the simulator. Driving, SLAM and Nav2 are in
+[`nav/robot_sim/README.md`](../nav/robot_sim/README.md).
+
+**Start here:** do section 3 once, then `./bench/robot_sim.sh perception`, then section 4.
+
+## Rules for an agent
+
+1. **Only two ways to start the state machine:** `bench/state_machine_sim.sh` and `bench/robot_sim.sh state-machine`. Never launch
+   `grasp_state_machine`, `launchers/start_camera_arm_grasp.py`, `launchers/grasp_orchestrator.py` or root `main.py`
+   directly (`CLAUDE.md`, safety).
+2. **Send every extra command through `in-sim`** (section 5). Without it, a node or `ros2 topic pub` may reach the real robot.
+3. **`REFUSED` is an answer, not an obstacle.** Someone else's simulation, the real arm or `rm_driver` is running. Ask the
+   user. Never stop a process you did not start, and never edit a guard to get past it.
+4. **Lab box only for AnyGrasp**, because of its licence. The machine is shared: check `nvidia-smi` and running simulations first.
+5. **Do not tune the simulator to make a grasp pass.** If it differs from the robot, say so and measure the robot.
+6. **A pass here is not permission to run the real arm.**
+
+## 1. How the simulation works
+
+A run starts at the hand-over: the robot is parked at the table and a grasp is asked for. The glasses and voice are not
+simulated: the grasp client uses its test prompt "box" instead of a target from the glasses. Everything marked REAL
+is the same code, topics and settings files as on the robot, taken from your checkout.
+
+```mermaid
+flowchart TB
+  subgraph SIM["SIMULATED (Gazebo and stand-ins)"]
+    W["wrist camera<br/>colour, depth, camera info"]
+    A["RM65 arm motors<br/>gz_ros2_control"]
+    F["gripper_standin.py<br/>holds the box if it is between the pads"]
+  end
+  subgraph REAL["REAL (your checkout)"]
+    S["segmentation_service (SAM 3)"]
+    GC["grasp_segmentation_client<br/>finds the object at the wrist"]
+    AG["anygrasp_detection_node"]
+    SM["grasp_state_machine"]
+    M["move_group (MoveIt)"]
+  end
+  T(["the test, or you by hand"]) -->|"/manipulator/grasp_request"| SM
+  W --> GC
+  GC <--> S
+  GC -->|"/camera/sam/mask"| AG
+  GC -->|"/object_centroid_2d"| SM
+  AG -->|"/grasp_candidates<br/>/grasp/target_object"| SM
+  SM -->|"/pipeline_state"| AG
+  SM --> M --> A
+  SM -->|"/rm_driver/set_gripper_*"| F
+```
+
+What happens in one `state-machine` run, in order:
+
+1. Guards: the ROS channel is empty, no other simulation runs, the real arm does not answer.
+2. Gazebo loads `nav/robot_sim/worlds/grasp.sdf`: a table and one loose 6 x 6 x 10 cm box. The robot, MoveIt and the arm
+   controller start.
+3. SAM 3, the grasp client and AnyGrasp start. Loading takes up to a few minutes.
+4. The state machine starts, homes the arm and says `IDLE`.
+5. One grasp request is sent.
+6. The test watches the **true** pose of the box. It counts as lifted only if the box rises 5 cm and is still up 10 s later.
+7. Everything it started is stopped, and the result and logs are saved.
+
+**The isolation.** ROS channel (domain) 131, this machine only, and a separate Gazebo channel (`IGN_PARTITION`). The robot's own
+channel is 91, and the simulator refuses it.
+
+**The gripper.** The fingers do not move. On a close command, `gripper_standin.py` looks up the box's true pose. If the box is
+between the open pads (71 mm apart, at least `min_pad_overlap_m` of pad beside it), it is fixed to the wrist, otherwise nothing is. It logs the
+numbers either way, so a miss says by how much.
+
+**Time.** Everything runs on simulated time, which may be slower than a real clock. Nodes need `use_sim_time:=true`.
+
+## 2. Which command do I need?
+
+| You changed or want to know | Command | Needs |
+|---|---|---|
+| Anything, before a commit | `./bench/run.sh quick` | nothing, runs on a laptop |
+| State machine logic, quickly, with fake grasps | `./bench/state_machine_sim.sh` (`candidates` for the AnyGrasp path) | arm build |
+| The simulated table, box, arm or gripper itself | `./bench/robot_sim.sh grasp` | both builds |
+| SAM 3, grasp client or AnyGrasp on simulated pictures | `./bench/robot_sim.sh perception` | + `.venv`, SAM 3, CLIP, the AnyGrasp licence and weights, GPU |
+| A whole grasp: planning, walls, poses, order of steps | `./bench/robot_sim.sh state-machine` | same |
+| Your own node, or poking at it live | `./bench/robot_sim.sh state-machine --hands-on` | same |
+
+Exit codes: 0 pass, 1 failure or refusal, 2 a wrong option, 3 skipped because something is missing. **Exit 3 is never a pass.**
+
+## 3. Set up once per checkout
+
+Commit your work first. In your own worktree on the lab box, on your branch:
+
+```bash
+git fetch origin && git merge origin/dev
+```
+
+A fresh worktree lacks the environments and weights. Link the ones in the main checkout:
+
+```bash
+M=~/rcp-Gappler
+ln -s $M/.venv .venv
+ln -s $M/grasp/anygrasp_venv/.venv grasp/anygrasp_venv/.venv
+mkdir -p grasp/anygrasp_node/log
+ln -s $M/grasp/anygrasp_node/log/checkpoint_detection.tar grasp/anygrasp_node/log/
+ln -s $M/assets/models assets/models
+```
+
+`assets/models` holds SAM 3 and the CLIP weights (CLIP: the model that compares two pictures of an object).
+
+Build in a new terminal with nothing sourced. About 6 minutes, and each build ends with `PASS: every package built`:
+
+```bash
+./build.sh nav && ./build.sh arm
+```
+
+After a change in C++, run `./build.sh arm` again. Python, config and launch files need no rebuild.
+
+## 4. Run a grasp
+
+```bash
+export GAPPLER_SIM_STATE_MACHINE_OK=yes     # says you mean to start the state machine, on the simulated arm
+./bench/robot_sim.sh state-machine
+```
+
+It takes 1 to 5 minutes and ends like this. Exit code 0 means every run lifted the box:
+
+```text
+RESULT: NOT LIFTED, the box rose 0.0 cm (gave up)
+  last state: SELECTING   (all: IDLE > SELECTING > IDLE)
+  step that failed: [MtcPlanner] Cartesian path only 50% complete
+    SELECTING: Cartesian step failed
+    SELECTING: step failed — returning to IDLE
+  largest joint turn in one move, SELECTING: 11 deg (joint3)
+  logs: .../log/sim_grasp/2026-12-24_161636/run1
+SUMMARY: lifted 0 of 1. Logs: log/sim_grasp/2026-12-24_161636
+```
+
+**This result is expected on `dev` (2026-12-24).** The elbow meets the safety wall at 0.15 m while the arm creeps in, so no run with
+the committed settings has lifted the box yet. The wall at 0.35 m with the rear posts and deck is on T1.18's branch. To
+test with it, merge that branch into a throwaway branch, not into the one you will open a pull request from:
+
+```bash
+git switch -c try-with-t1.18 && git merge origin/t1.18-wall-and-deck-obstacles
+./build.sh arm      # in a new terminal, once the merge is committed
+```
+
+If the merge stops at `bench/golden/contracts.json`, that file is generated:
+`git checkout --ours bench/golden/contracts.json && python3 bench/contracts.py snapshot && git add bench/golden/contracts.json && git commit`.
+T1.63 and T1.18 also conflict with each other in `grasp_state_machine.cpp`. Settle that one by hand.
+
+| Option | Without it | Meaning |
+|---|---|---|
+| `--box 0.45` | 0.50 m | box centre ahead of the arm's base, 0.40 to 0.70. The table moves along |
+| `--start look` | `home` | start pose: `home`, `look` (0 -60 70 0 110 90) or `"0 -10 70 0 90 90"`. Replaces `home_joints_rad`, so the return pose changes too |
+| `--mode anygrasp` | as in `grasp_config.yaml` | `simple` or `anygrasp` |
+| `--runs 3` | 1 | repeat, each in a fresh simulation |
+| `--windows` | off | show Gazebo and RViz. In a terminal on the box's desktop, or over SSH after `export DISPLAY=:1` |
+
+From `home` the camera cannot see a box nearer than about 0.49 m. `look` cannot be reached before T1.18 is merged.
+
+### Read the result
+
+| Line | Meaning |
+|---|---|
+| `RESULT` | from the box's true pose. The text in brackets says how the run ended |
+| `last state` | where the state machine stopped: `SELECTING` = moving closer in 2 cm steps, `EXECUTING` = the grasp itself |
+| `step that failed` | the state machine's own last warnings after the request |
+| `largest joint turn` | the most one joint turned in one move. A large turn in one small step is a warning sign: on 2026-12-24 joint 1 turned 158 deg in one 2 cm step (T1.29) |
+| `logs` | `result.txt`, `params.yaml` (your options), `robot_sim_state_machine.log` (Gazebo, MoveIt, gripper) and `robot_sim_perception_nodes.log` (SAM 3, clients, AnyGrasp, state machine) |
+
+One run proves little: the planner is random. Compare two versions with the same options and at least `--runs 5` each, and
+report "3 of 5", not "works".
+
+## 5. Hands-on: keep it running and start your own node
+
+```bash
+./bench/robot_sim.sh state-machine --hands-on --windows
+```
+
+After about a minute it prints `READY`: the arm is at the start pose, SAM 3 and AnyGrasp from your checkout are running
+and the target mask is published. The state machine is not started. It prints the commands to start it and to send a
+grasp request. Enter puts the box back on the table, Ctrl-C stops everything it started.
+
+Start your own nodes from a second terminal, always through `in-sim`. It puts them on the simulation's channel and
+repeats the real-arm check. A node started without it could end up on the real robot's channel:
+
+```bash
+export GAPPLER_SIM_STATE_MACHINE_OK=yes
+./bench/robot_sim.sh state-machine in-sim ros2 topic list
+./bench/robot_sim.sh state-machine in-sim python3 path/to/your_node.py --ros-args -p use_sim_time:=true
+```
+
+`use_sim_time:=true` matters: without it your node sees camera images as years old. To test your own version of SAM 3,
+the grasp client or AnyGrasp, edit it in your checkout and restart hands-on. Never run a second copy beside it.
+
+### What your node gets
+
+| What | Name | Started by |
+|---|---|---|
+| Wrist colour, depth (16UC1, mm), camera info | `/camera/camera/color/image_raw`, `/camera/camera/aligned_depth_to_color/image_raw`, `/camera/camera/color/camera_info` | hands-on, or any launch with `arm:=true` |
+| Joint angles, frames, clock | `/joint_states`, `/tf`, `/tf_static`, `/clock` | same |
+| MoveIt | `/move_action`, `/execute_trajectory`, `/execute_task_solution`, `/compute_ik` | same |
+| Arm controller | `/rm_group_controller/follow_joint_trajectory` | same |
+| Gripper close, open | `/rm_driver/set_gripper_pick_on_cmd`, `/rm_driver/set_gripper_position_cmd` | hands-on, or `world:=grasp arm:=true` |
+| True poses, for checking only | `/sim/ground_truth/poses` | every simulation |
+| SAM 3 service, target mask, centroid | `/segmentation/segment`, `/camera/sam/mask`, `/object_centroid_2d` | hands-on |
+| Grasp request, release, stop | `/manipulator/grasp_request`, `/manipulator/release`, `/rm_driver/emergency_stop_cmd`, `/rm_driver/move_stop_cmd` | nobody sends them: publish them by hand through `in-sim` |
+| AnyGrasp results | `/grasp_candidates`, `/grasp/target_object`. Only while `/pipeline_state` says `EXECUTING` | hands-on |
+| Drive, wheel odometry, LiDAR | `/cmd_vel`, `/odom`, `/livox/lidar`, `/livox/imu` | every simulation |
+| Base camera | `/base_camera/base_d455/...` | every simulation |
+| `/scan`, map | `/scan`, `/map` | not hands-on: add `slam:=true`, see "Start it by hand" in the README |
+| Nav2 | `/navigate_to_pose` | not hands-on: add `slam:=true nav2:=true` |
+
+For your node without SAM 3 and AnyGrasp, use "Start it by hand" in [`nav/robot_sim/README.md`](../nav/robot_sim/README.md) with `world:=grasp arm:=true`.
+
+## 6. If it refuses or skips
+
+| It says | Do this |
+|---|---|
+| `REFUSED: grasp_state_machine in Gazebo starts only when asked` | `export GAPPLER_SIM_STATE_MACHINE_OK=yes` |
+| `REFUSED: a simulation is already running` or `channel 131 is not empty` | someone is using it: ask first, never stop a process you did not start |
+| `REFUSED: the real arm answers on the network` or `an rm_driver process is running` | the real arm is in use: wait |
+| `REFUSED: no simulation is running` | start hands-on first |
+| `SKIP: no ...` | that build, link or weight is missing: section 3 |
+| `the arm never reached its start pose` | the start pose touches a wall: another `--start`, or merge T1.18 |
+| `no target seen` | the camera does not see the box from the start pose: another `--box` or `--start` |
+| `a node died` or `models not ready` | read `robot_sim_perception_nodes.log` in the log folder |
+
+## 7. What it does not show
+
+- **Grip force and slip.** The fingers do not move. A close holds the box if it is between the pads, by its true pose.
+- **The real arm.** Speed, sag, cables and joint errors are missing. A pass is not permission to run on the robot.
+- **Simple mode's own success message.** It says "Object grasped successfully" without checking. Trust `RESULT`.
+- **Exact frame sizes.** They come from photos until Sherman tapes them ("Differences from the real robot" in the README).
+- **Driving.** The robot already stands at the table. Nothing tests parking or the hand-over from Nav2.
+- **Missing, not built:** the glasses and voice (`/aria/...`, in work as T0.25l), the arm driver's own e-stop (the state machine does
+  listen to the stop topics, but there is no `rm_driver` here to stop the arm), other objects than one 6 x 6 x 10 cm box, and `/scan` or Nav2 inside hands-on.
+
+## 8. Known results
+
+As of 2026-12-24, simulation only. Update this list when it changes.
+
+- `dev` as committed has never lifted the box: the elbow meets the safety wall at 0.15 m in SELECTING (0 of 29 runs).
+- With T1.63 (PR 148) merged and T1.18's wall change, single runs have lifted it, for example box 0.43 m from the look pose. No setup is reliable yet:
+  the best was 2 of 6.
+- Offline, 53 recorded AnyGrasp grasps: 30 were out of reach, 15 needed joint 3 past its limit and 8 were reachable.
+- Records: [`approach-trial`](bench-runs/2026-12-24-labbox-t0.25j-approach-trial.txt) (start here, it has a summary for Dion),
+  [`overnight`](bench-runs/2026-12-24-labbox-t0.25j-overnight.txt),
+  [`try-your-own-code`](bench-runs/2026-12-24-labbox-t0.25j-try-your-own-code.txt).
+
+## 9. Where things are, and changing them
+
+| To change | Edit | Then |
+|---|---|---|
+| Table and box | `nav/robot_sim/worlds/grasp.sdf`. The box size is repeated in `sim_config.yaml` `gripper_standin` | `./bench/robot_sim.sh grasp` |
+| Gripper opening, pad size | `sim_config.yaml` `gripper_standin` | same as the table |
+| Wrist camera lens and rate, arm position | `sim_config.yaml` `wrist_camera`, `arm` | same as the table |
+| What starts, and with which options | `nav/robot_sim/launch/robot_sim.launch.py`, `sim_paths.py` | |
+| The grasp run and its options | `bench/nodes/test_robot_sim_state_machine.py`, `sim_grasp_options.py` | |
+| Starting SAM 3, the clients and AnyGrasp | `bench/nodes/test_robot_sim_perception.py`, class `Perception` | |
+| Guards and commands | `bench/robot_sim.sh` | ask Sherman first |
+
+Offline tests: `python3 bench/test_robot_sim_grasp.py`, part of `./bench/run.sh quick`. New topic names need `python3 bench/contracts.py snapshot`.
+
+Under `grasp/`, the simulator needs only two optional arguments of `grasp_state_machine.launch.py`: `use_sim_time` (default
+false) and `params_file` (default empty). Keep them when you change that launch file. On the robot they do nothing.
+
+## Changelog
+
+| Date | Who | What |
+|---|---|---|
+| 2026-12-24 | Claude Opus 5.6 + Sherman | Created from the "Test your own grasp code" section of `nav/robot_sim/README.md` (T0.25j), plus how the simulation works. |

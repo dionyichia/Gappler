@@ -1814,7 +1814,7 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 
 ## [2026-12-24] T0.25j | Dion can test their own grasp code in the simulator
 
-- Evidence: [tool check](../bench-runs/2026-12-24-labbox-t0.25j-try-your-own-code.txt), guide: `nav/robot_sim/README.md`, "Test your own grasp code"
+- Evidence: [tool check](../bench-runs/2026-12-24-labbox-t0.25j-try-your-own-code.txt), guide: `docs/SIMULATOR_GUIDE.md`
 - Added: options for box distance, start pose, mode, number of runs and windows, a plain result after each run, a hands-on
   mode that stays up, and `in-sim` to start your own node on the simulation's channel behind the real-arm check.
 - Verified (simulation only), from a fresh checkout: dev's grasp code stops where it always did, and Dion's T1.63 branch
@@ -1823,7 +1823,7 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - No grasp behaviour or robot setting changed.
 - Decision (Sherman): T0.25j is building the simulator so Dion can test and work on the grasping. A lift is no longer needed
   to finish it. The grasp itself is T1.63 and T1.18.
-- Next: push, pull request to `dev`, Dion reads the new `CLAUDE.md` exception. DONE once it is on `dev`.
+- Outcome: shipped as a pull request to `dev`, with `docs/SIMULATOR_GUIDE.md` written for Dion and Dion's agent. Dion to read the new `CLAUDE.md` exception.
 
 ## [2026-12-24] T0.25j | Does the simulator connect to Dion's whole grasp pipeline
 

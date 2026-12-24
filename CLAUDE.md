@@ -8,7 +8,7 @@ refactored toward one-folder-per-node modular code.
 
 - **Global docs live directly in `docs/`** and describe state shared by everyone: `ORIENTATION`,
   `ARCHITECTURE`, `READING_GUIDE`, `CODE_AUDIT`, `ASSETS`, `CHANNEL_CONTRACT`, `MEMORY_GRAPH_DESIGN`,
-  `NEXT_STEPS`, `PROJECT_PLAN`, `TESTBENCH_PLAN`, `hico-nav/`, `bench-runs/`, and the four published
+  `NEXT_STEPS`, `PROJECT_PLAN`, `TESTBENCH_PLAN`, `SIMULATOR_GUIDE`, `hico-nav/`, `bench-runs/`, and the four published
   HTML pages (`roadmap.html`, `task-log.html`, `wiring-map.html`, `testbench-map.html`).
 - **Personal docs live in `docs/<firstname>_docs/`**: report material and evidence not yet folded
   into the global docs. Write only in your own folder (ask the user's name if unknown). Never edit
@@ -131,6 +131,7 @@ python3 bench/contracts.py snapshot    # re-baseline after a deliberate contract
 ./bench/state_machine_sim.sh           # L4: grasp state machine on the simulated arm
 ./bench/state_machine_sim.sh candidates # L4: same, the AnyGrasp path (use_simple_execute false)
 GAPPLER_SIM_STATE_MACHINE_OK=yes ./bench/robot_sim.sh state-machine  # L4: whole grasp pipeline in Gazebo (GPU)
+                                       # testing grasp code in the simulator: read docs/SIMULATOR_GUIDE.md first
 ./bench/nav_nodes.sh                   # L4: the five nav nodes vs a mock Nav2 (nothing drives)
 ./bench/anygrasp_env.sh [PYTHON]       # can this env run AnyGrasp (imports + SDK demo)
 ./bench/memory_graph_tests.sh [PYTHON] # all memory graph tests, with the real open_clip model (needs .venv, no ROS)
