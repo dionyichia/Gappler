@@ -1,0 +1,13 @@
+T12.2: can the arm get from its driving pose to the grasp at the spot the picker chooses? (BaSeNet's idea: check the whole arm path.)
+MoveIt's planner on a model, no Gazebo, no arm. Queued on pluto in the night of 2026-12-25, behind the other runs.
+
+1. Question and marks, written and committed before the runs
+   So far a spot counts as good if the last 10 cm to one grasp are clear. The way from the folded driving pose (F, provisional) to the start
+   of those 10 cm was never checked. Rooms: bench/parking_compare.py, 4 kinds, seeds from 600, 25 of each kind, tables 0.65 to 0.85 m high.
+   In each room the first 5 spots of the current picker's list, each after a perfect stop and 2 measured ones. For each: the grasps square
+   to the box whose last 10 cm MoveIt finds clear, then a path to the start of them round robot, table, furniture and box. At most 6
+   grasps, 2 tries of 2 s each. The spot works for that stop if one grasp has both.
+     a) The check is worth adding to the picker if, at the first choice, at least 5 in 100 stops with a clear last 10 cm have no path, and
+        the first spot of the 5 that has a path after the perfect stop then works in at least half of those stops.
+     b) If fewer than 2 in 100 lack a path, the idea is dropped. Between 2 and 5 it stays open.
+   Not covered: the look pose on the way, the object's real shape, the real arm. A planner that finds nothing in 4 s is no proof there is none.
