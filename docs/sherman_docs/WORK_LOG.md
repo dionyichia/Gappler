@@ -1930,6 +1930,10 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Assumed: at most 3 looks, from the T12.3 row. Nothing calls the function yet.
 - Decision (Sherman): the small base move waits until the real position error is measured in January. Paper tests say it pays from about 6 cm.
 - Not covered: a shelf board above the object. The spare reach does not know about it, so READY does not mean the way in is free (Dion).
+- Decision (Sherman): the April demo keeps to surfaces of about 65 to 90 cm. By calculation the look pose sees a whole 10 cm object there
+  (gaps 33 to 44 cm, arm base at x 0.10, not taped). The object's top must stay under about 1 m, so a 20 cm object only up to 80 cm.
+  Low tables and high shelves need a second look pose and come later.
+- Split (Sherman): T12.7 measures the surface's height and front edge, T12.3 the object's position, its reach and the decision.
 - Next: the object's position and spare reach from one simulated wrist picture. Surface height and edge come from T12.7.
 
 ## Record Template
