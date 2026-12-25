@@ -1934,6 +1934,10 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   (gaps 33 to 44 cm, arm base at x 0.10, not taped). The object's top must stay under about 1 m, so a 20 cm object only up to 80 cm.
   Low tables and high shelves need a second look pose and come later.
 - Split (Sherman): T12.7 measures the surface's height and front edge, T12.3 the object's position, its reach and the decision.
+- Literature check (2026-12-25, NTU OneSearch, web, arXiv, papers read in part): keep the plan. With the object moved 10 cm, a reach margin
+  raised simulated success from 88.75 to 100% (arXiv 2604.05430). Stopping and then correcting from the camera got 10 of 10 real grasps, the same
+  as moving base and arm together, which was up to 48% faster (arXiv 2212.06991). No paper tests our exact sequence.
+- Open: READY at 0 cm of spare reach leaves nothing for the look's own error. Set it from January's measured look error and T12.1's reach limit.
 - Next: the object's position and spare reach from one simulated wrist picture. Surface height and edge come from T12.7.
 
 ## Record Template
