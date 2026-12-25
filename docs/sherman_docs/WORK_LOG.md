@@ -1861,6 +1861,16 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Not reviewed by Dion. The whole-grasp run is moved to T0.25f, the early grasp request is noted on T3.7.
 - Next: run `state-machine --glasses` on the lab box when it is free.
 
+## [2026-12-25] T0.25f | A whole grasp from the simulated glasses
+
+- Evidence: [bench run](../bench-runs/2026-12-25-labbox-t0.25f-glasses-whole-grasp.txt), lab box, `dev` at `d3039ab8`
+- Verified (simulation, one run per box): the word starts the grasp, and the wrist camera picks the box looked at, both times.
+- Not lifted: brown stopped in SELECTING. Blue reached EXECUTING and closed short: the box centre was still 12 cm ahead of grasp_frame.
+- First try failed before any grasp: my queue script's PATH had no `/usr/sbin`, so AnyGrasp's licence check found no `ifconfig`.
+  Now in the guide, section 7.
+- No grasp code or settings changed. The cause of the blue miss is Dion's to look at.
+- Next: tell Dion about the blue run.
+
 ## Record Template
 
 
