@@ -481,6 +481,10 @@ directly, so voice reaches navigation even while §6.2 keeps it out of segmentat
 `pointcloud_to_laserscan` → SLAM Toolbox → Nav2. Plus `/robot_pose` (`PoseStamped`, map frame,
 from TF), `/object_marker`, `/object_map_pose`, `/cmd_vel`.
 
+Off by default (T3.12): `self_filter.py` reads `/cloud_relay` and publishes `/cloud_self_filtered`, the same points without the
+robot's own frame and arm. Start `nav/robot_sim/launch/self_filter.launch.py` and give the SLAM launch
+`scan_cloud_topic:=/cloud_self_filtered`. Tested in simulation only, the real robot is T3.15.
+
 ### TF frames you will meet
 
 ```
@@ -1291,3 +1295,4 @@ recheck it after the camera mount is fabricated and installed.
 | 2026-12-15 | Claude Sonnet 5.5 + Sherman | §10: HiCo-Nav picks goals only (object and frontiers, `/goal_pose`), Nav2 stays; stated by Sherman, checked against PROJECT_PLAN §4.2, not yet in code. |
 | 2026-12-16 | Claude (Sonnet 5.5) + Sherman | §10 Nav2 table updated for T3.10 on branch `t0.25a-robot-sim` (not merged): controller now MPPI, local costmap has the rectangle footprint and `static_layer`, global circle 0.28 m, inflation 0.55 and 0.4. Line citations moved to the new `nav2_params.yaml`. Evidence: `sherman_docs/t0.25a/T0.25a_SIM_FINDINGS.md` and `bench-runs/2026-12-16-pluto-t0.25a-robot-sim-l4.txt`. |
 | 2026-12-24 | Claude Opus 5.6 + Sherman | §2: `nav/robot_sim/` row added, pointing at `SIMULATOR_GUIDE.md` (T0.25j, T0.25l). |
+| 2026-12-25 | Claude Opus 5.6 + Sherman | Nav-internal: the optional LiDAR self-filter and `/cloud_self_filtered` (T3.12). |
