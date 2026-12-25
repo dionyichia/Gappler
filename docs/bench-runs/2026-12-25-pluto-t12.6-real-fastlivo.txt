@@ -1,0 +1,20 @@
+T12.6: does the base still swing while parking when the REAL FAST-LIVO2 program gives the position? Simulation only, on pluto.
+Marks written 2026-12-25 before any run.
+
+1. Why. The swing (2026-12-24-lab-t12.6-park-swing.txt) was found with a stand-in: the true pose plus a made-up 6.7 cm wander every 18 to
+   22 s. The real program was off by at most 2.5 cm in one simulated drive (T0.25g), and by under 1 cm rms in most of T3.10's drives of
+   2026-12-25. So the wander is probably too harsh.
+2. Test. The same 8 poses, rooms, Nav2 settings and bridge settings as before. Only the source of the position changes.
+     R  FAST-LIVO2 in its container, LiDAR and IMU only, image 958ca9e3580930dfcece04bbd34e1f20bfb8c9ac2c27314c48f0903f70a0236e, 4 rounds, 32 runs
+     E  the exact position, 2 rounds, 16 runs, to see that today's setup still behaves as on the morning of 2026-12-25 (3.7 degrees)
+   W is not repeated: 17.6 degrees, 8 of 32 parks given up, same computer and speed.
+3. Marks, on the swing in the last 25 cm (median over all runs that drove) and the parks given up by Nav2
+   a) The swing came mostly from the made-up wander: R at most 7.4 degrees (twice E), at most 1 of 32 given up, and no touch of the base.
+      Then no change to the parking is proposed, and the stand-in's wander is called too harsh for parking.
+   b) A real problem: R at least 8.8 degrees (half of W), or 3 or more given up. Then wheel steering for the last 50 cm is worth building.
+   c) Anything between is open.
+   d) Reported, no mark: position and heading error of FAST-LIVO2 over the run and in the last 50 cm, and the stop error.
+   e) Not valid if E's median is above 6 degrees, the median speed is under 0.8, or R has fewer than 24 runs that drove.
+   A run where FAST-LIVO2 or Gazebo never starts is a failed start. It is tried once more, counted apart and always listed.
+4. Not covered, whatever comes out: the simulated LiDAR has no motion smear, the rooms are simple boxes, and no camera is used. The real robot's
+   drift stays unknown until it is measured in January.
