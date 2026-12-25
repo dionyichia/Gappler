@@ -1878,6 +1878,11 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - T3.16: FAST-LIVO2 start-up crash. Approved, a separate test image on pluto. The cause is read in the code, not proven yet.
 - No code changed here. T3.12 is on its own branch, and T3.15 is kept for its real robot part.
 
+## [2026-12-25] T0.25m | Monte Carlo simulation added as a task
+
+- Many simulated drives and parks with random changes, to find how often they work and what fails most.
+- Nothing run. It waits for the driving settings (T3.10) and the parking method (T12.6).
+
 ## Record Template
 
 
