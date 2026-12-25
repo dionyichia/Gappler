@@ -1952,3 +1952,17 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome:
 - Next:
 ```
+
+## [2026-12-25] T0.25n | Load check of all 20 homes
+
+- Evidence: `nav/robot_sim/worlds/homes/README.md`
+- Verified: on the 3090 compute box, robot standing still, arm on, `slam:=true` for `/scan`, no Nav2, no goal.
+  All 20 homes load with no log errors. Robot moved under 1 mm and did not tilt. Speed 0.96 to 0.97 (bar 0.8).
+  `/scan` returns within 0.10 m of a drawn outline: 99.8%. Base camera pictures of the 17 show textures.
+  Pass limits assumed: moved under 5 mm, tilt under 0.5 deg, at least 95% of returns on an outline.
+- Failures on the way: my first build ran while the T3.10 session was driving and stopped 13 of its drives from
+  starting (its launch refuses while a process name holds `rm_driver`). `homes.py` did not import on Python 3.10
+  (backslash in an f-string), fixed. My checker first read a zero time stamp and counted shutdown messages as errors,
+  both fixed before the run that counts.
+- Outcome: task done on the branch. Not pushed, no PR.
+- Next: Sherman's word for push and PR.

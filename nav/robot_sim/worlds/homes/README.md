@@ -111,7 +111,10 @@ thing elsewhere. Goals with no path on paper were skipped (`hdb_3room_b`, `terra
 
 ## Not covered
 
-- Never loaded in Gazebo so far.
+- Load check, 2026-12-25, on the 3090 compute box, all 20 homes: each loads with the arm, no log errors, the robot
+  rests at the start (moved under 1 mm, no tilt), simulated speed 0.96 to 0.97, and 99.8% of the `/scan` returns lie
+  within 0.10 m of a drawn outline. Robot standing still, windows off, `slam:=true` only to get `/scan`, no Nav2,
+  no goal, nothing drove. The wrist camera image was not checked.
 - No door leaves, sills, steps or drop-offs. Stairs and lift are solid.
 - Balconies behind closed sliding doors and air-con ledges are left out.
 - Out-of-reach rooms in the table stay as they are.
