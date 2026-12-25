@@ -169,8 +169,8 @@ class HomeWorldTests(unittest.TestCase):
         for name in NAMES:
             home, base = homes.HOMES[name], homes.layout(name)
             base_at = {f[0]: f for f in base["furniture"]}
-            self.assertEqual(homes.arrangement(name, 3), homes.arrangement(name, 3))
-            self.assertNotEqual(homes.arrangement(name, 1), homes.arrangement(name, 2))
+            self.assertEqual(homes.arrangement(name, 3)["furniture"], homes.arrangement(name, 3)["furniture"])
+            self.assertNotEqual(homes.arrangement(name, 1)["furniture"], homes.arrangement(name, 2)["furniture"])
             for seed in range(1, 6):
                 furniture = homes.arrangement(name, seed)["furniture"]
                 self.assertEqual([f[0] for f in furniture], list(base_at))
