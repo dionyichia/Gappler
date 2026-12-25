@@ -341,7 +341,7 @@
     </model>
     <model name="living_fan">
       <static>true</static>
-      <pose>1.9616 1.5189 0 0 0 0</pose>
+      <pose>1.9616 1.7845 0 0 0 0</pose>
       <link name="link">
         <collision name="c_base"><pose>0 0 0.02 0 0 0</pose><geometry><cylinder><radius>0.22</radius><length>0.04</length></cylinder></geometry></collision>
         <visual name="v_base"><pose>0 0 0.02 0 0 0</pose><geometry><cylinder><radius>0.22</radius><length>0.04</length></cylinder></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/cabinet.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
@@ -353,7 +353,7 @@
     </model>
     <model name="kitchen_bin">
       <static>true</static>
-      <pose>-4.6848 -0.6143 0 0 0 0</pose>
+      <pose>-3.1671 -0.6143 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 0.3 0 0 0</pose><geometry><box><size>0.28 0.28 0.6</size></box></geometry></collision>
         <visual name="v_body"><pose>0 0 0 0 0 1.5708</pose><geometry><mesh><uri>../models/Trash_01/meshes/aws_Trash_01_visual.DAE</uri><scale>0.9825 0.9901 1.7472</scale></mesh></geometry></visual>
@@ -361,7 +361,7 @@
     </model>
     <model name="entry_slippers">
       <static>true</static>
-      <pose>0.1184 -1.3863 0 0 0 0</pose>
+      <pose>-0.261 -1.3863 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 0.03 0 0 0</pose><geometry><box><size>0.3 0.25 0.06</size></box></geometry></collision>
         <visual name="v_body"><pose>0 0 0.03 0 0 0</pose><geometry><box><size>0.3 0.25 0.06</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/cabinet.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>

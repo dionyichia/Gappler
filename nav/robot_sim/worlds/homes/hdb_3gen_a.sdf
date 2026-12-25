@@ -731,7 +731,7 @@
     </model>
     <model name="living_plant">
       <static>true</static>
-      <pose>-1.0609 0.6839 0 0 0 0</pose>
+      <pose>-1.6927 6.5512 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 0.45 0 0 0</pose><geometry><cylinder><radius>0.18</radius><length>0.9</length></cylinder></geometry></collision>
         <visual name="v_body"><pose>0 0 0.45 0 0 0</pose><geometry><cylinder><radius>0.18</radius><length>0.9</length></cylinder></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
@@ -739,7 +739,7 @@
     </model>
     <model name="living_toy_box">
       <static>true</static>
-      <pose>-2.1288 6.3104 0 0 0 0</pose>
+      <pose>-2.1288 6.0397 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 0.06 0 0 0</pose><geometry><box><size>0.3 0.3 0.12</size></box></geometry></collision>
         <visual name="v_body"><pose>0 0 0.06 0 0 0</pose><geometry><box><size>0.3 0.3 0.12</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/cabinet.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
@@ -747,7 +747,7 @@
     </model>
     <model name="kitchen_bin">
       <static>true</static>
-      <pose>1.411 -1.9583 0 0 0 0</pose>
+      <pose>3.1709 2.8909 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 0.3 0 0 0</pose><geometry><box><size>0.28 0.28 0.6</size></box></geometry></collision>
         <visual name="v_body"><pose>0 0 0 0 0 1.5708</pose><geometry><mesh><uri>../models/Trash_01/meshes/aws_Trash_01_visual.DAE</uri><scale>0.9825 0.9901 1.7472</scale></mesh></geometry></visual>
@@ -763,7 +763,7 @@
     </model>
     <model name="main_bedroom_laundry_rack">
       <static>true</static>
-      <pose>7.4525 6.7174 0 0 0 0</pose>
+      <pose>7.4525 4.6867 0 0 0 0</pose>
       <link name="link">
         <collision name="c_top"><pose>0 0 0.98 0 0 0</pose><geometry><box><size>0.45 0.9 0.04</size></box></geometry></collision>
         <visual name="v_top"><pose>0 0 0.98 0 0 0</pose><geometry><box><size>0.45 0.9 0.04</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
@@ -779,7 +779,7 @@
     </model>
     <model name="kitchen_step_stool">
       <static>true</static>
-      <pose>1.3759 -1.4962 0 0 0 0</pose>
+      <pose>3.1358 -1.9483 0 0 0 0</pose>
       <link name="link">
         <collision name="c_top"><pose>0 0 0.23 0 0 0</pose><geometry><box><size>0.3 0.3 0.04</size></box></geometry></collision>
         <visual name="v_top"><pose>0 0 0.23 0 0 0</pose><geometry><box><size>0.3 0.3 0.04</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>

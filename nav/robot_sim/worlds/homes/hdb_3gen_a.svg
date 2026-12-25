@@ -116,14 +116,14 @@
 <text x="518.2" y="655.1" font-size="9" fill="#54432a">chair</text>
 <rect x="313.0" y="447.3" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
 <text x="332.9" y="467.1" font-size="9" fill="#54432a">fan</text>
-<rect x="406.5" y="682.9" width="32.5" height="32.5" fill="#d8c3a0" stroke="#7a6440"><title>living_plant</title></rect>
-<text x="422.7" y="699.2" font-size="9" fill="#54432a">plant</text>
-<rect x="313.1" y="179.3" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_toy_box</title></rect>
-<rect x="632.6" y="924.4" width="25.2" height="25.2" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_bin</title></rect>
+<rect x="349.6" y="154.9" width="32.5" height="32.5" fill="#d8c3a0" stroke="#7a6440"><title>living_plant</title></rect>
+<text x="365.8" y="171.1" font-size="9" fill="#54432a">plant</text>
+<rect x="313.1" y="203.6" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_toy_box</title></rect>
+<rect x="791.0" y="487.9" width="25.2" height="25.2" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_bin</title></rect>
 <rect x="521.6" y="849.9" width="27.0" height="22.5" fill="#d8c3a0" stroke="#7a6440"><title>entry_slippers</title></rect>
-<rect x="1168.7" y="115.7" width="40.5" height="81.0" fill="#d8c3a0" stroke="#7a6440"><title>main_bedroom_laundry_rack</title></rect>
-<text x="1188.9" y="156.2" font-size="9" fill="#54432a">rack</text>
-<rect x="628.5" y="881.9" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_step_stool</title></rect>
+<rect x="1168.7" y="298.4" width="40.5" height="81.0" fill="#d8c3a0" stroke="#7a6440"><title>main_bedroom_laundry_rack</title></rect>
+<text x="1188.9" y="338.9" font-size="9" fill="#54432a">rack</text>
+<rect x="786.9" y="922.6" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_step_stool</title></rect>
 <text x="175.0" y="524.5" font-weight="bold">main bedroom 2</text>
 <text x="203.4" y="825.7" font-weight="bold">main bathroom 2</text>
 <text x="466.1" y="435.1" font-weight="bold">living</text>
@@ -146,7 +146,7 @@
 <line x1="935.1" y1="509.6" x2="1016.4" y2="509.6" stroke="#d00" stroke-width="3"/><text x="975.7" y="509.6" dy="-4" fill="#d00">0.90</text>
 <line x1="1186.9" y1="509.6" x2="1256.0" y2="509.6" stroke="#d00" stroke-width="3"/><text x="1221.5" y="509.6" dy="-4" fill="#d00">0.77</text>
 <circle cx="518.2" cy="760.7" r="8" fill="#2a2"/>
-<circle cx="1265.2" cy="396.2" r="9" fill="#26c"/><text x="1265.2" y="396.2" dy="4" fill="#fff">1</text>
+<circle cx="1292.2" cy="396.2" r="9" fill="#26c"/><text x="1292.2" y="396.2" dy="4" fill="#fff">1</text>
 <circle cx="959.2" cy="328.7" r="9" fill="#26c"/><text x="959.2" y="328.7" dy="4" fill="#fff">2</text>
 <circle cx="765.7" cy="666.2" r="9" fill="#26c"/><text x="765.7" y="666.2" dy="4" fill="#fff">3</text>
 <circle cx="990.7" cy="571.7" r="9" fill="#26c"/><text x="990.7" y="571.7" dy="4" fill="#fff">4</text>

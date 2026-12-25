@@ -73,16 +73,14 @@
 <text x="86.5" y="489.1" font-size="9" fill="#54432a">chair</text>
 <rect x="118.9" y="468.9" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_4</title></rect>
 <text x="139.2" y="489.1" font-size="9" fill="#54432a">chair</text>
-<rect x="176.2" y="169.8" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
-<text x="196.0" y="189.6" font-size="9" fill="#54432a">fan</text>
-<rect x="274.0" y="169.8" width="32.5" height="32.5" fill="#d8c3a0" stroke="#7a6440"><title>living_plant</title></rect>
-<text x="290.3" y="186.0" font-size="9" fill="#54432a">plant</text>
-<rect x="240.2" y="169.8" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_toy_box</title></rect>
-<rect x="484.7" y="532.4" width="25.2" height="25.2" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_bin</title></rect>
+<rect x="270.3" y="169.8" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
+<text x="290.1" y="189.6" font-size="9" fill="#54432a">fan</text>
+<rect x="217.6" y="169.8" width="32.5" height="32.5" fill="#d8c3a0" stroke="#7a6440"><title>living_plant</title></rect>
+<text x="233.8" y="186.0" font-size="9" fill="#54432a">plant</text>
+<rect x="134.8" y="169.8" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_toy_box</title></rect>
+<rect x="484.7" y="536.2" width="25.2" height="25.2" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_bin</title></rect>
 <rect x="290.4" y="655.4" width="27.0" height="22.5" fill="#d8c3a0" stroke="#7a6440"><title>entry_slippers</title></rect>
-<rect x="635.4" y="107.1" width="40.5" height="81.0" fill="#d8c3a0" stroke="#7a6440"><title>main_bedroom_laundry_rack</title></rect>
-<text x="655.6" y="147.6" font-size="9" fill="#54432a">rack</text>
-<rect x="482.9" y="494.8" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_step_stool</title></rect>
+<rect x="482.9" y="498.5" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_step_stool</title></rect>
 <text x="198.8" y="341.1" font-weight="bold">living</text>
 <text x="278.4" y="595.8" font-weight="bold">entry</text>
 <text x="494.2" y="387.5" font-weight="bold">corridor</text>

@@ -122,7 +122,7 @@
    },
    {
     "room": "kitchen",
-    "x_m": -3.1,
+    "x_m": -2.95,
     "y_m": -0.85
    },
    {
@@ -214,7 +214,7 @@
    {
     "room": "living",
     "x_m": -0.1,
-    "y_m": 2.6
+    "y_m": 2.55
    }
   ],
   "hdb_4room_c": [
@@ -274,7 +274,7 @@
   "hdb_3gen_a": [
    {
     "room": "main_bedroom",
-    "x_m": 8.3,
+    "x_m": 8.6,
     "y_m": 4.05
    },
    {
@@ -301,8 +301,8 @@
   "hdb_3gen_b": [
    {
     "room": "main_bedroom",
-    "x_m": 9.5,
-    "y_m": 1.35
+    "x_m": 9.6,
+    "y_m": 1.55
    },
    {
     "room": "bedroom_3",

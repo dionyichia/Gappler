@@ -88,14 +88,11 @@
 <text x="1095.3" y="596.2" font-size="9" fill="#54432a">chair</text>
 <rect x="910.6" y="116.0" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
 <text x="930.5" y="135.8" font-size="9" fill="#54432a">fan</text>
-<rect x="1090.2" y="384.8" width="32.5" height="32.5" fill="#d8c3a0" stroke="#7a6440"><title>living_plant</title></rect>
-<text x="1106.4" y="401.0" font-size="9" fill="#54432a">plant</text>
-<rect x="1001.5" y="116.0" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_toy_box</title></rect>
-<rect x="851.3" y="814.0" width="27.0" height="22.5" fill="#d8c3a0" stroke="#7a6440"><title>entry_slippers</title></rect>
-<rect x="898.6" y="809.5" width="81.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>entry_shoe_rack</title></rect>
-<text x="939.1" y="823.0" font-size="9" fill="#54432a">rack</text>
-<rect x="262.3" y="163.2" width="40.5" height="81.0" fill="#d8c3a0" stroke="#7a6440"><title>main_bedroom_laundry_rack</title></rect>
-<text x="282.5" y="203.7" font-size="9" fill="#54432a">rack</text>
+<rect x="830.7" y="359.4" width="32.5" height="32.5" fill="#d8c3a0" stroke="#7a6440"><title>living_plant</title></rect>
+<text x="847.0" y="375.6" font-size="9" fill="#54432a">plant</text>
+<rect x="1095.6" y="344.9" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_toy_box</title></rect>
+<rect x="840.4" y="814.0" width="27.0" height="22.5" fill="#d8c3a0" stroke="#7a6440"><title>entry_slippers</title></rect>
+<rect x="829.5" y="726.3" width="27.0" height="81.0" fill="#d8c3a0" stroke="#7a6440"><title>entry_shoe_rack</title></rect>
 <text x="172.6" y="312.8" font-weight="bold">main bedroom</text>
 <text x="349.4" y="476.3" font-weight="bold">dressing</text>
 <text x="435.4" y="261.9" font-weight="bold">bedroom 2</text>
@@ -119,5 +116,5 @@
 <circle cx="501.1" cy="362.5" r="9" fill="#26c"/><text x="501.1" y="362.5" dy="4" fill="#fff">2</text>
 <circle cx="681.1" cy="632.5" r="9" fill="#26c"/><text x="681.1" y="632.5" dy="4" fill="#fff">3</text>
 <circle cx="469.6" cy="614.5" r="9" fill="#26c"/><text x="469.6" y="614.5" dy="4" fill="#fff">4</text>
-<circle cx="892.6" cy="461.5" r="9" fill="#26c"/><text x="892.6" y="461.5" dy="4" fill="#fff">5</text>
+<circle cx="892.6" cy="466.0" r="9" fill="#26c"/><text x="892.6" y="466.0" dy="4" fill="#fff">5</text>
 </svg>

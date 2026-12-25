@@ -104,17 +104,17 @@
 <text x="832.7" y="573.7" font-size="9" fill="#54432a">chair</text>
 <rect x="868.0" y="553.5" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_6</title></rect>
 <text x="888.2" y="573.7" font-size="9" fill="#54432a">chair</text>
-<rect x="326.0" y="69.5" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
-<text x="345.8" y="89.4" font-size="9" fill="#54432a">fan</text>
-<rect x="519.1" y="586.1" width="32.5" height="32.5" fill="#d8c3a0" stroke="#7a6440"><title>living_plant</title></rect>
-<text x="535.3" y="602.3" font-size="9" fill="#54432a">plant</text>
-<rect x="625.9" y="84.7" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_toy_box</title></rect>
+<rect x="549.3" y="578.9" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
+<text x="569.2" y="598.7" font-size="9" fill="#54432a">fan</text>
+<rect x="375.2" y="586.1" width="32.5" height="32.5" fill="#d8c3a0" stroke="#7a6440"><title>living_plant</title></rect>
+<text x="391.4" y="602.3" font-size="9" fill="#54432a">plant</text>
+<rect x="435.8" y="591.5" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_toy_box</title></rect>
 <rect x="970.9" y="650.1" width="25.2" height="25.2" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_bin</title></rect>
-<rect x="591.0" y="65.8" width="27.0" height="22.5" fill="#d8c3a0" stroke="#7a6440"><title>living_slippers</title></rect>
-<rect x="428.2" y="591.5" width="81.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_shoe_rack</title></rect>
-<text x="468.7" y="605.0" font-size="9" fill="#54432a">rack</text>
-<rect x="1185.4" y="255.1" width="40.5" height="81.0" fill="#d8c3a0" stroke="#7a6440"><title>main_bedroom_laundry_rack</title></rect>
-<text x="1205.7" y="295.6" font-size="9" fill="#54432a">rack</text>
+<rect x="326.0" y="550.4" width="22.5" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_slippers</title></rect>
+<rect x="469.9" y="65.8" width="81.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_shoe_rack</title></rect>
+<text x="510.4" y="79.3" font-size="9" fill="#54432a">rack</text>
+<rect x="1185.4" y="289.1" width="40.5" height="81.0" fill="#d8c3a0" stroke="#7a6440"><title>main_bedroom_laundry_rack</title></rect>
+<text x="1205.7" y="329.6" font-size="9" fill="#54432a">rack</text>
 <text x="180.3" y="268.3" font-weight="bold">main bedroom 2</text>
 <text x="215.0" y="557.3" font-weight="bold">main bathroom 2</text>
 <text x="489.4" y="342.1" font-weight="bold">living</text>
@@ -139,7 +139,7 @@
 <line x1="947.5" y1="477.2" x2="1032.1" y2="477.2" stroke="#d00" stroke-width="3"/><text x="989.8" y="477.2" dy="-4" fill="#d00">0.94</text>
 <line x1="1240.3" y1="477.2" x2="1313.5" y2="477.2" stroke="#d00" stroke-width="3"/><text x="1276.9" y="477.2" dy="-4" fill="#d00">0.81</text>
 <circle cx="445.3" cy="505.6" r="8" fill="#2a2"/>
-<circle cx="1300.3" cy="384.1" r="9" fill="#26c"/><text x="1300.3" y="384.1" dy="4" fill="#fff">1</text>
+<circle cx="1309.3" cy="366.1" r="9" fill="#26c"/><text x="1309.3" y="366.1" dy="4" fill="#fff">1</text>
 <circle cx="976.3" cy="312.1" r="9" fill="#26c"/><text x="976.3" y="312.1" dy="4" fill="#fff">2</text>
 <circle cx="953.8" cy="739.6" r="9" fill="#26c"/><text x="953.8" y="739.6" dy="4" fill="#fff">3</text>
 <circle cx="998.8" cy="532.6" r="9" fill="#26c"/><text x="998.8" y="532.6" dy="4" fill="#fff">4</text>

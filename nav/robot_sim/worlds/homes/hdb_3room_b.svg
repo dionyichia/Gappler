@@ -68,15 +68,13 @@
 <text x="235.8" y="528.3" font-size="9" fill="#54432a">chair</text>
 <rect x="271.1" y="508.0" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_4</title></rect>
 <text x="291.3" y="528.3" font-size="9" fill="#54432a">chair</text>
-<rect x="47.1" y="457.0" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
-<text x="66.9" y="476.8" font-size="9" fill="#54432a">fan</text>
-<rect x="126.6" y="553.3" width="32.5" height="32.5" fill="#d8c3a0" stroke="#7a6440"><title>living_plant</title></rect>
-<text x="142.8" y="569.5" font-size="9" fill="#54432a">plant</text>
-<rect x="73.6" y="558.7" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_toy_box</title></rect>
+<rect x="47.1" y="513.7" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
+<text x="66.9" y="533.6" font-size="9" fill="#54432a">fan</text>
+<rect x="153.1" y="553.3" width="32.5" height="32.5" fill="#d8c3a0" stroke="#7a6440"><title>living_plant</title></rect>
+<text x="169.3" y="569.5" font-size="9" fill="#54432a">plant</text>
+<rect x="47.1" y="400.2" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_toy_box</title></rect>
 <rect x="226.3" y="671.5" width="25.2" height="25.2" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_bin</title></rect>
-<rect x="47.1" y="392.6" width="22.5" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_slippers</title></rect>
-<rect x="130.4" y="157.9" width="81.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_shoe_rack</title></rect>
-<text x="170.9" y="171.4" font-size="9" fill="#54432a">rack</text>
+<rect x="100.1" y="563.2" width="27.0" height="22.5" fill="#d8c3a0" stroke="#7a6440"><title>living_slippers</title></rect>
 <rect x="226.3" y="618.5" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_step_stool</title></rect>
 <text x="185.3" y="371.8" font-weight="bold">living</text>
 <text x="477.5" y="387.6" font-weight="bold">corridor</text>

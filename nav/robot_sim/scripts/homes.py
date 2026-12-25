@@ -334,6 +334,7 @@ def place(name: str, home: dict) -> None:
     keep = 0.32 * scale  # the start stays free for the outline to turn
     taken.append((sx0 - keep, sy0 - keep, sx0 + keep, sy0 + keep))
     free = lambda r: not any(min(r[2], t[2]) - max(r[0], t[0]) > 0 and min(r[3], t[3]) - max(r[1], t[1]) > 0 for t in taken)
+    way = 0.6 * scale  # assumed: people keep a walkway this wide clear in front of a thing
     near = 8  # pixels, about 0.1 m: how far a traced room edge may sit from the traced wall face
 
     def walled(r, side):  # is there a wall along this side of the spot?
@@ -352,8 +353,11 @@ def place(name: str, home: dict) -> None:
             w, d = (long, short) if side in "NS" else (short, long)
             xs = range(int(x0), int(x1 - w) + 1, 3) if side in "NS" else [x0 if side == "W" else x1 - w]
             ys = range(int(y0), int(y1 - d) + 1, 3) if side in "WE" else [y0 if side == "N" else y1 - d]
-            spots += [(x, y, x + w, y + d, side in "WE") for x in xs for y in ys if walled((x, y, x + w, y + d), side)]
-        spots = [s for s in spots if free(s[:4])]
+            for x, y in ((x, y) for x in xs for y in ys):
+                dx, dy = {"N": (0, way), "S": (0, -way), "W": (way, 0), "E": (-way, 0)}[side]
+                front = (x + min(dx, 0), y + min(dy, 0), x + w + max(dx, 0), y + d + max(dy, 0))
+                if walled((x, y, x + w, y + d), side) and free(front):
+                    spots.append((x, y, x + w, y + d, side in "WE"))
         if not spots:
             continue  # a room with no free wall simply does not get it
         x0, y0, x1, y1, turned = rng.choice(spots)

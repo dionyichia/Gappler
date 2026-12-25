@@ -547,7 +547,7 @@
     </model>
     <model name="living_fan">
       <static>true</static>
-      <pose>-2.2157 -0.0523 0 0 0 0</pose>
+      <pose>-2.2157 0.3906 0 0 0 0</pose>
       <link name="link">
         <collision name="c_base"><pose>0 0 0.02 0 0 0</pose><geometry><cylinder><radius>0.22</radius><length>0.04</length></cylinder></geometry></collision>
         <visual name="v_base"><pose>0 0 0.02 0 0 0</pose><geometry><cylinder><radius>0.22</radius><length>0.04</length></cylinder></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/cabinet.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
@@ -567,7 +567,7 @@
     </model>
     <model name="living_toy_box">
       <static>true</static>
-      <pose>-0.1922 -1.0913 0 0 0 0</pose>
+      <pose>-1.1182 -1.0913 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 0.06 0 0 0</pose><geometry><box><size>0.3 0.3 0.12</size></box></geometry></collision>
         <visual name="v_body"><pose>0 0 0.06 0 0 0</pose><geometry><box><size>0.3 0.3 0.12</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/cabinet.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
@@ -575,34 +575,18 @@
     </model>
     <model name="living_slippers">
       <static>true</static>
-      <pose>-1.9636 -1.1163 0 0 0 0</pose>
+      <pose>-2.3107 -0.9082 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_body"><pose>0 0 0.03 0 0 0</pose><geometry><box><size>0.3 0.25 0.06</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 0.03 0 0 0</pose><geometry><box><size>0.3 0.25 0.06</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/cabinet.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.03 0 0 0</pose><geometry><box><size>0.25 0.3 0.06</size></box></geometry></collision>
+        <visual name="v_body"><pose>0 0 0.03 0 0 0</pose><geometry><box><size>0.25 0.3 0.06</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/cabinet.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
       </link>
     </model>
     <model name="living_shoe_rack">
       <static>true</static>
-      <pose>-0.8987 3.4398 0 0 0 0</pose>
+      <pose>-0.2948 -1.0913 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 0.25 0 0 0</pose><geometry><box><size>0.9 0.3 0.5</size></box></geometry></collision>
         <visual name="v_body"><pose>0 0 0 0 0 0</pose><geometry><mesh><uri>../models/ShoeRack_01/meshes/aws_ShoeRack_01_visual.DAE</uri><scale>1.0078 1.004 0.4401</scale></mesh></geometry></visual>
-      </link>
-    </model>
-    <model name="main_bedroom_laundry_rack">
-      <static>true</static>
-      <pose>6.9417 3.8914 0 0 0 0</pose>
-      <link name="link">
-        <collision name="c_top"><pose>0 0 0.98 0 0 0</pose><geometry><box><size>0.45 0.9 0.04</size></box></geometry></collision>
-        <visual name="v_top"><pose>0 0 0.98 0 0 0</pose><geometry><box><size>0.45 0.9 0.04</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg0"><pose>0.2 0.425 0.48 0 0 0</pose><geometry><box><size>0.05 0.05 0.96</size></box></geometry></collision>
-        <visual name="v_leg0"><pose>0.2 0.425 0.48 0 0 0</pose><geometry><box><size>0.05 0.05 0.96</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg1"><pose>0.2 -0.425 0.48 0 0 0</pose><geometry><box><size>0.05 0.05 0.96</size></box></geometry></collision>
-        <visual name="v_leg1"><pose>0.2 -0.425 0.48 0 0 0</pose><geometry><box><size>0.05 0.05 0.96</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg2"><pose>-0.2 0.425 0.48 0 0 0</pose><geometry><box><size>0.05 0.05 0.96</size></box></geometry></collision>
-        <visual name="v_leg2"><pose>-0.2 0.425 0.48 0 0 0</pose><geometry><box><size>0.05 0.05 0.96</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg3"><pose>-0.2 -0.425 0.48 0 0 0</pose><geometry><box><size>0.05 0.05 0.96</size></box></geometry></collision>
-        <visual name="v_leg3"><pose>-0.2 -0.425 0.48 0 0 0</pose><geometry><box><size>0.05 0.05 0.96</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
       </link>
     </model>
   </world>

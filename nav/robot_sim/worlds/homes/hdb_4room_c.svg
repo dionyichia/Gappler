@@ -87,16 +87,14 @@
 <text x="585.2" y="588.7" font-size="9" fill="#54432a">chair</text>
 <rect x="619.3" y="568.4" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_6</title></rect>
 <text x="639.6" y="588.7" font-size="9" fill="#54432a">chair</text>
-<rect x="38.7" y="513.2" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
-<text x="58.5" y="533.0" font-size="9" fill="#54432a">fan</text>
+<rect x="38.7" y="473.3" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
+<text x="58.5" y="493.1" font-size="9" fill="#54432a">fan</text>
 <rect x="345.5" y="387.5" width="32.5" height="32.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_plant</title></rect>
 <text x="361.7" y="403.8" font-size="9" fill="#54432a">plant</text>
-<rect x="227.1" y="613.0" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_toy_box</title></rect>
-<rect x="67.7" y="617.5" width="27.0" height="22.5" fill="#d8c3a0" stroke="#7a6440"><title>living_slippers</title></rect>
-<rect x="136.6" y="205.2" width="81.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_shoe_rack</title></rect>
-<text x="177.1" y="218.7" font-size="9" fill="#54432a">rack</text>
-<rect x="862.4" y="137.6" width="40.5" height="81.0" fill="#d8c3a0" stroke="#7a6440"><title>main_bedroom_laundry_rack</title></rect>
-<text x="882.7" y="178.1" font-size="9" fill="#54432a">rack</text>
+<rect x="143.8" y="613.0" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_toy_box</title></rect>
+<rect x="38.7" y="596.5" width="22.5" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_slippers</title></rect>
+<rect x="190.9" y="613.0" width="81.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_shoe_rack</title></rect>
+<text x="231.4" y="626.5" font-size="9" fill="#54432a">rack</text>
 <text x="184.3" y="422.6" font-weight="bold">living</text>
 <text x="498.3" y="513.8" font-weight="bold">dining</text>
 <text x="735.6" y="436.5" font-weight="bold">corridor</text>
