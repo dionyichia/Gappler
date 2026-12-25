@@ -1931,6 +1931,16 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   goal is out of the outline's reach even on paper.
 - Next: load check on a lab computer, then the other 17 homes.
 
+## [2026-12-25] T0.25n | All 20 homes built
+
+- Evidence: [`nav/robot_sim/worlds/homes/README.md`](../../nav/robot_sim/worlds/homes/README.md)
+- Verified: stdlib tests and quick bench only. Not loaded in Gazebo. Nothing driven.
+- Failures on the way: loose things stood across kitchen openings, end-on to walls and by door frames (rules added);
+  a room-removal check read the built file instead of the changed list and gave a wrong answer (redone).
+- Outcome: 10 HDB, 6 condo, 4 landed. Paper reach misses something in hdb_3room_b, condo_4bed_b (a small WC),
+  semid_ground, terrace_ground and terrace_t2_ground (powder rooms).
+- Next: load check on a lab computer. Then decide which homes stay sealed and which are for practice.
+
 ## Record Template
 
 

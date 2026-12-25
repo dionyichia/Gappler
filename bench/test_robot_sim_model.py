@@ -125,6 +125,7 @@ class RobotModelTests(unittest.TestCase):
         self.assertIn("direction: GZ_TO_ROS", imu)
         worlds = sorted((REPO / "nav/robot_sim/worlds").glob("*.sdf"))
         self.assertEqual(len(worlds), 5)
+        worlds += sorted((REPO / "nav/robot_sim/worlds/homes").glob("*.sdf"))  # the unseen homes, T0.25n
         for world in worlds:
             with self.subTest(world=world.name):
                 self.assertIn("ignition-gazebo-imu-system", world.read_text())
