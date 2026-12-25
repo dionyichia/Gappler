@@ -1830,6 +1830,15 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome: The drifting position is the cause, not the picker. No default changed.
 - Next: Test steering the last 50 cm by the wheels in simulation. In January, measure how much the real position drifts in a slow approach.
 
+## [2026-12-25] T12.6 | Parking with the real FAST-LIVO2 in simulation
+
+- Evidence: [`2026-12-25-pluto-t12.6-real-fastlivo.txt`](../bench-runs/2026-12-25-pluto-t12.6-real-fastlivo.txt), parts 6 and 7
+- Verified: 48 runs on pluto at 0.99 of real speed. Swing 4.05 degrees (median) with the real program, 3.2 with exact poses, 17.6 with the made-up
+  wander. 1 of 31 parks given up (a Nav2 timeout before the last leg), no touch, stop error 2.0 cm (worst 4.9).
+- Outcome: The big swing came from the made-up 6.7 cm wander. Wheel steering is withdrawn, the parking stays as it is. No default changed.
+- Open: FAST-LIVO2 often dies at startup ("Camera model not correctly specified"), in at least 21 of 32 runs. The real robot's script does not retry.
+- Next: In January, measure the real position while the robot creeps toward a table.
+
 ## Record Template
 
 

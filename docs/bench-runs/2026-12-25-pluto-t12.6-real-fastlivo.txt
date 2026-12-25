@@ -24,3 +24,32 @@ Marks written 2026-12-25 before any run.
    by itself if none of the first 4 runs parks with FAST-LIVO2. Result: ~/t025a-verify/log/parking-real.txt, ends "PARK REAL END".
    Scripts: outputs/parking-real on Sherman's Mac. Judged with judge_real.py, position error with pose_error.py. Checked on the 96 runs of this
    morning, that script gives a typical (rms) error of 0.5 cm for the exact position and 4.8 cm for the wander.
+
+6. RESULT, 2026-12-25 11:13 to 12:40, 48 runs, median speed 0.99, no missed control loops.
+   Mark a) is met: the swing came mostly from the made-up wander. The check runs (E) are valid at 3.2 degrees.
+
+                                    R real FAST-LIVO2    E exact position    W made-up wander (that morning, part 7 of the swing record)
+     swing, median / worst          4.05 / 6.2 deg       3.2 / 6.0 deg       17.6 deg median
+     parks given up by Nav2         1 of 31 that drove   0 of 16             8 of 32
+     touches of the base            0                    0                   1
+     stop error, median / worst     2.0 / 4.9 cm         1.9 / 2.2 cm        4.7 / 7.2 cm
+     parks with a blocked map cell  0                    0
+   Swing and stop error of R are over the 30 parks that finished. The 2 poses at 35 cm swing no more than the others.
+
+   Position error of FAST-LIVO2, median / worst of 31 runs: 1.0 / 2.4 cm typical (rms) over the run, 3.8 / 5.5 cm at its largest (while driving),
+   1.1 / 3.5 cm at its largest in the last 50 cm, 0.15 / 3.3 cm at the end. Heading 5.8 / 10.9 degrees at its largest (while turning), 0.9 / 3.5 in
+   the last 50 cm. The exact position scores 0.5 cm rms and 3.5 degrees by the same script, so part of this is the delay of the position, not
+   drift.
+
+   What did not go well, all of it:
+   - 037 turned_table: given up. bt_navigator timed out waiting for the planner to acknowledge the parking goal and aborted at once. The robot
+     stood 95 cm from the goal and the last leg never began, so this is not the swing. It counts as given up, and is the 1 the mark allows.
+   - 026 deep-220: FAST-LIVO2 ended 3.3 cm off (the next worst run 0.3 cm), so the robot stopped 4.9 cm off. Swing 5.6 degrees. Cause not looked into.
+   - FAST-LIVO2 gave no position within 90 s in 5 starts, over 4 runs. 003, 024 and 043 drove on the second try. 020 failed twice and is lost.
+     In 020 the program died 5 of 5 times with "Camera model not correctly specified". In at least 21 of the 32 runs it died like that at
+     least once before it came up. The test's script tries 5 times. t35e_mapper_container.sh, the one for the real robot, tries once.
+   - The log shows FAIL for 003, 024 and 043 because it prints the first try. 020's track file is an old copy of 008's. The summary in the log
+     (n 32) counts it, the numbers here do not.
+
+7. ADVICE, one, nothing changed: leave the parking as it is. The advice to test wheel steering (part 8 of the swing record) is withdrawn. In
+   January, measure the real position during a slow approach to a table before trusting this on the robot. Everything in part 4 still holds.

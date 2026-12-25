@@ -78,3 +78,7 @@ T12.6: why does the base swing off its heading in the last 25 cm of parking? Sim
    The wrist look has to correct that (T12.3). Do not use the early turn.
    All of this rests on the stand-in's made-up 6.7 cm wander. How much the real FAST-LIVO2 position moves in a slow approach is not measured. In
    January, measure that first: if it stays under about 2 cm, no change may be needed [inferred].
+
+9. ADVICE OF PART 8 WITHDRAWN, 2026-12-25. With the real FAST-LIVO2 program giving the position, the base swings 4.05 degrees (median) against
+   3.2 with the exact position and 17.6 with the made-up wander. The wander is too harsh a stand-in for parking, so wheel steering is not worth
+   building on it. The January measurement stays. Record: 2026-12-25-pluto-t12.6-real-fastlivo.txt, parts 6 and 7.
