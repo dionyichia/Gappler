@@ -18,3 +18,9 @@ Marks written 2026-12-25 before any run.
    A run where FAST-LIVO2 or Gazebo never starts is a failed start. It is tried once more, counted apart and always listed.
 4. Not covered, whatever comes out: the simulated LiDAR has no motion smear, the rooms are simple boxes, and no camera is used. The real robot's
    drift stays unknown until it is measured in January.
+
+5. Queued on pluto 2026-12-25 10:45, behind the T3.12, T5.9 and T3.13 runs ("T313 LIVE END"), then 5 quiet minutes. About 48 runs, 90 min, at most 2 h 50.
+   Tried so far: FAST-LIVO2 starts in its container, on an empty channel without sensors. No parking run with it has been tried yet. The queue stops
+   by itself if none of the first 4 runs parks with FAST-LIVO2. Result: ~/t025a-verify/log/parking-real.txt, ends "PARK REAL END".
+   Scripts: outputs/parking-real on Sherman's Mac. Judged with judge_real.py, position error with pose_error.py. Checked on the 96 runs of this
+   morning, that script gives a typical (rms) error of 0.5 cm for the exact position and 4.8 cm for the wander.
