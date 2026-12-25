@@ -1869,6 +1869,28 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Not reviewed by Dion. The whole-grasp run is moved to T0.25f, the early grasp request is noted on T3.7.
 - Next: run `state-machine --glasses` on the lab box when it is free.
 
+## [2026-12-25] T0.25f | A whole grasp from the simulated glasses
+
+- Evidence: [bench run](../bench-runs/2026-12-25-labbox-t0.25f-glasses-whole-grasp.txt), lab box, `dev` at `d3039ab8`
+- Verified (simulation, one run per box): the word starts the grasp, and the wrist camera picks the box looked at, both times.
+- Not lifted: brown stopped in SELECTING. Blue reached EXECUTING and closed short: the box centre was still 12 cm ahead of grasp_frame.
+- First try failed before any grasp: my queue script's PATH had no `/usr/sbin`, so AnyGrasp's licence check found no `ifconfig`.
+  Now in the guide, section 7.
+- No grasp code or settings changed. The cause of the blue miss is Dion's to look at.
+- Next: tell Dion about the blue run.
+
+## [2026-12-25] T3.13, T3.14, T3.16 | Three new tasks from the overnight simulation runs
+
+- T3.13: warn when the wheels and FAST-LIVO2 disagree. Approved, being built on its own branch, off by default.
+- T3.14: decide what the robot does after that warning. Waits for the false warning count on a real drive (January 2027).
+- T3.16: FAST-LIVO2 start-up crash. Approved, a separate test image on pluto. The cause is read in the code, not proven yet.
+- No code changed here. T3.12 is on its own branch, and T3.15 is kept for its real robot part.
+
+## [2026-12-25] T0.25m | Monte Carlo simulation added as a task
+
+- Many simulated drives and parks with random changes, to find how often they work and what fails most.
+- Nothing run. It waits for the driving settings (T3.10) and the parking method (T12.6).
+
 ## [2026-12-24] T3.12 | Self-filter repeated on the new frame
 
 - Evidence: [`T3.12_SELF_FILTER.md`](t3.12/T3.12_SELF_FILTER.md), [run](../bench-runs/2026-12-24-pluto-t3.12-new-frame.txt)
