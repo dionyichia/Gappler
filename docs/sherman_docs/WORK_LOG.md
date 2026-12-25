@@ -1922,6 +1922,15 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Failure: one of 4 `hdb5` drives with the filter off stalled 1.86 m from the goal, where a filter-off drive also stopped the night before.
 - Decision (Sherman): T3.12 ends with the simulation, filter off by default. The real robot is T3.15, in January.
 
+## [2026-12-25] T0.25n | Unseen Singapore homes, first three
+
+- Evidence: [`nav/robot_sim/worlds/homes/README.md`](../../nav/robot_sim/worlds/homes/README.md)
+- Verified: stdlib tests only (`bench/test_robot_sim_homes.py`): files match the generator, no overlaps, doors free,
+  start and goals clear. Not loaded in Gazebo. Nothing driven.
+- Outcome: HDB, condo and terrace homes with downloaded furniture and seeded arrangements. The terrace powder room
+  goal is out of the outline's reach even on paper.
+- Next: load check on a lab computer, then the other 17 homes.
+
 ## Record Template
 
 

@@ -47,7 +47,7 @@ ros2 launch robot_sim robot_sim.launch.py world:=hdb5 slam:=true nav2:=true
 
 | Option | Default | Meaning |
 |---|---|---|
-| `world` | `room` | `room`, `pillars`, `doorway`, `hdb5` (five-room HDB flat) or `grasp` (table and box, needs `arm:=true`) |
+| `world` | `room` | `room`, `pillars`, `doorway`, `hdb5` (five-room HDB flat), `homes/<name>` ([unseen homes](worlds/homes/README.md)) or `grasp` (table and box, needs `arm:=true`) |
 | `slam` | `false` | also run the real `slam_mapping.launch.py` on the simulated LiDAR |
 | `nav2` | `false` | also start Nav2, needs `slam:=true` |
 | `odom_source` | `wheel` | `fastlivo` publishes Livox CustomMsg and takes the pose through `fastlivo_odom_bridge` |
@@ -66,6 +66,7 @@ It opens no window unless you add `gui:=true`. Maps go to a simulation-only fold
 | `config/sim_config.yaml` | sizes, masses, sensor rates, start positions |
 | `../../shared/global_config.yaml` | mount positions, shared with the real robot |
 | `scripts/flat_world.py` | generates `worlds/hdb5.sdf`. Edit this, not the world file |
+| `scripts/homes.py` | generates the unseen test homes in `worlds/homes/`. [Read their rules first](worlds/homes/README.md) |
 | `launch/self_filter.launch.py` | LiDAR self-filter, uses the sizes above. [How it works](../../docs/sherman_docs/t3.12/T3.12_SELF_FILTER.md) |
 
 ## Differences from the real robot
