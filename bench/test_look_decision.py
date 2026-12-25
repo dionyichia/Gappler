@@ -8,7 +8,7 @@ from look_decision import MAX_LOOKS, Next, decide  # noqa: E402
 
 
 class LookDecision(unittest.TestCase):
-    def test_in_reach_with_a_table_is_ready(self):
+    def test_in_reach_with_the_surface_measured_is_ready(self):
         self.assertEqual(decide(0.04, True, 1), Next.READY)
 
     def test_out_of_reach_goes_to_the_next_spot(self):
@@ -17,7 +17,7 @@ class LookDecision(unittest.TestCase):
     def test_object_not_seen_looks_again(self):
         self.assertEqual(decide(None, True, 1), Next.LOOK_AGAIN)
 
-    def test_no_table_looks_again_even_when_in_reach(self):
+    def test_no_surface_looks_again_even_when_in_reach(self):
         self.assertEqual(decide(0.04, False, 1), Next.LOOK_AGAIN)
 
     def test_gives_up_on_this_spot_after_the_last_look(self):

@@ -1925,11 +1925,12 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 ## [2026-12-25] T12.3 | Decision after the wrist look, first piece
 
 - Evidence: `shared/look_decision.py`, `bench/test_look_decision.py` (6 tests, all failed first, all pass now)
-- Verified (unit tests on the Mac only): ready, look again or next parking spot, from the spare reach, whether the table was found and the
-  number of looks. A failed depth reading (nan) is never ready.
+- Verified (unit tests on the Mac only): ready, look again or next parking spot, from the spare reach, whether the surface under the
+  object was measured (table, counter or shelf board, Sherman 2026-12-25) and the number of looks. A failed depth reading (nan) is never ready.
 - Assumed: at most 3 looks, from the T12.3 row. Nothing calls the function yet.
 - Decision (Sherman): the small base move waits until the real position error is measured in January. Paper tests say it pays from about 6 cm.
-- Next: measure the object, table height and table edge from one simulated wrist picture.
+- Not covered: a shelf board above the object. The spare reach does not know about it, so READY does not mean the way in is free (Dion).
+- Next: the object's position and spare reach from one simulated wrist picture. Surface height and edge come from T12.7.
 
 ## Record Template
 
