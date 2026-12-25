@@ -1,0 +1,300 @@
+T12.3: the object's position from one simulated wrist picture. pluto, Gazebo, 2026-12-25, 19:10 to 19:23. The robot stands still, only its arm moves.
+
+54 cases: table 65 cm, shelf board 80 cm with a board 35 cm above it, counter 90 cm; gap 35 and 42 cm; 12 cm right, middle, 12 cm left;
+box, box turned 45 degrees, can. Marks, written before the first run: all measured, front and top at most 3 cm off.
+
+Run                                      Outline by colour (locate() alone)            SAM 3's outline, words "red box" / "red can", score 0.5
+1  first complete run                    PASS 54 of 54, front worst 1.17 cm            FAIL 42 of 54: no outline for the 12 boxes on the shelf
+2  after fixing the test's wait          PASS 54 of 54, front worst 0.34, top 0.05     FAIL 43 of 54: no outline for 11 of the 12 boxes on the shelf
+3  as 2, with a second lamp (diagnosis)  PASS 54 of 54, front worst 0.34, top 0.05     PASS 54 of 54, front worst 0.34, top 0.05
+
+Why SAM 3 failed: the upper board shades the only lamp, so the box is one flat dark shape without edges. SAM 3's outline was still
+right (it covers 99 % of the same pixels), but its score for "red box" fell to 0.10. The second lamp was added only to test this. The committed world has one.
+The word matters as well. Cases found at a score of 0.5, of 54:
+  word               one lamp   two lamps
+  red box / red can  43         54
+  box / can          22         26
+  red object         54         54
+The rows for "red object" were looked at after the failure, so they are a lead and not a passed test.
+
+Faults of the test itself: the first start had not received the new files (nothing tested). The next stopped at about case 52 because Gazebo
+lost one reply (now asked up to three times). In run 1 two pictures were taken before the box had turned, which gave the 1.17 and 0.59 cm (now waits for the turn).
+
+Not covered: noise and holes of a real depth camera, a camera mounted slightly turned, the real arm's bending, two similar objects, textures, clutter.
+Folder on pluto: ~/t123-look (pictures in log/look_one_lamp and log/look_two_lamps).
+
+----- full output of runs 2 and 3 -----
+== one_lamp
+guards ok: channel 131 empty, no simulation running, localhost only
+  table, gap 35, left -12, box       front  0.11 cm   top  0.05 cm
+  table, gap 35, left -12, turned box front  0.18 cm   top  0.05 cm
+  table, gap 35, left -12, can       front  0.03 cm   top  0.05 cm
+  table, gap 35, left +0, box        front  0.06 cm   top  0.05 cm
+  table, gap 35, left +0, turned box front  0.25 cm   top  0.05 cm
+  table, gap 35, left +0, can        front  0.09 cm   top  0.05 cm
+  table, gap 35, left +12, box       front  0.26 cm   top  0.05 cm
+  table, gap 35, left +12, turned box front  0.22 cm   top  0.05 cm
+  table, gap 35, left +12, can       front  0.14 cm   top  0.05 cm
+  table, gap 42, left -12, box       front  0.10 cm   top  0.05 cm
+  table, gap 42, left -12, turned box front  0.18 cm   top  0.04 cm
+  table, gap 42, left -12, can       front  0.04 cm   top  0.05 cm
+  table, gap 42, left +0, box        front  0.06 cm   top  0.05 cm
+  table, gap 42, left +0, turned box front  0.23 cm   top  0.04 cm
+  table, gap 42, left +0, can        front  0.09 cm   top  0.04 cm
+  table, gap 42, left +12, box       front  0.23 cm   top  0.04 cm
+  table, gap 42, left +12, turned box front  0.21 cm   top  0.04 cm
+  table, gap 42, left +12, can       front  0.12 cm   top  0.04 cm
+  shelf, gap 35, left -12, box       front  0.12 cm   top  0.03 cm
+  shelf, gap 35, left -12, turned box front  0.16 cm   top  0.03 cm
+  shelf, gap 35, left -12, can       front  0.04 cm   top  0.03 cm
+  shelf, gap 35, left +0, box        front  0.07 cm   top  0.03 cm
+  shelf, gap 35, left +0, turned box front  0.23 cm   top  0.03 cm
+  shelf, gap 35, left +0, can        front  0.10 cm   top  0.03 cm
+  shelf, gap 35, left +12, box       front  0.30 cm   top  0.03 cm
+  shelf, gap 35, left +12, turned box front  0.21 cm   top  0.03 cm
+  shelf, gap 35, left +12, can       front  0.16 cm   top  0.03 cm
+  shelf, gap 42, left -12, box       front  0.10 cm   top  0.03 cm
+  shelf, gap 42, left -12, turned box front  0.16 cm   top  0.03 cm
+  shelf, gap 42, left -12, can       front  0.05 cm   top  0.03 cm
+  shelf, gap 42, left +0, box        front  0.07 cm   top  0.03 cm
+  shelf, gap 42, left +0, turned box front  0.22 cm   top  0.03 cm
+  shelf, gap 42, left +0, can        front  0.10 cm   top  0.03 cm
+  shelf, gap 42, left +12, box       front  0.27 cm   top  0.03 cm
+  shelf, gap 42, left +12, turned box front  0.20 cm   top  0.03 cm
+  shelf, gap 42, left +12, can       front  0.14 cm   top  0.03 cm
+  counter, gap 35, left -12, box     front  0.14 cm   top  0.02 cm
+  counter, gap 35, left -12, turned box front  0.14 cm   top  0.02 cm
+  counter, gap 35, left -12, can     front  0.05 cm   top  0.02 cm
+  counter, gap 35, left +0, box      front  0.07 cm   top  0.02 cm
+  counter, gap 35, left +0, turned box front  0.22 cm   top  0.02 cm
+  counter, gap 35, left +0, can      front  0.12 cm   top  0.02 cm
+  counter, gap 35, left +12, box     front  0.34 cm   top  0.02 cm
+  counter, gap 35, left +12, turned box front  0.21 cm   top  0.02 cm
+  counter, gap 35, left +12, can     front  0.18 cm   top  0.02 cm
+  counter, gap 42, left -12, box     front  0.11 cm   top  0.02 cm
+  counter, gap 42, left -12, turned box front  0.15 cm   top  0.02 cm
+  counter, gap 42, left -12, can     front  0.06 cm   top  0.02 cm
+  counter, gap 42, left +0, box      front  0.08 cm   top  0.02 cm
+  counter, gap 42, left +0, turned box front  0.21 cm   top  0.02 cm
+  counter, gap 42, left +0, can      front  0.11 cm   top  0.02 cm
+  counter, gap 42, left +12, box     front  0.29 cm   top  0.02 cm
+  counter, gap 42, left +12, turned box front  0.20 cm   top  0.01 cm
+  counter, gap 42, left +12, can     front  0.16 cm   top  0.02 cm
+test_object_position, outline by colour: measured 54 of 54, front worst 0.34 median 0.14 cm, top worst 0.05 cm
+PASS test_object_position, outline by colour
+LOOK EXIT 0
+  table, gap 35, left -12, box       front  0.11 cm   top  0.05 cm
+  table, gap 35, left -12, turned box front  0.18 cm   top  0.05 cm
+  table, gap 35, left -12, can       front  0.03 cm   top  0.05 cm
+  table, gap 35, left +0, box        front  0.06 cm   top  0.05 cm
+  table, gap 35, left +0, turned box front  0.25 cm   top  0.05 cm
+  table, gap 35, left +0, can        front  0.09 cm   top  0.05 cm
+  table, gap 35, left +12, box       front  0.26 cm   top  0.05 cm
+  table, gap 35, left +12, turned box front  0.21 cm   top  0.05 cm
+  table, gap 35, left +12, can       front  0.14 cm   top  0.05 cm
+  table, gap 42, left -12, box       front  0.10 cm   top  0.05 cm
+  table, gap 42, left -12, turned box front  0.18 cm   top  0.04 cm
+  table, gap 42, left -12, can       front  0.04 cm   top  0.04 cm
+  table, gap 42, left +0, box        front  0.06 cm   top  0.05 cm
+  table, gap 42, left +0, turned box front  0.24 cm   top  0.04 cm
+  table, gap 42, left +0, can        front  0.09 cm   top  0.04 cm
+  table, gap 42, left +12, box       front  0.23 cm   top  0.04 cm
+  table, gap 42, left +12, turned box front  0.21 cm   top  0.04 cm
+  table, gap 42, left +12, can       front  0.12 cm   top  0.04 cm
+  shelf, gap 35, left -12, box (no outline) front   inf cm   top   inf cm
+  shelf, gap 35, left -12, turned box (no outline) front   inf cm   top   inf cm
+  shelf, gap 35, left -12, can       front  0.04 cm   top  0.03 cm
+  shelf, gap 35, left +0, box (no outline) front   inf cm   top   inf cm
+  shelf, gap 35, left +0, turned box (no outline) front   inf cm   top   inf cm
+  shelf, gap 35, left +0, can        front  0.10 cm   top  0.03 cm
+  shelf, gap 35, left +12, box (no outline) front   inf cm   top   inf cm
+  shelf, gap 35, left +12, turned box (no outline) front   inf cm   top   inf cm
+  shelf, gap 35, left +12, can       front  0.16 cm   top  0.03 cm
+  shelf, gap 42, left -12, box (no outline) front   inf cm   top   inf cm
+  shelf, gap 42, left -12, turned box front  0.16 cm   top  0.03 cm
+  shelf, gap 42, left -12, can       front  0.04 cm   top  0.03 cm
+  shelf, gap 42, left +0, box (no outline) front   inf cm   top   inf cm
+  shelf, gap 42, left +0, turned box (no outline) front   inf cm   top   inf cm
+  shelf, gap 42, left +0, can        front  0.10 cm   top  0.03 cm
+  shelf, gap 42, left +12, box (no outline) front   inf cm   top   inf cm
+  shelf, gap 42, left +12, turned box (no outline) front   inf cm   top   inf cm
+  shelf, gap 42, left +12, can       front  0.14 cm   top  0.03 cm
+  counter, gap 35, left -12, box     front  0.14 cm   top  0.02 cm
+  counter, gap 35, left -12, turned box front  0.14 cm   top  0.02 cm
+  counter, gap 35, left -12, can     front  0.05 cm   top  0.02 cm
+  counter, gap 35, left +0, box      front  0.07 cm   top  0.02 cm
+  counter, gap 35, left +0, turned box front  0.22 cm   top  0.02 cm
+  counter, gap 35, left +0, can      front  0.12 cm   top  0.02 cm
+  counter, gap 35, left +12, box     front  0.34 cm   top  0.02 cm
+  counter, gap 35, left +12, turned box front  0.21 cm   top  0.02 cm
+  counter, gap 35, left +12, can     front  0.18 cm   top  0.02 cm
+  counter, gap 42, left -12, box     front  0.12 cm   top  0.02 cm
+  counter, gap 42, left -12, turned box front  0.15 cm   top  0.02 cm
+  counter, gap 42, left -12, can     front  0.05 cm   top  0.02 cm
+  counter, gap 42, left +0, box      front  0.08 cm   top  0.02 cm
+  counter, gap 42, left +0, turned box front  0.21 cm   top  0.01 cm
+  counter, gap 42, left +0, can      front  0.11 cm   top  0.02 cm
+  counter, gap 42, left +12, box     front  0.29 cm   top  0.02 cm
+  counter, gap 42, left +12, turned box front  0.20 cm   top  0.01 cm
+  counter, gap 42, left +12, can     front  0.16 cm   top  0.02 cm
+SAM 3 outlines: measured 43 of 54, front worst inf median 0.16 cm, top worst inf cm
+Traceback (most recent call last):
+  File "/home/rcp2026/t123-look/bench/nodes/score_look_sam3.py", line 29, in <module>
+    verdict(rows, "SAM 3 outlines")
+  File "/home/rcp2026/t123-look/bench/nodes/test_robot_sim_look.py", line 106, in verdict
+    assert measured.all(), "mark 1: some cases were not measured"
+AssertionError: mark 1: some cases were not measured
+SAM3 EXIT 1
+table    box  word red box     found at 0.5: 12 of 12, lowest score 0.56, lowest overlap 0.99
+table    box  word box         found at 0.5:  4 of 12, lowest score 0.22, lowest overlap 0.99
+table    box  word red object  found at 0.5: 12 of 12, lowest score 0.79, lowest overlap 0.99
+table    can  word red can     found at 0.5:  6 of  6, lowest score 0.66, lowest overlap 0.99
+table    can  word can         found at 0.5:  4 of  6, lowest score 0.27, lowest overlap 0.99
+table    can  word red object  found at 0.5:  6 of  6, lowest score 0.95, lowest overlap 0.99
+shelf    box  word red box     found at 0.5:  1 of 12, lowest score 0.10, lowest overlap 0.99
+shelf    box  word box         found at 0.5:  0 of 12, lowest score 0.09, lowest overlap 0.00
+shelf    box  word red object  found at 0.5: 12 of 12, lowest score 0.87, lowest overlap 0.99
+shelf    can  word red can     found at 0.5:  6 of  6, lowest score 0.68, lowest overlap 1.00
+shelf    can  word can         found at 0.5:  2 of  6, lowest score 0.33, lowest overlap 1.00
+shelf    can  word red object  found at 0.5:  6 of  6, lowest score 0.93, lowest overlap 1.00
+counter  box  word red box     found at 0.5: 12 of 12, lowest score 0.85, lowest overlap 0.99
+counter  box  word box         found at 0.5:  6 of 12, lowest score 0.22, lowest overlap 0.99
+counter  box  word red object  found at 0.5: 12 of 12, lowest score 0.93, lowest overlap 0.99
+counter  can  word red can     found at 0.5:  6 of  6, lowest score 0.86, lowest overlap 1.00
+counter  can  word can         found at 0.5:  6 of  6, lowest score 0.54, lowest overlap 1.00
+counter  can  word red object  found at 0.5:  6 of  6, lowest score 0.96, lowest overlap 1.00
+== two_lamps
+guards ok: channel 131 empty, no simulation running, localhost only
+  table, gap 35, left -12, box       front  0.12 cm   top  0.05 cm
+  table, gap 35, left -12, turned box front  0.17 cm   top  0.05 cm
+  table, gap 35, left -12, can       front  0.03 cm   top  0.05 cm
+  table, gap 35, left +0, box        front  0.06 cm   top  0.05 cm
+  table, gap 35, left +0, turned box front  0.25 cm   top  0.05 cm
+  table, gap 35, left +0, can        front  0.09 cm   top  0.05 cm
+  table, gap 35, left +12, box       front  0.26 cm   top  0.05 cm
+  table, gap 35, left +12, turned box front  0.21 cm   top  0.05 cm
+  table, gap 35, left +12, can       front  0.13 cm   top  0.05 cm
+  table, gap 42, left -12, box       front  0.10 cm   top  0.05 cm
+  table, gap 42, left -12, turned box front  0.18 cm   top  0.04 cm
+  table, gap 42, left -12, can       front  0.04 cm   top  0.05 cm
+  table, gap 42, left +0, box        front  0.06 cm   top  0.05 cm
+  table, gap 42, left +0, turned box front  0.24 cm   top  0.05 cm
+  table, gap 42, left +0, can        front  0.09 cm   top  0.05 cm
+  table, gap 42, left +12, box       front  0.23 cm   top  0.05 cm
+  table, gap 42, left +12, turned box front  0.21 cm   top  0.04 cm
+  table, gap 42, left +12, can       front  0.12 cm   top  0.05 cm
+  shelf, gap 35, left -12, box       front  0.13 cm   top  0.03 cm
+  shelf, gap 35, left -12, turned box front  0.15 cm   top  0.03 cm
+  shelf, gap 35, left -12, can       front  0.04 cm   top  0.03 cm
+  shelf, gap 35, left +0, box        front  0.06 cm   top  0.03 cm
+  shelf, gap 35, left +0, turned box front  0.23 cm   top  0.03 cm
+  shelf, gap 35, left +0, can        front  0.11 cm   top  0.03 cm
+  shelf, gap 35, left +12, box       front  0.30 cm   top  0.03 cm
+  shelf, gap 35, left +12, turned box front  0.21 cm   top  0.03 cm
+  shelf, gap 35, left +12, can       front  0.16 cm   top  0.03 cm
+  shelf, gap 42, left -12, box       front  0.10 cm   top  0.02 cm
+  shelf, gap 42, left -12, turned box front  0.16 cm   top  0.02 cm
+  shelf, gap 42, left -12, can       front  0.05 cm   top  0.02 cm
+  shelf, gap 42, left +0, box        front  0.07 cm   top  0.03 cm
+  shelf, gap 42, left +0, turned box front  0.22 cm   top  0.03 cm
+  shelf, gap 42, left +0, can        front  0.10 cm   top  0.03 cm
+  shelf, gap 42, left +12, box       front  0.27 cm   top  0.03 cm
+  shelf, gap 42, left +12, turned box front  0.20 cm   top  0.03 cm
+  shelf, gap 42, left +12, can       front  0.14 cm   top  0.03 cm
+  counter, gap 35, left -12, box     front  0.14 cm   top  0.02 cm
+  counter, gap 35, left -12, turned box front  0.14 cm   top  0.02 cm
+  counter, gap 35, left -12, can     front  0.05 cm   top  0.02 cm
+  counter, gap 35, left +0, box      front  0.07 cm   top  0.02 cm
+  counter, gap 35, left +0, turned box front  0.22 cm   top  0.02 cm
+  counter, gap 35, left +0, can      front  0.12 cm   top  0.02 cm
+  counter, gap 35, left +12, box     front  0.34 cm   top  0.02 cm
+  counter, gap 35, left +12, turned box front  0.21 cm   top  0.02 cm
+  counter, gap 35, left +12, can     front  0.18 cm   top  0.02 cm
+  counter, gap 42, left -12, box     front  0.11 cm   top  0.02 cm
+  counter, gap 42, left -12, turned box front  0.15 cm   top  0.01 cm
+  counter, gap 42, left -12, can     front  0.06 cm   top  0.02 cm
+  counter, gap 42, left +0, box      front  0.08 cm   top  0.02 cm
+  counter, gap 42, left +0, turned box front  0.21 cm   top  0.01 cm
+  counter, gap 42, left +0, can      front  0.11 cm   top  0.02 cm
+  counter, gap 42, left +12, box     front  0.29 cm   top  0.02 cm
+  counter, gap 42, left +12, turned box front  0.20 cm   top  0.01 cm
+  counter, gap 42, left +12, can     front  0.16 cm   top  0.01 cm
+test_object_position, outline by colour: measured 54 of 54, front worst 0.34 median 0.14 cm, top worst 0.05 cm
+PASS test_object_position, outline by colour
+LOOK EXIT 0
+  table, gap 35, left -12, box       front  0.12 cm   top  0.05 cm
+  table, gap 35, left -12, turned box front  0.17 cm   top  0.05 cm
+  table, gap 35, left -12, can       front  0.03 cm   top  0.05 cm
+  table, gap 35, left +0, box        front  0.06 cm   top  0.05 cm
+  table, gap 35, left +0, turned box front  0.25 cm   top  0.05 cm
+  table, gap 35, left +0, can        front  0.09 cm   top  0.05 cm
+  table, gap 35, left +12, box       front  0.27 cm   top  0.05 cm
+  table, gap 35, left +12, turned box front  0.21 cm   top  0.05 cm
+  table, gap 35, left +12, can       front  0.12 cm   top  0.05 cm
+  table, gap 42, left -12, box       front  0.10 cm   top  0.05 cm
+  table, gap 42, left -12, turned box front  0.18 cm   top  0.04 cm
+  table, gap 42, left -12, can       front  0.03 cm   top  0.05 cm
+  table, gap 42, left +0, box        front  0.06 cm   top  0.05 cm
+  table, gap 42, left +0, turned box front  0.24 cm   top  0.05 cm
+  table, gap 42, left +0, can        front  0.09 cm   top  0.05 cm
+  table, gap 42, left +12, box       front  0.23 cm   top  0.05 cm
+  table, gap 42, left +12, turned box front  0.21 cm   top  0.04 cm
+  table, gap 42, left +12, can       front  0.12 cm   top  0.05 cm
+  shelf, gap 35, left -12, box       front  0.14 cm   top  0.03 cm
+  shelf, gap 35, left -12, turned box front  0.15 cm   top  0.03 cm
+  shelf, gap 35, left -12, can       front  0.04 cm   top  0.03 cm
+  shelf, gap 35, left +0, box        front  0.06 cm   top  0.03 cm
+  shelf, gap 35, left +0, turned box front  0.23 cm   top  0.03 cm
+  shelf, gap 35, left +0, can        front  0.10 cm   top  0.03 cm
+  shelf, gap 35, left +12, box       front  0.31 cm   top  0.03 cm
+  shelf, gap 35, left +12, turned box front  0.20 cm   top  0.03 cm
+  shelf, gap 35, left +12, can       front  0.15 cm   top  0.03 cm
+  shelf, gap 42, left -12, box       front  0.11 cm   top  0.02 cm
+  shelf, gap 42, left -12, turned box front  0.15 cm   top  0.02 cm
+  shelf, gap 42, left -12, can       front  0.04 cm   top  0.02 cm
+  shelf, gap 42, left +0, box        front  0.07 cm   top  0.03 cm
+  shelf, gap 42, left +0, turned box front  0.22 cm   top  0.03 cm
+  shelf, gap 42, left +0, can        front  0.10 cm   top  0.03 cm
+  shelf, gap 42, left +12, box       front  0.27 cm   top  0.03 cm
+  shelf, gap 42, left +12, turned box front  0.20 cm   top  0.03 cm
+  shelf, gap 42, left +12, can       front  0.14 cm   top  0.03 cm
+  counter, gap 35, left -12, box     front  0.15 cm   top  0.02 cm
+  counter, gap 35, left -12, turned box front  0.14 cm   top  0.02 cm
+  counter, gap 35, left -12, can     front  0.05 cm   top  0.02 cm
+  counter, gap 35, left +0, box      front  0.07 cm   top  0.02 cm
+  counter, gap 35, left +0, turned box front  0.22 cm   top  0.01 cm
+  counter, gap 35, left +0, can      front  0.12 cm   top  0.02 cm
+  counter, gap 35, left +12, box     front  0.34 cm   top  0.02 cm
+  counter, gap 35, left +12, turned box front  0.21 cm   top  0.02 cm
+  counter, gap 35, left +12, can     front  0.18 cm   top  0.02 cm
+  counter, gap 42, left -12, box     front  0.12 cm   top  0.02 cm
+  counter, gap 42, left -12, turned box front  0.15 cm   top  0.01 cm
+  counter, gap 42, left -12, can     front  0.05 cm   top  0.02 cm
+  counter, gap 42, left +0, box      front  0.08 cm   top  0.02 cm
+  counter, gap 42, left +0, turned box front  0.21 cm   top  0.01 cm
+  counter, gap 42, left +0, can      front  0.11 cm   top  0.02 cm
+  counter, gap 42, left +12, box     front  0.29 cm   top  0.02 cm
+  counter, gap 42, left +12, turned box front  0.20 cm   top  0.01 cm
+  counter, gap 42, left +12, can     front  0.15 cm   top  0.01 cm
+SAM 3 outlines: measured 54 of 54, front worst 0.34 median 0.14 cm, top worst 0.05 cm
+PASS SAM 3 outlines
+SAM3 EXIT 0
+table    box  word red box     found at 0.5: 12 of 12, lowest score 0.58, lowest overlap 0.99
+table    box  word box         found at 0.5:  4 of 12, lowest score 0.20, lowest overlap 0.99
+table    box  word red object  found at 0.5: 12 of 12, lowest score 0.86, lowest overlap 0.99
+table    can  word red can     found at 0.5:  6 of  6, lowest score 0.72, lowest overlap 0.99
+table    can  word can         found at 0.5:  3 of  6, lowest score 0.33, lowest overlap 0.99
+table    can  word red object  found at 0.5:  6 of  6, lowest score 0.96, lowest overlap 0.99
+shelf    box  word red box     found at 0.5: 12 of 12, lowest score 0.63, lowest overlap 0.99
+shelf    box  word box         found at 0.5:  6 of 12, lowest score 0.22, lowest overlap 0.99
+shelf    box  word red object  found at 0.5: 12 of 12, lowest score 0.91, lowest overlap 0.99
+shelf    can  word red can     found at 0.5:  6 of  6, lowest score 0.80, lowest overlap 1.00
+shelf    can  word can         found at 0.5:  1 of  6, lowest score 0.42, lowest overlap 1.00
+shelf    can  word red object  found at 0.5:  6 of  6, lowest score 0.96, lowest overlap 1.00
+counter  box  word red box     found at 0.5: 12 of 12, lowest score 0.87, lowest overlap 0.99
+counter  box  word box         found at 0.5:  6 of 12, lowest score 0.27, lowest overlap 0.99
+counter  box  word red object  found at 0.5: 12 of 12, lowest score 0.94, lowest overlap 0.99
+counter  can  word red can     found at 0.5:  6 of  6, lowest score 0.88, lowest overlap 0.99
+counter  can  word can         found at 0.5:  6 of  6, lowest score 0.61, lowest overlap 1.00
+counter  can  word red object  found at 0.5:  6 of  6, lowest score 0.96, lowest overlap 0.99
+QUEUE END 19:23:13

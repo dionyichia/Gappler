@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<!--
+  Wrist look (T12.3): one surface, one red object, and the back and upper board that turn the surface into a shelf.
+  They wait behind the robot. bench/nodes/test_robot_sim_look.py puts them where a case needs them, and repeats their sizes.
+  Pictures only: nothing here can be touched. The world is named "room" because config/bridge.yaml names /world/room/.
+-->
+<sdf version="1.8">
+  <world name="room">
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="ignition-gazebo-imu-system" name="ignition::gazebo::systems::Imu"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 100 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision"><geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry></collision>
+        <visual name="visual"><geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry></visual>
+      </link>
+    </model>
+
+    <model name="surface">
+      <static>true</static>
+      <pose>-3 -2 1 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><geometry><box><size>0.45 1.0 0.03</size></box></geometry><material><ambient>0.7 0.55 0.4 1</ambient><diffuse>0.7 0.55 0.4 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="shelf_back">
+      <static>true</static>
+      <pose>-3 -1 1 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><geometry><box><size>0.02 1.0 0.35</size></box></geometry><material><ambient>0.6 0.5 0.4 1</ambient><diffuse>0.6 0.5 0.4 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="shelf_upper">
+      <static>true</static>
+      <pose>-3 0 1 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><geometry><box><size>0.45 1.0 0.03</size></box></geometry><material><ambient>0.7 0.55 0.4 1</ambient><diffuse>0.7 0.55 0.4 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="red_box">
+      <static>true</static>
+      <pose>-3 1 1 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><geometry><box><size>0.06 0.06 0.10</size></box></geometry><material><ambient>0.8 0.05 0.05 1</ambient><diffuse>0.8 0.05 0.05 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="red_can">
+      <static>true</static>
+      <pose>-3 2 1 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><geometry><cylinder><radius>0.03</radius><length>0.10</length></cylinder></geometry><material><ambient>0.8 0.05 0.05 1</ambient><diffuse>0.8 0.05 0.05 1</diffuse></material></visual>
+      </link>
+    </model>
+  </world>
+</sdf>

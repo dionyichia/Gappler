@@ -1943,7 +1943,12 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   faults are assumed ([record](../bench-runs/2026-12-25-mac-t12.3-object-position.txt)).
 - Found: a wrist camera angle wrong by 3 degrees alone breaks the 3 cm. Calibrate it to within about 2 degrees first (January).
 - `reach_margin()` is only on the T12.2 branch, so the test that joins the two is skipped until that merges. It passes with that folder's copy.
-- Next: the same check in Gazebo with its wrist camera, on a table, a counter and a shelf board. Surface height and edge come from T12.7.
+- Verified in Gazebo on pluto (`./bench/robot_sim.sh look`, simulation only): 54 of 54 measured on a table, a shelf board and a counter, front
+  at most 0.34 cm off with the outline taken from the object's colour ([record](../bench-runs/2026-12-25-pluto-t12.3-look.txt)).
+- Failed: with SAM 3's outline (`bench/nodes/score_look_sam3.py`) 11 of the 12 boxes on the shelf were missed. In the shade of the upper board
+  its score for "red box" fell to 0.10. With a second lamp all 54 were found.
+- Found: the word matters. "box" or "can" alone found 22 of 54, "red object" all 54. Seen after the failure, so not yet a tested rule.
+- Next: real wrist pictures (January), in shade too. Then join locate(), reach_margin() and decide() once T12.2 is on `dev`, with T12.7's surface.
 
 ## Record Template
 
