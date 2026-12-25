@@ -1,0 +1,57 @@
+T0.25n: load check of the 20 simulated Singapore homes, 2026-12-25
+
+Machine: the 3090 compute box, ROS 2 Humble, Gazebo Fortress. ROS domain 131, localhost only, windows off.
+Commit: branch t0.25n-singapore-homes at 79bea3e (every home .sdf, homes.py, home_plans.py and launch file on
+the box matched it byte for byte).
+Checker: load_check.py with run_load.sh, a one-off script kept on that box in ~/t025n-verify/log/, not in git.
+  sha256 load_check.py 8755e41fed5d1d2470bb3ba960f59f2c69c487e03aced621e1b7dce67ba831c0
+  sha256 run_load.sh   8d4dda0dd218b8f668f4bd21c91864597cec189d8fa970f33c1feeadfdd28245
+Each home: robot_sim.launch.py world:=homes/<name> arm:=true slam:=true (slam only for /scan). No Nav2, no goal,
+nothing published a drive command. Logs and results.jsonl: ~/t025n-verify/log/load_check/ on that box.
+
+What the columns mean
+  off    distance of the robot from the start point at the end, m
+  moved  distance it moved between 3 s and 8 s of simulated time, m
+  tilt   largest of roll and pitch at the end, degrees
+  speed  simulated seconds per wall second
+  hit    share of /scan bins with a return
+  on     share of those returns within 0.10 m of a drawn outline
+  things furniture pieces with at least 3 returns within 0.02 m of their outline
+  errors log lines with an error, up to the moment the checker stopped the launch
+
+Pass limits, all ASSUMED (no measured basis): off < 0.02 m, moved < 0.005 m, tilt < 0.5 deg, speed >= 0.8,
+lidar points > 1000, base image not blank (pixel standard deviation > 5), hit > 0.5, on > 0.95,
+things > 0, no errors, all of LiDAR, base colour, base depth and /scan received.
+The 0.10 m for "on an outline" is assumed too. Two start-up lines are not counted as errors: MoveIt's
+"No 3D sensor plugin(s) defined for octomap" and gz_ros2_control waiting for robot_state_publisher.
+
+home                  off  moved  tilt speed   hit    on things errors  result
+condo_1bed         0.0000 0.0000 0.000  0.96 0.791 0.998     12      0  PASS
+condo_2bed         0.0000 0.0000 0.000  0.96 0.788 0.998     13      0  PASS
+condo_3bed         0.0000 0.0000 0.000  0.96 0.716 0.998     14      0  PASS
+condo_3bed_b       0.0000 0.0000 0.000  0.96 0.789 0.998     11      0  PASS
+condo_4bed_a       0.0000 0.0000 0.000  0.96 0.781 0.998      8      0  PASS
+condo_4bed_b       0.0000 0.0000 0.000  0.96 0.791 0.998      8      0  PASS
+hdb_2room_a        0.0000 0.0000 0.000  0.97 0.786 0.998      7      0  PASS
+hdb_2room_b        0.0000 0.0000 0.000  0.97 0.782 0.998      8      0  PASS
+hdb_3gen_a         0.0000 0.0000 0.000  0.96 0.791 0.998      6      0  PASS
+hdb_3gen_b         0.0000 0.0000 0.000  0.96 0.791 0.998     14      0  PASS
+hdb_3room_a        0.0000 0.0000 0.000  0.96 0.785 0.998     11      0  PASS
+hdb_3room_b        0.0000 0.0000 0.000  0.97 0.791 0.998     12      0  PASS
+hdb_4room          0.0000 0.0000 0.000  0.97 0.782 0.998      9      0  PASS
+hdb_4room_b        0.0000 0.0000 0.000  0.96 0.791 0.998      9      0  PASS
+hdb_4room_c        0.0000 0.0000 0.000  0.97 0.791 0.998     14      0  PASS
+hdb_5room          0.0000 0.0000 0.000  0.97 0.759 0.998     13      0  PASS
+semid_ground       0.0000 0.0000 0.000  0.96 0.791 0.998      9      0  PASS
+semid_upper        0.0000 0.0000 0.000  0.97 0.791 0.998      5      0  PASS
+terrace_ground     0.0000 0.0000 0.000  0.96 0.755 0.998     13      0  PASS
+terrace_t2_ground  0.0000 0.0000 0.000  0.97 0.791 0.998     12      0  PASS
+
+20 of 20 pass. A printed 0.0000 means below 0.00005 m.
+
+Not checked: the wrist camera image, any driving, Nav2, SLAM map quality.
+
+Before the run that counts (the table above)
+  - A first build on the box ran while another session was driving there and stopped 13 of its drives from starting.
+  - homes.py did not import on Python 3.10 (backslash in an f-string). Fixed in 79bea3e.
+  - The checker read a zero time stamp from the pose messages and counted shutdown messages as errors. Fixed.
