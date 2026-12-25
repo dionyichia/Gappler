@@ -32,6 +32,16 @@ def converter_parameters(profile: str) -> dict:
     return ast.literal_eval(parameters.elts[0])
 
 
+def _value(tree, node) -> str:
+    """A literal, or the declared default of the launch argument that LaunchConfiguration("name") reads."""
+    if not isinstance(node, ast.Call):
+        return ast.literal_eval(node)
+    name = ast.literal_eval(node.args[0])
+    declared = next(call for call in ast.walk(tree) if isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and
+                    call.func.id == "DeclareLaunchArgument" and ast.literal_eval(call.args[0]) == name)
+    return ast.literal_eval(next(keyword.value for keyword in declared.keywords if keyword.arg == "default_value"))
+
+
 def converter_routes(profile: str) -> tuple:
     """Require the real returned converter/relay actions and supported source wiring."""
     tree, node = _converter_node(profile)
@@ -40,7 +50,8 @@ def converter_routes(profile: str) -> tuple:
     actions = {node.id for node in description.args[0].elts if isinstance(node, ast.Name)}
     if "pointcloud_to_laserscan" not in actions:
         raise ValueError("converter constructed but not returned")
-    remappings = ast.literal_eval(next(keyword.value for keyword in node.keywords if keyword.arg == "remappings"))
+    pairs = next(keyword.value for keyword in node.keywords if keyword.arg == "remappings").elts
+    remappings = [[_value(tree, part) for part in pair.elts] for pair in pairs]
     routes = {key.lstrip("/"): value for key, value in remappings}
     cloud = routes.get("cloud_in", "/cloud_in")
     if cloud not in ("/cloud_relay", "/livox/lidar"):

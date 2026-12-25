@@ -1,0 +1,113 @@
+T3.12 self-filter boxes against the two real recordings of 2026-10-21 (robot pushed by hand), offline, 2026-12-24.
+Bags on the lab box: log/t59-fastlivo/log/t35f-live-20261021/bag and .../run2/bag, read only. Boxes corrected on run 1 only, judged on run 2.
+Maps are rebuilt offline from the scans and the recorded FAST-LIVO2 position with SLAM Toolbox's hit rule. SLAM Toolbox itself was not run.
+Part 2 leaves out min_laser_range 0.5 m, so its false-cell counts are too high. Part 3 has it and is the one to use.
+
+######## 1. Fixed points and what the photo boxes miss
+
+## bag.npz 758 scans, path 13.0 m, extent [3.19 4.65] m, max from start 2.89 m, yaw -78..372 deg
+fixed 2 cm cells (>=60% of scans): 277 distance from LiDAR [0.09 0.18 0.5 ]
+fixed cells outside boxes at 2.5 cm: 88
+points <0.3 m removed 70%, 0.3-0.5 m 18%
+  col x-0.11 y-0.15 z 0.50..0.52 (1)
+  col x0.03 y-0.15 z 0.18..0.22 (2)
+  col x0.03 y-0.13 z 0.18..0.22 (2)
+  col x0.03 y-0.01 z 0.20..0.34 (7)
+  col x0.03 y+0.01 z 0.18..0.34 (7)
+  col x0.03 y+0.03 z 0.18..0.34 (7)
+  col x0.03 y+0.05 z 0.18..0.34 (8)
+  col x0.05 y-0.05 z 0.20..0.22 (1)
+  col x0.05 y-0.01 z 0.20..0.34 (5)
+  col x0.05 y+0.01 z 0.24..0.34 (5)
+  col x0.05 y+0.03 z 0.20..0.28 (3)
+  col x0.05 y+0.05 z 0.22..0.34 (6)
+  col x0.07 y-0.09 z 0.26..0.32 (3)
+  col x0.07 y-0.07 z 0.26..0.32 (3)
+  col x0.07 y-0.05 z 0.20..0.22 (1)
+  col x0.07 y+0.05 z 0.20..0.34 (3)
+  col x0.07 y+0.07 z 0.18..0.32 (6)
+  col x0.09 y-0.09 z 0.30..0.32 (1)
+  col x0.09 y-0.07 z 0.28..0.32 (2)
+  col x0.09 y-0.05 z 0.28..0.32 (2)
+  col x0.09 y+0.05 z 0.28..0.32 (2)
+  col x0.09 y+0.07 z 0.24..0.32 (3)
+  col x0.11 y-0.09 z 0.30..0.32 (1)
+  col x0.11 y-0.07 z 0.28..0.32 (2)
+  col x0.11 y-0.05 z 0.28..0.30 (1)
+  col x0.11 y+0.05 z 0.28..0.30 (1)
+  col x0.13 y-0.07 z 0.28..0.30 (1)
+  col x0.13 y-0.05 z 0.26..0.30 (2)
+
+## bag2.npz 794 scans, path 13.1 m, extent [3.33 4.87] m, max from start 2.98 m, yaw -87..365 deg
+fixed 2 cm cells (>=60% of scans): 268 distance from LiDAR [0.09 0.18 0.5 ]
+fixed cells outside boxes at 2.5 cm: 86
+points <0.3 m removed 71%, 0.3-0.5 m 16%
+  col x-0.11 y-0.15 z 0.50..0.52 (1)
+  col x0.03 y-0.15 z 0.18..0.22 (2)
+  col x0.03 y-0.13 z 0.18..0.22 (2)
+  col x0.03 y-0.01 z 0.20..0.34 (7)
+  col x0.03 y+0.01 z 0.18..0.34 (7)
+  col x0.03 y+0.03 z 0.18..0.34 (7)
+  col x0.03 y+0.05 z 0.18..0.34 (8)
+  col x0.05 y-0.05 z 0.20..0.22 (1)
+  col x0.05 y-0.01 z 0.20..0.34 (5)
+  col x0.05 y+0.01 z 0.24..0.34 (5)
+  col x0.05 y+0.03 z 0.20..0.28 (3)
+  col x0.05 y+0.05 z 0.22..0.34 (6)
+  col x0.07 y-0.09 z 0.26..0.32 (3)
+  col x0.07 y-0.07 z 0.26..0.32 (3)
+  col x0.07 y-0.05 z 0.20..0.22 (1)
+  col x0.07 y+0.05 z 0.30..0.34 (2)
+  col x0.07 y+0.07 z 0.18..0.32 (6)
+  col x0.09 y-0.09 z 0.30..0.32 (1)
+  col x0.09 y-0.07 z 0.28..0.32 (2)
+  col x0.09 y-0.05 z 0.28..0.32 (2)
+  col x0.09 y+0.05 z 0.28..0.32 (2)
+  col x0.09 y+0.07 z 0.24..0.32 (3)
+  col x0.11 y-0.09 z 0.30..0.32 (1)
+  col x0.11 y-0.07 z 0.28..0.32 (2)
+  col x0.11 y-0.05 z 0.28..0.30 (1)
+  col x0.13 y-0.07 z 0.28..0.30 (1)
+  col x0.13 y-0.05 z 0.26..0.30 (2)
+
+######## 2. Scan effect (map numbers without the 0.5 m limit)
+
+## bag.npz stamps matched 758 of 758 map scans 124
+none (today)         removed <0.3 m   0%  /scan directions blocked <0.3 m 163.2, 0.3-0.5  8.9, with a return 579.7 | false cells <0.2 m from path  64, <0.3  79, occupied 3563, known 25203
+photo boxes          removed <0.3 m  70%  /scan directions blocked <0.3 m 114.9, 0.3-0.5 12.9, with a return 544.2 | false cells <0.2 m from path  31, <0.3  46, occupied 3595, known 25367
++computer            removed <0.3 m  89%  /scan directions blocked <0.3 m  57.8, 0.3-0.5 13.7, with a return 492.1 | false cells <0.2 m from path  19, <0.3  35, occupied 3590, known 25383
++computer+battery    removed <0.3 m  89%  /scan directions blocked <0.3 m  56.4, 0.3-0.5 13.8, with a return 491.6 | false cells <0.2 m from path  18, <0.3  34, occupied 3592, known 25388
+corrected (all)      removed <0.3 m  99%  /scan directions blocked <0.3 m  10.2, 0.3-0.5 14.4, with a return 465.0 | false cells <0.2 m from path   6, <0.3  22, occupied 3688, known 25563
+photo boxes, 5 cm    removed <0.3 m  97%  /scan directions blocked <0.3 m  17.0, 0.3-0.5  9.8, with a return 464.1 | false cells <0.2 m from path   3, <0.3  19, occupied 3666, known 25590
+  still left <0.3 m per scan 14; top cells [((0.06, -0.18, 0.3), np.float64(0.6)), ((0.18, 0.14, 0.22), np.float64(0.6)), ((0.14, -0.26, 0.22), np.float64(0.3)), ((0.1, -0.26, 0.22), np.float64(0.3)), ((0.18, -0.14, 0.22), np.float64(0.3)), ((0.18, -0.26, 0.22), np.float64(0.3)), ((0.06, -0.14, 0.26), np.float64(0.3)), ((0.1, -0.14, 0.3), np.float64(0.3))]
+
+## bag2.npz stamps matched 793 of 794 map scans 131
+none (today)         removed <0.3 m   0%  /scan directions blocked <0.3 m 162.0, 0.3-0.5 11.7, with a return 578.7 | false cells <0.2 m from path  74, <0.3  92, occupied 3578, known 25867
+photo boxes          removed <0.3 m  71%  /scan directions blocked <0.3 m 113.7, 0.3-0.5 15.6, with a return 542.5 | false cells <0.2 m from path  31, <0.3  49, occupied 3589, known 26040
++computer            removed <0.3 m  89%  /scan directions blocked <0.3 m  56.3, 0.3-0.5 16.4, with a return 489.8 | false cells <0.2 m from path  21, <0.3  39, occupied 3590, known 26056
++computer+battery    removed <0.3 m  89%  /scan directions blocked <0.3 m  54.9, 0.3-0.5 16.5, with a return 489.3 | false cells <0.2 m from path  20, <0.3  38, occupied 3589, known 26062
+corrected (all)      removed <0.3 m  99%  /scan directions blocked <0.3 m  10.4, 0.3-0.5 17.4, with a return 463.8 | false cells <0.2 m from path   9, <0.3  27, occupied 3660, known 26300
+photo boxes, 5 cm    removed <0.3 m  97%  /scan directions blocked <0.3 m  16.3, 0.3-0.5 12.8, with a return 462.5 | false cells <0.2 m from path   8, <0.3  26, occupied 3656, known 26272
+  still left <0.3 m per scan 15; top cells [((0.06, -0.18, 0.3), np.float64(0.7)), ((0.18, -0.14, 0.22), np.float64(0.4)), ((0.1, -0.14, 0.3), np.float64(0.4)), ((0.18, 0.14, 0.22), np.float64(0.4)), ((0.14, -0.26, 0.22), np.float64(0.4)), ((0.18, -0.26, 0.22), np.float64(0.4)), ((0.1, -0.26, 0.22), np.float64(0.3)), ((0.26, -0.26, 0.22), np.float64(0.3))]
+
+######## 3. Maps with min_laser_range 0.5 m, as the robot runs
+
+## bag.npz stamps matched 758 of 758 map scans 124
+none (today)         removed <0.3 m   0%  /scan directions blocked <0.3 m 163.2, 0.3-0.5  8.9, with a return 579.7 | false cells <0.2 m from path   0, <0.3  14, occupied 3491, known 25203
+photo boxes          removed <0.3 m  70%  /scan directions blocked <0.3 m 114.9, 0.3-0.5 12.9, with a return 544.2 | false cells <0.2 m from path   0, <0.3  14, occupied 3558, known 25367
++computer            removed <0.3 m  89%  /scan directions blocked <0.3 m  57.8, 0.3-0.5 13.7, with a return 492.1 | false cells <0.2 m from path   0, <0.3  14, occupied 3564, known 25383
++computer+battery    removed <0.3 m  89%  /scan directions blocked <0.3 m  56.4, 0.3-0.5 13.8, with a return 491.6 | false cells <0.2 m from path   0, <0.3  14, occupied 3567, known 25388
+corrected (all)      removed <0.3 m  99%  /scan directions blocked <0.3 m  10.2, 0.3-0.5 14.4, with a return 465.0 | false cells <0.2 m from path   0, <0.3  16, occupied 3678, known 25563
+photo boxes, 5 cm    removed <0.3 m  97%  /scan directions blocked <0.3 m  17.0, 0.3-0.5  9.8, with a return 464.1 | false cells <0.2 m from path   0, <0.3  15, occupied 3658, known 25590
+
+## bag2.npz stamps matched 793 of 794 map scans 131
+none (today)         removed <0.3 m   0%  /scan directions blocked <0.3 m 162.0, 0.3-0.5 11.7, with a return 578.7 | false cells <0.2 m from path   3, <0.3  20, occupied 3503, known 25867
+photo boxes          removed <0.3 m  71%  /scan directions blocked <0.3 m 113.7, 0.3-0.5 15.6, with a return 542.5 | false cells <0.2 m from path   3, <0.3  20, occupied 3557, known 26040
++computer            removed <0.3 m  89%  /scan directions blocked <0.3 m  56.3, 0.3-0.5 16.4, with a return 489.8 | false cells <0.2 m from path   3, <0.3  20, occupied 3569, known 26056
++computer+battery    removed <0.3 m  89%  /scan directions blocked <0.3 m  54.9, 0.3-0.5 16.5, with a return 489.3 | false cells <0.2 m from path   3, <0.3  20, occupied 3569, known 26062
+corrected (all)      removed <0.3 m  99%  /scan directions blocked <0.3 m  10.4, 0.3-0.5 17.4, with a return 463.8 | false cells <0.2 m from path   3, <0.3  20, occupied 3654, known 26300
+photo boxes, 5 cm    removed <0.3 m  97%  /scan directions blocked <0.3 m  16.3, 0.3-0.5 12.8, with a return 462.5 | false cells <0.2 m from path   3, <0.3  20, occupied 3650, known 26272
+
+######## 4. The map the robot recorded live
+RECORDED bag (383, 725) occupied 3612 false <0.2 1 <0.3 21
+RECORDED bag2 (383, 723) occupied 3645 false <0.2 3 <0.3 24

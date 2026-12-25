@@ -1,6 +1,6 @@
 """L4: Nav2 drives the simulated base to a goal past obstacles without hitting any, in four worlds (T0.25a). Domain 131.
 
-Name worlds as arguments to run only those. Nav2 saying SUCCEEDED only means it believes it arrived. Arrival and collisions are judged from Gazebo's true pose.
+Name worlds as arguments to run only those. Arguments like self_filter:=true or arm:=true go to the launch as they are. Nav2 saying SUCCEEDED only means it believes it arrived. Arrival and collisions are judged from Gazebo's true pose.
 room, pillars and doorway use wheel odometry. hdb5 uses odom_source:=fastlivo, see STANDIN_PROFILES.
 """
 import math
@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 
 try:
     import rclpy
@@ -75,8 +76,10 @@ def send_goal(probe: Probe, target: tuple):
 def test_reaches_goal(probe: Probe, world: str, settings: dict, tolerance: float) -> None:
     target = GOALS[world]
     result = send_goal(probe, target).get_result_async()
-    started = probe.sim_time
+    started, clock = probe.sim_time, time.monotonic()
     probe.wait_until(lambda: result.done() or probe.sim_time - started > 120, 400, "Nav2 to finish")
+    simulated, real = probe.sim_time - started, time.monotonic() - clock
+    print(f"drive {world}: {simulated:.1f} s simulated in {real:.1f} s, speed {simulated / real:.2f}", flush=True)
     x, y, yaw = probe.path[-1]
     assert result.done(), (f"no result after 120 s of simulation time, robot truly at ({x:.2f}, {y:.2f}), heading {yaw:.2f} rad, "
                            f"{math.hypot(x - target[0], y - target[1]):.2f} m from the goal")
@@ -112,7 +115,8 @@ def main() -> None:
     settings = yaml.safe_load((REPO / "nav/robot_sim/config/sim_config.yaml").read_text())
     nav2 = yaml.safe_load((REPO / "nav/robot_slam/config/nav2_params.yaml").read_text())
     tolerance = nav2["controller_server"]["ros__parameters"]["general_goal_checker"]["xy_goal_tolerance"]
-    worlds = sys.argv[1:] or list(GOALS)
+    extra = [a for a in sys.argv[1:] if ":=" in a]
+    worlds = [a for a in sys.argv[1:] if ":=" not in a] or list(GOALS)
     if any(world in STANDIN_PROFILES for world in worlds):
         from test_robot_sim_fastlivo import start_standin  # imported here: it needs numpy and the Livox messages
     failed = []
@@ -129,7 +133,7 @@ def main() -> None:
             with LOG.open("w") as log:
                 process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py",
                                             f"world:={world}", "slam:=true", "nav2:=true",
-                                            f"odom_source:={'fastlivo' if profile else 'wheel'}"],
+                                            f"odom_source:={'fastlivo' if profile else 'wheel'}", *extra],
                                            stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
                 probe.launch = process
                 probe.wait_until(lambda: probe.sim_time is not None and probe.path, 60,

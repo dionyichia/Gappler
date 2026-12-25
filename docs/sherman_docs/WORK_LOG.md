@@ -1796,6 +1796,14 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Not fixed: the stall at the bedroom 3 door. 7 of the 30 passing drives stalled for 30 s or more. T3.10 stays open.
 - Next: why the map position sometimes arrives late, and whether lining up with the door removes the stall.
 
+## [2026-12-24] T3.12 | LiDAR self-filter, simulation only
+
+- Evidence: [`T3.12_SELF_FILTER.md`](t3.12/T3.12_SELF_FILTER.md), [drives](../bench-runs/2026-12-24-pluto-t3.12-self-filter.txt)
+- Verified: in simulation the filter removes every return on the frame and arm and keeps a box 0.22 m ahead, which the 0.3 m cutoff
+  hides. SLAM error 1 cm or less in 6 drives, 0.50 to 0.60 m with no filter in 3.
+- Outcome: off by default. On the real recording it removes only 69 to 80% of the frame hits, so it is not ready for the robot.
+- Next: tape the frame and arm mount, correct `sim_config.yaml`, and repeat the recording check.
+
 ## [2026-12-24] T3.5 | Plan for where the robot gets its position
 
 - Decision (Sherman): FAST-LIVO2 alone for now. FAST-LIVO2 fused with the wheel readings if tests show it is more accurate.
@@ -1882,6 +1890,37 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 
 - Many simulated drives and parks with random changes, to find how often they work and what fails most.
 - Nothing run. It waits for the driving settings (T3.10) and the parking method (T12.6).
+
+## [2026-12-24] T3.12 | Self-filter repeated on the new frame
+
+- Evidence: [`T3.12_SELF_FILTER.md`](t3.12/T3.12_SELF_FILTER.md), [run](../bench-runs/2026-12-24-pluto-t3.12-new-frame.txt)
+- Verified (simulation only): same result on the T0.25k frame. The box 0.22 m ahead stays, the 0.45 m cutoff hides it. SLAM error
+  0.9 cm with the filter, 0.2 cm or less with the cutoff, 34 to 36 cm with neither. Existing simulated tests pass with the filter off.
+- Next: drive Nav2 with the filter on, then decide whether it can replace the 0.45 m cutoff in the simulation.
+
+## [2026-12-24] T3.12 | Self-filter against both real recordings
+
+- Evidence: [`T3.12_SELF_FILTER.md`](t3.12/T3.12_SELF_FILTER.md), [output](../bench-runs/2026-12-24-mac-t3.12-real-bags.txt)
+- Verified (offline): boxes corrected on run 1 remove 99% of the returns nearer than 0.3 m on run 2. The photo boxes remove 71%.
+- Outcome: the real map hardly changes, because SLAM Toolbox already ignores returns nearer than 0.5 m. The gain would be seeing close
+  objects. No setting or size was changed.
+- Next: tape the computer front, the battery front and the unknown parts beside the LiDAR.
+
+## [2026-12-25] T3.12 | Nav2 with the self-filter on, night run
+
+- Evidence: [`T3.12_SELF_FILTER.md`](t3.12/T3.12_SELF_FILTER.md), [output](../bench-runs/2026-12-25-lab-t3.12-nav2-filter-night.txt)
+- Verified (simulation only): pass mark met. Filter on: 29 of 29 completed drives passed, 3 starts hung. Filter off: 30 of 32 passed.
+- The 3 hung starts: Gazebo's arm plugin never got the robot description. Seen before with the filter off, so not caused by it alone.
+- Weak spot: `hdb5` ran at about half speed, slower with the filter on (0.51 against 0.58).
+- Next: merge `dev` (5 files conflict), rerun the simulated tests, then ask Sherman about a PR.
+
+## [2026-12-25] T3.12 | Closed for the simulation, real robot moved to T3.15
+
+- Evidence: [`T3.12_SELF_FILTER.md`](t3.12/T3.12_SELF_FILTER.md), [output](../bench-runs/2026-12-25-pluto-t3.12-after-merge.txt)
+- Verified (simulation only), after merging `dev`: all eleven simulated tests passed, Nav2 with the filter on 13 of 13, `hdb5` at 0.99 speed.
+  The glasses check passed once on the lab box with the filter off.
+- Failure: one of 4 `hdb5` drives with the filter off stalled 1.86 m from the goal, where a filter-off drive also stopped the night before.
+- Decision (Sherman): T3.12 ends with the simulation, filter off by default. The real robot is T3.15, in January.
 
 ## Record Template
 

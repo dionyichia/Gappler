@@ -2,7 +2,7 @@
 # L4 -- the simulated robot (T0.25a): drive, SLAM (wheel and fastlivo odometry), Nav2, fastlivo-mode and camera smoke tests, one after another.
 # Gazebo Fortress runs the nav/robot_sim package. Simulation only: nothing here reaches a real robot.
 #
-#   ./bench/robot_sim.sh              all nine runs: drive, slam, slam:fastlivo, nav2, fastlivo, camera, arm, wrist_camera, grasp
+#   ./bench/robot_sim.sh              all eleven runs: drive, slam, slam:fastlivo, self_filter, self_filter:fastlivo, nav2, fastlivo, camera, arm, wrist_camera, grasp
 #   ./bench/robot_sim.sh grasp        only the grasp world: box on the table, MoveIt, gripper stand-in, dummy mask (T0.25j)
 #   ./bench/robot_sim.sh perception   real SAM 3 and AnyGrasp on the sim wrist images. Needs ./build.sh, .venv,
 #                                     grasp/anygrasp_venv/.venv and the weights. Uses the GPU.
@@ -117,7 +117,7 @@ fi
 [ $# = 0 ] || { echo "usage: $0 [nav2 [world ...] | real-mapper | grasp | perception | glasses | state-machine]"; exit 2; }
 
 failed=0; skipped=0
-for t in drive slam slam:fastlivo nav2 fastlivo camera arm wrist_camera grasp; do  # name:mode runs the test with --odom-source mode
+for t in drive slam slam:fastlivo self_filter self_filter:fastlivo nav2 fastlivo camera arm wrist_camera grasp; do  # name:mode runs the test with --odom-source mode
   name=${t%%:*}; args=()
   case $t in *:*) args=(--odom-source "${t#*:}") ;; esac
   echo "######## robot_sim: $t ########"

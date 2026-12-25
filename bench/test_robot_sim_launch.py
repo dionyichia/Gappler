@@ -70,7 +70,8 @@ class SimGuardTests(unittest.TestCase):
         self.assertEqual(passed, {"use_sim_time": "'true'", "lidar_driver": "'false'", "robot_model": "'false'",
                                   "base_driver": "'false'", "rviz": "'false'", "nav2": "LaunchConfiguration('nav2')",
                                   "odom_source": "LaunchConfiguration('odom_source')",
-                                  "scan_range_min": "str(settings['scan_range_min_m'])"})
+                                  "scan_range_min": "str(lidar['range_min_m'] if self_filter else settings['scan_range_min_m'])",
+                                  "scan_cloud_topic": "'/cloud_self_filtered' if self_filter else '/cloud_relay'"})
         # In the same launch process, and only after the sim map folder is in the environment.
         start = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "start_sim")
         self.assertIn(include, list(ast.walk(start)))

@@ -171,6 +171,11 @@ def generate_launch_description():
         arguments=static_transform_args("arm_mount"),
     )
 
+    # T3.12: /cloud_self_filtered has the robot's own frame and arm removed. It needs robot_sim's self_filter.launch.py running.
+    scan_cloud_topic_arg = DeclareLaunchArgument(
+        "scan_cloud_topic", default_value="/cloud_relay",
+        description="PointCloud2 that /scan is made from",
+    )
     pointcloud_to_laserscan = Node(
         package="pointcloud_to_laserscan",
         executable="pointcloud_to_laserscan_node",
@@ -190,7 +195,7 @@ def generate_launch_description():
                 "use_inf": True,
             }
         ],
-        remappings=[("/cloud_in", "/cloud_relay")],
+        remappings=[("/cloud_in", LaunchConfiguration("scan_cloud_topic"))],
     )
 
     slam_toolbox_dir = get_package_share_directory("robot_slam")
@@ -293,6 +298,7 @@ def generate_launch_description():
     return LaunchDescription(
         [
             odom_source_arg,
+            scan_cloud_topic_arg,
             nav2_arg,
             base_driver_arg,
             robot_state_publisher,

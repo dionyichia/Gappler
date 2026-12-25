@@ -1,0 +1,128 @@
+T3.12 LiDAR self-filter, simulated drives, 2026-12-24
+Machine: pluto (shared), ROS domain 132 (131 for the existing tests), localhost only, Gazebo Fortress. No real robot.
+Test: bench/nodes/test_robot_sim_self_filter.py, world room, arm:=true. raw = no filter and scan_range_min 0.1 m,
+cutoff = no filter and 0.3 m, filter = self_filter:=true and 0.1 m, fastfilter = odom_source fastlivo.
+Tracebacks are cut to their last lines. Failures are kept.
+
+Failures and their causes:
+  raw2, fastfilter1   the test sent the first arm move before the arm controller was active (MoveIt -4). Test fixed: it waits.
+  cutoff1             no /clock within 60 s of the simulator starting. Cause not found. Did not happen again.
+  filter4             a lost service reply while waiting for the arm controller, which was active. Test fixed: it asks again.
+  fastfilter_red      expected: a new check that the LiDAR sees the reaching arm, run with the old arm pose.
+In run1, run2 and run3 the reaching arm was above the LiDAR's view (69 to 81 deg, the view ends at 52), so those runs say
+nothing about the arm. run4 uses a lower pose.
+
+######## run1
+=== build 2026-12-24 10:15:22
+Finished <<< robot_slam [0.42s]
+Starting >>> robot_sim
+Finished <<< robot_sim [0.41s]
+
+Summary: 2 packages finished [0.95s]
+/home/rcp2026/t312-selffilter/repo/install_nav/robot_sim
+=== filter1 2026-12-24 10:17:02
+{"still_driving_pose": {"scans": 29, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "scan_nearest_m": 1.069, "box_true_m": 0.221, "box_in_scan_m": 0.22, "slam_error_m": 0.003, "slam_error_deg": -0.49, "phantom_cells": 0, "arm_moving": {"scans": 51, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "arm_reaching": {"scans": 30, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "filter_slowest_ms": 6.2}
+PASS test_robot_sim_self_filter
+T312 END 10:17:56
+
+######## run2
+=== raw1 2026-12-24 10:43:03
+{"still_driving_pose": {"scans": 30, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "scan_nearest_m": 0.1, "box_true_m": 0.221, "box_in_scan_m": 0.22, "slam_error_m": 0.601, "slam_error_deg": 0.57, "phantom_cells": 3, "arm_moving": {"scans": 55, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "arm_reaching": {"scans": 30, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "filter_slowest_ms": null}
+=== cutoff1 2026-12-24 10:44:03
+    probe.wait_until(lambda: probe.sim_time is not None, 60, f"/clock (launch log: {LOG})")
+  File "/home/rcp2026/t312-selffilter/repo/bench/nodes/test_robot_sim_drive.py", line 85, in wait_until
+    assert time.monotonic() < end, f"timed out after {wall_limit:.0f} s waiting for {what}"
+AssertionError: timed out after 60 s waiting for /clock (launch log: /home/rcp2026/t312-selffilter/repo/log/robot_sim_self_filter.log)
+=== fastfilter1 2026-12-24 10:45:16
+    result = run_fastlivo(probe) if fastlivo else run(probe, LOG)
+  File "/home/rcp2026/t312-selffilter/repo/bench/nodes/test_robot_sim_self_filter.py", line 168, in run_fastlivo
+    move_to(probe, pose)
+  File "/home/rcp2026/t312-selffilter/repo/bench/nodes/test_robot_sim_arm.py", line 60, in move_to
+    assert code == 1, f"MoveIt error code {code}"
+AssertionError: MoveIt error code -4
+=== raw2 2026-12-24 10:45:30
+    move_to(probe, DRIVING_POSE)
+  File "/home/rcp2026/t312-selffilter/repo/bench/nodes/test_robot_sim_arm.py", line 60, in move_to
+    assert code == 1, f"MoveIt error code {code}"
+AssertionError: MoveIt error code -4
+=== cutoff2 2026-12-24 10:45:46
+{"still_driving_pose": {"scans": 30, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "scan_nearest_m": 0.323, "box_true_m": 0.221, "box_in_scan_m": null, "slam_error_m": 0.013, "slam_error_deg": -0.46, "phantom_cells": 0, "arm_moving": {"scans": 59, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "arm_reaching": {"scans": 30, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "filter_slowest_ms": null}
+=== filter2 2026-12-24 10:46:46
+{"still_driving_pose": {"scans": 30, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "scan_nearest_m": 1.069, "box_true_m": 0.221, "box_in_scan_m": 0.22, "slam_error_m": 0.003, "slam_error_deg": -0.44, "phantom_cells": 0, "arm_moving": {"scans": 57, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "arm_reaching": {"scans": 30, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "filter_slowest_ms": 4.1}
+PASS test_robot_sim_self_filter
+=== old_slam 2026-12-24 10:47:45
+PASS test_cloud_frame_and_rate: frame livox_frame, 10.00 Hz
+/scan bins around 0 deg: [(-1.64, 1.07), (-1.14, 1.07), (-0.64, 1.069), (-0.14, 1.069), (0.36, 1.07), (0.86, 1.07), (1.36, 1.07)]
+PASS test_scan_sees_box_ahead: 1.069 m at -0.14 deg
+PASS test_slam_publishes_map_and_tf: /map at sim time 0.6 s, TF available
+PASS test_map_position_follows_a_drive: 0.02 m from the true position
+PASS test_self_hits_like_real_robot: none in front, behind in 20 of 20 clouds, nearest /scan return 0.32 m
+PASS test_real_map_untouched: /home/rcp2026/maps_sim/room/current_map.yaml saved, /home/rcp2026/maps/current_map.yaml modification time unchanged
+=== old_fastlivo 2026-12-24 10:48:37
+PASS test_custom_msg_rate_and_shape: 9.67 Hz, 23040 points, frame livox_frame, lines 0-3
+PASS test_no_returns_are_zeros: 10711 of 23040 points are no-returns
+PASS test_frame_seen_like_real_robot: 6591 returns under 0.3 m, nearest 0.100 m
+PASS test_wheel_tf_off: /odom arrives, no TF odom -> robot_base_link
+PASS test_imu_still_flows: 200.0 Hz
+PASS test_bridge_tracks_truth, after the straight drive: truth moved 0.400 m, turned 0.0 deg; bridge TF error 0.0050 m, 0.00 deg
+PASS test_bridge_tracks_truth, after the turn in place: truth moved 0.393 m, turned 89.0 deg; bridge TF error 0.0050 m, -0.00 deg
+PASS test_bridge_quiet_on_dropout: longest gap 0.90 s, resumed, warning and resume logged
+PASS test_bridge_refuses_jump: last transform 4.90 s after the first, stand-in still published 80 poses in the last 4 s, refusal logged
+=== old_slamfast 2026-12-24 10:49:31
+/scan bins around 0 deg: [(-1.64, 1.07), (-1.14, 1.07), (-0.64, 1.069), (-0.14, 1.069), (0.36, 1.07), (0.86, 1.07), (1.36, 1.07)]
+PASS test_scan_sees_box_ahead: 1.069 m at -0.14 deg
+PASS test_slam_publishes_map_and_tf: /map at sim time 0.6 s, TF available
+PASS test_map_position_follows_a_drive: 0.01 m from the true position
+PASS test_real_map_untouched: /home/rcp2026/maps_sim/room/current_map.yaml saved, /home/rcp2026/maps/current_map.yaml modification time unchanged
+=== raw3 2026-12-24 10:50:23
+{"still_driving_pose": {"scans": 30, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "scan_nearest_m": 0.1, "box_true_m": 0.221, "box_in_scan_m": 0.22, "slam_error_m": 0.519, "slam_error_deg": 1.06, "phantom_cells": 2, "arm_moving": {"scans": 58, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "arm_reaching": {"scans": 30, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "filter_slowest_ms": null}
+=== cutoff3 2026-12-24 10:51:24
+{"still_driving_pose": {"scans": 30, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "scan_nearest_m": 0.323, "box_true_m": 0.221, "box_in_scan_m": null, "slam_error_m": 0.014, "slam_error_deg": -0.41, "phantom_cells": 0, "arm_moving": {"scans": 58, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "arm_reaching": {"scans": 30, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "filter_slowest_ms": null}
+=== filter3 2026-12-24 10:52:23
+{"still_driving_pose": {"scans": 30, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "scan_nearest_m": 1.069, "box_true_m": 0.221, "box_in_scan_m": 0.221, "slam_error_m": 0.01, "slam_error_deg": -0.52, "phantom_cells": 0, "arm_moving": {"scans": 58, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "arm_reaching": {"scans": 30, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "filter_slowest_ms": 4.2}
+PASS test_robot_sim_self_filter
+T312 END 10:53:15
+
+######## run3
+=== fastfilter2 2026-12-24 10:53:43
+{"still_driving_pose": {"scans": 29, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "arm_reaching": {"scans": 29, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}}
+PASS test_robot_sim_self_filter
+=== cutoff4 2026-12-24 10:55:42
+{"still_driving_pose": {"scans": 30, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "scan_nearest_m": 0.323, "box_true_m": 0.221, "box_in_scan_m": null, "slam_error_m": 0.013, "slam_error_deg": -0.51, "phantom_cells": 0, "arm_moving": {"scans": 56, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "arm_reaching": {"scans": 30, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "filter_slowest_ms": null}
+=== raw4 2026-12-24 10:56:43
+{"still_driving_pose": {"scans": 29, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "scan_nearest_m": 0.1, "box_true_m": 0.221, "box_in_scan_m": 0.22, "slam_error_m": 0.501, "slam_error_deg": 0.97, "phantom_cells": 1, "arm_moving": {"scans": 56, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "arm_reaching": {"scans": 29, "before_mean": 6721.0, "after_mean": null, "after_max": null, "far_lost_max": null}, "filter_slowest_ms": null}
+=== fastfilter3 2026-12-24 10:57:43
+{"still_driving_pose": {"scans": 30, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "arm_reaching": {"scans": 30, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}}
+PASS test_robot_sim_self_filter
+=== filter4 2026-12-24 10:58:12
+    wait_for_arm(probe)
+  File "/home/rcp2026/t312-selffilter/repo/bench/nodes/test_robot_sim_self_filter.py", line 172, in wait_for_arm
+    probe.wait_until(reply.done, 60, "the controller list")
+  File "/home/rcp2026/t312-selffilter/repo/bench/nodes/test_robot_sim_drive.py", line 85, in wait_until
+    assert time.monotonic() < end, f"timed out after {wall_limit:.0f} s waiting for {what}"
+AssertionError: timed out after 60 s waiting for the controller list
+T312 END 10:59:16
+
+######## fastfilter_red, 11:01:50
+AssertionError: the reaching arm adds only 0 points to the raw cloud: the LiDAR does not see it, so nothing is tested
+
+######## run4
+=== fastfilter5 2026-12-24 11:09:57
+{"still_driving_pose": {"scans": 30, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "arm_reaching": {"scans": 30, "before_mean": 6833.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}}
+PASS test_robot_sim_self_filter
+=== filter5 2026-12-24 11:10:27
+{"still_driving_pose": {"scans": 19, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "scan_nearest_m": 1.069, "box_true_m": 0.221, "box_in_scan_m": 0.22, "slam_error_m": 0.005, "slam_error_deg": -0.49, "phantom_cells": 0, "arm_moving": {"scans": 31, "before_mean": 6753.3, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "arm_reaching": {"scans": 19, "before_mean": 6828.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "filter_slowest_ms": 25.4}
+PASS test_robot_sim_self_filter
+=== fastfilter6 2026-12-24 11:13:36
+{"still_driving_pose": {"scans": 30, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "arm_reaching": {"scans": 29, "before_mean": 6833.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}}
+PASS test_robot_sim_self_filter
+=== filter6 2026-12-24 11:14:05
+{"still_driving_pose": {"scans": 30, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "scan_nearest_m": 1.069, "box_true_m": 0.221, "box_in_scan_m": 0.22, "slam_error_m": 0.004, "slam_error_deg": -0.43, "phantom_cells": 0, "arm_moving": {"scans": 51, "before_mean": 6760.2, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "arm_reaching": {"scans": 29, "before_mean": 6837.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "filter_slowest_ms": 4.4}
+PASS test_robot_sim_self_filter
+=== fastfilter7 2026-12-24 11:15:05
+{"still_driving_pose": {"scans": 30, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "arm_reaching": {"scans": 29, "before_mean": 6833.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}}
+PASS test_robot_sim_self_filter
+=== filter7 2026-12-24 11:15:35
+{"still_driving_pose": {"scans": 30, "before_mean": 6721.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "scan_nearest_m": 1.069, "box_true_m": 0.221, "box_in_scan_m": 0.22, "slam_error_m": 0.004, "slam_error_deg": -0.46, "phantom_cells": 0, "arm_moving": {"scans": 51, "before_mean": 6759.4, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "arm_reaching": {"scans": 30, "before_mean": 6828.0, "after_mean": 0.0, "after_max": 0, "far_lost_max": 0}, "filter_slowest_ms": 4.6}
+PASS test_robot_sim_self_filter
+T312 END 11:16:26

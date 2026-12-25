@@ -96,6 +96,7 @@ def start_sim(context, share, settings):
         "camera_hfov": 2 * math.atan(camera["width"] / (2 * camera["fx"])),
         **{name: words(box) for name, box in boxes.items()},
     }
+    self_filter = LaunchConfiguration("self_filter").perform(context) == "true"
     arm = LaunchConfiguration("arm").perform(context) == "true"
     before_sim = []
     if arm:
@@ -170,10 +171,17 @@ def start_sim(context, share, settings):
             launch_arguments={"use_sim_time": "true", "lidar_driver": "false", "robot_model": "false",
                               "base_driver": "false", "rviz": "false", "nav2": LaunchConfiguration("nav2"),
                               "odom_source": LaunchConfiguration("odom_source"),
-                              "scan_range_min": str(settings["scan_range_min_m"])}.items(),
+                              # The self-filter removes the frame itself, so the scan starts where the LiDAR does.
+                              "scan_range_min": str(lidar["range_min_m"] if self_filter else settings["scan_range_min_m"]),
+                              "scan_cloud_topic": "/cloud_self_filtered" if self_filter else "/cloud_relay"}.items(),
             condition=IfCondition(LaunchConfiguration("slam")),
         ),
     ]
+    if self_filter:
+        actions.append(IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(str(share / "launch/self_filter.launch.py")),
+            launch_arguments={"use_sim_time": "true",
+                              "fastlivo_input": "true" if odom_source == "fastlivo" else "false"}.items()))
     if LaunchConfiguration("gui").perform(context) == "true":
         actions.append(ExecuteProcess(cmd=["ign", "gazebo", "-g"], output="log"))
         actions.append(Node(package="rviz2", executable="rviz2", output="log", parameters=[{"use_sim_time": True}],
@@ -240,6 +248,8 @@ def generate_launch_description():
         SetEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", resources),
         DeclareLaunchArgument("arm", default_value="false", choices=["true", "false"],
                               description="true: add the RM65 arm and wrist camera (needs ./build.sh arm)"),
+        DeclareLaunchArgument("self_filter", default_value="false", choices=["true", "false"],
+                              description="true: cut the robot's own shape out of /scan instead of everything closer than scan_range_min_m"),
         DeclareLaunchArgument("gui", default_value="false", choices=["true", "false"],
                               description="true: also open the Gazebo and RViz windows (needs a desktop)"),
         DeclareLaunchArgument("glasses", default_value="", choices=["", "brown", "blue"],
