@@ -1839,6 +1839,14 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Open: FAST-LIVO2 often dies at startup ("Camera model not correctly specified"), in at least 21 of 32 runs. The real robot's script does not retry.
 - Next: In January, measure the real position while the robot creeps toward a table.
 
+## [2026-12-25] T3.16, T12.6 | The robot's FAST-LIVO2 script tries a failed start again
+
+- Evidence: [`2026-12-25-pluto-t12.6-real-fastlivo.txt`](../bench-runs/2026-12-25-pluto-t12.6-real-fastlivo.txt), part 8
+- Verified: `t35e_mapper_container.sh` starts FAST-LIVO2 up to 5 times on the camera settings abort. With the real program on pluto and the abort forced: it
+  came up on start 3, or stopped after 5 with a clear message. A crash after the start is never restarted.
+- Outcome: A backup, not the cure. The cure is the longer wait on branch t3.16-fastlivo-camera-wait. Not run on the lab box or the robot.
+- Next: Put the T3.16 image on the robot in January 2027, and keep this retry.
+
 ## Record Template
 
 

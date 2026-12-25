@@ -32,10 +32,23 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 grep -q Pinhole /out/camera.ready.log || { echo "camera service never answered; see /out/camera.ready.log" >&2; kill -INT $BB; exit 1; }
-/fast_livo_ws/install/fast_livo/lib/fast_livo/fastlivo_mapping --ros-args -r __node:=laserMapping -r /tf:=/fastlivo/tf -r /tf_static:=/fastlivo/tf_static \
-  --params-file "/cfg/$MAPPER_CONFIG" -p use_sim_time:=$SIM_TIME >/out/mapper.stdout.log 2>/out/mapper.stderr.log &
-MAP=$!
-trap "kill -INT $MAP $BB 2>/dev/null; wait" INT TERM
+MAP=
+stop() { kill -INT $MAP $BB 2>/dev/null; wait; exit 130; }
+trap stop INT TERM
+# FAST-LIVO2 sometimes aborts at start because its camera settings came too late (T3.16). Only that abort, and only in the first 3 s, is tried
+# again, 5 starts at most. A later crash is never restarted: a new start puts the position back to zero while the robot may be driving.
+for try in 1 2 3 4 5; do
+  /fast_livo_ws/install/fast_livo/lib/fast_livo/fastlivo_mapping --ros-args -r __node:=laserMapping -r /tf:=/fastlivo/tf -r /tf_static:=/fastlivo/tf_static \
+    --params-file "/cfg/$MAPPER_CONFIG" -p use_sim_time:=$SIM_TIME >/out/mapper.stdout.log 2>/out/mapper.stderr.log &
+  MAP=$!
+  sleep 3
+  kill -0 $MAP 2>/dev/null && break
+  cp /out/mapper.stderr.log /out/mapper.stderr.try$try.log
+  echo "start $try of 5 failed: $(tail -n 1 /out/mapper.stderr.log)" >&2
+  MAP=
+  grep -q "Camera model not correctly specified" /out/mapper.stderr.log || break
+done
+[ -n "$MAP" ] || { echo "FAST-LIVO2 DID NOT START, there is no robot position. See the mapper.stderr.try*.log files" >&2; kill -INT $BB; exit 1; }
 echo "probe up: mapper pid $MAP, camera server pid $BB; Ctrl-C to stop"
 wait $MAP
 kill -INT $BB 2>/dev/null || true

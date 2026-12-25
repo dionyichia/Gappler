@@ -53,3 +53,15 @@ Marks written 2026-12-25 before any run.
 
 7. ADVICE, one, nothing changed: leave the parking as it is. The advice to test wheel steering (part 8 of the swing record) is withdrawn. In
    January, measure the real position during a slow approach to a table before trusting this on the robot. Everything in part 4 still holds.
+
+8. THE START FAULT, retry added to t35e_mapper_container.sh the same day (so "tries once" in part 6 is no longer true).
+   Cause and cure belong to T3.16 (branch t3.16-fastlivo-camera-wait): FAST-LIVO2 waits only 0.1 s for its camera settings. The retry is a backup:
+   T3.16 saw it rescue 4 of 7 starts, and here 020 failed five times in a row.
+   Rule: only that abort, only in the first 3 s, 5 starts at most. Any other abort stops at once. A crash later on is never restarted, because a new
+   start puts the position back to zero while the robot may be driving.
+   Tried with the real program (image 958ca9e3...) on pluto, empty channels 133 to 135, no sensors, the camera helper frozen to force the abort:
+     not frozen        up on start 1, no retry
+     frozen 5 s        starts 1 and 2 failed, up on start 3
+     frozen for good   5 failed, "FAST-LIVO2 DID NOT START", exit 1
+   Without freezing, the same program came up 25 of 25 times on an empty channel, so the abort needs other ROS programs running next to it.
+   Not tried: the lab box, the robot's own image, real sensors. Check: bench/test_fastlivo_mapper_remap.py (5 new tests, in the quick bench).
