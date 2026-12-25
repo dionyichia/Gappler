@@ -631,8 +631,8 @@
       <static>true</static>
       <pose>-2.0833 -1.9886 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_body"><pose>0 0 0.3 0 0 0</pose><geometry><box><size>0.14 0.14 0.6</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 0 0 0 1.5708</pose><geometry><mesh><uri>../models/Trash_01/meshes/aws_Trash_01_visual.DAE</uri><scale>0.4912 0.495 1.7472</scale></mesh></geometry></visual>
+        <collision name="c_body"><pose>0 0 0.3 0 0 0</pose><geometry><box><size>0.28 0.28 0.6</size></box></geometry></collision>
+        <visual name="v_body"><pose>0 0 0 0 0 1.5708</pose><geometry><mesh><uri>../models/Trash_01/meshes/aws_Trash_01_visual.DAE</uri><scale>0.9825 0.9901 1.7472</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="kitchen_step_stool">

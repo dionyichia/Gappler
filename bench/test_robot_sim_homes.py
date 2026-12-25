@@ -15,7 +15,6 @@ import xml.etree.ElementTree as ET
 REPO = Path(__file__).resolve().parents[1]
 WORLDS = REPO / "nav/robot_sim/worlds"
 FOLDER = WORLDS / "homes"
-NAMES = ["condo_3bed", "hdb_4room", "terrace_ground"]
 sys.path.insert(0, str(REPO / "bench"))
 sys.path.insert(0, str(REPO / "nav/robot_sim/scripts"))
 sys.path.insert(0, str(REPO / "nav/robot_sim/launch"))
@@ -23,6 +22,8 @@ from sim_footprint import world_shapes  # noqa: E402
 from sim_paths import check_meshes, sim_map_dir  # noqa: E402
 import homes  # noqa: E402
 import mesh  # noqa: E402
+
+NAMES = sorted(homes.HOMES)
 
 TOL = 0.002  # SDF numbers are written to 4 decimals
 
@@ -47,7 +48,6 @@ class HomeWorldTests(unittest.TestCase):
         cls.shapes = {n: {k: bounds(v) for k, v in world_shapes(FOLDER / f"{n}.sdf").items()} for n in NAMES}
 
     def test_committed_files_are_the_generator_output(self):
-        self.assertEqual(sorted(homes.HOMES), NAMES)
         for path, text in homes.outputs().items():
             with self.subTest(file=path.name):
                 self.assertEqual(path.read_text(), text, "rerun nav/robot_sim/scripts/homes.py")
@@ -81,10 +81,11 @@ class HomeWorldTests(unittest.TestCase):
     def test_models_fit_their_footprint(self):
         for name in NAMES:
             plan = homes.layout(name)
-            for part, _, _, _, sx, sy, h in plan["furniture"]:
+            for part, kind, _, _, sx, sy, h in plan["furniture"]:
                 if part not in homes.HOMES[name].get("models", {}):
                     continue
                 model, back = homes.HOMES[name]["models"][part]
+                sx, sy = homes.footprint(kind, sx, sy)
                 yaw, scale, at = homes.placing(model, back, sx, sy, h)
                 c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
                 low, high = homes.FURNITURE["bounds"][model]["low"], homes.FURNITURE["bounds"][model]["high"]
@@ -174,7 +175,8 @@ class HomeWorldTests(unittest.TestCase):
             for seed in range(1, 6):
                 furniture = homes.arrangement(name, seed)["furniture"]
                 self.assertEqual([f[0] for f in furniture], list(base_at))
-                boxes = {f[0]: (f[2] - f[4] / 2, f[3] - f[5] / 2, f[2] + f[4] / 2, f[3] + f[5] / 2) for f in furniture}
+                boxes = {f[0]: (f[2] - w / 2, f[3] - d / 2, f[2] + w / 2, f[3] + d / 2)
+                         for f in furniture for w, d in [homes.footprint(f[1], f[4], f[5])]}
                 walls = [b for k, b in self.shapes[name].items() if k.startswith("wall_")]
                 for f in furniture:
                     moved = f != base_at[f[0]]
@@ -192,7 +194,7 @@ class HomeWorldTests(unittest.TestCase):
 
     def test_each_home_gets_its_own_sim_map_folder(self):
         folders = [sim_map_dir(f"homes/{n}", real=Path("/maps"), root=Path("/maps_sim")) for n in NAMES]
-        self.assertEqual(len(set(folders)), 3)
+        self.assertEqual(len(set(folders)), len(NAMES))
         self.assertEqual(folders[0], Path("/maps_sim/homes/condo_3bed"))
 
 

@@ -18,6 +18,7 @@ import sys
 
 import flat_world as flat
 import mesh
+from home_plans import PLANS
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "bench"))
@@ -286,6 +287,101 @@ HOMES = {
     },
 }
 
+# ---- the compact plans of home_plans.py --------------------------------------------------------------------------------
+
+TYPES = {"bed": ("box", 1.0), "nightstand": ("box", 0.55), "wardrobe": ("box", 2.0), "sofa": ("box", 0.8),
+         "armchair": ("box", 0.9), "coffee": ("table", 0.45), "console": ("box", 0.5), "dining": ("table", 0.75),
+         "desk": ("table", 0.75), "counter": ("box", 0.9), "fridge": ("box", 1.8), "washer": ("box", 0.85),
+         "basin": ("box", 0.85), "toilet": ("box", 0.8), "shelf": ("box", 1.8)}  # heights assumed: plans give none
+# small things: (kind, sx, sy, height). For a cylinder or fan, sx is the radius. All assumed.
+LOOSE = {"fan": ("fan", 0.22, 0.22, 1.2), "plant": ("cylinder", 0.18, 0.18, 0.9), "bin": ("cylinder", 0.14, 0.14, 0.6),
+         "toy_box": ("box", 0.3, 0.3, 0.12), "slippers": ("box", 0.3, 0.25, 0.06), "shoe_rack": ("box", 0.9, 0.3, 0.5),
+         "laundry_rack": ("table", 0.9, 0.45, 1.0), "step_stool": ("table", 0.3, 0.3, 0.25)}
+MODELS = {"bed": "Bed_01", "nightstand": "NightStand_01", "wardrobe": "Wardrobe_01", "sofa": "Sofa",
+          "armchair": "SofaB_01", "coffee": "CoffeeTable_01", "console": "TVCabinet_01", "dining": "KitchenTable_01",
+          "desk": "ReadingDesk_01", "fridge": "Refrigerator_01", "toilet": "Toilet", "shoe_rack": "ShoeRack_01",
+          "bin": "Trash_01"}
+CHAIR_STYLES = ["ChairD_01", "WoodenChair", "VisitorChair", "ChairA_01"]  # taken in turn, so homes differ
+SINGLE_BED_M = 1.25  # narrower than this is a single bed (Singapore super single is 1.07 m, a queen 1.52 m)
+
+
+def footprint(kind: str, sx: float, sy: float) -> tuple:
+    """Width and depth on the floor. A cylinder or a fan is given by its radius."""
+    return (2 * sx, 2 * sx) if kind in ("cylinder", "fan") else (sx, sy)
+
+
+def covered_area(rects: list) -> float:
+    """Area of the union of pixel rectangles."""
+    xs, ys = sorted({v for r in rects for v in r[0::2]}), sorted({v for r in rects for v in r[1::2]})
+    return sum((x1 - x0) * (y1 - y0) for x0, x1 in zip(xs, xs[1:]) for y0, y1 in zip(ys, ys[1:])
+               if any(r[0] <= x0 and x1 <= r[2] and r[1] <= y0 and y1 <= r[3] for r in rects))
+
+
+def place(name: str, home: dict) -> None:
+    """Puts each loose thing against an edge of its room: a free spot taken at random with a fixed seed, clear of
+    door swings and of the start. Nothing about the robot's settings is used."""
+    rng = random.Random(f"{name}:place")
+    scale = home["px_per_m"]
+    taken = list(home["walls"]) + [f[2] for f in home["furniture"] if f[3] is None]
+    for _, _, (x, y), (sx, sy), _ in [f for f in home["furniture"] if f[3] is not None]:
+        taken.append((x - sx * scale / 2, y - sy * scale / 2, x + sx * scale / 2, y + sy * scale / 2))
+    for _, axis, (x0, y0, x1, y1) in home["doors"]:
+        w = x1 - x0 if axis == "x" else y1 - y0
+        taken.append((x0, y0 - w, x1, y1 + w) if axis == "x" else (x0 - w, y0, x1 + w, y1))
+    sx0, sy0 = home["start"]
+    keep = 0.32 * scale  # the start stays free for the outline to turn
+    taken.append((sx0 - keep, sy0 - keep, sx0 + keep, sy0 + keep))
+    free = lambda r: not any(min(r[2], t[2]) - max(r[0], t[0]) > 0 and min(r[3], t[3]) - max(r[1], t[1]) > 0 for t in taken)
+    for what, room in home.pop("loose").items():
+        kind, sx, sy, h = LOOSE[what]
+        a, b = footprint(kind, sx, sy)
+        x0, y0, x1, y1 = home["rooms"][room]
+        spots = []
+        for w, d in ((a * scale + 1, b * scale + 1), (b * scale + 1, a * scale + 1)):  # 1 px of air
+            along_x = range(int(x0), int(x1 - w) + 1, 3)
+            along_y = range(int(y0), int(y1 - d) + 1, 3)
+            spots += [(x, y, x + w, y + d, w < d) for x in along_x for y in (y0, y1 - d)]
+            spots += [(x, y, x + w, y + d, w < d) for y in along_y for x in (x0, x1 - w)]
+        spots = [s for s in spots if free(s[:4])]
+        if not spots:
+            continue  # a room with no free wall simply does not get it
+        x0, y0, x1, y1, turned = rng.choice(spots)
+        taken.append((x0, y0, x1, y1))
+        if turned and a != b:
+            sx, sy = sy, sx
+        home["furniture"].append((f"{room}_{what}", kind, ((x0 + x1) / 2, (y0 + y1) / 2), (sx, sy), h))
+        if what in MODELS:
+            home["models"][f"{room}_{what}"] = (MODELS[what], None)
+
+
+def from_plan(name: str, plan: dict, number: int) -> dict:
+    rects = list(plan["walls"]) + list(plan["rooms"].values())
+    home = {k: plan[k] for k in ("title", "start", "walls", "doors", "rooms", "goal_rooms")}
+    home["px_per_m"] = math.sqrt(covered_area(rects) / plan["area_m2"])
+    home["furniture"], home["models"], home["loose"] = [], {}, dict(plan["loose"])
+    count = {}
+    for kind_of, x0, y0, x1, y1, back in plan["items"]:
+        count[kind_of] = count.get(kind_of, 0) + 1
+        part = f"{kind_of}_{count[kind_of]}"
+        kind, h = TYPES[kind_of]
+        model = MODELS.get(kind_of)
+        if kind_of == "bed" and min(x1 - x0, y1 - y0) / home["px_per_m"] < SINGLE_BED_M:
+            model, h = "NormalBed", 0.7
+        home["furniture"].append(seen(part, kind, x0, y0, x1, y1, h))
+        if model:
+            home["models"][part] = (model, back)
+    style = CHAIR_STYLES[number % len(CHAIR_STYLES)]
+    for i, (x, y, back) in enumerate(plan["chairs"]):
+        home["furniture"] += [added(f"dining_chair_{i + 1}", "chair", x, y, CHAIR, CHAIR, 0.9)]
+        home["models"][f"dining_chair_{i + 1}"] = (style, back)
+    place(name, home)
+    return home
+
+
+for number, (plan_name, plan_) in enumerate(PLANS.items()):
+    HOMES[plan_name] = from_plan(plan_name, plan_, number)
+
+
 SOFT_WORDS, WOOD_WORDS = ("sofa", "bed", "armchair"), ("wardrobe", "console", "nightstand")
 
 
@@ -305,10 +401,10 @@ def world_box(home, rect) -> tuple:
 def drawn(home: dict, furniture: list) -> dict:
     """Furniture name -> function(material) giving its visuals, for those a plain box does not draw."""
     out = {}
-    for part, _, _, _, sx, sy, h in furniture:
+    for part, kind, _, _, sx, sy, h in furniture:
         if part in home.get("models", {}):
             model, back = home["models"][part]
-            out[part] = lambda skin, a=(model, back, sx, sy, h): mesh_visual(*a)
+            out[part] = lambda skin, a=(model, back, *footprint(kind, sx, sy), h): mesh_visual(*a)
     return out
 
 
@@ -347,7 +443,8 @@ def layout(name: str) -> dict:
 GOAL_RULE = (
     "Written before the points were computed. Five rooms per home, in this order: (1) the main bedroom, (2) the other "
     "bedroom farthest from the start, (3) the kitchen, (4) the common bathroom, (5) the home's outdoor space (service "
-    "yard or patio). A floor without bedrooms uses the dining and living rooms for 1 and 2. In each room the goal is "
+    "yard or patio). A floor without bedrooms uses the dining and living rooms for 1 and 2. A home that lacks 2 or 5 "
+    "takes the living room, then the household shelter. In each room the goal is "
     "the point of a 0.05 m grid farthest from every wall and piece of furniture; ties go to the point nearest the "
     "room's centre. No robot size, heading or setting is used."
 )
@@ -499,6 +596,7 @@ def arrangement(name: str, seed: int) -> dict:
     room, overlaps nothing, blocks no door, and leaves the start and the goals clear. No robot setting is used."""
     home, plan, rng = HOMES[name], layout(name), random.Random(f"{name}:{seed}")
     box = lambda cx, cy, sx, sy: (cx - sx / 2, cy - sy / 2, cx + sx / 2, cy + sy / 2)
+    outline = lambda f, x=None, y=None: box(f[2] if x is None else x, f[3] if y is None else y, *footprint(f[1], f[4], f[5]))
     overlaps = lambda a, b: min(a[2], b[2]) - max(a[0], b[0]) > 1e-3 and min(a[3], b[3]) - max(a[1], b[1]) > 1e-3
     gap = lambda p, b: math.hypot(max(b[0] - p[0], 0, p[0] - b[2]), max(b[1] - p[1], 0, p[1] - b[3]))
     walls = [box(*w[1:]) for w in plan["walls"]]
@@ -512,11 +610,11 @@ def arrangement(name: str, seed: int) -> dict:
         if reach is None:
             continue
         room = next((r for r in rooms if r[0] <= cx <= r[2] and r[1] <= cy <= r[3]), None)
-        others = walls + swings + [box(*f[2:6]) for j, f in enumerate(furniture) if j != i]
+        others = walls + swings + [outline(f) for j, f in enumerate(furniture) if j != i]
         for _ in range(100):  # a thing with no free place nearby stays where it was
             far, turn = reach * math.sqrt(rng.random()), rng.uniform(0, 2 * math.pi)
             x, y = round(cx + far * math.cos(turn), 3), round(cy + far * math.sin(turn), 3)
-            here = box(x, y, sx, sy)
+            here = outline(furniture[i], x, y)
             if (room and room[0] <= x <= room[2] and room[1] <= y <= room[3] and math.dist((x, y), (cx, cy)) <= reach
                     and not any(overlaps(here, o) for o in others) and all(gap(p, here) >= d for p, d in keep)):
                 furniture[i] = (part, kind, x, y, sx, sy, h)
@@ -551,7 +649,7 @@ def view(name: str) -> str:
         colour = next((c for word, c in COLOURS.items() if word in part), (200, 170, 130))
         if part in home.get("models", {}):
             model, back = home["models"][part]
-            yaw, scale, at = placing(model, back, sx, sy, h)
+            yaw, scale, at = placing(model, back, *footprint(kind, sx, sy), h)
             c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
             tris = mesh.triangles(flat.WORLDS / "models" / model / FURNITURE["bounds"][model]["mesh"])
 

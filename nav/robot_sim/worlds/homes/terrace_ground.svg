@@ -77,7 +77,7 @@
 <rect x="270.1" y="1022.6" width="81.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>entry_shoe_rack</title></rect>
 <text x="310.6" y="1036.1" font-size="9" fill="#54432a">rack</text>
 <rect x="236.0" y="1024.9" width="27.0" height="22.5" fill="#d8c3a0" stroke="#7a6440"><title>entry_slippers</title></rect>
-<rect x="181.7" y="142.9" width="13.5" height="13.5" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_bin</title></rect>
+<rect x="174.9" y="136.1" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_bin</title></rect>
 <rect x="297.1" y="126.5" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_step_stool</title></rect>
 <rect x="397.7" y="294.6" width="31.5" height="31.5" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_bar_stool</title></rect>
 <text x="413.4" y="310.4" font-size="9" fill="#54432a">stool</text>

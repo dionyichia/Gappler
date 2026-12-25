@@ -370,7 +370,8 @@ def build(layout: dict | None = None) -> str:
         skin = material(texture_for(name, kind, layout["soft"], layout["wooden"]), folder)
         drawn = layout.get("drawn", {}).get(name)
         if drawn:  # its own visuals (a mesh, a sofa). The collision is the box around them.
-            body = element("collision", "c_body", (0, 0, h / 2), "box", (sx, sy, h)) + drawn(skin)
+            wide = (2 * sx, 2 * sx) if kind in ("cylinder", "fan") else (sx, sy)  # those are given by radius
+            body = element("collision", "c_body", (0, 0, h / 2), "box", (*wide, h)) + drawn(skin)
         else:
             body = "".join(element("collision", f"c_{n}", pose, shape, size) + element("visual", f"v_{n}", pose, shape, size, skin)
                            for n, pose, shape, size in parts_for(kind, sx, sy, h))
