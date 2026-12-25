@@ -68,3 +68,5 @@ docs/*_docs/local/
 
 # Furniture models for the simulated homes: downloaded by nav/robot_sim/scripts/fetch_furniture.py
 /nav/robot_sim/worlds/models/
+# seeded arrangements of a home: homes.py variant <home> <seed>
+/nav/robot_sim/worlds/homes/*_seed*.sdf

@@ -164,6 +164,32 @@ class HomeWorldTests(unittest.TestCase):
                     want = 0.32 if label == "start" else half_width
                     self.assertGreaterEqual(min(gap_to(point, b) for b in shapes.values()), want)
 
+    def test_seeded_arrangements_move_only_loose_things_and_stay_valid(self):
+        goals = json.loads((FOLDER / "goals.json").read_text())["homes"]
+        for name in NAMES:
+            home, base = homes.HOMES[name], homes.layout(name)
+            base_at = {f[0]: f for f in base["furniture"]}
+            self.assertEqual(homes.arrangement(name, 3), homes.arrangement(name, 3))
+            self.assertNotEqual(homes.arrangement(name, 1), homes.arrangement(name, 2))
+            for seed in range(1, 6):
+                furniture = homes.arrangement(name, seed)["furniture"]
+                self.assertEqual([f[0] for f in furniture], list(base_at))
+                boxes = {f[0]: (f[2] - f[4] / 2, f[3] - f[5] / 2, f[2] + f[4] / 2, f[3] + f[5] / 2) for f in furniture}
+                walls = [b for k, b in self.shapes[name].items() if k.startswith("wall_")]
+                for f in furniture:
+                    moved = f != base_at[f[0]]
+                    if not moved:
+                        continue
+                    with self.subTest(home=name, seed=seed, item=f[0]):
+                        self.assertIsNotNone(homes.reach_of(f[0]), "a fixed thing moved")
+                        self.assertLessEqual(math.dist(f[2:4], base_at[f[0]][2:4]), homes.reach_of(f[0]) + 1e-9)
+                        box = boxes[f[0]]
+                        self.assertFalse([w for w in walls + [b for k, b in boxes.items() if k != f[0]] if overlap(box, w)])
+                        self.assertFalse([d for d, axis, rect in home["doors"] if overlap(box, homes.swing(home, axis, rect))])
+                        self.assertGreaterEqual(gap_to((0.0, 0.0), box), 0.32)
+                        for g in goals[name]:
+                            self.assertGreaterEqual(gap_to((g["x_m"], g["y_m"]), box), 0.19)
+
     def test_each_home_gets_its_own_sim_map_folder(self):
         folders = [sim_map_dir(f"homes/{n}", real=Path("/maps"), root=Path("/maps_sim")) for n in NAMES]
         self.assertEqual(len(set(folders)), 3)

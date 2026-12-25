@@ -13,6 +13,7 @@ one before the pass mark is frozen. See worlds/homes/README.md.
 import json
 import math
 from pathlib import Path
+import random
 import sys
 
 import flat_world as flat
@@ -25,6 +26,7 @@ from sim_footprint import world_shapes  # noqa: E402
 FOLDER = flat.WORLDS / "homes"
 CHAIR = 0.45  # chair footprint, fixed by flat_world.parts_for
 FURNITURE = json.loads((Path(__file__).resolve().parents[1] / "config/furniture.json").read_text())
+VARIANTS = json.loads((Path(__file__).resolve().parents[1] / "config/home_variants.json").read_text())
 # The side of each downloaded model that stands against the wall (the headboard, a chair's back), seen on a preview.
 # None: either way round; it is turned so its long side matches the footprint's.
 MODEL_BACK = {"Bed_01": "+y", "ChairA_01": "+x", "ChairD_01": "-x", "NightStand_01": "+y", "Wardrobe_01": "+y",
@@ -445,6 +447,51 @@ def picture(name: str, goal_list: list) -> str:
     return "\n".join(out) + "\n</svg>\n"
 
 
+# ---- arrangements that change between runs ----------------------------------------------------------------------------
+
+def reach_of(part: str) -> float | None:
+    """How far this thing may move between runs, m. None: it is fixed (beds, wardrobes, counters and so on)."""
+    return next((v["reach_m"] for k, v in VARIANTS.items() if k != "why" and any(w in part for w in v["words"])), None)
+
+
+def swing(home: dict, axis: str, rect: tuple) -> tuple:
+    """The floor a door leaf sweeps: the opening widened by its own width on both sides."""
+    x0, y0, x1, y1 = world_box(home, rect)
+    width = x1 - x0 if axis == "x" else y1 - y0
+    return (x0, y0 - width, x1, y1 + width) if axis == "x" else (x0 - width, y0, x1 + width, y1)
+
+
+def arrangement(name: str, seed: int) -> dict:
+    """The home's layout with its loose things moved, the same every time for one seed. A moved thing stays in its
+    room, overlaps nothing, blocks no door, and leaves the start and the goals clear. No robot setting is used."""
+    home, plan, rng = HOMES[name], layout(name), random.Random(f"{name}:{seed}")
+    box = lambda cx, cy, sx, sy: (cx - sx / 2, cy - sy / 2, cx + sx / 2, cy + sy / 2)
+    overlaps = lambda a, b: min(a[2], b[2]) - max(a[0], b[0]) > 1e-3 and min(a[3], b[3]) - max(a[1], b[1]) > 1e-3
+    gap = lambda p, b: math.hypot(max(b[0] - p[0], 0, p[0] - b[2]), max(b[1] - p[1], 0, p[1] - b[3]))
+    walls = [box(*w[1:]) for w in plan["walls"]]
+    swings = [swing(home, axis, rect) for _, axis, rect in home["doors"]]
+    rooms = [world_box(home, r) for r in home["rooms"].values()]
+    keep = [((0.0, 0.0), 0.32)] + [((g["x_m"], g["y_m"]), HALF) for g in  # 0.32 m: the outline's far corner
+                                   json.loads((FOLDER / "goals.json").read_text())["homes"][name]]
+    furniture = list(plan["furniture"])
+    for i, (part, kind, cx, cy, sx, sy, h) in enumerate(furniture):
+        reach = reach_of(part)
+        if reach is None:
+            continue
+        room = next((r for r in rooms if r[0] <= cx <= r[2] and r[1] <= cy <= r[3]), None)
+        others = walls + swings + [box(*f[2:6]) for j, f in enumerate(furniture) if j != i]
+        for _ in range(100):  # a thing with no free place nearby stays where it was
+            far, turn = reach * math.sqrt(rng.random()), rng.uniform(0, 2 * math.pi)
+            x, y = round(cx + far * math.cos(turn), 3), round(cy + far * math.sin(turn), 3)
+            here = box(x, y, sx, sy)
+            if (room and room[0] <= x <= room[2] and room[1] <= y <= room[3] and math.dist((x, y), (cx, cy)) <= reach
+                    and not any(overlaps(here, o) for o in others) and all(gap(p, here) >= d for p, d in keep)):
+                furniture[i] = (part, kind, x, y, sx, sy, h)
+                break
+    return {**plan, "furniture": furniture,
+            "comment": plan["comment"].replace(" -->", f" Arrangement seed {seed}: loose things moved. -->")}
+
+
 def outputs() -> dict:
     """Path -> text of every generated file. The SDFs must be written first: goals and pictures read them."""
     worlds = {FOLDER / f"{n}.sdf": flat.build(layout(n)) for n in HOMES}
@@ -492,6 +539,10 @@ def view(name: str) -> str:
 if __name__ == "__main__":
     if sys.argv[1:] == ["report"]:
         print("\n".join(report(n) for n in HOMES))
+    elif sys.argv[1:2] == ["variant"]:  # homes.py variant hdb_4room 7, then world:=homes/hdb_4room_seed7
+        out = FOLDER / f"{sys.argv[2]}_seed{int(sys.argv[3])}.sdf"
+        out.write_text(flat.build(arrangement(sys.argv[2], int(sys.argv[3]))))
+        print(out)
     elif sys.argv[1:2] == ["view"]:  # homes.py view hdb_4room out.svg
         Path(sys.argv[3]).write_text(view(sys.argv[2]))
     else:

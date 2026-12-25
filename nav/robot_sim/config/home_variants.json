@@ -1,0 +1,23 @@
+{
+ "why": "How far loose things may move in a seeded arrangement of a home. Read by nav/robot_sim/scripts/homes.py. Both distances are assumed: nothing measured in a real home. Settle them by photographing one home on several days.",
+ "chair": {
+  "words": [
+   "dining_chair"
+  ],
+  "reach_m": 0.3,
+  "why": "a person pushes a chair back about its own depth to get up"
+ },
+ "loose": {
+  "words": [
+   "bin",
+   "toy_box",
+   "slippers",
+   "fan",
+   "stool",
+   "laundry_rack",
+   "plant"
+  ],
+  "reach_m": 0.5,
+  "why": "picked up and put down again about one step away, in the same room"
+ }
+}
