@@ -105,7 +105,7 @@
 <rect x="879.1" y="384.3" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
 <text x="899.0" y="404.2" font-size="9" fill="#54432a">fan</text>
 <rect x="1072.5" y="694.6" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_toy_box</title></rect>
-<rect x="424.6" y="637.0" width="25.3" height="25.3" fill="#d8c3a0" stroke="#7a6440"><title>yard_bin</title></rect>
+<rect x="431.0" y="643.3" width="12.6" height="12.6" fill="#d8c3a0" stroke="#7a6440"><title>yard_bin</title></rect>
 <rect x="180.5" y="316.1" width="81.0" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>main_laundry_rack</title></rect>
 <text x="221.0" y="336.4" font-size="9" fill="#54432a">rack</text>
 <text x="171.4" y="250.5" font-weight="bold">main bedroom</text>

@@ -16,6 +16,7 @@ from pathlib import Path
 import sys
 
 import flat_world as flat
+import mesh
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "bench"))
@@ -23,6 +24,47 @@ from sim_footprint import world_shapes  # noqa: E402
 
 FOLDER = flat.WORLDS / "homes"
 CHAIR = 0.45  # chair footprint, fixed by flat_world.parts_for
+FURNITURE = json.loads((Path(__file__).resolve().parents[1] / "config/furniture.json").read_text())
+# The side of each downloaded model that stands against the wall (the headboard, a chair's back), seen on a preview.
+# None: either way round; it is turned so its long side matches the footprint's.
+MODEL_BACK = {"Bed_01": "+y", "ChairA_01": "+x", "ChairD_01": "-x", "NightStand_01": "+y", "Wardrobe_01": "+y",
+              "TVCabinet_01": "-x", "Refrigerator_01": "+y", "Toilet": "-x", "ShoeRack_01": "+y", "CoffeeTable_01": None,
+              "KitchenTable_01": None, "ReadingDesk_01": None, "Trash_01": None}
+ANGLE = {"+x": 0, "+y": 90, "-x": 180, "-y": 270, "E": 0, "N": 90, "W": 180, "S": 270}
+
+
+def placing(model: str, back: str | None, sx: float, sy: float, h: float) -> tuple:
+    """(yaw in degrees, scale xyz, offset xyz) that fit the model into a footprint sx by sy, h high."""
+    low, high = FURNITURE["bounds"][model]["low"], FURNITURE["bounds"][model]["high"]
+    size = [b - a for a, b in zip(low, high)]
+    if back and MODEL_BACK[model]:
+        yaw = (ANGLE[back] - ANGLE[MODEL_BACK[model]]) % 360
+    else:
+        yaw = 0 if (size[0] > size[1]) == (sx > sy) else 90
+    across = (sy, sx) if yaw % 180 else (sx, sy)
+    scale = (across[0] / size[0], across[1] / size[1], h / size[2])
+    mx, my = (scale[i] * (low[i] + high[i]) / 2 for i in (0, 1))
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    return yaw, scale, (-(c * mx - s * my), -(s * mx + c * my), -scale[2] * low[2])
+
+
+def mesh_visual(model: str, back: str | None, sx: float, sy: float, h: float) -> str:
+    yaw, scale, at = placing(model, back, sx, sy, h)
+    pose = " ".join(flat.num(v) for v in (*at, 0, 0, math.radians(yaw)))
+    return (f'        <visual name="v_body"><pose>{pose}</pose><geometry><mesh><uri>../models/{model}/'
+            f'{FURNITURE["bounds"][model]["mesh"]}</uri><scale>{" ".join(flat.num(v) for v in scale)}</scale></mesh></geometry></visual>\n')
+
+
+def sofa_boxes(back: str, sx: float, sy: float, h: float) -> list:
+    """(centre, size) of a straight sofa: low seat, back, two arms. The download's sofas are L-shaped."""
+    deep, long = (sx, sy) if back in "EW" else (sy, sx)
+    local = [((0, 0, 0.21), (deep, long, 0.42)), (((deep - 0.2) / 2, 0, (h + 0.42) / 2), (0.2, long, h - 0.42))]
+    local += [((-0.1, side * (long - 0.18) / 2, 0.52), (deep - 0.2, 0.18, 0.2)) for side in (-1, 1)]
+    out = []
+    for (x, y, z), (a, b, c) in local:  # local +x is the back
+        x, y, a, b = {"E": (x, y, a, b), "W": (-x, -y, a, b), "N": (-y, x, b, a), "S": (y, -x, b, a)}[back]
+        out.append(((x, y, z), (a, b, c)))
+    return out
 
 
 def seen(name, kind, x0, y0, x1, y1, h):
@@ -71,22 +113,36 @@ HOMES = {
             "shelter": (652, 462, 810, 575),
         },
         "goal_rooms": ["main_bedroom", "bedroom_3", "kitchen", "bathroom", "yard"],
+        "sofas": {"living_sofa": "E"},
+        "models": {
+            "main_bed": ("Bed_01", "W"), "br2_bed": ("Bed_01", "W"), "br3_bed": ("Bed_01", "E"),
+            "main_nightstand_1": ("NightStand_01", "W"), "main_nightstand_2": ("NightStand_01", "W"),
+            "br2_nightstand": ("NightStand_01", "W"), "br3_nightstand": ("NightStand_01", "E"),
+            "main_wardrobe": ("Wardrobe_01", "S"), "br2_wardrobe": ("Wardrobe_01", "S"), "br3_wardrobe": ("Wardrobe_01", "S"),
+            "br2_desk": ("ReadingDesk_01", None), "living_coffee_table": ("CoffeeTable_01", None),
+            "living_tv_console": ("TVCabinet_01", "W"), "living_armchair": ("ChairA_01", "S"),
+            "dining_table": ("KitchenTable_01", None),
+            "dining_chair_1": ("ChairD_01", "N"), "dining_chair_2": ("ChairD_01", "N"), "dining_chair_3": ("ChairD_01", "N"),
+            "dining_chair_4": ("ChairD_01", "S"), "dining_chair_5": ("ChairD_01", "S"), "dining_chair_6": ("ChairD_01", "S"),
+            "kitchen_fridge": ("Refrigerator_01", "S"), "main_bath_toilet": ("Toilet", "E"), "bath_toilet": ("Toilet", "W"),
+            "entry_shoe_rack": ("ShoeRack_01", "S"), "yard_bin": ("Trash_01", None),
+        },
         "furniture": [
-            seen("main_bed", "box", 139, 142, 297, 292, 0.5), seen("main_nightstand_1", "box", 139, 109, 172, 142, 0.5),
+            seen("main_bed", "box", 139, 142, 297, 292, 1.0), seen("main_nightstand_1", "box", 139, 109, 172, 142, 0.5),
             seen("main_nightstand_2", "box", 139, 293, 172, 326, 0.5), seen("main_wardrobe", "box", 139, 383, 251, 428, 2.0),
-            seen("br2_bed", "box", 362, 153, 520, 282, 0.5), seen("br2_nightstand", "box", 362, 120, 395, 153, 0.5),
+            seen("br2_bed", "box", 362, 153, 520, 282, 1.0), seen("br2_nightstand", "box", 362, 120, 395, 153, 0.5),
             seen("br2_wardrobe", "box", 362, 307, 475, 353, 2.0),
-            seen("br3_bed", "box", 656, 143, 814, 270, 0.5), seen("br3_nightstand", "box", 780, 109, 814, 143, 0.5),
+            seen("br3_bed", "box", 656, 143, 814, 270, 1.0), seen("br3_nightstand", "box", 780, 109, 814, 143, 0.5),
             seen("br3_wardrobe", "box", 701, 307, 814, 353, 2.0),
             seen("living_sofa", "box", 996, 213, 1055, 385, 0.8), seen("living_coffee_table", "table", 925, 255, 968, 345, 0.45),
-            seen("living_tv_console", "box", 830, 232, 862, 345, 0.5), seen("living_armchair", "box", 925, 390, 992, 455, 0.8),
+            seen("living_tv_console", "box", 830, 232, 862, 345, 0.5), seen("living_armchair", "box", 925, 390, 992, 455, 0.9),
             seen("living_side_table", "table", 995, 390, 1032, 428, 0.55), seen("dining_table", "table", 928, 513, 1062, 580, 0.75),
             *chairs("dining", [(955, 494), (999, 494), (1040, 494), (955, 598), (999, 598), (1040, 598)]),
             seen("kitchen_counter_north", "box", 569, 603, 802, 648, 0.9),
             seen("kitchen_counter_south", "box", 569, 722, 765, 767, 0.9),
             seen("kitchen_fridge", "box", 765, 708, 822, 767, 1.8), seen("yard_washing_machine", "box", 460, 722, 508, 767, 0.85),
-            seen("main_bath_basin", "box", 420, 475, 452, 520, 0.85), seen("main_bath_toilet", "box", 405, 537, 450, 565, 0.4),
-            seen("bath_toilet", "box", 459, 475, 510, 500, 0.4), seen("bath_basin", "box", 562, 555, 600, 583, 0.85),
+            seen("main_bath_basin", "box", 420, 475, 452, 520, 0.85), seen("main_bath_toilet", "box", 405, 537, 450, 565, 0.8),
+            seen("bath_toilet", "box", 459, 475, 510, 500, 0.8), seen("bath_basin", "box", 562, 555, 600, 583, 0.85),
             seen("shelter_shelf", "box", 652, 462, 682, 575, 1.8),
             added("br2_desk", "table", 552, 160, 0.5, 1.0, 0.75),
             added("entry_shoe_rack", "box", 1010, 702, 0.9, 0.3, 0.5), added("entry_slippers", "box", 955, 700, 0.3, 0.25, 0.06),
@@ -208,6 +264,19 @@ def world_box(home, rect) -> tuple:
     return (x0 - sx) / scale, (sy - y1) / scale, (x1 - sx) / scale, (sy - y0) / scale
 
 
+def drawn(home: dict, furniture: list) -> dict:
+    """Furniture name -> function(material) giving its visuals, for those a plain box does not draw."""
+    out = {}
+    for part, _, _, _, sx, sy, h in furniture:
+        if part in home.get("models", {}):
+            model, back = home["models"][part]
+            out[part] = lambda skin, a=(model, back, sx, sy, h): mesh_visual(*a)
+        elif part in home.get("sofas", {}):
+            out[part] = lambda skin, a=(home["sofas"][part], sx, sy, h): "".join(
+                flat.element("visual", f"v_{i}", pose, "box", size, skin) for i, (pose, size) in enumerate(sofa_boxes(*a)))
+    return out
+
+
 def layout(name: str) -> dict:
     home = HOMES[name]
     walls = []
@@ -233,6 +302,7 @@ def layout(name: str) -> dict:
         "origin": (0.0, 0.0), "floor": (x0, y0, x1 - x0, y1 - y0), "walls": walls, "furniture": furniture,
         "soft": [n for n in names if any(w in n for w in SOFT_WORDS) and "nightstand" not in n],
         "wooden": [n for n in names if any(w in n for w in WOOD_WORDS)],
+        "drawn": drawn(home, furniture),
         "textures": "../textures",  # one copy of the textures, shared with the other worlds
     }
 
@@ -386,9 +456,44 @@ def outputs() -> dict:
             **{FOLDER / f"{n}.svg": picture(n, points["homes"][n]) for n in HOMES}}
 
 
+COLOURS = {"wall": (205, 200, 190), "bed": (130, 150, 190), "sofa": (110, 150, 130), "chair": (190, 130, 80),
+           "table": (175, 125, 85), "wardrobe": (160, 115, 80), "toilet": (225, 235, 240), "fridge": (150, 165, 180)}
+CUT = 1.0  # walls are drawn this high in the 3D view, so the rooms can be seen
+
+
+def view(name: str) -> str:
+    """A 3D picture of one home, walls cut at CUT. Needs the downloaded models."""
+    home, plan = HOMES[name], layout(name)
+    parts = []
+    for _, cx, cy, sx, sy in plan["walls"]:
+        parts.append((mesh.box((cx, cy, CUT / 2), (sx, sy, CUT)), COLOURS["wall"]))
+    for part, kind, cx, cy, sx, sy, h in plan["furniture"]:
+        colour = next((c for word, c in COLOURS.items() if word in part), (200, 170, 130))
+        if part in home.get("models", {}):
+            model, back = home["models"][part]
+            yaw, scale, at = placing(model, back, sx, sy, h)
+            c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+            tris = mesh.triangles(flat.WORLDS / "models" / model / FURNITURE["bounds"][model]["mesh"])
+
+            def move(p):
+                x, y, z = (v * k for v, k in zip(p, scale))
+                return (cx + at[0] + c * x - s * y, cy + at[1] + s * x + c * y, at[2] + z)
+            parts.append(([tuple(map(move, t)) for t in tris], colour))
+        elif part in home.get("sofas", {}):
+            for (x, y, z), size in sofa_boxes(home["sofas"][part], sx, sy, h):
+                parts.append((mesh.box((cx + x, cy + y, z), size), colour))
+        else:
+            for _, (x, y, z), shape, size in flat.parts_for(kind, sx, sy, h):
+                extent_ = size if shape == "box" else (2 * size[0], 2 * size[0], size[1])
+                parts.append((mesh.box((cx + x, cy + y, z), extent_), colour))
+    return mesh.iso_svg(parts, 120, f"{home['title']} (walls cut at {CUT:.0f} m)")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["report"]:
         print("\n".join(report(n) for n in HOMES))
+    elif sys.argv[1:2] == ["view"]:  # homes.py view hdb_4room out.svg
+        Path(sys.argv[3]).write_text(view(sys.argv[2]))
     else:
         FOLDER.mkdir(exist_ok=True)
         for n in HOMES:

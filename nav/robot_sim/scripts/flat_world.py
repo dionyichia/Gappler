@@ -368,8 +368,12 @@ def build(layout: dict | None = None) -> str:
         out.append(model(name, cx, cy, body, origin))
     for name, kind, cx, cy, sx, sy, h in layout["furniture"]:
         skin = material(texture_for(name, kind, layout["soft"], layout["wooden"]), folder)
-        body = "".join(element("collision", f"c_{n}", pose, shape, size) + element("visual", f"v_{n}", pose, shape, size, skin)
-                       for n, pose, shape, size in parts_for(kind, sx, sy, h))
+        drawn = layout.get("drawn", {}).get(name)
+        if drawn:  # its own visuals (a mesh, a sofa). The collision is the box around them.
+            body = element("collision", "c_body", (0, 0, h / 2), "box", (sx, sy, h)) + drawn(skin)
+        else:
+            body = "".join(element("collision", f"c_{n}", pose, shape, size) + element("visual", f"v_{n}", pose, shape, size, skin)
+                           for n, pose, shape, size in parts_for(kind, sx, sy, h))
         out.append(model(name, cx, cy, body, origin))
     out.append("  </world>\n</sdf>\n")
     return "".join(out)

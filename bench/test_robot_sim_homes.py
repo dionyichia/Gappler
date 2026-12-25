@@ -5,8 +5,10 @@ failure: do not widen a door to make it pass.
 """
 import importlib.util
 import json
+import math
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -18,8 +20,9 @@ sys.path.insert(0, str(REPO / "bench"))
 sys.path.insert(0, str(REPO / "nav/robot_sim/scripts"))
 sys.path.insert(0, str(REPO / "nav/robot_sim/launch"))
 from sim_footprint import world_shapes  # noqa: E402
-from sim_paths import sim_map_dir  # noqa: E402
+from sim_paths import check_meshes, sim_map_dir  # noqa: E402
 import homes  # noqa: E402
+import mesh  # noqa: E402
 
 TOL = 0.002  # SDF numbers are written to 4 decimals
 
@@ -67,6 +70,47 @@ class HomeWorldTests(unittest.TestCase):
                 for path in maps:
                     self.assertTrue((FOLDER / path).is_file(), path)
         self.assertFalse(list(FOLDER.glob("**/*.png")), "reuse worlds/textures")
+
+    def test_every_model_is_listed_with_its_size(self):
+        for name, home in homes.HOMES.items():
+            for part, (model, _) in home.get("models", {}).items():
+                with self.subTest(home=name, part=part):
+                    self.assertIn(part, [f[0] for f in home["furniture"]])
+                    self.assertIn(model, homes.FURNITURE["bounds"])
+
+    def test_models_fit_their_footprint(self):
+        for name in NAMES:
+            plan = homes.layout(name)
+            for part, _, _, _, sx, sy, h in plan["furniture"]:
+                if part not in homes.HOMES[name].get("models", {}):
+                    continue
+                model, back = homes.HOMES[name]["models"][part]
+                yaw, scale, at = homes.placing(model, back, sx, sy, h)
+                c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+                low, high = homes.FURNITURE["bounds"][model]["low"], homes.FURNITURE["bounds"][model]["high"]
+                corners = [(x * scale[0], y * scale[1]) for x in (low[0], high[0]) for y in (low[1], high[1])]
+                xs = [at[0] + c * x - s * y for x, y in corners]
+                ys = [at[1] + s * x + c * y for x, y in corners]
+                with self.subTest(part=part):
+                    for got, want in zip((min(xs), max(xs), min(ys), max(ys)), (-sx / 2, sx / 2, -sy / 2, sy / 2)):
+                        self.assertAlmostEqual(got, want, delta=1e-6)
+
+    def test_recorded_sizes_match_the_downloaded_models(self):
+        folder = WORLDS / "models"
+        if not folder.is_dir():
+            self.skipTest("furniture models not downloaded (nav/robot_sim/scripts/fetch_furniture.py)")
+        for model, size in homes.FURNITURE["bounds"].items():
+            low, high = mesh.bounds(mesh.triangles(folder / model / size["mesh"]))
+            with self.subTest(model=model):
+                for got, want in zip((*low, *high), (*size["low"], *size["high"])):
+                    self.assertAlmostEqual(got, want, delta=1e-3)
+
+    def test_launch_refuses_a_world_with_missing_meshes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            world = Path(tmp) / "w.sdf"
+            world.write_text("<sdf><uri>../models/none.dae</uri></sdf>")
+            with self.assertRaises(ValueError):
+                check_meshes(world)
 
     def test_furniture_overlaps_nothing(self):
         for name, shapes in self.shapes.items():

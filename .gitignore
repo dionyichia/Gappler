@@ -65,3 +65,6 @@ CLAUDE.local.md
 
 # ---- Personal local-only docs: plans, handoffs, diagnoses, one-off experiment output (CLAUDE.md)
 docs/*_docs/local/
+
+# Furniture models for the simulated homes: downloaded by nav/robot_sim/scripts/fetch_furniture.py
+/nav/robot_sim/worlds/models/

@@ -25,7 +25,7 @@ import yaml
 import gappler_common
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sim_paths.py sits beside this file
-from sim_paths import (add_glasses, check_domain, check_no_arm_driver, lidar_cloud_topic, move_box, odom_tf_topic,  # noqa: E402
+from sim_paths import (add_glasses, check_domain, check_meshes, check_no_arm_driver, lidar_cloud_topic, move_box, odom_tf_topic,  # noqa: E402
                        open_fingers, sim_map_dir, spawn_for)
 from frame_parts import frame_boxes  # noqa: E402
 
@@ -128,6 +128,7 @@ def start_sim(context, share, settings):
         description = open_fingers(description, standin["open_width_m"])
 
     world_file = share / "worlds" / f"{world}.sdf"
+    check_meshes(world_file)
     distance = LaunchConfiguration("box_distance_m").perform(context)
     look_at = LaunchConfiguration("glasses").perform(context)
     if distance or look_at:

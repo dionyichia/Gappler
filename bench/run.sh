@@ -103,6 +103,8 @@ s=$(step "L0  Simulated LiDAR CustomMsg encoder" python3 bench/test_robot_sim_co
 row L0 "Simulated LiDAR CustomMsg encoder" "$s" ""
 s=$(step "L0  Simulated HDB flat world" python3 bench/test_robot_sim_hdb5_world.py)
 row L0 "Simulated HDB flat world" "$s" ""
+s=$(step "L0  Simulated Singapore homes" python3 bench/test_robot_sim_homes.py)
+row L0 "Simulated Singapore homes" "$s" ""
 s=$(step "L0  Simulated grasp world and gripper" python3 bench/test_robot_sim_grasp.py)
 row L0 "Simulated grasp world and gripper" "$s" ""
 s=$(step "L0  Simulated glasses and second box" python3 bench/test_robot_sim_glasses.py)
