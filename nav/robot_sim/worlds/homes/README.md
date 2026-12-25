@@ -87,6 +87,24 @@ WoodenChair (CC0).
 Loose things move between seeds by up to 0.3 m (chairs) and 0.5 m (others), both assumed
 ([`../../config/home_variants.json`](../../config/home_variants.json)).
 
+## Low things the scan does not see
+
+The robot's body starts 0.035 m up and `/scan` at 0.10 m, so a fan's foot (0.04 m) and slippers (0.06 m) are
+invisible to it. In a T3.10 drive two runs stuck on the fan in `hdb_4room`. Nothing was moved.
+
+Checked on paper (2026-12-25) for the other 17 homes. All have such things. Paths from the start to each goal,
+and from goal to goal in order, were planned without them, then the robot outline was tested against them:
+
+| Home | Outline touches, on a likely path |
+|---|---|
+| `condo_1bed` | living room fan, from master bathroom to entry |
+| `semid_ground` | patio slippers, from start to patio (within 0.01 m when the path keeps off walls) |
+| the other 15 | none |
+
+Both path models agree on these: shortest, and one that keeps off walls (inflation 0.4 m, scaling 3.0 from
+`nav2_params.yaml`, weight 3 assumed). Grid 0.05 m. These are not Nav2's paths, so a drive can still hit a low
+thing elsewhere. Goals with no path on paper were skipped (`hdb_3room_b`, `terrace_t2_ground`, `semid_ground`).
+
 ## Goals
 
 `goals.json` holds five per home and the rule that chose them, written before the points were computed.
