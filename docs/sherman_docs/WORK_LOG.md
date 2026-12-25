@@ -1871,6 +1871,13 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - No grasp code or settings changed. The cause of the blue miss is Dion's to look at.
 - Next: tell Dion about the blue run.
 
+## [2026-12-25] T3.13, T3.14, T3.16 | Three new tasks from the overnight simulation runs
+
+- T3.13: warn when the wheels and FAST-LIVO2 disagree. Approved, being built on its own branch, off by default.
+- T3.14: decide what the robot does after that warning. Waits for the false warning count on a real drive (January 2027).
+- T3.16: FAST-LIVO2 start-up crash. Approved, a separate test image on pluto. The cause is read in the code, not proven yet.
+- No code changed here. T3.12 is on its own branch, and T3.15 is kept for its real robot part.
+
 ## Record Template
 
 
