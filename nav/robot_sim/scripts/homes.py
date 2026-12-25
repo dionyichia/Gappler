@@ -459,7 +459,7 @@ GOAL_RULE = (
     "Written before the points were computed. Five rooms per home, in this order: (1) the main bedroom, (2) the other "
     "bedroom farthest from the start, (3) the kitchen, (4) the common bathroom, (5) the home's outdoor space (service "
     "yard or patio). A floor without bedrooms uses the dining and living rooms for 1 and 2. A home that lacks 2 or 5 "
-    "takes the living room, then the household shelter. In each room the goal is "
+    "takes the living room, then the household shelter, and an upper floor uses its hall and second bathroom. In each room the goal is "
     "the point of a 0.05 m grid farthest from every wall and piece of furniture; ties go to the point nearest the "
     "room's centre. No robot size, heading or setting is used."
 )

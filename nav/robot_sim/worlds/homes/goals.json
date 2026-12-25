@@ -1,5 +1,5 @@
 {
- "rule": "Written before the points were computed. Five rooms per home, in this order: (1) the main bedroom, (2) the other bedroom farthest from the start, (3) the kitchen, (4) the common bathroom, (5) the home's outdoor space (service yard or patio). A floor without bedrooms uses the dining and living rooms for 1 and 2. A home that lacks 2 or 5 takes the living room, then the household shelter. In each room the goal is the point of a 0.05 m grid farthest from every wall and piece of furniture; ties go to the point nearest the room's centre. No robot size, heading or setting is used.",
+ "rule": "Written before the points were computed. Five rooms per home, in this order: (1) the main bedroom, (2) the other bedroom farthest from the start, (3) the kitchen, (4) the common bathroom, (5) the home's outdoor space (service yard or patio). A floor without bedrooms uses the dining and living rooms for 1 and 2. A home that lacks 2 or 5 takes the living room, then the household shelter, and an upper floor uses its hall and second bathroom. In each room the goal is the point of a 0.05 m grid farthest from every wall and piece of furniture; ties go to the point nearest the room's centre. No robot size, heading or setting is used.",
  "homes": {
   "hdb_4room": [
    {
@@ -458,6 +458,87 @@
     "room": "yard",
     "x_m": -7.9,
     "y_m": 5.2
+   }
+  ],
+  "terrace_t2_ground": [
+   {
+    "room": "dining",
+    "x_m": -1.7,
+    "y_m": 2.0
+   },
+   {
+    "room": "living",
+    "x_m": -0.1,
+    "y_m": 0.4
+   },
+   {
+    "room": "kitchen",
+    "x_m": -0.85,
+    "y_m": 6.1
+   },
+   {
+    "room": "powder_room",
+    "x_m": 0.4,
+    "y_m": 5.25
+   },
+   {
+    "room": "patio",
+    "x_m": 0.05,
+    "y_m": -2.15
+   }
+  ],
+  "semid_ground": [
+   {
+    "room": "dining",
+    "x_m": -0.25,
+    "y_m": 1.5
+   },
+   {
+    "room": "living",
+    "x_m": -0.35,
+    "y_m": 0.0
+   },
+   {
+    "room": "kitchen",
+    "x_m": 2.2,
+    "y_m": 6.0
+   },
+   {
+    "room": "powder_room",
+    "x_m": 1.3,
+    "y_m": 4.9
+   },
+   {
+    "room": "patio",
+    "x_m": 2.0,
+    "y_m": -2.7
+   }
+  ],
+  "semid_upper": [
+   {
+    "room": "master_bedroom",
+    "x_m": 0.0,
+    "y_m": 1.1
+   },
+   {
+    "room": "bedroom_2",
+    "x_m": -0.55,
+    "y_m": 5.9
+   },
+   {
+    "room": "hall",
+    "x_m": -0.45,
+    "y_m": 3.5
+   },
+   {
+    "room": "bath_2",
+    "x_m": 0.8,
+    "y_m": 5.65
+   },
+   {
+    "room": "master_bath",
+    "x_m": -1.6,
+    "y_m": 3.0
    }
   ]
  }

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="599" height="1095" font-family="sans-serif" font-size="12" text-anchor="middle">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="20" y="28" text-anchor="start" font-size="16">Belgravia Green semi-detached S1, 1st storey (draft) (semid_ground). Red: door width, m. Green: start. Blue: goals.</text>
+<rect x="20.0" y="50.0" width="6.4" height="1025.3" fill="#333"></rect>
+<rect x="26.4" y="1066.3" width="552.3" height="8.9" fill="#333"></rect>
+<rect x="562.0" y="120.3" width="16.6" height="946.0" fill="#333"></rect>
+<rect x="26.4" y="50.0" width="95.9" height="10.2" fill="#333"></rect>
+<rect x="122.3" y="50.0" width="304.3" height="10.2" fill="#333"></rect>
+<rect x="426.5" y="50.0" width="135.5" height="70.3" fill="#333"></rect>
+<rect x="104.4" y="60.2" width="17.9" height="839.9" fill="#333"></rect>
+<rect x="104.4" y="893.8" width="71.6" height="8.9" fill="#333"></rect>
+<rect x="250.1" y="893.8" width="311.9" height="8.9" fill="#333"></rect>
+<rect x="361.3" y="254.5" width="116.3" height="7.7" fill="#333"></rect>
+<rect x="361.3" y="262.2" width="6.4" height="62.6" fill="#333"></rect>
+<rect x="361.3" y="382.4" width="6.4" height="10.2" fill="#333"></rect>
+<rect x="476.4" y="262.2" width="8.9" height="127.8" fill="#333"></rect>
+<rect x="361.3" y="390.1" width="124.0" height="12.8" fill="#333"></rect>
+<rect x="361.3" y="402.8" width="117.6" height="120.2" fill="#333"></rect>
+<rect x="482.8" y="254.5" width="79.3" height="352.8" fill="#333"></rect>
+<rect x="361.3" y="523.0" width="121.4" height="84.4" fill="#333"></rect>
+<rect x="122.3" y="60.2" width="245.5" height="53.7" fill="#d8c3a0" stroke="#7a6440"><title>counter_1</title></rect>
+<text x="245.0" y="87.1" font-size="9" fill="#54432a">counter</text>
+<rect x="367.7" y="62.8" width="51.1" height="48.6" fill="#d8c3a0" stroke="#7a6440"><title>washer_1</title></rect>
+<text x="393.3" y="87.1" font-size="9" fill="#54432a">washer</text>
+<rect x="122.3" y="113.9" width="43.5" height="83.1" fill="#d8c3a0" stroke="#7a6440"><title>counter_2</title></rect>
+<text x="144.0" y="155.5" font-size="9" fill="#54432a">counter</text>
+<rect x="122.3" y="197.0" width="157.2" height="57.5" fill="#d8c3a0" stroke="#7a6440"><title>counter_3</title></rect>
+<text x="200.9" y="225.8" font-size="9" fill="#54432a">counter</text>
+<rect x="361.3" y="190.6" width="70.3" height="61.4" fill="#d8c3a0" stroke="#7a6440"><title>fridge_1</title></rect>
+<text x="396.5" y="221.3" font-size="9" fill="#54432a">fridge</text>
+<rect x="386.9" y="338.9" width="29.4" height="51.1" fill="#d8c3a0" stroke="#7a6440"><title>toilet_1</title></rect>
+<rect x="444.4" y="269.9" width="32.0" height="43.5" fill="#d8c3a0" stroke="#7a6440"><title>basin_1</title></rect>
+<text x="460.4" y="291.6" font-size="9" fill="#54432a">basin</text>
+<rect x="174.7" y="341.5" width="70.3" height="184.1" fill="#d8c3a0" stroke="#7a6440"><title>dining_1</title></rect>
+<text x="209.8" y="433.5" font-size="9" fill="#54432a">dining</text>
+<rect x="354.9" y="615.1" width="63.9" height="61.4" fill="#d8c3a0" stroke="#7a6440"><title>armchair_1</title></rect>
+<text x="386.9" y="645.7" font-size="9" fill="#54432a">armchair</text>
+<rect x="425.3" y="615.1" width="63.9" height="61.4" fill="#d8c3a0" stroke="#7a6440"><title>armchair_2</title></rect>
+<text x="457.2" y="645.7" font-size="9" fill="#54432a">armchair</text>
+<rect x="493.0" y="682.8" width="69.0" height="170.0" fill="#d8c3a0" stroke="#7a6440"><title>sofa_1</title></rect>
+<text x="527.5" y="767.8" font-size="9" fill="#54432a">sofa</text>
+<rect x="390.7" y="704.5" width="57.5" height="106.1" fill="#d8c3a0" stroke="#7a6440"><title>coffee_1</title></rect>
+<text x="419.5" y="757.6" font-size="9" fill="#54432a">coffee</text>
+<rect x="122.3" y="708.4" width="15.3" height="93.3" fill="#d8c3a0" stroke="#7a6440"><title>console_1</title></rect>
+<rect x="132.7" y="346.8" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_1</title></rect>
+<text x="153.0" y="367.0" font-size="9" fill="#54432a">chair</text>
+<rect x="132.7" y="390.3" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_2</title></rect>
+<text x="153.0" y="410.5" font-size="9" fill="#54432a">chair</text>
+<rect x="132.7" y="433.7" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_3</title></rect>
+<text x="153.0" y="454.0" font-size="9" fill="#54432a">chair</text>
+<rect x="132.7" y="477.2" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_4</title></rect>
+<text x="153.0" y="497.4" font-size="9" fill="#54432a">chair</text>
+<rect x="246.5" y="346.8" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_5</title></rect>
+<text x="266.7" y="367.0" font-size="9" fill="#54432a">chair</text>
+<rect x="246.5" y="390.3" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_6</title></rect>
+<text x="266.7" y="410.5" font-size="9" fill="#54432a">chair</text>
+<rect x="246.5" y="433.7" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_7</title></rect>
+<text x="266.7" y="454.0" font-size="9" fill="#54432a">chair</text>
+<rect x="246.5" y="477.2" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_8</title></rect>
+<text x="266.7" y="497.4" font-size="9" fill="#54432a">chair</text>
+<rect x="291.6" y="853.5" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
+<text x="311.5" y="873.3" font-size="9" fill="#54432a">fan</text>
+<rect x="27.0" y="930.2" width="32.5" height="32.5" fill="#d8c3a0" stroke="#7a6440"><title>patio_plant</title></rect>
+<text x="43.2" y="946.4" font-size="9" fill="#54432a">plant</text>
+<rect x="122.9" y="669.4" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_toy_box</title></rect>
+<rect x="460.4" y="121.0" width="25.2" height="25.2" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_bin</title></rect>
+<rect x="383.7" y="903.3" width="27.0" height="22.5" fill="#d8c3a0" stroke="#7a6440"><title>patio_slippers</title></rect>
+<rect x="195.8" y="1038.7" width="81.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>patio_shoe_rack</title></rect>
+<text x="236.3" y="1052.2" font-size="9" fill="#54432a">rack</text>
+<rect x="514.1" y="121.0" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_step_stool</title></rect>
+<text x="342.2" y="187.4" font-weight="bold">kitchen</text>
+<text x="241.8" y="430.3" font-weight="bold">dining</text>
+<text x="422.1" y="326.1" font-weight="bold">powder room</text>
+<text x="342.2" y="750.6" font-weight="bold">living</text>
+<text x="294.2" y="984.5" font-weight="bold">patio</text>
+<text x="65.4" y="481.5" font-weight="bold">side path</text>
+<line x1="176.0" y1="898.2" x2="250.1" y2="898.2" stroke="#d00" stroke-width="3"/><text x="213.0" y="898.2" dy="-4" fill="#d00">0.82</text>
+<line x1="364.5" y1="382.4" x2="364.5" y2="324.9" stroke="#d00" stroke-width="3"/><text x="364.5" y="353.6" dy="-4" fill="#d00">0.64</text>
+<circle cx="291.0" cy="740.3" r="8" fill="#2a2"/>
+<circle cx="268.5" cy="605.3" r="9" fill="#26c"/><text x="268.5" y="605.3" dy="4" fill="#fff">1</text>
+<circle cx="259.5" cy="740.3" r="9" fill="#26c"/><text x="259.5" y="740.3" dy="4" fill="#fff">2</text>
+<circle cx="489.0" cy="200.3" r="9" fill="#26c"/><text x="489.0" y="200.3" dy="4" fill="#fff">3</text>
+<circle cx="408.0" cy="299.3" r="9" fill="#26c"/><text x="408.0" y="299.3" dy="4" fill="#fff">4</text>
+<circle cx="471.0" cy="983.3" r="9" fill="#26c"/><text x="471.0" y="983.3" dy="4" fill="#fff">5</text>
+</svg>
