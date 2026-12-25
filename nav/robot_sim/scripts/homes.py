@@ -570,9 +570,10 @@ def picture(name: str, goal_list: list) -> str:
         xs, ys = zip(*corners)
         wall = part.startswith("wall_")
         label = "" if wall else f"<title>{part}</title>"
+        stroke = "" if wall else ' stroke="#7a6440"'  # outside the f-string: Python 3.10 allows no backslash inside one
         out.append(f'<rect x="{X(min(xs))}" y="{Y(max(ys))}" width="{(max(xs) - min(xs)) * k:.1f}" '
                    f'height="{(max(ys) - min(ys)) * k:.1f}" fill="{"#333" if wall else "#d8c3a0"}"'
-                   f'{"" if wall else " stroke=\"#7a6440\""}>{label}</rect>')
+                   f'{stroke}>{label}</rect>')
         if not wall and (max(xs) - min(xs)) * k > 30 and (max(ys) - min(ys)) * k > 18:
             word = part.split("_")[-1] if not part[-1].isdigit() else part.split("_")[-2]
             out.append(f'<text x="{X((min(xs) + max(xs)) / 2)}" y="{Y((min(ys) + max(ys)) / 2)}" font-size="9" fill="#54432a">{word}</text>')
