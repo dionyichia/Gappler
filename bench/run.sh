@@ -77,6 +77,8 @@ s=$(step "L0  Geometry wiring" python3 bench/test_geometry.py --wiring)
 row L0 "Geometry wiring" "$s" ""
 s=$(step "L0  Driving pose screen" python3 bench/test_screen_driving_pose.py)
 row L0 "Driving pose screen" "$s" ""
+s=$(step "L0  Decision after the wrist look" python3 bench/test_look_decision.py)
+row L0 "Decision after the wrist look" "$s" ""
 s=$(step "L0  Camera navigation geometry" python3 bench/test_camera_navigation.py)
 row L0 "Camera navigation geometry" "$s" ""
 s=$(step "L0  T3.4 isolation guards" python3 bench/test_t34_guard.py)

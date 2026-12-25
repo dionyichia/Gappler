@@ -1922,6 +1922,15 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Failure: one of 4 `hdb5` drives with the filter off stalled 1.86 m from the goal, where a filter-off drive also stopped the night before.
 - Decision (Sherman): T3.12 ends with the simulation, filter off by default. The real robot is T3.15, in January.
 
+## [2026-12-25] T12.3 | Decision after the wrist look, first piece
+
+- Evidence: `shared/look_decision.py`, `bench/test_look_decision.py` (6 tests, all failed first, all pass now)
+- Verified (unit tests on the Mac only): ready, look again or next parking spot, from the spare reach, whether the table was found and the
+  number of looks. A failed depth reading (nan) is never ready.
+- Assumed: at most 3 looks, from the T12.3 row. Nothing calls the function yet.
+- Decision (Sherman): the small base move waits until the real position error is measured in January. Paper tests say it pays from about 6 cm.
+- Next: measure the object, table height and table edge from one simulated wrist picture.
+
 ## Record Template
 
 
