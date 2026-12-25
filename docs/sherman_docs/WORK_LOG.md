@@ -1822,6 +1822,14 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome: The arm path check is dropped. The swing result is provisional until pluto has run (its first try stopped on a decimal comma).
 - Next: Judge pluto's runs by the same marks.
 
+## [2026-12-25] T12.6 | Parking swing, judged on pluto
+
+- Evidence: [`2026-12-24-lab-t12.6-park-swing.txt`](../bench-runs/2026-12-24-lab-t12.6-park-swing.txt), parts 7 and 8
+- Verified: 96 runs at 0.99 of real speed. With the 6.7 cm wander the base swings 17.6 degrees (median), Nav2 gives up 8 of 32 parks and one run
+  touched the table. With exact poses: 3.7 degrees and 0 of 32. Turning earlier failed its mark, it stopped up to 13.4 cm off.
+- Outcome: The drifting position is the cause, not the picker. No default changed.
+- Next: Test steering the last 50 cm by the wheels in simulation. In January, measure how much the real position drifts in a slow approach.
+
 ## Record Template
 
 

@@ -57,3 +57,24 @@ T12.6: why does the base swing off its heading in the last 25 cm of parking? Sim
 6. PLUTO stopped after 6 runs by my mistake: that computer writes a decimal comma, so the speed check read 0.99 as 0. Fixed (LC_ALL=C.UTF-8) and
    tested on its own log lines: 0.99, and a made-up slow list still stops it. Queued again on 2026-12-25 07:24 behind T3.10's drives. The 6 runs are
    kept apart and not counted.
+
+7. PLUTO RESULT, 2026-12-25 07:49 to 10:33, 96 runs, 4 whole rounds, speed 0.99 in every run. THIS IS THE ONE THAT COUNTS
+     swing in the last 25 cm, median           W 17.6    E 3.7    C 9.1 degrees      (largest 179, 6.3, 20.8)
+     runs that did not reach the box           W 9 of 32    E 0 of 32    C 3 of 32
+        parks given up by Nav2                 W 8          E 0          C 1
+        other                                  W 1 touch of the table (093)          C 1 no grasp after a stop 13.4 cm off (063), 1 failed start (080)
+     stop error, median / worst of all runs    W 4.7 / 7.2    E 1.9 / 2.2    C 4.2 / 13.4 cm
+   a) PASSED. W swings more than E in 7 of 8 poses and 4.8 times as much overall. The wander causes the swing. Without it no park failed in 32.
+   b) FAILED. C halves the swing (0.52) and has fewer failed parks, but its worst stop is 6.2 cm worse than W's, 1.5 was allowed. Three stops
+      were 11 to 13.4 cm off. Why they stop so far off is not explained. The lab box shows the same two poses doing it in round 3.
+   c) FAILED. At 35 cm 3 of 8 W runs swing more than 10 degrees, half were needed. The W median is 2.6 at two_chairs and 20.6 at turned_table.
+      So the current picker's spots can have the swing, but not normally.
+   d) 9 parks given up. In 4 of them (013, 015, 021, 065) Nav2's blocked cells lay on the padded outline while no furniture was within 5 cm.
+      In the other 5 furniture really was that close. So shifted obstacles explain some refusals, not all.
+   The lab box gave the same answer to a). It differs on b) and c) because its third round was not whole and it had fewer runs.
+
+8. ADVICE, one, nothing changed: test in simulation parking that steers the last 50 cm by the wheels' own position, held from the moment it
+   begins, so that a drifting map position cannot turn the base. It would not remove the stop error the drift already caused by then.
+   The wrist look has to correct that (T12.3). Do not use the early turn.
+   All of this rests on the stand-in's made-up 6.7 cm wander. How much the real FAST-LIVO2 position moves in a slow approach is not measured. In
+   January, measure that first: if it stays under about 2 cm, no change may be needed [inferred].
