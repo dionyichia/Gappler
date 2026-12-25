@@ -355,8 +355,8 @@
       <static>true</static>
       <pose>2.1496 4.4508 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_body"><pose>0 0 0.25 0 0 0</pose><geometry><box><size>1.837121 1.780303 0.5</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 0.25 0 0 0</pose><geometry><box><size>1.837121 1.780303 0.5</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.5 0 0 0</pose><geometry><box><size>1.837121 1.780303 1</size></box></geometry></collision>
+        <visual name="v_body"><pose>0 0 0 0 0 4.7124</pose><geometry><mesh><uri>../models/Bed_01/meshes/aws_Bed_01_visual.DAE</uri><scale>0.8748 0.9186 0.7934</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="master_nightstand">
@@ -364,7 +364,7 @@
       <pose>2.9261 3.4186 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 0.25 0 0 0</pose><geometry><box><size>0.284091 0.284091 0.5</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 0.25 0 0 0</pose><geometry><box><size>0.284091 0.284091 0.5</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <visual name="v_body"><pose>0 0 0 0 0 4.7124</pose><geometry><mesh><uri>../models/NightStand_01/meshes/aws_NightStand_01_visual.DAE</uri><scale>0.3917 0.6052 0.7335</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="master_wardrobe">
@@ -372,15 +372,15 @@
       <pose>2.339 2.4905 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 1 0 0 0</pose><geometry><box><size>1.458333 0.511364 2</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 1 0 0 0</pose><geometry><box><size>1.458333 0.511364 2</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <visual name="v_body"><pose>0 0 0 0 0 3.1416</pose><geometry><mesh><uri>../models/Wardrobe_01/meshes/aws_Wardrobe_01_visual.DAE</uri><scale>1.4598 0.7993 0.9331</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="br2_bed">
       <static>true</static>
       <pose>-3.8258 4.6117 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_body"><pose>0 0 0.25 0 0 0</pose><geometry><box><size>1.818182 1.458333 0.5</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 0.25 0 0 0</pose><geometry><box><size>1.818182 1.458333 0.5</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.5 0 0 0</pose><geometry><box><size>1.818182 1.458333 1</size></box></geometry></collision>
+        <visual name="v_body"><pose>0 0 0 0 0 1.5708</pose><geometry><mesh><uri>../models/Bed_01/meshes/aws_Bed_01_visual.DAE</uri><scale>0.7166 0.9091 0.7934</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="br2_wardrobe">
@@ -388,15 +388,15 @@
       <pose>-4.1856 3.0114 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 1 0 0 0</pose><geometry><box><size>1.174242 0.530303 2</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 1 0 0 0</pose><geometry><box><size>1.174242 0.530303 2</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <visual name="v_body"><pose>0 0 0 0 0 3.1416</pose><geometry><mesh><uri>../models/Wardrobe_01/meshes/aws_Wardrobe_01_visual.DAE</uri><scale>1.1754 0.8289 0.9331</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="br3_bed">
       <static>true</static>
       <pose>-3.9015 -0.6913 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_body"><pose>0 0 0.25 0 0 0</pose><geometry><box><size>1.098485 1.837121 0.5</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 0.25 0 0 0</pose><geometry><box><size>1.098485 1.837121 0.5</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.35 0 0 0</pose><geometry><box><size>1.098485 1.837121 0.7</size></box></geometry></collision>
+        <visual name="v_body"><pose>0.0001 -0.0076 0 0 0 1.5708</pose><geometry><mesh><uri>../models/NormalBed/meshes/bed.obj</uri><scale>0.911 1.0611 1.0853</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="br3_wardrobe">
@@ -404,7 +404,7 @@
       <pose>-2.6042 -1.0322 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 1 0 0 0</pose><geometry><box><size>0.511364 1.155303 2</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 1 0 0 0</pose><geometry><box><size>0.511364 1.155303 2</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <visual name="v_body"><pose>0 0 0 0 0 4.7124</pose><geometry><mesh><uri>../models/Wardrobe_01/meshes/aws_Wardrobe_01_visual.DAE</uri><scale>1.1565 0.7993 0.9331</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="living_sofa">
@@ -412,31 +412,23 @@
       <pose>0.0189 4.4223 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 0.4 0 0 0</pose><geometry><box><size>0.681818 1.647727 0.8</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 0.4 0 0 0</pose><geometry><box><size>0.681818 1.647727 0.8</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <visual name="v_body"><pose>0.0138 0 0.0001 0 0 4.7124</pose><geometry><mesh><uri>../models/Sofa/meshes/Sofa.obj</uri><scale>0.9154 0.6534 0.8486</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="living_coffee_table">
       <static>true</static>
       <pose>-0.9848 4.4223 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_top"><pose>0 0 0.43 0 0 0</pose><geometry><box><size>0.492424 0.965909 0.04</size></box></geometry></collision>
-        <visual name="v_top"><pose>0 0 0.43 0 0 0</pose><geometry><box><size>0.492424 0.965909 0.04</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg0"><pose>0.2212121 0.4579545 0.205 0 0 0</pose><geometry><box><size>0.05 0.05 0.41</size></box></geometry></collision>
-        <visual name="v_leg0"><pose>0.2212121 0.4579545 0.205 0 0 0</pose><geometry><box><size>0.05 0.05 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg1"><pose>0.2212121 -0.4579545 0.205 0 0 0</pose><geometry><box><size>0.05 0.05 0.41</size></box></geometry></collision>
-        <visual name="v_leg1"><pose>0.2212121 -0.4579545 0.205 0 0 0</pose><geometry><box><size>0.05 0.05 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg2"><pose>-0.2212121 0.4579545 0.205 0 0 0</pose><geometry><box><size>0.05 0.05 0.41</size></box></geometry></collision>
-        <visual name="v_leg2"><pose>-0.2212121 0.4579545 0.205 0 0 0</pose><geometry><box><size>0.05 0.05 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg3"><pose>-0.2212121 -0.4579545 0.205 0 0 0</pose><geometry><box><size>0.05 0.05 0.41</size></box></geometry></collision>
-        <visual name="v_leg3"><pose>-0.2212121 -0.4579545 0.205 0 0 0</pose><geometry><box><size>0.05 0.05 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.225 0 0 0</pose><geometry><box><size>0.492424 0.965909 0.45</size></box></geometry></collision>
+        <visual name="v_body"><pose>0.0026 -0.005 0 0 0 1.5708</pose><geometry><mesh><uri>../models/CoffeeTable_01/meshes/aws_CoffeeTable_01_visual.DAE</uri><scale>0.7345 0.752 1.3988</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="living_armchair">
       <static>true</static>
       <pose>-0.9848 3.3144 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_body"><pose>0 0 0.4 0 0 0</pose><geometry><box><size>0.681818 0.681818 0.8</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 0.4 0 0 0</pose><geometry><box><size>0.681818 0.681818 0.8</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.45 0 0 0</pose><geometry><box><size>0.681818 0.681818 0.9</size></box></geometry></collision>
+        <visual name="v_body"><pose>0 0 0 0 0 1.5708</pose><geometry><mesh><uri>../models/SofaB_01/meshes/aws_SofaB_01_visual.DAE</uri><scale>0.9355 0.8119 0.9988</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="living_tv_console">
@@ -444,131 +436,63 @@
       <pose>-2.1023 4.4981 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 0.25 0 0 0</pose><geometry><box><size>0.265152 1.231061 0.5</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 0.25 0 0 0</pose><geometry><box><size>0.265152 1.231061 0.5</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <visual name="v_body"><pose>-0.0041 0 -0.0202 0 0 0</pose><geometry><mesh><uri>../models/TVCabinet_01/meshes/aws_TVCabinet_01_visual.DAE</uri><scale>0.4448 0.4407 1.0238</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="dining_table">
       <static>true</static>
       <pose>-1.392 1.6004 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_top"><pose>0 0 0.73 0 0 0</pose><geometry><box><size>1.685606 0.662879 0.04</size></box></geometry></collision>
-        <visual name="v_top"><pose>0 0 0.73 0 0 0</pose><geometry><box><size>1.685606 0.662879 0.04</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg0"><pose>0.817803 0.3064394 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
-        <visual name="v_leg0"><pose>0.817803 0.3064394 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg1"><pose>0.817803 -0.3064394 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
-        <visual name="v_leg1"><pose>0.817803 -0.3064394 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg2"><pose>-0.817803 0.3064394 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
-        <visual name="v_leg2"><pose>-0.817803 0.3064394 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg3"><pose>-0.817803 -0.3064394 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
-        <visual name="v_leg3"><pose>-0.817803 -0.3064394 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.375 0 0 0</pose><geometry><box><size>1.685606 0.662879 0.75</size></box></geometry></collision>
+        <visual name="v_body"><pose>0 0 0 0 0 1.5708</pose><geometry><mesh><uri>../models/KitchenTable_01/meshes/aws_KitchenTable_01_visual.DAE</uri><scale>0.947 0.9364 0.9359</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="dining_chair_1">
       <static>true</static>
       <pose>-1.9508 2.1591 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_seat"><pose>0 0 0.43 0 0 0</pose><geometry><box><size>0.45 0.45 0.04</size></box></geometry></collision>
-        <visual name="v_seat"><pose>0 0 0.43 0 0 0</pose><geometry><box><size>0.45 0.45 0.04</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg0"><pose>0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg0"><pose>0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg1"><pose>0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg1"><pose>0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg2"><pose>-0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg2"><pose>-0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg3"><pose>-0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg3"><pose>-0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_back"><pose>0 0.205 0.675 0 0 0</pose><geometry><box><size>0.45 0.04 0.45</size></box></geometry></collision>
-        <visual name="v_back"><pose>0 0.205 0.675 0 0 0</pose><geometry><box><size>0.45 0.04 0.45</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.45 0 0 0</pose><geometry><box><size>0.45 0.45 0.9</size></box></geometry></collision>
+        <visual name="v_body"><pose>0 -0.0224 0.0003 0 0 4.7124</pose><geometry><mesh><uri>../models/WoodenChair/meshes/WoodenChair.obj</uri><scale>1.1191 1.2349 1.1375</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="dining_chair_2">
       <static>true</static>
       <pose>-1.4015 2.1591 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_seat"><pose>0 0 0.43 0 0 0</pose><geometry><box><size>0.45 0.45 0.04</size></box></geometry></collision>
-        <visual name="v_seat"><pose>0 0 0.43 0 0 0</pose><geometry><box><size>0.45 0.45 0.04</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg0"><pose>0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg0"><pose>0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg1"><pose>0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg1"><pose>0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg2"><pose>-0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg2"><pose>-0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg3"><pose>-0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg3"><pose>-0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_back"><pose>0 0.205 0.675 0 0 0</pose><geometry><box><size>0.45 0.04 0.45</size></box></geometry></collision>
-        <visual name="v_back"><pose>0 0.205 0.675 0 0 0</pose><geometry><box><size>0.45 0.04 0.45</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.45 0 0 0</pose><geometry><box><size>0.45 0.45 0.9</size></box></geometry></collision>
+        <visual name="v_body"><pose>0 -0.0224 0.0003 0 0 4.7124</pose><geometry><mesh><uri>../models/WoodenChair/meshes/WoodenChair.obj</uri><scale>1.1191 1.2349 1.1375</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="dining_chair_3">
       <static>true</static>
       <pose>-0.8333 2.1591 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_seat"><pose>0 0 0.43 0 0 0</pose><geometry><box><size>0.45 0.45 0.04</size></box></geometry></collision>
-        <visual name="v_seat"><pose>0 0 0.43 0 0 0</pose><geometry><box><size>0.45 0.45 0.04</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg0"><pose>0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg0"><pose>0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg1"><pose>0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg1"><pose>0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg2"><pose>-0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg2"><pose>-0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg3"><pose>-0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg3"><pose>-0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_back"><pose>0 0.205 0.675 0 0 0</pose><geometry><box><size>0.45 0.04 0.45</size></box></geometry></collision>
-        <visual name="v_back"><pose>0 0.205 0.675 0 0 0</pose><geometry><box><size>0.45 0.04 0.45</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.45 0 0 0</pose><geometry><box><size>0.45 0.45 0.9</size></box></geometry></collision>
+        <visual name="v_body"><pose>0 -0.0224 0.0003 0 0 4.7124</pose><geometry><mesh><uri>../models/WoodenChair/meshes/WoodenChair.obj</uri><scale>1.1191 1.2349 1.1375</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="dining_chair_4">
       <static>true</static>
       <pose>-1.9508 1.0417 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_seat"><pose>0 0 0.43 0 0 0</pose><geometry><box><size>0.45 0.45 0.04</size></box></geometry></collision>
-        <visual name="v_seat"><pose>0 0 0.43 0 0 0</pose><geometry><box><size>0.45 0.45 0.04</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg0"><pose>0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg0"><pose>0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg1"><pose>0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg1"><pose>0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg2"><pose>-0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg2"><pose>-0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg3"><pose>-0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg3"><pose>-0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_back"><pose>0 0.205 0.675 0 0 0</pose><geometry><box><size>0.45 0.04 0.45</size></box></geometry></collision>
-        <visual name="v_back"><pose>0 0.205 0.675 0 0 0</pose><geometry><box><size>0.45 0.04 0.45</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.45 0 0 0</pose><geometry><box><size>0.45 0.45 0.9</size></box></geometry></collision>
+        <visual name="v_body"><pose>0 0.0224 0.0003 0 0 1.5708</pose><geometry><mesh><uri>../models/WoodenChair/meshes/WoodenChair.obj</uri><scale>1.1191 1.2349 1.1375</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="dining_chair_5">
       <static>true</static>
       <pose>-1.4015 1.0417 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_seat"><pose>0 0 0.43 0 0 0</pose><geometry><box><size>0.45 0.45 0.04</size></box></geometry></collision>
-        <visual name="v_seat"><pose>0 0 0.43 0 0 0</pose><geometry><box><size>0.45 0.45 0.04</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg0"><pose>0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg0"><pose>0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg1"><pose>0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg1"><pose>0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg2"><pose>-0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg2"><pose>-0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg3"><pose>-0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg3"><pose>-0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_back"><pose>0 0.205 0.675 0 0 0</pose><geometry><box><size>0.45 0.04 0.45</size></box></geometry></collision>
-        <visual name="v_back"><pose>0 0.205 0.675 0 0 0</pose><geometry><box><size>0.45 0.04 0.45</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.45 0 0 0</pose><geometry><box><size>0.45 0.45 0.9</size></box></geometry></collision>
+        <visual name="v_body"><pose>0 0.0224 0.0003 0 0 1.5708</pose><geometry><mesh><uri>../models/WoodenChair/meshes/WoodenChair.obj</uri><scale>1.1191 1.2349 1.1375</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="dining_chair_6">
       <static>true</static>
       <pose>-0.8333 1.0417 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_seat"><pose>0 0 0.43 0 0 0</pose><geometry><box><size>0.45 0.45 0.04</size></box></geometry></collision>
-        <visual name="v_seat"><pose>0 0 0.43 0 0 0</pose><geometry><box><size>0.45 0.45 0.04</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg0"><pose>0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg0"><pose>0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg1"><pose>0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg1"><pose>0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg2"><pose>-0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg2"><pose>-0.205 0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg3"><pose>-0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry></collision>
-        <visual name="v_leg3"><pose>-0.205 -0.205 0.205 0 0 0</pose><geometry><box><size>0.04 0.04 0.41</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_back"><pose>0 0.205 0.675 0 0 0</pose><geometry><box><size>0.45 0.04 0.45</size></box></geometry></collision>
-        <visual name="v_back"><pose>0 0.205 0.675 0 0 0</pose><geometry><box><size>0.45 0.04 0.45</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.45 0 0 0</pose><geometry><box><size>0.45 0.45 0.9</size></box></geometry></collision>
+        <visual name="v_body"><pose>0 0.0224 0.0003 0 0 1.5708</pose><geometry><mesh><uri>../models/WoodenChair/meshes/WoodenChair.obj</uri><scale>1.1191 1.2349 1.1375</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="kitchen_hob_counter">
@@ -592,7 +516,7 @@
       <pose>0.7955 -1.4015 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 0.9 0 0 0</pose><geometry><box><size>0.568182 0.606061 1.8</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 0.9 0 0 0</pose><geometry><box><size>0.568182 0.606061 1.8</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/cabinet.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <visual name="v_body"><pose>0 0 -0.0111 0 0 4.7124</pose><geometry><mesh><uri>../models/Refrigerator_01/meshes/aws_Refrigerator_01_visual.DAE</uri><scale>0.5821 0.6839 0.9262</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="yard_washing_machine">
@@ -615,8 +539,8 @@
       <static>true</static>
       <pose>-3.9205 1.2405 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_body"><pose>0 0 0.2 0 0 0</pose><geometry><box><size>0.568182 0.435606 0.4</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 0.2 0 0 0</pose><geometry><box><size>0.568182 0.435606 0.4</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/cabinet.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.4 0 0 0</pose><geometry><box><size>0.568182 0.435606 0.8</size></box></geometry></collision>
+        <visual name="v_body"><pose>0.0569 0 0.0003 0 0 0</pose><geometry><mesh><uri>../models/Toilet/meshes/toilet.obj</uri><scale>1.3728 1.316 1.6846</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="master_bath_basin">
@@ -631,16 +555,16 @@
       <static>true</static>
       <pose>1.6667 0.8523 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_body"><pose>0 0 0.2 0 0 0</pose><geometry><box><size>0.340909 0.492424 0.4</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 0.2 0 0 0</pose><geometry><box><size>0.340909 0.492424 0.4</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/cabinet.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.4 0 0 0</pose><geometry><box><size>0.340909 0.492424 0.8</size></box></geometry></collision>
+        <visual name="v_body"><pose>0 0.0493 0.0003 0 0 1.5708</pose><geometry><mesh><uri>../models/Toilet/meshes/toilet.obj</uri><scale>1.1897 1.0299 1.6846</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="wc_toilet">
       <static>true</static>
       <pose>-1.553 -3.3996 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_body"><pose>0 0 0.2 0 0 0</pose><geometry><box><size>0.606061 0.359848 0.4</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 0.2 0 0 0</pose><geometry><box><size>0.606061 0.359848 0.4</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/cabinet.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.4 0 0 0</pose><geometry><box><size>0.606061 0.359848 0.8</size></box></geometry></collision>
+        <visual name="v_body"><pose>0.0607 0 0.0003 0 0 0</pose><geometry><mesh><uri>../models/Toilet/meshes/toilet.obj</uri><scale>1.4643 1.0872 1.6846</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="wc_basin">
@@ -655,16 +579,8 @@
       <static>true</static>
       <pose>-2.6136 4.7917 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_top"><pose>0 0 0.73 0 0 0</pose><geometry><box><size>0.5 1 0.04</size></box></geometry></collision>
-        <visual name="v_top"><pose>0 0 0.73 0 0 0</pose><geometry><box><size>0.5 1 0.04</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg0"><pose>0.225 0.475 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
-        <visual name="v_leg0"><pose>0.225 0.475 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg1"><pose>0.225 -0.475 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
-        <visual name="v_leg1"><pose>0.225 -0.475 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg2"><pose>-0.225 0.475 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
-        <visual name="v_leg2"><pose>-0.225 0.475 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <collision name="c_leg3"><pose>-0.225 -0.475 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
-        <visual name="v_leg3"><pose>-0.225 -0.475 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/wood.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.375 0 0 0</pose><geometry><box><size>0.5 1 0.75</size></box></geometry></collision>
+        <visual name="v_body"><pose>0 0 0 0 0 0</pose><geometry><mesh><uri>../models/ReadingDesk_01/meshes/aws_ReadingDesk_01_visual.DAE</uri><scale>0.9535 0.8744 1.009</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="entry_shoe_rack">
@@ -672,7 +588,7 @@
       <pose>1.8939 0.1326 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 0.25 0 0 0</pose><geometry><box><size>0.9 0.3 0.5</size></box></geometry></collision>
-        <visual name="v_body"><pose>0 0 0.25 0 0 0</pose><geometry><box><size>0.9 0.3 0.5</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/cabinet.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <visual name="v_body"><pose>0 0 0 0 0 0</pose><geometry><mesh><uri>../models/ShoeRack_01/meshes/aws_ShoeRack_01_visual.DAE</uri><scale>1.0078 1.004 0.4401</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="entry_slippers">
@@ -715,8 +631,8 @@
       <static>true</static>
       <pose>-2.0833 -1.9886 0 0 0 0</pose>
       <link name="link">
-        <collision name="c_body"><pose>0 0 0.3 0 0 0</pose><geometry><cylinder><radius>0.14</radius><length>0.6</length></cylinder></geometry></collision>
-        <visual name="v_body"><pose>0 0 0.3 0 0 0</pose><geometry><cylinder><radius>0.14</radius><length>0.6</length></cylinder></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <collision name="c_body"><pose>0 0 0.3 0 0 0</pose><geometry><box><size>0.14 0.14 0.6</size></box></geometry></collision>
+        <visual name="v_body"><pose>0 0 0 0 0 1.5708</pose><geometry><mesh><uri>../models/Trash_01/meshes/aws_Trash_01_visual.DAE</uri><scale>0.4912 0.495 1.7472</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="kitchen_step_stool">

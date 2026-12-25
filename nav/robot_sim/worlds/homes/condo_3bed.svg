@@ -98,7 +98,7 @@
 <rect x="359.8" y="74.5" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
 <text x="379.7" y="94.3" font-size="9" fill="#54432a">fan</text>
 <rect x="59.3" y="227.4" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>br2_toy_box</title></rect>
-<rect x="264.8" y="722.6" width="25.3" height="25.3" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_bin</title></rect>
+<rect x="271.1" y="728.9" width="12.6" height="12.6" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_bin</title></rect>
 <rect x="280.9" y="691.0" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_step_stool</title></rect>
 <rect x="514.0" y="88.5" width="45.0" height="90.0" fill="#d8c3a0" stroke="#7a6440"><title>master_laundry_rack</title></rect>
 <text x="536.5" y="133.5" font-size="9" fill="#54432a">rack</text>

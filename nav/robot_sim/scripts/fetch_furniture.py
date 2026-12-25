@@ -4,7 +4,8 @@
 
 Sources, pinned so every machine gets the same shapes (listed and checksummed in config/furniture.json):
 - AWS RoboMaker Small House World, branch ros2, licence MIT-0.
-- OpenRobotics "Toilet" version 2 from Gazebo Fuel, licence CC BY 4.0 (credit: Open Robotics).
+- OpenRobotics models from Gazebo Fuel: Toilet, Sofa, NormalBed, VisitorChair, OfficeChairGrey (CC BY 4.0, credit:
+  Open Robotics) and WoodenChair (CC0).
 """
 import hashlib
 import io
@@ -44,14 +45,16 @@ def main() -> None:
         if blob_sha(data) != sha:
             raise SystemExit(f"{path}: not the pinned file")
         save(target, data)
-    toilet = manifest["toilet"]
-    if not all((MODELS / "Toilet" / name).is_file() for name in toilet["files"]):
-        archive = zipfile.ZipFile(io.BytesIO(get(toilet["url"])))
-        for name, sha in toilet["files"].items():  # only the named files are unpacked
+    for model, item in manifest["fuel"].items():
+        folder = MODELS / model
+        if all((folder / name).is_file() and blob_sha((folder / name).read_bytes()) == sha for name, sha in item["files"].items()):
+            continue
+        archive = zipfile.ZipFile(io.BytesIO(get(item["url"])))
+        for name, sha in item["files"].items():  # only the named files are unpacked
             data = archive.read(name)
             if blob_sha(data) != sha:
-                raise SystemExit(f"toilet {name}: not the pinned file")
-            save(MODELS / "Toilet" / name, data)
+                raise SystemExit(f"{model} {name}: not the pinned file")
+            save(folder / name, data)
     print(f"furniture models are in {MODELS}")
 
 

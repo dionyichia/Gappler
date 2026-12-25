@@ -436,10 +436,7 @@
       <pose>1.2403 4.6883 0 0 0 0</pose>
       <link name="link">
         <collision name="c_body"><pose>0 0 0.4 0 0 0</pose><geometry><box><size>0.766234 2.233766 0.8</size></box></geometry></collision>
-        <visual name="v_0"><pose>0 0 0.21 0 0 0</pose><geometry><box><size>0.766234 2.233766 0.42</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <visual name="v_1"><pose>0.2831169 0 0.61 0 0 0</pose><geometry><box><size>0.2 2.233766 0.38</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <visual name="v_2"><pose>-0.1 -1.0268831 0.52 0 0 0</pose><geometry><box><size>0.566234 0.18 0.2</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
-        <visual name="v_3"><pose>-0.1 1.0268831 0.52 0 0 0</pose><geometry><box><size>0.566234 0.18 0.2</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>../textures/fabric.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness></metal></pbr></material></visual>
+        <visual name="v_body"><pose>0.0155 0 0.0001 0 0 4.7124</pose><geometry><mesh><uri>../models/Sofa/meshes/Sofa.obj</uri><scale>1.241 0.7343 0.8486</scale></mesh></geometry></visual>
       </link>
     </model>
     <model name="living_coffee_table">

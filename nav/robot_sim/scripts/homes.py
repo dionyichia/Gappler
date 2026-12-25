@@ -31,7 +31,9 @@ VARIANTS = json.loads((Path(__file__).resolve().parents[1] / "config/home_varian
 # None: either way round; it is turned so its long side matches the footprint's.
 MODEL_BACK = {"Bed_01": "+y", "ChairA_01": "+x", "ChairD_01": "-x", "NightStand_01": "+y", "Wardrobe_01": "+y",
               "TVCabinet_01": "-x", "Refrigerator_01": "+y", "Toilet": "-x", "ShoeRack_01": "+y", "CoffeeTable_01": None,
-              "KitchenTable_01": None, "ReadingDesk_01": None, "Trash_01": None}
+              "KitchenTable_01": None, "ReadingDesk_01": None, "Trash_01": None,
+              "Sofa": "+y", "SofaB_01": "-x", "NormalBed": "-x", "WoodenChair": "-x", "VisitorChair": "+y",
+              "OfficeChairGrey": "+y", "BalconyTable_01": None}
 ANGLE = {"+x": 0, "+y": 90, "-x": 180, "-y": 270, "E": 0, "N": 90, "W": 180, "S": 270}
 
 
@@ -55,18 +57,6 @@ def mesh_visual(model: str, back: str | None, sx: float, sy: float, h: float) ->
     pose = " ".join(flat.num(v) for v in (*at, 0, 0, math.radians(yaw)))
     return (f'        <visual name="v_body"><pose>{pose}</pose><geometry><mesh><uri>../models/{model}/'
             f'{FURNITURE["bounds"][model]["mesh"]}</uri><scale>{" ".join(flat.num(v) for v in scale)}</scale></mesh></geometry></visual>\n')
-
-
-def sofa_boxes(back: str, sx: float, sy: float, h: float) -> list:
-    """(centre, size) of a straight sofa: low seat, back, two arms. The download's sofas are L-shaped."""
-    deep, long = (sx, sy) if back in "EW" else (sy, sx)
-    local = [((0, 0, 0.21), (deep, long, 0.42)), (((deep - 0.2) / 2, 0, (h + 0.42) / 2), (0.2, long, h - 0.42))]
-    local += [((-0.1, side * (long - 0.18) / 2, 0.52), (deep - 0.2, 0.18, 0.2)) for side in (-1, 1)]
-    out = []
-    for (x, y, z), (a, b, c) in local:  # local +x is the back
-        x, y, a, b = {"E": (x, y, a, b), "W": (-x, -y, a, b), "N": (-y, x, b, a), "S": (y, -x, b, a)}[back]
-        out.append(((x, y, z), (a, b, c)))
-    return out
 
 
 def seen(name, kind, x0, y0, x1, y1, h):
@@ -115,14 +105,13 @@ HOMES = {
             "shelter": (652, 462, 810, 575),
         },
         "goal_rooms": ["main_bedroom", "bedroom_3", "kitchen", "bathroom", "yard"],
-        "sofas": {"living_sofa": "E"},
         "models": {
             "main_bed": ("Bed_01", "W"), "br2_bed": ("Bed_01", "W"), "br3_bed": ("Bed_01", "E"),
             "main_nightstand_1": ("NightStand_01", "W"), "main_nightstand_2": ("NightStand_01", "W"),
             "br2_nightstand": ("NightStand_01", "W"), "br3_nightstand": ("NightStand_01", "E"),
             "main_wardrobe": ("Wardrobe_01", "S"), "br2_wardrobe": ("Wardrobe_01", "S"), "br3_wardrobe": ("Wardrobe_01", "S"),
             "br2_desk": ("ReadingDesk_01", None), "living_coffee_table": ("CoffeeTable_01", None),
-            "living_tv_console": ("TVCabinet_01", "W"), "living_armchair": ("ChairA_01", "S"),
+            "living_tv_console": ("TVCabinet_01", "W"), "living_armchair": ("ChairA_01", "S"), "living_sofa": ("Sofa", "E"),
             "dining_table": ("KitchenTable_01", None),
             "dining_chair_1": ("ChairD_01", "N"), "dining_chair_2": ("ChairD_01", "N"), "dining_chair_3": ("ChairD_01", "N"),
             "dining_chair_4": ("ChairD_01", "S"), "dining_chair_5": ("ChairD_01", "S"), "dining_chair_6": ("ChairD_01", "S"),
@@ -184,22 +173,49 @@ HOMES = {
             "wc": (602, 769, 663, 820), "entry": (725, 595, 862, 660), "shelter": (737, 716, 808, 817),
         },
         "goal_rooms": ["master_bedroom", "bedroom_3", "kitchen", "bath_2", "yard"],
+        "models": {
+            "master_bed": ("Bed_01", "E"),
+            "br2_bed": ("Bed_01", "W"),
+            "br3_bed": ("NormalBed", "S"),
+            "master_nightstand": ("NightStand_01", "E"),
+            "master_wardrobe": ("Wardrobe_01", "S"),
+            "br2_wardrobe": ("Wardrobe_01", "S"),
+            "br3_wardrobe": ("Wardrobe_01", "E"),
+            "br2_desk": ("ReadingDesk_01", None),
+            "living_sofa": ("Sofa", "E"),
+            "living_armchair": ("SofaB_01", "S"),
+            "living_coffee_table": ("CoffeeTable_01", None),
+            "living_tv_console": ("TVCabinet_01", "W"),
+            "dining_table": ("KitchenTable_01", None),
+            "dining_chair_1": ("WoodenChair", "N"),
+            "dining_chair_2": ("WoodenChair", "N"),
+            "dining_chair_3": ("WoodenChair", "N"),
+            "dining_chair_4": ("WoodenChair", "S"),
+            "dining_chair_5": ("WoodenChair", "S"),
+            "dining_chair_6": ("WoodenChair", "S"),
+            "kitchen_fridge": ("Refrigerator_01", "E"),
+            "bath2_toilet": ("Toilet", "W"),
+            "master_bath_toilet": ("Toilet", "S"),
+            "wc_toilet": ("Toilet", "W"),
+            "entry_shoe_rack": ("ShoeRack_01", "N"),
+            "kitchen_bin": ("Trash_01", None),
+        },
         "furniture": [
-            seen("master_bed", "box", 765, 328, 862, 422, 0.5), seen("master_nightstand", "box", 847, 422, 862, 437, 0.5),
+            seen("master_bed", "box", 765, 328, 862, 422, 1.0), seen("master_nightstand", "box", 847, 422, 862, 437, 0.5),
             seen("master_wardrobe", "box", 785, 465, 862, 492, 2.0),
-            seen("br2_bed", "box", 450, 328, 546, 405, 0.5), seen("br2_wardrobe", "box", 448, 437, 510, 465, 2.0),
-            seen("br3_bed", "box", 465, 598, 523, 695, 0.5), seen("br3_wardrobe", "box", 549, 634, 576, 695, 2.0),
+            seen("br2_bed", "box", 450, 328, 546, 405, 1.0), seen("br2_wardrobe", "box", 448, 437, 510, 465, 2.0),
+            seen("br3_bed", "box", 465, 598, 523, 695, 0.7), seen("br3_wardrobe", "box", 549, 634, 576, 695, 2.0),
             seen("living_sofa", "box", 683, 333, 719, 420, 0.8), seen("living_coffee_table", "table", 635, 351, 661, 402, 0.45),
-            seen("living_armchair", "box", 630, 417, 666, 453, 0.8), seen("living_tv_console", "box", 582, 340, 596, 405, 0.5),
+            seen("living_armchair", "box", 630, 417, 666, 453, 0.9), seen("living_tv_console", "box", 582, 340, 596, 405, 0.5),
             seen("dining_table", "table", 582, 508, 671, 543, 0.75),
             *chairs("dining", [(597, 496), (626, 496), (656, 496), (597, 555), (626, 555), (656, 555)]),
             seen("kitchen_hob_counter", "box", 582, 652, 678, 683, 0.9),
             seen("kitchen_sink_counter", "box", 582, 728, 667, 759, 0.9),
             seen("kitchen_fridge", "box", 727, 668, 757, 700, 1.8), seen("yard_washing_machine", "box", 693, 789, 723, 819, 0.85),
-            seen("bath2_basin", "box", 550, 520, 576, 560, 0.85), seen("bath2_toilet", "box", 478, 533, 508, 556, 0.4),
+            seen("bath2_basin", "box", 550, 520, 576, 560, 0.85), seen("bath2_toilet", "box", 478, 533, 508, 556, 0.8),
             seen("master_bath_basin", "box", 733, 565, 765, 588, 0.85),
-            seen("master_bath_toilet", "box", 779, 552, 797, 578, 0.4),
-            seen("wc_toilet", "box", 602, 780, 634, 799, 0.4), seen("wc_basin", "box", 646, 805, 663, 820, 0.85),
+            seen("master_bath_toilet", "box", 779, 552, 797, 578, 0.8),
+            seen("wc_toilet", "box", 602, 780, 634, 799, 0.8), seen("wc_basin", "box", 646, 805, 663, 820, 0.85),
             added("br2_desk", "table", 562, 357, 0.5, 1.0, 0.75),
             added("entry_shoe_rack", "box", 800, 603, 0.9, 0.3, 0.5), added("entry_slippers", "box", 845, 655, 0.3, 0.25, 0.06),
             added("living_plant", "cylinder", 610, 334, 0.15, 0.15, 0.9), added("living_fan", "fan", 650, 339, 0.22, 0.22, 1.2),
@@ -226,6 +242,26 @@ HOMES = {
             "powder_room": (333, 590, 540, 835), "patio": (178, 1778, 948, 2075),
         },
         "goal_rooms": ["dining", "living", "kitchen", "powder_room", "patio"],
+        "models": {
+            "kitchen_fridge": ("Refrigerator_01", "N"),
+            "powder_toilet": ("Toilet", "S"),
+            "dining_table": ("KitchenTable_01", None),
+            "dining_chair_1": ("VisitorChair", "W"),
+            "dining_chair_2": ("VisitorChair", "W"),
+            "dining_chair_3": ("VisitorChair", "W"),
+            "dining_chair_4": ("VisitorChair", "W"),
+            "dining_chair_5": ("VisitorChair", "E"),
+            "dining_chair_6": ("VisitorChair", "E"),
+            "dining_chair_7": ("VisitorChair", "E"),
+            "dining_chair_8": ("VisitorChair", "E"),
+            "living_sofa": ("Sofa", "W"),
+            "living_armchair_1": ("SofaB_01", "N"),
+            "living_armchair_2": ("SofaB_01", "N"),
+            "living_coffee_table": ("BalconyTable_01", None),
+            "living_tv_console": ("TVCabinet_01", "E"),
+            "entry_shoe_rack": ("ShoeRack_01", "S"),
+            "kitchen_bin": ("Trash_01", None),
+        },
         "furniture": [
             seen("stairs_upper_flight", "box", 178, 583, 320, 1078, 1.0),
             seen("stairs_lower_flight", "box", 178, 1078, 335, 1215, 1.0), seen("stairs_landing", "box", 335, 1078, 552, 1215, 0.4),
@@ -234,10 +270,10 @@ HOMES = {
             seen("kitchen_sink_counter", "box", 533, 220, 765, 320, 0.9), seen("kitchen_tall_unit", "box", 765, 220, 865, 320, 2.0),
             seen("kitchen_hob_counter", "box", 865, 290, 948, 580, 0.9), seen("kitchen_peninsula", "box", 690, 478, 865, 580, 0.9),
             seen("kitchen_side_counter", "box", 333, 475, 417, 578, 0.9), seen("kitchen_fridge", "box", 417, 465, 543, 578, 1.8),
-            seen("powder_basin", "box", 335, 592, 395, 708, 0.85), seen("powder_toilet", "box", 447, 740, 503, 832, 0.4),
+            seen("powder_basin", "box", 335, 592, 395, 708, 0.85), seen("powder_toilet", "box", 447, 740, 503, 832, 0.8),
             seen("dining_table", "table", 722, 740, 850, 1080, 0.75),
             *chairs("dining", [(x, y) for x in (689, 883) for y in (780, 865, 950, 1035)]),
-            seen("living_armchair_1", "box", 318, 1243, 433, 1350, 0.8), seen("living_armchair_2", "box", 447, 1243, 562, 1350, 0.8),
+            seen("living_armchair_1", "box", 318, 1243, 433, 1350, 0.9), seen("living_armchair_2", "box", 447, 1243, 562, 1350, 0.9),
             seen("living_sofa", "box", 185, 1363, 305, 1680, 0.8), seen("living_coffee_table", "table", 362, 1406, 493, 1601, 0.45),
             seen("living_tv_console", "box", 920, 1406, 948, 1587, 0.5),
             added("living_plant", "cylinder", 915, 1720, 0.2, 0.2, 0.9), added("living_fan", "fan", 250, 1300, 0.22, 0.22, 1.2),
@@ -273,9 +309,6 @@ def drawn(home: dict, furniture: list) -> dict:
         if part in home.get("models", {}):
             model, back = home["models"][part]
             out[part] = lambda skin, a=(model, back, sx, sy, h): mesh_visual(*a)
-        elif part in home.get("sofas", {}):
-            out[part] = lambda skin, a=(home["sofas"][part], sx, sy, h): "".join(
-                flat.element("visual", f"v_{i}", pose, "box", size, skin) for i, (pose, size) in enumerate(sofa_boxes(*a)))
     return out
 
 
@@ -526,9 +559,6 @@ def view(name: str) -> str:
                 x, y, z = (v * k for v, k in zip(p, scale))
                 return (cx + at[0] + c * x - s * y, cy + at[1] + s * x + c * y, at[2] + z)
             parts.append(([tuple(map(move, t)) for t in tris], colour))
-        elif part in home.get("sofas", {}):
-            for (x, y, z), size in sofa_boxes(home["sofas"][part], sx, sy, h):
-                parts.append((mesh.box((cx + x, cy + y, z), size), colour))
         else:
             for _, (x, y, z), shape, size in flat.parts_for(kind, sx, sy, h):
                 extent_ = size if shape == "box" else (2 * size[0], 2 * size[0], size[1])
