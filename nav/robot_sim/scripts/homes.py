@@ -318,8 +318,9 @@ def covered_area(rects: list) -> float:
 
 
 def place(name: str, home: dict) -> None:
-    """Puts each loose thing against an edge of its room: a free spot taken at random with a fixed seed, clear of
-    door swings and of the start. Nothing about the robot's settings is used."""
+    """Puts each loose thing against a wall of its room: a free spot taken at random with a fixed seed, clear of
+    door swings and of the start. A room's open side (a kitchen entrance) is not a wall, so nothing goes there.
+    Nothing about the robot's settings is used."""
     rng = random.Random(f"{name}:place")
     scale = home["px_per_m"]
     taken = list(home["walls"]) + [f[2] for f in home["furniture"] if f[3] is None]
@@ -327,21 +328,31 @@ def place(name: str, home: dict) -> None:
         taken.append((x - sx * scale / 2, y - sy * scale / 2, x + sx * scale / 2, y + sy * scale / 2))
     for _, axis, (x0, y0, x1, y1) in home["doors"]:
         w = x1 - x0 if axis == "x" else y1 - y0
-        taken.append((x0, y0 - w, x1, y1 + w) if axis == "x" else (x0 - w, y0, x1 + w, y1))
+        by = 0.3 * scale  # assumed: nobody stands a thing against the door frame
+        taken.append((x0 - by, y0 - w, x1 + by, y1 + w) if axis == "x" else (x0 - w, y0 - by, x1 + w, y1 + by))
     sx0, sy0 = home["start"]
     keep = 0.32 * scale  # the start stays free for the outline to turn
     taken.append((sx0 - keep, sy0 - keep, sx0 + keep, sy0 + keep))
     free = lambda r: not any(min(r[2], t[2]) - max(r[0], t[0]) > 0 and min(r[3], t[3]) - max(r[1], t[1]) > 0 for t in taken)
+    near = 8  # pixels, about 0.1 m: how far a traced room edge may sit from the traced wall face
+
+    def walled(r, side):  # is there a wall along this side of the spot?
+        axis = 0 if side in "NS" else 1
+        edge = {"N": r[1], "S": r[3], "W": r[0], "E": r[2]}[side]
+        face = {"N": 3, "S": 1, "W": 2, "E": 0}[side]
+        return any(abs(w[face] - edge) <= near and w[axis] <= r[axis] and r[axis + 2] <= w[axis + 2] for w in home["walls"])
+
     for what, room in home.pop("loose").items():
         kind, sx, sy, h = LOOSE[what]
         a, b = footprint(kind, sx, sy)
         x0, y0, x1, y1 = home["rooms"][room]
         spots = []
-        for w, d in ((a * scale + 1, b * scale + 1), (b * scale + 1, a * scale + 1)):  # 1 px of air
-            along_x = range(int(x0), int(x1 - w) + 1, 3)
-            along_y = range(int(y0), int(y1 - d) + 1, 3)
-            spots += [(x, y, x + w, y + d, w < d) for x in along_x for y in (y0, y1 - d)]
-            spots += [(x, y, x + w, y + d, w < d) for y in along_y for x in (x0, x1 - w)]
+        long, short = max(a, b) * scale + 1, min(a, b) * scale + 1  # 1 px of air
+        for side in "NSWE":  # the long side lies along the wall
+            w, d = (long, short) if side in "NS" else (short, long)
+            xs = range(int(x0), int(x1 - w) + 1, 3) if side in "NS" else [x0 if side == "W" else x1 - w]
+            ys = range(int(y0), int(y1 - d) + 1, 3) if side in "WE" else [y0 if side == "N" else y1 - d]
+            spots += [(x, y, x + w, y + d, side in "WE") for x in xs for y in ys if walled((x, y, x + w, y + d), side)]
         spots = [s for s in spots if free(s[:4])]
         if not spots:
             continue  # a room with no free wall simply does not get it

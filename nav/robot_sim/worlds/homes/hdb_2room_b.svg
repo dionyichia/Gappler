@@ -54,16 +54,12 @@
 <text x="650.0" y="450.1" font-size="9" fill="#54432a">chair</text>
 <rect x="680.3" y="429.8" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_4</title></rect>
 <text x="700.6" y="450.1" font-size="9" fill="#54432a">chair</text>
-<rect x="570.9" y="432.4" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
-<text x="590.8" y="452.2" font-size="9" fill="#54432a">fan</text>
-<rect x="598.8" y="85.2" width="32.5" height="32.5" fill="#d8c3a0" stroke="#7a6440"><title>living_plant</title></rect>
-<text x="615.1" y="101.4" font-size="9" fill="#54432a">plant</text>
-<rect x="431.4" y="546.5" width="25.2" height="25.2" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_bin</title></rect>
-<rect x="575.9" y="514.6" width="27.0" height="22.5" fill="#d8c3a0" stroke="#7a6440"><title>entry_slippers</title></rect>
-<rect x="521.9" y="634.2" width="81.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>entry_shoe_rack</title></rect>
-<text x="562.4" y="647.7" font-size="9" fill="#54432a">rack</text>
-<rect x="646.8" y="264.7" width="81.0" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>living_laundry_rack</title></rect>
-<text x="687.3" y="284.9" font-size="9" fill="#54432a">rack</text>
+<rect x="558.9" y="85.2" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
+<text x="578.8" y="105.0" font-size="9" fill="#54432a">fan</text>
+<rect x="626.7" y="85.2" width="32.5" height="32.5" fill="#d8c3a0" stroke="#7a6440"><title>living_plant</title></rect>
+<text x="643.0" y="101.4" font-size="9" fill="#54432a">plant</text>
+<rect x="136.3" y="546.5" width="25.2" height="25.2" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_bin</title></rect>
+<rect x="511.1" y="652.9" width="27.0" height="22.5" fill="#d8c3a0" stroke="#7a6440"><title>entry_slippers</title></rect>
 <text x="349.0" y="226.1" font-weight="bold">bedroom</text>
 <text x="601.5" y="278.6" font-weight="bold">living</text>
 <text x="539.1" y="571.0" font-weight="bold">entry</text>
