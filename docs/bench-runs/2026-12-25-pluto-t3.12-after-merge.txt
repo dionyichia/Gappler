@@ -1,0 +1,62 @@
+T3.12 after merging dev (d3039ab), branch at 2ffac1c, simulation only, domain 131.
+
+PLUTO: all eleven tests, then Nav2 with arm:=true, filter on against off
+
+07:28:47 waiting for a new PARK PLUTO END, at most 20 h
+10:33:48 START
+Finished <<< robot_sim [0.43s]
+
+Summary: 2 packages finished [0.99s]
+10:33:49 robot_sim from /home/rcp2026/t312-merged/repo/install_nav/robot_sim
+robot_sim drive: PASS
+robot_sim slam: PASS
+robot_sim slam:fastlivo: PASS
+robot_sim self_filter: PASS
+robot_sim self_filter:fastlivo: PASS
+robot_sim nav2: PASS
+robot_sim fastlivo: PASS
+robot_sim camera: PASS
+robot_sim arm: PASS
+robot_sim wrist_camera: PASS
+robot_sim grasp: PASS
+10:43:38 all eleven tests: exit 0
+10:44:37 RESULT world=room filter=on rc=0 filter_lines=4 speed=0.99 missed_loops=0 status room: 4, true end (2.49, -0.02), 0.02 m from the goal, closest approach 0.235 m to test_box, 2617 poses checked PASS room 
+10:45:46 RESULT world=pillars filter=on rc=0 filter_lines=5 speed=0.99 missed_loops=0 status pillars: 4, true end (2.42, 0.01), 0.02 m from the goal, closest approach 0.258 m to pillar_small, 3201 poses checked PASS pillars 
+10:46:52 RESULT world=doorway filter=on rc=0 filter_lines=5 speed=0.99 missed_loops=0 status doorway: 4, true end (2.44, -0.58), 0.05 m from the goal, closest approach 0.130 m to tilted_box, 3038 poses checked PASS doorway 
+10:49:31 RESULT world=hdb5 filter=off rc=1 filter_lines=0 speed=0.99 missed_loops=1 FAIL hdb5 no result after 120 s of simulation time, robot truly at (0.45, 3.36), heading 0.81 rad, 1.86 m from the goal AssertionError: failed worlds: ['hdb5'] 
+10:51:09 RESULT world=hdb5 filter=on rc=0 filter_lines=16 speed=0.99 missed_loops=0 status hdb5: 4, true end (0.27, 5.19), 0.07 m from the goal, closest approach 0.165 m to wall_14, 4561 poses checked PASS hdb5 
+10:52:08 RESULT world=room filter=on rc=0 filter_lines=4 speed=0.99 missed_loops=0 status room: 4, true end (2.50, -0.04), 0.04 m from the goal, closest approach 0.235 m to wall_front, 2667 poses checked PASS room 
+10:53:16 RESULT world=pillars filter=on rc=0 filter_lines=5 speed=0.99 missed_loops=0 status pillars: 4, true end (2.44, 0.03), 0.05 m from the goal, closest approach 0.230 m to pillar_small, 3075 poses checked PASS pillars 
+10:54:22 RESULT world=doorway filter=on rc=0 filter_lines=5 speed=0.99 missed_loops=0 status doorway: 4, true end (2.45, -0.58), 0.06 m from the goal, closest approach 0.134 m to tilted_box, 2991 poses checked PASS doorway 
+10:56:11 RESULT world=hdb5 filter=on rc=0 filter_lines=18 speed=0.99 missed_loops=0 status hdb5: 4, true end (0.22, 5.17), 0.04 m from the goal, closest approach 0.160 m to wall_15, 5238 poses checked PASS hdb5 
+10:57:56 RESULT world=hdb5 filter=off rc=0 filter_lines=0 speed=0.99 missed_loops=0 status hdb5: 4, true end (0.29, 5.16), 0.10 m from the goal, closest approach 0.183 m to wall_14, 5022 poses checked PASS hdb5 
+10:58:53 RESULT world=room filter=on rc=0 filter_lines=4 speed=0.99 missed_loops=0 status room: 4, true end (2.49, -0.03), 0.03 m from the goal, closest approach 0.218 m to test_box, 2564 poses checked PASS room 
+11:00:03 RESULT world=pillars filter=on rc=0 filter_lines=5 speed=0.99 missed_loops=0 status pillars: 4, true end (2.44, 0.03), 0.05 m from the goal, closest approach 0.223 m to pillar_small, 3126 poses checked PASS pillars 
+11:01:08 RESULT world=doorway filter=on rc=0 filter_lines=5 speed=0.99 missed_loops=0 status doorway: 4, true end (2.44, -0.58), 0.04 m from the goal, closest approach 0.129 m to tilted_box, 2987 poses checked PASS doorway 
+11:02:57 RESULT world=hdb5 filter=off rc=0 filter_lines=0 speed=0.99 missed_loops=0 status hdb5: 4, true end (0.29, 5.20), 0.09 m from the goal, closest approach 0.166 m to wall_15, 5150 poses checked PASS hdb5 
+11:04:36 RESULT world=hdb5 filter=on rc=0 filter_lines=16 speed=0.98 missed_loops=0 status hdb5: 4, true end (0.29, 5.18), 0.09 m from the goal, closest approach 0.152 m to wall_14, 4597 poses checked PASS hdb5 
+11:06:26 RESULT world=hdb5 filter=on rc=0 filter_lines=18 speed=0.99 missed_loops=0 status hdb5: 4, true end (0.24, 5.16), 0.05 m from the goal, closest approach 0.170 m to wall_15, 5154 poses checked PASS hdb5 
+11:08:16 RESULT world=hdb5 filter=off rc=0 filter_lines=0 speed=0.99 missed_loops=0 status hdb5: 4, true end (0.25, 5.17), 0.06 m from the goal, closest approach 0.180 m to wall_15, 5154 poses checked PASS hdb5 
+room {'on': {'pass': 3}, 'off': {}}
+pillars {'on': {'pass': 3}, 'off': {}}
+doorway {'on': {'pass': 3}, 'off': {}}
+hdb5 {'on': {'pass': 4}, 'off': {'fail': 1, 'pass': 3}}
+SCORE: PASS
+11:08:16 hdb5 median speed 0.99
+11:08:16 T312 MERGED END
+
+LAB BOX: ./bench/robot_sim.sh glasses, one run, self-filter off (its default)
+
+Finished <<< robot_sim [0.70s]
+
+Summary: 2 packages finished [1.56s]
+10:51:50 robot_sim from /home/rcp2026/rcp-Gappler/log/t312-glasses/repo/install_nav/robot_sim
+10:51:50 === glasses
+boxes in the wrist picture: {'grasp_box': [[298, 384], [399, 535]], 'second_box': [[27, 384], [174, 536]]}
+PASS a brown: one target 'box' with a 90x110 picture, one grasp request
+PASS b brown: wrist centroids per box {'grasp_box': 21}, expected only grasp_box
+PASS a blue: one target 'box' with a 92x115 picture, one grasp request
+PASS b blue: wrist centroids per box {'second_box': 21}, expected only second_box
+PASS c the stop word clears the target
+10:52:55 glasses exit 0, hottest 65000
+10:52:55 T312 LAB GLASSES END

@@ -1892,6 +1892,14 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Weak spot: `hdb5` ran at about half speed, slower with the filter on (0.51 against 0.58).
 - Next: merge `dev` (5 files conflict), rerun the simulated tests, then ask Sherman about a PR.
 
+## [2026-12-25] T3.12 | Closed for the simulation, real robot moved to T3.15
+
+- Evidence: [`T3.12_SELF_FILTER.md`](t3.12/T3.12_SELF_FILTER.md), [output](../bench-runs/2026-12-25-pluto-t3.12-after-merge.txt)
+- Verified (simulation only), after merging `dev`: all eleven simulated tests passed, Nav2 with the filter on 13 of 13, `hdb5` at 0.99 speed.
+  The glasses check passed once on the lab box with the filter off.
+- Failure: one of 4 `hdb5` drives with the filter off stalled 1.86 m from the goal, where a filter-off drive also stopped the night before.
+- Decision (Sherman): T3.12 ends with the simulation, filter off by default. The real robot is T3.15, in January.
+
 ## Record Template
 
 
