@@ -372,7 +372,7 @@ def place(name: str, home: dict) -> None:
 def from_plan(name: str, plan: dict, number: int) -> dict:
     rects = list(plan["walls"]) + list(plan["rooms"].values())
     home = {k: plan[k] for k in ("title", "start", "walls", "doors", "rooms", "goal_rooms")}
-    home["px_per_m"] = math.sqrt(covered_area(rects) / plan["area_m2"])
+    home["px_per_m"] = plan.get("px_per_m") or math.sqrt(covered_area(rects + plan.get("outside", [])) / plan["area_m2"])
     home["furniture"], home["models"], home["loose"] = [], {}, dict(plan["loose"])
     count = {}
     for kind_of, x0, y0, x1, y1, back in plan["items"]:

@@ -195,7 +195,7 @@ class HomeWorldTests(unittest.TestCase):
     def test_each_home_gets_its_own_sim_map_folder(self):
         folders = [sim_map_dir(f"homes/{n}", real=Path("/maps"), root=Path("/maps_sim")) for n in NAMES]
         self.assertEqual(len(set(folders)), len(NAMES))
-        self.assertEqual(folders[0], Path("/maps_sim/homes/condo_3bed"))
+        self.assertEqual(folders[0], Path("/maps_sim/homes") / NAMES[0])
 
 
 if __name__ == "__main__":

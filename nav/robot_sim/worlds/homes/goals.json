@@ -324,6 +324,141 @@
     "x_m": 6.85,
     "y_m": -2.5
    }
+  ],
+  "condo_1bed": [
+   {
+    "room": "master_bedroom",
+    "x_m": 4.05,
+    "y_m": -0.4
+   },
+   {
+    "room": "living",
+    "x_m": -0.2,
+    "y_m": -0.35
+   },
+   {
+    "room": "kitchen",
+    "x_m": 3.15,
+    "y_m": 1.25
+   },
+   {
+    "room": "master_bath",
+    "x_m": 5.7,
+    "y_m": 1.2
+   },
+   {
+    "room": "entry",
+    "x_m": -1.4,
+    "y_m": -0.1
+   }
+  ],
+  "condo_2bed": [
+   {
+    "room": "master_bedroom",
+    "x_m": 3.7,
+    "y_m": -0.7
+   },
+   {
+    "room": "bedroom_2",
+    "x_m": -1.5,
+    "y_m": 0.15
+   },
+   {
+    "room": "kitchen",
+    "x_m": 2.35,
+    "y_m": 0.6
+   },
+   {
+    "room": "bath_2",
+    "x_m": -3.05,
+    "y_m": -1.25
+   },
+   {
+    "room": "living",
+    "x_m": -0.05,
+    "y_m": 0.05
+   }
+  ],
+  "condo_3bed_b": [
+   {
+    "room": "master_bedroom",
+    "x_m": -4.85,
+    "y_m": 0.3
+   },
+   {
+    "room": "bedroom_3",
+    "x_m": -2.3,
+    "y_m": -3.4
+   },
+   {
+    "room": "kitchen",
+    "x_m": 3.2,
+    "y_m": -2.55
+   },
+   {
+    "room": "bath_2",
+    "x_m": -2.75,
+    "y_m": -1.6
+   },
+   {
+    "room": "utility",
+    "x_m": 6.05,
+    "y_m": -3.75
+   }
+  ],
+  "condo_4bed_a": [
+   {
+    "room": "master_bedroom",
+    "x_m": 7.3,
+    "y_m": -0.55
+   },
+   {
+    "room": "bedroom_3",
+    "x_m": 6.45,
+    "y_m": -6.9
+   },
+   {
+    "room": "wet_kitchen",
+    "x_m": 0.05,
+    "y_m": -8.0
+   },
+   {
+    "room": "bath_3",
+    "x_m": 4.5,
+    "y_m": -7.6
+   },
+   {
+    "room": "yard",
+    "x_m": -1.55,
+    "y_m": -7.95
+   }
+  ],
+  "condo_4bed_b": [
+   {
+    "room": "master_bedroom",
+    "x_m": -7.6,
+    "y_m": -2.45
+   },
+   {
+    "room": "bedroom_2",
+    "x_m": -4.4,
+    "y_m": -3.4
+   },
+   {
+    "room": "kitchen",
+    "x_m": -7.75,
+    "y_m": 2.6
+   },
+   {
+    "room": "bath_2",
+    "x_m": -5.6,
+    "y_m": -0.8
+   },
+   {
+    "room": "yard",
+    "x_m": -7.9,
+    "y_m": 5.2
+   }
   ]
  }
 }
