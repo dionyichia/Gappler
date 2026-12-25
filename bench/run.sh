@@ -79,6 +79,9 @@ s=$(step "L0  Driving pose screen" python3 bench/test_screen_driving_pose.py)
 row L0 "Driving pose screen" "$s" ""
 s=$(step "L0  Decision after the wrist look" python3 bench/test_look_decision.py)
 row L0 "Decision after the wrist look" "$s" ""
+s=$(step "L0  Object position from the wrist picture" bash -c '[ -x .venv/bin/python ] || { echo "SKIP: no .venv -- run uv sync"; exit 3; }
+  .venv/bin/python bench/test_object_position.py')
+row L0 "Object position from the wrist picture" "$s" "$([ "$s" = SKIPPED ] && echo "needs .venv")"
 s=$(step "L0  Camera navigation geometry" python3 bench/test_camera_navigation.py)
 row L0 "Camera navigation geometry" "$s" ""
 s=$(step "L0  T3.4 isolation guards" python3 bench/test_t34_guard.py)

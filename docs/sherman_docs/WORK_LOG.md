@@ -1938,7 +1938,12 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
   raised simulated success from 88.75 to 100% (arXiv 2604.05430). Stopping and then correcting from the camera got 10 of 10 real grasps, the same
   as moving base and arm together, which was up to 48% faster (arXiv 2212.06991). No paper tests our exact sequence.
 - Open: READY at 0 cm of spare reach leaves nothing for the look's own error. Set it from January's measured look error and T12.1's reach limit.
-- Next: the object's position and spare reach from one simulated wrist picture. Surface height and edge come from T12.7.
+- Second piece: the object's front and top from one wrist picture. `shared/object_position.py`, `bench/test_object_position.py` (7 tests).
+  Calculated pictures on the Mac only: front at most 1.7 cm off in 200 cases not used for choosing, 3 cm allowed. The sizes of the camera's
+  faults are assumed ([record](../bench-runs/2026-12-25-mac-t12.3-object-position.txt)).
+- Found: a wrist camera angle wrong by 3 degrees alone breaks the 3 cm. Calibrate it to within about 2 degrees first (January).
+- `reach_margin()` is only on the T12.2 branch, so the test that joins the two is skipped until that merges. It passes with that folder's copy.
+- Next: the same check in Gazebo with its wrist camera, on a table, a counter and a shelf board. Surface height and edge come from T12.7.
 
 ## Record Template
 
