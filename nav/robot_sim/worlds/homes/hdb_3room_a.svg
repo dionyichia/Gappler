@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="927" height="878" font-family="sans-serif" font-size="12" text-anchor="middle">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="20" y="28" text-anchor="start" font-size="16">HDB 3-room, Pine Vista (hdb_3room_a). Red: door width, m. Green: start. Blue: goals.</text>
+<rect x="20.0" y="155.4" width="333.7" height="13.8" fill="#333"></rect>
+<rect x="20.0" y="169.2" width="23.8" height="180.7" fill="#333"></rect>
+<rect x="25.0" y="349.8" width="15.1" height="163.1" fill="#333"></rect>
+<rect x="20.0" y="512.9" width="183.2" height="26.3" fill="#333"></rect>
+<rect x="20.0" y="539.3" width="25.1" height="143.0" fill="#333"></rect>
+<rect x="20.0" y="682.3" width="183.2" height="25.1" fill="#333"></rect>
+<rect x="176.8" y="539.3" width="26.3" height="12.5" fill="#333"></rect>
+<rect x="176.8" y="629.6" width="26.3" height="52.7" fill="#333"></rect>
+<rect x="353.7" y="50.0" width="27.6" height="281.0" fill="#333"></rect>
+<rect x="381.3" y="50.0" width="525.7" height="15.1" fill="#333"></rect>
+<rect x="622.2" y="65.1" width="12.5" height="272.2" fill="#333"></rect>
+<rect x="879.4" y="65.1" width="27.6" height="542.0" fill="#333"></rect>
+<rect x="381.3" y="328.5" width="151.8" height="8.8" fill="#333"></rect>
+<rect x="634.8" y="337.3" width="11.3" height="6.3" fill="#333"></rect>
+<rect x="634.8" y="428.9" width="11.3" height="16.3" fill="#333"></rect>
+<rect x="646.0" y="437.7" width="82.8" height="7.5" fill="#333"></rect>
+<rect x="819.2" y="437.7" width="60.2" height="7.5" fill="#333"></rect>
+<rect x="510.5" y="437.7" width="28.9" height="169.4" fill="#333"></rect>
+<rect x="603.4" y="437.7" width="31.4" height="7.5" fill="#333"></rect>
+<rect x="703.8" y="445.2" width="10.0" height="161.8" fill="#333"></rect>
+<rect x="510.5" y="607.0" width="396.5" height="10.0" fill="#333"></rect>
+<rect x="329.9" y="602.0" width="32.6" height="105.4" fill="#333"></rect>
+<rect x="203.2" y="678.6" width="126.7" height="28.9" fill="#333"></rect>
+<rect x="353.7" y="707.4" width="8.8" height="123.0" fill="#333"></rect>
+<rect x="353.7" y="830.4" width="292.3" height="27.6" fill="#333"></rect>
+<rect x="633.5" y="617.1" width="12.5" height="213.3" fill="#333"></rect>
+<rect x="510.5" y="617.1" width="13.8" height="65.2" fill="#333"></rect>
+<rect x="510.5" y="778.9" width="13.8" height="51.4" fill="#333"></rect>
+<rect x="691.2" y="102.7" width="188.2" height="153.1" fill="#d8c3a0" stroke="#7a6440"><title>bed_1</title></rect>
+<text x="785.3" y="179.2" font-size="9" fill="#54432a">bed</text>
+<rect x="838.0" y="65.1" width="41.4" height="37.6" fill="#d8c3a0" stroke="#7a6440"><title>nightstand_1</title></rect>
+<text x="858.7" y="83.9" font-size="9" fill="#54432a">nightstand</text>
+<rect x="825.5" y="300.9" width="53.9" height="136.8" fill="#d8c3a0" stroke="#7a6440"><title>wardrobe_1</title></rect>
+<text x="852.4" y="369.3" font-size="9" fill="#54432a">wardrobe</text>
+<rect x="381.3" y="86.4" width="189.4" height="153.1" fill="#d8c3a0" stroke="#7a6440"><title>bed_2</title></rect>
+<text x="476.0" y="162.9" font-size="9" fill="#54432a">bed</text>
+<rect x="381.3" y="274.6" width="116.7" height="53.9" fill="#d8c3a0" stroke="#7a6440"><title>wardrobe_2</title></rect>
+<text x="439.7" y="301.5" font-size="9" fill="#54432a">wardrobe</text>
+<rect x="43.8" y="169.2" width="82.8" height="194.5" fill="#d8c3a0" stroke="#7a6440"><title>sofa_1</title></rect>
+<text x="85.2" y="266.4" font-size="9" fill="#54432a">sofa</text>
+<rect x="163.0" y="215.6" width="53.9" height="109.2" fill="#d8c3a0" stroke="#7a6440"><title>coffee_1</title></rect>
+<text x="190.0" y="270.2" font-size="9" fill="#54432a">coffee</text>
+<rect x="312.3" y="203.1" width="41.4" height="134.2" fill="#d8c3a0" stroke="#7a6440"><title>console_1</title></rect>
+<text x="333.0" y="270.2" font-size="9" fill="#54432a">console</text>
+<rect x="53.9" y="410.1" width="116.7" height="56.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_1</title></rect>
+<text x="112.2" y="438.3" font-size="9" fill="#54432a">dining</text>
+<rect x="362.5" y="445.2" width="148.0" height="45.2" fill="#d8c3a0" stroke="#7a6440"><title>counter_1</title></rect>
+<text x="436.5" y="467.8" font-size="9" fill="#54432a">counter</text>
+<rect x="362.5" y="600.8" width="67.7" height="71.5" fill="#d8c3a0" stroke="#7a6440"><title>fridge_1</title></rect>
+<text x="396.4" y="636.5" font-size="9" fill="#54432a">fridge</text>
+<rect x="362.5" y="697.4" width="52.7" height="81.5" fill="#d8c3a0" stroke="#7a6440"><title>counter_2</title></rect>
+<text x="388.9" y="738.1" font-size="9" fill="#54432a">counter</text>
+<rect x="362.5" y="778.9" width="148.0" height="51.4" fill="#d8c3a0" stroke="#7a6440"><title>counter_3</title></rect>
+<text x="436.5" y="804.6" font-size="9" fill="#54432a">counter</text>
+<rect x="578.3" y="772.6" width="55.2" height="57.7" fill="#d8c3a0" stroke="#7a6440"><title>washer_1</title></rect>
+<text x="605.9" y="801.5" font-size="9" fill="#54432a">washer</text>
+<rect x="646.0" y="479.1" width="57.7" height="33.9" fill="#d8c3a0" stroke="#7a6440"><title>toilet_1</title></rect>
+<text x="674.9" y="496.0" font-size="9" fill="#54432a">toilet</text>
+<rect x="539.4" y="531.8" width="33.9" height="50.2" fill="#d8c3a0" stroke="#7a6440"><title>basin_1</title></rect>
+<text x="556.3" y="556.9" font-size="9" fill="#54432a">basin</text>
+<rect x="821.7" y="479.1" width="57.7" height="33.9" fill="#d8c3a0" stroke="#7a6440"><title>toilet_2</title></rect>
+<text x="850.5" y="496.0" font-size="9" fill="#54432a">toilet</text>
+<rect x="844.3" y="536.8" width="35.1" height="51.4" fill="#d8c3a0" stroke="#7a6440"><title>basin_2</title></rect>
+<text x="861.8" y="562.5" font-size="9" fill="#54432a">basin</text>
+<rect x="66.2" y="367.2" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_1</title></rect>
+<text x="86.5" y="387.5" font-size="9" fill="#54432a">chair</text>
+<rect x="118.9" y="367.2" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_2</title></rect>
+<text x="139.2" y="387.5" font-size="9" fill="#54432a">chair</text>
+<rect x="66.2" y="468.9" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_3</title></rect>
+<text x="86.5" y="489.1" font-size="9" fill="#54432a">chair</text>
+<rect x="118.9" y="468.9" width="40.5" height="40.5" fill="#d8c3a0" stroke="#7a6440"><title>dining_chair_4</title></rect>
+<text x="139.2" y="489.1" font-size="9" fill="#54432a">chair</text>
+<rect x="270.3" y="169.8" width="39.7" height="39.7" fill="#d8c3a0" stroke="#7a6440"><title>living_fan</title></rect>
+<text x="290.1" y="189.6" font-size="9" fill="#54432a">fan</text>
+<rect x="217.6" y="169.8" width="32.5" height="32.5" fill="#d8c3a0" stroke="#7a6440"><title>living_plant</title></rect>
+<text x="233.8" y="186.0" font-size="9" fill="#54432a">plant</text>
+<rect x="134.8" y="169.8" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>living_toy_box</title></rect>
+<rect x="484.7" y="536.2" width="25.2" height="25.2" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_bin</title></rect>
+<rect x="290.4" y="655.4" width="27.0" height="22.5" fill="#d8c3a0" stroke="#7a6440"><title>entry_slippers</title></rect>
+<rect x="482.9" y="498.5" width="27.0" height="27.0" fill="#d8c3a0" stroke="#7a6440"><title>kitchen_step_stool</title></rect>
+<text x="198.8" y="341.1" font-weight="bold">living</text>
+<text x="278.4" y="595.8" font-weight="bold">entry</text>
+<text x="494.2" y="387.5" font-weight="bold">corridor</text>
+<text x="757.1" y="251.4" font-weight="bold">main bedroom</text>
+<text x="501.8" y="196.8" font-weight="bold">bedroom 2</text>
+<text x="436.5" y="637.8" font-weight="bold">kitchen</text>
+<text x="578.9" y="723.7" font-weight="bold">yard</text>
+<text x="621.6" y="526.1" font-weight="bold">bathroom</text>
+<text x="796.6" y="526.1" font-weight="bold">main bathroom</text>
+<text x="111.0" y="610.8" font-weight="bold">shelter</text>
+<line x1="533.1" y1="332.9" x2="622.2" y2="332.9" stroke="#d00" stroke-width="3"/><text x="577.7" y="332.9" dy="-4" fill="#d00">0.99</text>
+<line x1="640.4" y1="428.9" x2="640.4" y2="343.6" stroke="#d00" stroke-width="3"/><text x="640.4" y="386.2" dy="-4" fill="#d00">0.95</text>
+<line x1="539.4" y1="441.4" x2="603.4" y2="441.4" stroke="#d00" stroke-width="3"/><text x="571.4" y="441.4" dy="-4" fill="#d00">0.71</text>
+<line x1="728.8" y1="441.4" x2="819.2" y2="441.4" stroke="#d00" stroke-width="3"/><text x="774.0" y="441.4" dy="-4" fill="#d00">1.00</text>
+<line x1="190.0" y1="629.6" x2="190.0" y2="551.8" stroke="#d00" stroke-width="3"/><text x="190.0" y="590.7" dy="-4" fill="#d00">0.86</text>
+<line x1="517.4" y1="778.9" x2="517.4" y2="682.3" stroke="#d00" stroke-width="3"/><text x="517.4" y="730.6" dy="-4" fill="#d00">1.07</text>
+<circle cx="282.2" cy="494.1" r="8" fill="#2a2"/>
+<circle cx="736.7" cy="345.6" r="9" fill="#26c"/><text x="736.7" y="345.6" dy="4" fill="#fff">1</text>
+<circle cx="570.2" cy="291.6" r="9" fill="#26c"/><text x="570.2" y="291.6" dy="4" fill="#fff">2</text>
+<circle cx="471.2" cy="723.6" r="9" fill="#26c"/><text x="471.2" y="723.6" dy="4" fill="#fff">3</text>
+<circle cx="624.2" cy="557.1" r="9" fill="#26c"/><text x="624.2" y="557.1" dy="4" fill="#fff">4</text>
+<circle cx="574.7" cy="714.6" r="9" fill="#26c"/><text x="574.7" y="714.6" dy="4" fill="#fff">5</text>
+</svg>

@@ -1,0 +1,426 @@
+{
+ "aws": {
+  "repo": "aws-robotics/aws-robomaker-small-house-world",
+  "commit": "ff9631ca6d1db9c1ba656498151464b5ab74aafe",
+  "files": {
+   "aws_robomaker_residential_Bed_01/materials/textures/aws_BedA_01.png": "7c5a36f28db27947ce5300156a08ebde7e27c1a7",
+   "aws_robomaker_residential_Bed_01/materials/textures/aws_BedB_01.png": "fe3bfe70e04b3004db771abb1c2e81da64c848ce",
+   "aws_robomaker_residential_Bed_01/materials/textures/aws_BedC_01.png": "3ccdac2bd3564c0ce172a8c790da9dd356654b11",
+   "aws_robomaker_residential_Bed_01/materials/textures/aws_Bed_01.png": "4d3cc0dc4931a570e2efbbd02e50b87af4def802",
+   "aws_robomaker_residential_Bed_01/meshes/aws_Bed_01_visual.DAE": "70eded5f717144b0a1d918d7dd21d43525d7d7ce",
+   "aws_robomaker_residential_ChairA_01/materials/textures/aws_ChairA_01.png": "c5101a266da2822501a45d51c347f2e34a1f2f0d",
+   "aws_robomaker_residential_ChairA_01/meshes/aws_ChairA_01_visual.DAE": "65949dc161cec9a18a681895bb87638cbcde33d9",
+   "aws_robomaker_residential_ChairD_01/materials/textures/aws_ChairD_01.png": "3d998850d14366da1cc1153db0f6b44524f1b980",
+   "aws_robomaker_residential_ChairD_01/meshes/aws_ChairD_01_visual.DAE": "9834fec9c6d97a5bd9042087b857a957983e8cd9",
+   "aws_robomaker_residential_CoffeeTable_01/materials/textures/aws_CoffeeTable_01.png": "4f6c2dfddffb54b6fad2c95da6f95c373ef2e5b3",
+   "aws_robomaker_residential_CoffeeTable_01/meshes/aws_CoffeeTable_01_visual.DAE": "528b1dc12a6deb2fbdfd006649921b69376fd9be",
+   "aws_robomaker_residential_CookingBench_01/materials/textures/aws_CookingBench_01.png": "520d520ca757d8ebceb590f9f5e3db15cfa2f3a1",
+   "aws_robomaker_residential_CookingBench_01/meshes/aws_CookingBench_01_visual.DAE": "5df11e550e2744e765933d393ffd5c340ed472c7",
+   "aws_robomaker_residential_KitchenCabinet_01/materials/textures/aws_KitchenCabinet_01.png": "5fdf5fb9ede7da941eb9dc9afcd520f3bee9c327",
+   "aws_robomaker_residential_KitchenCabinet_01/meshes/aws_KitchenCabinet_01_visual.DAE": "6e1f776d27ef25beb8c91f5ca59756cd0ea30d9e",
+   "aws_robomaker_residential_KitchenTable_01/materials/textures/aws_KitchenTable_01.png": "e4c9a6c8dace84d3b9c6eca66ce178a75bf6f9a5",
+   "aws_robomaker_residential_KitchenTable_01/meshes/aws_KitchenTable_01_visual.DAE": "51c77b1e1d97323f2fc9f48851077cb1177011b0",
+   "aws_robomaker_residential_NightStand_01/materials/textures/aws_NightStand_01.png": "2369c94ee50d0f6699ddd951c690d5c80ad438fc",
+   "aws_robomaker_residential_NightStand_01/meshes/aws_NightStand_01_visual.DAE": "197a873d6fd18f0d930460b8398795a8c0acf258",
+   "aws_robomaker_residential_ReadingDesk_01/materials/textures/aws_ReadingDesk_01.png": "4f6c2dfddffb54b6fad2c95da6f95c373ef2e5b3",
+   "aws_robomaker_residential_ReadingDesk_01/meshes/aws_ReadingDesk_01_visual.DAE": "383ae13177c2b77ff9dd46a97956ccc912748447",
+   "aws_robomaker_residential_Refrigerator_01/materials/textures/aws_Refrigerator_01.png": "fb3ed4935b8ac23a0e0b8930eeddb7c32eecfb1b",
+   "aws_robomaker_residential_Refrigerator_01/materials/textures/aws_Refrigerator_02.png": "f3e17a45117d5df5a37dda2359ff5a5420824e03",
+   "aws_robomaker_residential_Refrigerator_01/meshes/aws_Refrigerator_01_visual.DAE": "51a3a3a125b36fe59d449344a8a95da0f3555a8a",
+   "aws_robomaker_residential_ShoeRack_01/materials/textures/aws_ShoeRack_01.png": "4f6c2dfddffb54b6fad2c95da6f95c373ef2e5b3",
+   "aws_robomaker_residential_ShoeRack_01/meshes/aws_ShoeRack_01_visual.DAE": "4717f6979647e246329a5dd046b79bf0b9ae7902",
+   "aws_robomaker_residential_Sofa_01/materials/textures/aws_Sofa_01.png": "86735eeface563c657e6ab248c055818b6c08763",
+   "aws_robomaker_residential_Sofa_01/meshes/aws_Sofa_01_visual.DAE": "98d07f2a67b7c4c82a075458e0daebc2cfa73d31",
+   "aws_robomaker_residential_TVCabinet_01/materials/textures/aws_TVCabinet_01.png": "4f6c2dfddffb54b6fad2c95da6f95c373ef2e5b3",
+   "aws_robomaker_residential_TVCabinet_01/meshes/aws_TVCabinet_01_visual.DAE": "84c296cbe3479e46abb4a6005c7818d0e00118ab",
+   "aws_robomaker_residential_TV_01/materials/textures/aws_TV_01.png": "046123bdc4b34736d5d3daf2ff1d9189111a7dae",
+   "aws_robomaker_residential_TV_01/meshes/aws_TV_01_visual.DAE": "2f8bb8ace3d4c906e7c041ba8881558c86b2cc54",
+   "aws_robomaker_residential_Trash_01/materials/textures/aws_Trash_01.png": "59e90d6a9b5f08806122758d23f47927cebe0a58",
+   "aws_robomaker_residential_Trash_01/meshes/aws_Trash_01_visual.DAE": "03ccb70b5390ecf085ea17dc8301f6b2a85116a1",
+   "aws_robomaker_residential_Wardrobe_01/materials/textures/aws_Wardrobe_01.png": "f528f581bd63ea6b0bf1c80f1c4cf11bf2e4f06a",
+   "aws_robomaker_residential_Wardrobe_01/meshes/aws_Wardrobe_01_visual.DAE": "5a126a18c6f663f766aaaf16adaf0ca75df4533f",
+   "aws_robomaker_residential_BalconyTable_01/materials/textures/aws_BalconyTable_01.png": "3d998850d14366da1cc1153db0f6b44524f1b980",
+   "aws_robomaker_residential_BalconyTable_01/meshes/aws_BalconyTable_01_visual.DAE": "a0f4f24970d3f50b0d37eefe95873adc35109d3c",
+   "aws_robomaker_residential_SofaB_01/materials/textures/aws_SofaB_01.png": "86735eeface563c657e6ab248c055818b6c08763",
+   "aws_robomaker_residential_SofaB_01/meshes/aws_SofaB_01_visual.DAE": "c0141c16fd44a07da616b00973d42636ae8b53d0",
+   "aws_robomaker_residential_SofaC_01/materials/textures/aws_SofaC_01.png": "86735eeface563c657e6ab248c055818b6c08763",
+   "aws_robomaker_residential_SofaC_01/meshes/aws_SofaC_01_visual.DAE": "8cb9b651c32a7b9bc7ac9066ddd8a1da215eda9e"
+  }
+ },
+ "bounds": {
+  "Bed_01": {
+   "mesh": "meshes/aws_Bed_01_visual.DAE",
+   "low": [
+    -1.0176,
+    -1.0,
+    0.0
+   ],
+   "high": [
+    1.0176,
+    1.0,
+    1.2604
+   ]
+  },
+  "ChairA_01": {
+   "mesh": "meshes/aws_ChairA_01_visual.DAE",
+   "low": [
+    -0.2186,
+    -0.2368,
+    0.0
+   ],
+   "high": [
+    0.2186,
+    0.2368,
+    0.9132
+   ]
+  },
+  "ChairD_01": {
+   "mesh": "meshes/aws_ChairD_01_visual.DAE",
+   "low": [
+    -0.2866,
+    -0.2459,
+    -0.0
+   ],
+   "high": [
+    0.2866,
+    0.2459,
+    0.7753
+   ]
+  },
+  "CoffeeTable_01": {
+   "mesh": "meshes/aws_CoffeeTable_01_visual.DAE",
+   "low": [
+    -0.6507,
+    -0.324,
+    -0.0
+   ],
+   "high": [
+    0.6643,
+    0.3308,
+    0.3217
+   ]
+  },
+  "CookingBench_01": {
+   "mesh": "meshes/aws_CookingBench_01_visual.DAE",
+   "low": [
+    -0.271,
+    -0.5,
+    0.0
+   ],
+   "high": [
+    0.271,
+    0.5,
+    0.0969
+   ]
+  },
+  "KitchenCabinet_01": {
+   "mesh": "meshes/aws_KitchenCabinet_01_visual.DAE",
+   "low": [
+    -1.2908,
+    -1.6103,
+    0.0
+   ],
+   "high": [
+    1.2908,
+    1.6103,
+    1.1339
+   ]
+  },
+  "KitchenTable_01": {
+   "mesh": "meshes/aws_KitchenTable_01_visual.DAE",
+   "low": [
+    -0.35,
+    -0.9,
+    0.0
+   ],
+   "high": [
+    0.35,
+    0.9,
+    0.8014
+   ]
+  },
+  "NightStand_01": {
+   "mesh": "meshes/aws_NightStand_01_visual.DAE",
+   "low": [
+    -0.3626,
+    -0.2347,
+    -0.0
+   ],
+   "high": [
+    0.3626,
+    0.2347,
+    0.6817
+   ]
+  },
+  "ReadingDesk_01": {
+   "mesh": "meshes/aws_ReadingDesk_01_visual.DAE",
+   "low": [
+    -0.2622,
+    -0.5718,
+    0.0
+   ],
+   "high": [
+    0.2622,
+    0.5718,
+    0.7433
+   ]
+  },
+  "Refrigerator_01": {
+   "mesh": "meshes/aws_Refrigerator_01_visual.DAE",
+   "low": [
+    -0.5206,
+    -0.4154,
+    0.012
+   ],
+   "high": [
+    0.5206,
+    0.4154,
+    1.9555
+   ]
+  },
+  "ShoeRack_01": {
+   "mesh": "meshes/aws_ShoeRack_01_visual.DAE",
+   "low": [
+    -0.4465,
+    -0.1494,
+    0.0
+   ],
+   "high": [
+    0.4465,
+    0.1494,
+    1.1362
+   ]
+  },
+  "Sofa_01": {
+   "mesh": "meshes/aws_Sofa_01_visual.DAE",
+   "low": [
+    -1.2104,
+    -1.2224,
+    0.0
+   ],
+   "high": [
+    1.2104,
+    1.2224,
+    0.9651
+   ]
+  },
+  "TVCabinet_01": {
+   "mesh": "meshes/aws_TVCabinet_01_visual.DAE",
+   "low": [
+    -0.2888,
+    -1.3966,
+    0.0197
+   ],
+   "high": [
+    0.3073,
+    1.3966,
+    0.5081
+   ]
+  },
+  "TV_01": {
+   "mesh": "meshes/aws_TV_01_visual.DAE",
+   "low": [
+    0.0109,
+    -0.6755,
+    0.0023
+   ],
+   "high": [
+    0.0659,
+    0.6222,
+    0.7977
+   ]
+  },
+  "Toilet": {
+   "mesh": "meshes/toilet.obj",
+   "low": [
+    -0.2484,
+    -0.1655,
+    -0.0002
+   ],
+   "high": [
+    0.1655,
+    0.1655,
+    0.4747
+   ]
+  },
+  "Trash_01": {
+   "mesh": "meshes/aws_Trash_01_visual.DAE",
+   "low": [
+    -0.1425,
+    -0.1414,
+    0.0
+   ],
+   "high": [
+    0.1425,
+    0.1414,
+    0.3434
+   ]
+  },
+  "Wardrobe_01": {
+   "mesh": "meshes/aws_Wardrobe_01_visual.DAE",
+   "low": [
+    -0.4995,
+    -0.3199,
+    0.0
+   ],
+   "high": [
+    0.4995,
+    0.3199,
+    2.1434
+   ]
+  },
+  "BalconyTable_01": {
+   "mesh": "meshes/aws_BalconyTable_01_visual.DAE",
+   "low": [
+    -0.2787,
+    -0.2787,
+    0.0
+   ],
+   "high": [
+    0.2787,
+    0.2787,
+    0.4
+   ]
+  },
+  "NormalBed": {
+   "mesh": "meshes/bed.obj",
+   "low": [
+    -1.0,
+    -0.5175,
+    0.0
+   ],
+   "high": [
+    1.0167,
+    0.5177,
+    0.645
+   ]
+  },
+  "OfficeChairGrey": {
+   "mesh": "meshes/OfficeChairGrey.obj",
+   "low": [
+    -0.352,
+    -0.2468,
+    0.0016
+   ],
+   "high": [
+    0.3563,
+    0.4512,
+    1.1429
+   ]
+  },
+  "Sofa": {
+   "mesh": "meshes/Sofa.obj",
+   "low": [
+    -0.9,
+    -0.5428,
+    -0.0001
+   ],
+   "high": [
+    0.9,
+    0.5007,
+    0.9426
+   ]
+  },
+  "SofaB_01": {
+   "mesh": "meshes/aws_SofaB_01_visual.DAE",
+   "low": [
+    -0.3644,
+    -0.4199,
+    -0.0
+   ],
+   "high": [
+    0.3644,
+    0.4199,
+    0.9011
+   ]
+  },
+  "SofaC_01": {
+   "mesh": "meshes/aws_SofaC_01_visual.DAE",
+   "low": [
+    -1.2104,
+    -1.2224,
+    -0.0059
+   ],
+   "high": [
+    1.2104,
+    1.2224,
+    0.9651
+   ]
+  },
+  "VisitorChair": {
+   "mesh": "meshes/VisitorChair.obj",
+   "low": [
+    -0.3531,
+    -0.3402,
+    0.0015
+   ],
+   "high": [
+    0.3472,
+    0.47,
+    1.1828
+   ]
+  },
+  "WoodenChair": {
+   "mesh": "meshes/WoodenChair.obj",
+   "low": [
+    -0.2211,
+    -0.1822,
+    -0.0003
+   ],
+   "high": [
+    0.181,
+    0.1822,
+    0.7909
+   ]
+  }
+ },
+ "fuel": {
+  "Toilet": {
+   "url": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/Toilet/2/Toilet.zip",
+   "files": {
+    "meshes/toilet.obj": "58c939a670f017864edfea18c3720a3f74816b93",
+    "meshes/toilet.mtl": "227d2806f46ceeae27045f7499e7e7cc02289c76"
+   }
+  },
+  "Sofa": {
+   "url": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/Sofa/3/Sofa.zip",
+   "files": {
+    "meshes/Sofa.mtl": "16565c7176d638ceac19b3114d2cfa63cf8a69c7",
+    "meshes/Sofa.obj": "27b3ac462f5c690e64d559b0ebcb28f41d78c2dd",
+    "meshes/SofaDiffuse.png": "aa5661743a4200c5447dc8fa1b773bb9230ce039"
+   }
+  },
+  "NormalBed": {
+   "url": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/NormalBed/2/NormalBed.zip",
+   "files": {
+    "meshes/bed.mtl": "ee024067a6b717b41610d95034c9cc5a5f575d89",
+    "meshes/bed.obj": "357d9860aed24eecbdbc9779e01507c231234da9",
+    "meshes/bed.png": "7724171155dc7cddea6bd21f096c9d85897e5827"
+   }
+  },
+  "WoodenChair": {
+   "url": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/WoodenChair/1/WoodenChair.zip",
+   "files": {
+    "meshes/WoodenChair.mtl": "707b70129bd876b9c0453596c1b103a4db3b3126",
+    "meshes/WoodenChair.obj": "d3a3305a494696ab7199573b8d8cfdfcf67a3361",
+    "meshes/WoodenChair_Diffuse.png": "393d3985ac1e5efa721ad9bf8016182d1506afc2"
+   }
+  },
+  "VisitorChair": {
+   "url": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/VisitorChair/3/VisitorChair.zip",
+   "files": {
+    "meshes/VisitorChair.mtl": "48d077f2a2d3763c5e663ddf420279cfc25a864b",
+    "meshes/VisitorChair.obj": "5a731f1eb72a1b53faa6704808d9927a6f09b7e0",
+    "meshes/VisitorChair.png": "b55f4d57afaf621b0339579916f5dbf469dbf594"
+   }
+  },
+  "OfficeChairGrey": {
+   "url": "https://fuel.gazebosim.org/1.0/OpenRobotics/models/OfficeChairGrey/2/OfficeChairGrey.zip",
+   "files": {
+    "meshes/OfficeChairGrey.mtl": "373019b12b60e5c0abbfebd9538ec64ed1a97a4a",
+    "meshes/OfficeChairGrey.obj": "7da2990f67a3fac48061ac3f8203ab34f847b261",
+    "meshes/OfficeChairGrey.png": "8a0021241e770139a36220d3c2c0832874349681"
+   }
+  }
+ }
+}

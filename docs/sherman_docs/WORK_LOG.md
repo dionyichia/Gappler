@@ -1922,6 +1922,25 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Failure: one of 4 `hdb5` drives with the filter off stalled 1.86 m from the goal, where a filter-off drive also stopped the night before.
 - Decision (Sherman): T3.12 ends with the simulation, filter off by default. The real robot is T3.15, in January.
 
+## [2026-12-25] T0.25n | Unseen Singapore homes, first three
+
+- Evidence: [`nav/robot_sim/worlds/homes/README.md`](../../nav/robot_sim/worlds/homes/README.md)
+- Verified: stdlib tests only (`bench/test_robot_sim_homes.py`): files match the generator, no overlaps, doors free,
+  start and goals clear. Not loaded in Gazebo. Nothing driven.
+- Outcome: HDB, condo and terrace homes with downloaded furniture and seeded arrangements. The terrace powder room
+  goal is out of the outline's reach even on paper.
+- Next: load check on a lab computer, then the other 17 homes.
+
+## [2026-12-25] T0.25n | All 20 homes built
+
+- Evidence: [`nav/robot_sim/worlds/homes/README.md`](../../nav/robot_sim/worlds/homes/README.md)
+- Verified: stdlib tests and quick bench only. Not loaded in Gazebo. Nothing driven.
+- Failures on the way: loose things stood across kitchen openings, end-on to walls and by door frames (rules added);
+  a room-removal check read the built file instead of the changed list and gave a wrong answer (redone).
+- Outcome: 10 HDB, 6 condo, 4 landed. Paper reach misses something in hdb_3room_b, condo_4bed_b (a small WC),
+  semid_ground, terrace_ground and terrace_t2_ground (powder rooms).
+- Next: load check on a lab computer. Then decide which homes stay sealed and which are for practice.
+
 ## Record Template
 
 
@@ -1933,3 +1952,17 @@ remain in [`../PROJECT_PLAN.md`](../PROJECT_PLAN.md).
 - Outcome:
 - Next:
 ```
+
+## [2026-12-25] T0.25n | Load check of all 20 homes
+
+- Evidence: `nav/robot_sim/worlds/homes/README.md`
+- Verified: on the 3090 compute box, robot standing still, arm on, `slam:=true` for `/scan`, no Nav2, no goal.
+  All 20 homes load with no log errors. Robot moved under 1 mm and did not tilt. Speed 0.96 to 0.97 (bar 0.8).
+  `/scan` returns within 0.10 m of a drawn outline: 99.8%. Base camera pictures of the 17 show textures.
+  Pass limits assumed: moved under 5 mm, tilt under 0.5 deg, at least 95% of returns on an outline.
+- Failures on the way: my first build ran while the T3.10 session was driving and stopped 13 of its drives from
+  starting (its launch refuses while a process name holds `rm_driver`). `homes.py` did not import on Python 3.10
+  (backslash in an f-string), fixed. My checker first read a zero time stamp and counted shutdown messages as errors,
+  both fixed before the run that counts.
+- Outcome: task done on the branch. Not pushed, no PR.
+- Next: Sherman's word for push and PR.

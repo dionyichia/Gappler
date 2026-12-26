@@ -1,0 +1,545 @@
+{
+ "rule": "Written before the points were computed. Five rooms per home, in this order: (1) the main bedroom, (2) the other bedroom farthest from the start, (3) the kitchen, (4) the common bathroom, (5) the home's outdoor space (service yard or patio). A floor without bedrooms uses the dining and living rooms for 1 and 2. A home that lacks 2 or 5 takes the living room, then the household shelter, and an upper floor uses its hall and second bathroom. In each room the goal is the point of a 0.05 m grid farthest from every wall and piece of furniture; ties go to the point nearest the room's centre. No robot size, heading or setting is used.",
+ "homes": {
+  "hdb_4room": [
+   {
+    "room": "main_bedroom",
+    "x_m": -7.5,
+    "y_m": 3.35
+   },
+   {
+    "room": "bedroom_3",
+    "x_m": -3.6,
+    "y_m": 4.45
+   },
+   {
+    "room": "kitchen",
+    "x_m": -3.05,
+    "y_m": -0.3
+   },
+   {
+    "room": "bathroom",
+    "x_m": -4.75,
+    "y_m": 2.05
+   },
+   {
+    "room": "yard",
+    "x_m": -5.4,
+    "y_m": -0.1
+   }
+  ],
+  "condo_3bed": [
+   {
+    "room": "master_bedroom",
+    "x_m": 0.95,
+    "y_m": 2.75
+   },
+   {
+    "room": "bedroom_3",
+    "x_m": -2.75,
+    "y_m": 0.15
+   },
+   {
+    "room": "kitchen",
+    "x_m": -0.15,
+    "y_m": -1.9
+   },
+   {
+    "room": "bath_2",
+    "x_m": -3.5,
+    "y_m": 2.05
+   },
+   {
+    "room": "yard",
+    "x_m": 0.0,
+    "y_m": -2.85
+   }
+  ],
+  "terrace_ground": [
+   {
+    "room": "dining",
+    "x_m": 0.35,
+    "y_m": 1.2
+   },
+   {
+    "room": "living",
+    "x_m": 0.4,
+    "y_m": 0.7
+   },
+   {
+    "room": "kitchen",
+    "x_m": -0.05,
+    "y_m": 7.15
+   },
+   {
+    "room": "powder_room",
+    "x_m": -1.65,
+    "y_m": 5.25
+   },
+   {
+    "room": "patio",
+    "x_m": 0.15,
+    "y_m": -3.75
+   }
+  ],
+  "hdb_2room_a": [
+   {
+    "room": "bedroom",
+    "x_m": -1.75,
+    "y_m": 2.15
+   },
+   {
+    "room": "living",
+    "x_m": 0.15,
+    "y_m": 1.85
+   },
+   {
+    "room": "kitchen",
+    "x_m": -2.45,
+    "y_m": -0.95
+   },
+   {
+    "room": "bathroom",
+    "x_m": -1.5,
+    "y_m": 0.55
+   },
+   {
+    "room": "shelter",
+    "x_m": 1.5,
+    "y_m": -0.4
+   }
+  ],
+  "hdb_2room_b": [
+   {
+    "room": "bedroom",
+    "x_m": -0.9,
+    "y_m": 2.4
+   },
+   {
+    "room": "living",
+    "x_m": 0.0,
+    "y_m": 2.25
+   },
+   {
+    "room": "kitchen",
+    "x_m": -2.95,
+    "y_m": -0.85
+   },
+   {
+    "room": "bathroom",
+    "x_m": -1.4,
+    "y_m": 0.9
+   },
+   {
+    "room": "shelter",
+    "x_m": 1.5,
+    "y_m": -0.7
+   }
+  ],
+  "hdb_3room_a": [
+   {
+    "room": "main_bedroom",
+    "x_m": 5.05,
+    "y_m": 1.65
+   },
+   {
+    "room": "bedroom_2",
+    "x_m": 3.2,
+    "y_m": 2.25
+   },
+   {
+    "room": "kitchen",
+    "x_m": 2.1,
+    "y_m": -2.55
+   },
+   {
+    "room": "bathroom",
+    "x_m": 3.8,
+    "y_m": -0.7
+   },
+   {
+    "room": "yard",
+    "x_m": 3.25,
+    "y_m": -2.45
+   }
+  ],
+  "hdb_3room_b": [
+   {
+    "room": "main_bedroom",
+    "x_m": 6.75,
+    "y_m": 1.35
+   },
+   {
+    "room": "bedroom_2",
+    "x_m": 4.75,
+    "y_m": 1.95
+   },
+   {
+    "room": "kitchen",
+    "x_m": 2.75,
+    "y_m": -2.8
+   },
+   {
+    "room": "bathroom",
+    "x_m": 5.4,
+    "y_m": -0.95
+   },
+   {
+    "room": "yard",
+    "x_m": 5.05,
+    "y_m": -2.75
+   }
+  ],
+  "hdb_4room_b": [
+   {
+    "room": "main_bedroom",
+    "x_m": -7.75,
+    "y_m": 2.95
+   },
+   {
+    "room": "bedroom_2",
+    "x_m": -4.45,
+    "y_m": 3.7
+   },
+   {
+    "room": "kitchen",
+    "x_m": -2.45,
+    "y_m": 0.7
+   },
+   {
+    "room": "bathroom",
+    "x_m": -4.8,
+    "y_m": 0.9
+   },
+   {
+    "room": "living",
+    "x_m": -0.1,
+    "y_m": 2.55
+   }
+  ],
+  "hdb_4room_c": [
+   {
+    "room": "main_bedroom",
+    "x_m": 7.45,
+    "y_m": 1.3
+   },
+   {
+    "room": "bedroom_2",
+    "x_m": 3.05,
+    "y_m": 2.35
+   },
+   {
+    "room": "kitchen",
+    "x_m": 3.2,
+    "y_m": -2.55
+   },
+   {
+    "room": "bathroom",
+    "x_m": 5.55,
+    "y_m": -0.2
+   },
+   {
+    "room": "yard",
+    "x_m": 5.5,
+    "y_m": -2.5
+   }
+  ],
+  "hdb_5room": [
+   {
+    "room": "main_bedroom",
+    "x_m": 8.55,
+    "y_m": 1.1
+   },
+   {
+    "room": "bedroom_2",
+    "x_m": 4.0,
+    "y_m": 2.05
+   },
+   {
+    "room": "kitchen",
+    "x_m": 2.25,
+    "y_m": -2.9
+   },
+   {
+    "room": "bathroom",
+    "x_m": 5.5,
+    "y_m": -0.85
+   },
+   {
+    "room": "yard",
+    "x_m": 5.45,
+    "y_m": -2.95
+   }
+  ],
+  "hdb_3gen_a": [
+   {
+    "room": "main_bedroom",
+    "x_m": 8.6,
+    "y_m": 4.05
+   },
+   {
+    "room": "bedroom_3",
+    "x_m": 4.9,
+    "y_m": 4.8
+   },
+   {
+    "room": "kitchen",
+    "x_m": 2.75,
+    "y_m": 1.05
+   },
+   {
+    "room": "bathroom",
+    "x_m": 5.25,
+    "y_m": 2.1
+   },
+   {
+    "room": "living",
+    "x_m": 0.9,
+    "y_m": 3.55
+   }
+  ],
+  "hdb_3gen_b": [
+   {
+    "room": "main_bedroom",
+    "x_m": 9.6,
+    "y_m": 1.55
+   },
+   {
+    "room": "bedroom_3",
+    "x_m": 5.9,
+    "y_m": 2.15
+   },
+   {
+    "room": "kitchen",
+    "x_m": 5.65,
+    "y_m": -2.6
+   },
+   {
+    "room": "bathroom",
+    "x_m": 6.15,
+    "y_m": -0.3
+   },
+   {
+    "room": "yard",
+    "x_m": 6.85,
+    "y_m": -2.5
+   }
+  ],
+  "condo_1bed": [
+   {
+    "room": "master_bedroom",
+    "x_m": 4.05,
+    "y_m": -0.4
+   },
+   {
+    "room": "living",
+    "x_m": -0.2,
+    "y_m": -0.35
+   },
+   {
+    "room": "kitchen",
+    "x_m": 3.15,
+    "y_m": 1.25
+   },
+   {
+    "room": "master_bath",
+    "x_m": 5.7,
+    "y_m": 1.2
+   },
+   {
+    "room": "entry",
+    "x_m": -1.4,
+    "y_m": -0.1
+   }
+  ],
+  "condo_2bed": [
+   {
+    "room": "master_bedroom",
+    "x_m": 3.7,
+    "y_m": -0.7
+   },
+   {
+    "room": "bedroom_2",
+    "x_m": -1.5,
+    "y_m": 0.15
+   },
+   {
+    "room": "kitchen",
+    "x_m": 2.35,
+    "y_m": 0.6
+   },
+   {
+    "room": "bath_2",
+    "x_m": -3.05,
+    "y_m": -1.25
+   },
+   {
+    "room": "living",
+    "x_m": -0.05,
+    "y_m": 0.05
+   }
+  ],
+  "condo_3bed_b": [
+   {
+    "room": "master_bedroom",
+    "x_m": -4.85,
+    "y_m": 0.3
+   },
+   {
+    "room": "bedroom_3",
+    "x_m": -2.3,
+    "y_m": -3.4
+   },
+   {
+    "room": "kitchen",
+    "x_m": 3.2,
+    "y_m": -2.55
+   },
+   {
+    "room": "bath_2",
+    "x_m": -2.75,
+    "y_m": -1.6
+   },
+   {
+    "room": "utility",
+    "x_m": 6.05,
+    "y_m": -3.75
+   }
+  ],
+  "condo_4bed_a": [
+   {
+    "room": "master_bedroom",
+    "x_m": 7.3,
+    "y_m": -0.55
+   },
+   {
+    "room": "bedroom_3",
+    "x_m": 6.45,
+    "y_m": -6.9
+   },
+   {
+    "room": "wet_kitchen",
+    "x_m": 0.05,
+    "y_m": -8.0
+   },
+   {
+    "room": "bath_3",
+    "x_m": 4.5,
+    "y_m": -7.6
+   },
+   {
+    "room": "yard",
+    "x_m": -1.55,
+    "y_m": -7.95
+   }
+  ],
+  "condo_4bed_b": [
+   {
+    "room": "master_bedroom",
+    "x_m": -7.6,
+    "y_m": -2.45
+   },
+   {
+    "room": "bedroom_2",
+    "x_m": -4.4,
+    "y_m": -3.4
+   },
+   {
+    "room": "kitchen",
+    "x_m": -7.75,
+    "y_m": 2.6
+   },
+   {
+    "room": "bath_2",
+    "x_m": -5.6,
+    "y_m": -0.8
+   },
+   {
+    "room": "yard",
+    "x_m": -7.9,
+    "y_m": 5.2
+   }
+  ],
+  "terrace_t2_ground": [
+   {
+    "room": "dining",
+    "x_m": -1.7,
+    "y_m": 2.0
+   },
+   {
+    "room": "living",
+    "x_m": -0.1,
+    "y_m": 0.4
+   },
+   {
+    "room": "kitchen",
+    "x_m": -0.85,
+    "y_m": 6.1
+   },
+   {
+    "room": "powder_room",
+    "x_m": 0.4,
+    "y_m": 5.25
+   },
+   {
+    "room": "patio",
+    "x_m": 0.05,
+    "y_m": -2.15
+   }
+  ],
+  "semid_ground": [
+   {
+    "room": "dining",
+    "x_m": -0.25,
+    "y_m": 1.5
+   },
+   {
+    "room": "living",
+    "x_m": -0.35,
+    "y_m": 0.0
+   },
+   {
+    "room": "kitchen",
+    "x_m": 2.2,
+    "y_m": 6.0
+   },
+   {
+    "room": "powder_room",
+    "x_m": 1.3,
+    "y_m": 4.9
+   },
+   {
+    "room": "patio",
+    "x_m": 2.0,
+    "y_m": -2.7
+   }
+  ],
+  "semid_upper": [
+   {
+    "room": "master_bedroom",
+    "x_m": 0.0,
+    "y_m": 1.1
+   },
+   {
+    "room": "bedroom_2",
+    "x_m": -0.55,
+    "y_m": 5.9
+   },
+   {
+    "room": "hall",
+    "x_m": -0.45,
+    "y_m": 3.5
+   },
+   {
+    "room": "bath_2",
+    "x_m": 0.8,
+    "y_m": 5.65
+   },
+   {
+    "room": "master_bath",
+    "x_m": -1.6,
+    "y_m": 3.0
+   }
+  ]
+ }
+}

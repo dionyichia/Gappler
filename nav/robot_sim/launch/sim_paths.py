@@ -27,6 +27,15 @@ def check_no_arm_driver(process_list: str) -> None:
         raise ValueError(f"REFUSED: a real arm driver is running: {process_list.strip()[:200]}")
 
 
+def check_meshes(world_file: Path) -> None:
+    """Refuse a world whose furniture meshes are missing: Gazebo starts anyway and the LiDAR sees through them."""
+    missing = [uri.text for uri in ET.parse(world_file).getroot().iter("uri")
+               if "://" not in uri.text and not (world_file.parent / uri.text).is_file()]
+    if missing:
+        raise ValueError(f"REFUSED: {len(missing)} furniture meshes missing, first {missing[0]}. "
+                         "Run nav/robot_sim/scripts/fetch_furniture.py, then build again")
+
+
 def open_fingers(urdf: str, width_m: float) -> str:
     """The description with the gripper drawn open (T0.25j), pads width_m apart.
 
