@@ -101,7 +101,8 @@ class CountingBatchedSam3(BatchedSam3):
     object with score 0.6 + i / 100, so the order can be read back."""
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **{"max_prompts_per_pass": 16, "remembered_photos": 3, **kwargs})
+        super().__init__(*args, **{"max_prompts_per_pass": 16, "remembered_photos": 3,
+                                   "remembered_words": 64, **kwargs})
         self.passes = []
 
     def _forward(self, state, prompts):
@@ -127,7 +128,7 @@ class PassesTest(unittest.TestCase):
 
     def test_a_pass_needs_at_least_one_phrase(self):
         with self.assertRaises(ValueError):
-            BatchedSam3(FakeProcessor(), max_prompts_per_pass=0, remembered_photos=1)
+            BatchedSam3(FakeProcessor(), max_prompts_per_pass=0, remembered_photos=1, remembered_words=1)
 
 
 def photo(value=0):
@@ -169,7 +170,7 @@ class RememberedPhotoTest(unittest.TestCase):
         asked = [(photo(1), "cup"), (photo(1), "table"), (photo(2), "cup"), (photo(1), "cup")]
         shared = [self.sam.process_text_prompt(i, p) for i, p in asked]
         for (image, prompt), got in zip(asked, shared):
-            fresh = BatchedSam3(FakeProcessor(), 16, 1).process_text_prompt(image, prompt)
+            fresh = BatchedSam3(FakeProcessor(), 16, 1, 1).process_text_prompt(image, prompt)
             self.assertEqual(float(got["scores"][0]), float(fresh["scores"][0]))
 
     def test_a_result_holds_only_the_answer(self):
@@ -249,7 +250,50 @@ class RememberedPhotoTest(unittest.TestCase):
 
     def test_at_least_one_photo_is_remembered(self):
         with self.assertRaises(ValueError):
-            BatchedSam3(FakeProcessor(), 16, 0)
+            BatchedSam3(FakeProcessor(), 16, 0, 1)
+
+
+class FakeTextProcessor(FakeProcessor):
+    """Its text encoder gives each word its length, in the shapes SAM 3 uses: 4 tokens, 3 features."""
+    device = "cpu"
+
+    def __init__(self):
+        super().__init__()
+        self.encoded = []
+        self.model = self.backbone = self
+
+    def forward_text(self, words, device):
+        self.encoded.append(list(words))
+        size = torch.tensor([float(len(w)) for w in words])
+        return {"language_features": size[None, :, None].expand(4, -1, 3),
+                "language_mask": size[:, None].expand(-1, 4),
+                "language_embeds": size[None, :, None].expand(4, -1, 5)}
+
+
+class RememberedWordsTest(unittest.TestCase):
+    def sam(self, words):
+        return BatchedSam3(FakeTextProcessor(), 8, 1, words)
+
+    def test_each_word_is_encoded_once_and_alone(self):
+        sam = self.sam(64)
+        sam._word_features(["cup", "table"])
+        sam._word_features(["table", "cup", "box"])
+        self.assertEqual(sam.processor.encoded, [["cup"], ["table"], ["box"]])
+
+    def test_the_batch_is_what_the_text_encoder_gives_in_order(self):
+        words = ["table", "cup", "sofa"]
+        got, want = self.sam(64)._word_features(words), FakeTextProcessor().forward_text(words, "cpu")
+        self.assertEqual(set(got), set(want))
+        for key in want:
+            torch.testing.assert_close(got[key], want[key])
+
+    def test_a_full_memory_drops_the_word_used_longest_ago(self):
+        sam = self.sam(2)
+        for word in ("cup", "table", "cup", "sofa", "cup"):     # sofa pushes out table
+            sam._word_features([word])
+        self.assertEqual(len(sam.processor.encoded), 3)
+        sam._word_features(["table"])
+        self.assertEqual(len(sam.processor.encoded), 4)
 
 
 class LiveSettingTest(unittest.TestCase):

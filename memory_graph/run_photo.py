@@ -235,9 +235,9 @@ def build_sam3(checkpoint: Union[str, Path], threshold: float = SAM3_THRESHOLD,
     torch.autocast("cuda", dtype=torch.bfloat16).__enter__()
     bpe = Path(sam3.__file__).parent / "assets" / "bpe_simple_vocab_16e6.txt.gz"
     model = build_sam3_image_model(bpe_path=str(bpe), checkpoint_path=str(checkpoint), load_from_HF=False)
-    # one photo at a time here, so one is enough to remember
+    # one photo at a time here, so one is enough to remember. The words are the same for every photo
     return BatchedSam3(Sam3Processor(model, confidence_threshold=threshold), max_prompts_per_pass,
-                       remembered_photos=1)
+                       remembered_photos=1, remembered_words=MemoryGraphConfig.offline_remembered_words)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

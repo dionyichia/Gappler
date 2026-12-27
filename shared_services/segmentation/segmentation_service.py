@@ -4,7 +4,7 @@
 A caller sends one rgb8 image and one prompt or a list of them, optionally with aligned depth and
 CameraInfo. The reply lists every detection, best score first, each with the word it answers
 (segmentation_interfaces/srv/Segment.srv). The same request always gets the same answer, whoever
-asked before: the last few photos' features are kept only to save time (sam3_batched.py). The service
+asked before: the last photos' and words' features are kept only to save time (sam3_batched.py). The service
 knows nothing about the arm, the glasses or the base: picking one detection is the caller's job.
 
     source shared_services/shared_services_env.sh
@@ -115,7 +115,7 @@ class Sam3(BatchedSam3):
     neither torch nor SAM 3."""
 
     def __init__(self, weights: str, min_score: float, precision: str, max_prompts_per_pass: int,
-                 remembered_photos: int):
+                 remembered_photos: int, remembered_words: int, compile_mask_head: bool):
         import os
 
         import sam3
@@ -139,7 +139,16 @@ class Sam3(BatchedSam3):
         # SAM 3 drops results below its own threshold, so a request can raise min_score above this
         # but not lower it.
         super().__init__(Sam3Processor(model, confidence_threshold=min_score), max_prompts_per_pass,
-                         remembered_photos)
+                         remembered_photos, remembered_words)
+        if compile_mask_head:
+            head = model.segmentation_head
+            head.forward = torch.compile(head.forward)
+            # The compiling happens on the first calls. Do it now, on an empty photo, so no caller waits.
+            blank = np.zeros((480, 640, 3), np.uint8)
+            for _ in range(2):
+                self.process_text_prompt(blank, "box")
+                self.process_text_prompts(blank, ["box"])
+            self._photos.clear()
 
 
 def another_server_running(node: Node, timeout_sec: float = 3.0, name: str = NODE_NAME) -> bool:
@@ -174,7 +183,8 @@ class SegmentationService(Node):
         if model is None:
             self.get_logger().info("Loading SAM 3...")
             model = Sam3(str(path("sam3_weights")), self.lowest_min_score, CFG["model_precision"],
-                         words_per_pass, CFG["remembered_photos"])
+                         words_per_pass, CFG["remembered_photos"], CFG["remembered_words"],
+                         CFG["compile_mask_head"])
         self.model = model
         self.add_on_set_parameters_callback(self.on_parameters)
         self.create_service(Segment, SERVICE_NAME, self.segment)

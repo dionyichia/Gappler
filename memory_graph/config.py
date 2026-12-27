@@ -58,6 +58,9 @@ class MemoryGraphConfig:
     # and holds 13 GB of GPU memory (T6.13), fine with nothing else on the card.
     # Read by run_photo.py (build_sam3), which run_drive.py uses too.
     offline_words_per_pass: int = 16
+    # Words whose SAM 3 features they keep: more than the vocabulary, so none is encoded twice.
+    # Read by run_photo.py (build_sam3).
+    offline_remembered_words: int = 64
     # How long to wait for one reply before the photo is dropped. TENTATIVE 10 s
     # (2026-12-27, T6.13): one request takes about 0.6 s and may wait behind others.
     # Read by segmentation_service_client.py.

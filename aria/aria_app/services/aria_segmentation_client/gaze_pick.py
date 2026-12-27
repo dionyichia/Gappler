@@ -12,7 +12,8 @@ def vote(masks, points, radius: float, min_share: float):
     place of the index. With no votes at all: (None, 0.0, nearest distance px). Ties go to the
     earlier mask, the higher score.
     Unlike a mean, two fixations on two objects do not average to a point between them."""
-    picks = [pick_mask(masks, x, y, radius) for x, y in points]
+    pixels = [mask_pixels(m) for m in masks]      # once, not per gaze point: 0.04 s instead of 0.3 s (T6.13)
+    picks = [pick_mask(pixels, x, y, radius) for x, y in points]
     votes = Counter(i for i, _ in picks if i is not None)
     if not votes:
         return None, 0.0, min((d for _, d in picks), default=np.inf)
@@ -22,11 +23,16 @@ def vote(masks, points, radius: float, min_share: float):
     return (i if share >= min_share else None), share, dist
 
 
-def pick_mask(masks, x: float, y: float, radius: float):
-    """(index, distance px) of the mask under (x, y), else of the nearest within radius.
-    (None, nearest distance) if none is in range. Ties go to the earlier mask, the higher score."""
-    dists = [np.hypot(*(np.nonzero(m)[::-1] - np.array([[x], [y]]))).min() if m.any() else np.inf
-             for m in masks]
+def mask_pixels(mask) -> np.ndarray:
+    """A mask's pixels as (2, N): x, then y."""
+    return np.array(np.nonzero(mask)[::-1])
+
+
+def pick_mask(pixels, x: float, y: float, radius: float):
+    """pixels: mask_pixels of each mask. Gives (index, distance px) of the mask under (x, y), else of
+    the nearest within radius. (None, nearest distance) if none is in range. Ties go to the earlier
+    mask, the higher score."""
+    dists = [np.hypot(p[0] - x, p[1] - y).min() if p.size else np.inf for p in pixels]
     if not dists:
         return None, np.inf
     i = int(np.argmin(dists))

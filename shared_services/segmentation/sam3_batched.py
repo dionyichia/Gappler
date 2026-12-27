@@ -25,6 +25,8 @@ scores), one per phrase in order, so memory_graph/sam3_adapter.detect reads eith
 The last few photos are remembered: asking about exactly the same pixels again skips
 the image encoder (0.2 s on the lab box). They are found by their pixels, not by who
 asks, so only the speed depends on earlier calls, never the answer (T6.13).
+The words' features are remembered too. Each word is encoded alone, so its features do not
+depend on which words it was asked with.
 
 torch and SAM 3 are imported on first use, so this module imports anywhere.
 Timed and compared with the real model on the lab box, 2026-10-20:
@@ -33,6 +35,7 @@ docs/bench-runs/2026-10-20-labbox-t6.3c-sam3-batched-timing.txt.
 
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Any, Dict, List, Sequence, Tuple
 
 import numpy as np
@@ -76,13 +79,17 @@ class BatchedSam3:
 
     `processor` is a sam3 Sam3Processor. Its confidence threshold applies here too.
     `remembered_photos` is how many photos keep their features, about 106 MiB of GPU memory each.
+    `remembered_words` is the same for words, about 0.2 MiB each.
     """
 
-    def __init__(self, processor: Any, max_prompts_per_pass: int, remembered_photos: int) -> None:
+    def __init__(self, processor: Any, max_prompts_per_pass: int, remembered_photos: int,
+                 remembered_words: int) -> None:
         if remembered_photos < 1:
             raise ValueError(f"remembered_photos must be 1 or more, got {remembered_photos}")
         self.processor = processor
         self.remembered_photos = int(remembered_photos)
+        # A word's features never change, so they never expire. The word used longest ago goes first.
+        self._word = lru_cache(maxsize=remembered_words)(self._encode_word)
         # each photo's pixels and its image features (on the GPU), the last used one at the end
         self._photos: List[Tuple[np.ndarray, Dict[str, Any]]] = []
         self.max_prompts_per_pass = max_prompts_per_pass
@@ -116,6 +123,19 @@ class BatchedSam3:
         state = self.processor.set_image(image)             # the image encoder
         self._photos.append((pixels.copy(), state))         # the caller may reuse its array
         return state
+
+    def _encode_word(self, word: str) -> Dict[str, Any]:
+        """One word through SAM 3's text encoder. Called through self._word, which remembers it."""
+        return self.processor.model.backbone.forward_text([word], device=self.processor.device)
+
+    def _word_features(self, words: Sequence[str]) -> Dict[str, Any]:
+        """Several words' features in one batch, as forward_text returns them."""
+        import torch
+
+        each = [self._word(w) for w in words]
+        # the mask is (word, token), the other two (token, word, feature)
+        return {key: torch.cat([f[key] for f in each], dim=dim) for key, dim in
+                (("language_features", 1), ("language_mask", 0), ("language_embeds", 1))}
 
     def process_text_prompt(self, image: Any, prompt: str) -> Dict[str, Any]:
         """One phrase, the way the wrappers do it: image encoder, then text.
@@ -160,7 +180,7 @@ class BatchedSam3:
         )
         with torch.inference_mode():
             backbone_out = dict(state["backbone_out"])   # leave the image's state as it was
-            backbone_out.update(model.backbone.forward_text(prompts, device=device))
+            backbone_out.update(self._word_features(prompts))
             return model.forward_grounding(
                 backbone_out=backbone_out,
                 find_input=find,
