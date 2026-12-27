@@ -142,15 +142,15 @@ def main():
                             f"{[round(s, 3) for s in listed]}, alone {[round(s, 3) for s in alone]}, "
                             f"{res.inference_ms:.0f} ms {res.message}"))
 
-        words_match("several words")
         setter = node.create_client(SetParameters, "/segmentation_service/set_parameters")
         setter.wait_for_service(timeout_sec=5.0)
-        one = Parameter("max_prompts_per_pass", value=1).to_parameter_msg()
-        reply = call(SetParameters.Request(parameters=[one]), to=setter).results[0]
-        if reply.successful:
-            words_match("one word per pass")
-        else:
-            results.append(("FAIL ", "one word per pass", f"setting refused: {reply.reason}"))
+        for name, count in (("several words", 8), ("one word per pass", 1)):
+            value = Parameter("max_prompts_per_pass", value=count).to_parameter_msg()
+            reply = call(SetParameters.Request(parameters=[value]), to=setter).results[0]
+            if reply.successful:
+                words_match(name)
+            else:
+                results.append(("FAIL ", name, f"setting refused: {reply.reason}"))
 
         start = time.time()
         second = subprocess.run(

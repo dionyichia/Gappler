@@ -1,6 +1,6 @@
 T6.13: one shared SAM 3 service for the glasses, the wrist camera and the memory graph
 2026-12-27, lab box, NVIDIA GeForce RTX 4060 Ti 16 GB. Run over SSH by Claude Opus 5.6 for Dion.
-Recordings only: no camera, no robot. Private ROS channels 171 to 194, localhost only.
+Recordings only: no camera, no robot. Private ROS channels 171 to 196, localhost only.
 Code: branch t6.13-shared-sam3 on dev 4b3b770, before its first commit, in a scratch clone. Only the
 two message packages were built for sections 1 to 8. Section 9 is the full build.
 
@@ -89,6 +89,18 @@ Tests
 
 9. ./build.sh in the scratch clone: PASS, 25 packages in 5 min 44 s. Not a clean build: the two message
   packages were already there.
+
+10. Where the time goes, SAM 3 alone on the GPU, no ROS (30 words, median of 5 photos)
+    step                              1 word per pass   8 words per pass
+    read the photo                    205 ms            211 ms
+    turn the words into features      140 ms            49 ms
+    search the photo for the words    1157 ms           1229 ms
+    masks to full size                9 ms              5 ms
+    list, centres and areas           67 ms             76 ms
+    total                             1592 ms           1568 ms
+  The same word gives the same features every time, so they could be kept: at most 0.14 s per photo at 1.
+  Dion picked 1 word per pass. With that as the default, bench/segmentation_service.sh (now sets 8, then 1)
+  and the 50 segmentation tests pass.
 
 Not run: Whisper and Qwen on the card at the same time, two cameras both feeding the graph, ./build.sh nav
 and the other L4 checks.

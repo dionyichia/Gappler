@@ -18,11 +18,12 @@ segmentation_service:
     # Words answered in one SAM 3 pass, 1 or more. It sets how much GPU memory the service holds.
     # With the glasses, wrist camera and graph all asking: 7.0 GB at 1, 8.9 GB at 8. A 30-word graph
     # photo then takes about 3.0 s at 1, 2.6 s at 8. Over 8 changes nothing while no request
-    # has more than 8 words (T6.13, docs/bench-runs/2026-12-27-labbox-t6.13-shared-sam3.txt). This is
-    # the start value. Lower it while running to make room for AnyGrasp:
-    #   ros2 param set /segmentation_service max_prompts_per_pass 1
+    # has more than 8 words (T6.13, docs/bench-runs/2026-12-27-labbox-t6.13-shared-sam3.txt). 1
+    # leaves room for AnyGrasp and is fast enough for the graph, one photo about every 4 s (Dion,
+    # 2026-12-27). It can change while running:
+    #   ros2 param set /segmentation_service max_prompts_per_pass 8
     # read by: shared_services/segmentation/segmentation_service.py
-    max_prompts_per_pass: 8
+    max_prompts_per_pass: 1
     # Photos whose SAM 3 features stay on the GPU, 1 or more, 106 MiB each. 3 because the service has
     # three users: the graph's base camera, the glasses and the wrist camera. With fewer, one user's
     # photo pushes out another's, and the graph's next request encodes its photo again (0.2 s).

@@ -15,7 +15,7 @@ or serving, so SAM 3 is never loaded twice. Start it once, on its own: launchers
 
 Requests are answered one at a time, in order (one thread), so the GPU runs one SAM 3 call at
 a time. The maths is in segmentation_logic.py. How many words share one SAM 3 pass can change while
-it runs, to make room on the GPU for AnyGrasp. The change waits for the request being answered:
+it runs: fewer take less GPU memory. The change waits for the request being answered:
 
     ros2 param set /segmentation_service max_prompts_per_pass 1
 

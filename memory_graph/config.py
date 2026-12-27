@@ -50,8 +50,8 @@ class MemoryGraphConfig:
     # and segmentation_service_client.py.
     sam3_min_score: float = 0.15
     # Phrases per request to the segmentation service. A glasses request waits for one of
-    # these at most, about 0.6 s at 8 (estimated from T6.3c). Match the service's
-    # max_prompts_per_pass: more only makes the glasses wait longer.
+    # these at most, about 0.5 s at 8 (T6.13): more only makes the glasses wait longer. How many
+    # share a SAM 3 pass is the service's own setting (max_prompts_per_pass).
     # Read by segmentation_service_client.py.
     segment_words_per_request: int = 8
     # Phrases per SAM 3 pass when the offline scripts load their own SAM 3. 16 was the fastest
