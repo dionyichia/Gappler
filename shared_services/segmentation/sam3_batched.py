@@ -22,9 +22,9 @@ features are copied once per query.
 The results are the same dicts the per-phrase path gives (masks, boxes,
 scores), one per phrase in order, so memory_graph/sam3_adapter.detect reads either.
 
-The last photo is remembered: asking about exactly the same pixels again skips the
-image encoder (0.2 s on the lab box). Only the speed depends on earlier calls,
-never the answer (T6.13).
+The last few photos are remembered: asking about exactly the same pixels again skips
+the image encoder (0.2 s on the lab box). They are found by their pixels, not by who
+asks, so only the speed depends on earlier calls, never the answer (T6.13).
 
 torch and SAM 3 are imported on first use, so this module imports anywhere.
 Timed and compared with the real model on the lab box, 2026-10-20:
@@ -33,7 +33,7 @@ docs/bench-runs/2026-10-20-labbox-t6.3c-sam3-batched-timing.txt.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Sequence, Tuple
 
 import numpy as np
 
@@ -75,19 +75,23 @@ class BatchedSam3:
     """SAM 3 with every phrase of a photo in as few passes as possible.
 
     `processor` is a sam3 Sam3Processor. Its confidence threshold applies here too.
+    `remembered_photos` is how many photos keep their features, about 106 MiB of GPU memory each.
     """
 
-    def __init__(self, processor: Any, max_prompts_per_pass: int = 16) -> None:
+    def __init__(self, processor: Any, max_prompts_per_pass: int, remembered_photos: int) -> None:
+        if remembered_photos < 1:
+            raise ValueError(f"remembered_photos must be 1 or more, got {remembered_photos}")
         self.processor = processor
-        self._photo: Optional[np.ndarray] = None            # the last photo's pixels
-        self._state: Optional[Dict[str, Any]] = None        # and its image features, on the GPU
+        self.remembered_photos = int(remembered_photos)
+        # each photo's pixels and its image features (on the GPU), the last used one at the end
+        self._photos: List[Tuple[np.ndarray, Dict[str, Any]]] = []
         self.max_prompts_per_pass = max_prompts_per_pass
         self.set_max_prompts_per_pass(max_prompts_per_pass)
 
     def set_max_prompts_per_pass(self, count: int) -> None:
         """Change how many phrases share a pass, without reloading SAM 3.
 
-        Lowering it is how the caller makes room on the GPU, so it also forgets the photo and
+        Lowering it is how the caller makes room on the GPU, so it also forgets the photos and
         hands the memory PyTorch keeps for reuse back to the card."""
         if count < 1:
             raise ValueError(f"max_prompts_per_pass must be 1 or more, got {count}")
@@ -96,20 +100,22 @@ class BatchedSam3:
         if lowered:
             import torch
 
-            self._forget_photo()
+            self._photos.clear()
             torch.cuda.empty_cache()                        # does nothing without a GPU
 
-    def _forget_photo(self) -> None:
-        self._photo = self._state = None
-
     def _encoded(self, image: Any) -> Dict[str, Any]:
-        """The image's state from the processor: the last one if every pixel matches, else new."""
+        """The image's state from the processor: a remembered one if every pixel matches, else new."""
         pixels = np.asarray(image)
-        if self._state is None or not np.array_equal(pixels, self._photo):
-            self._forget_photo()                            # first, so two never share the GPU
-            self._state = self.processor.set_image(image)   # the image encoder
-            self._photo = pixels.copy()                     # the caller may reuse its array
-        return self._state
+        # searched inside next(), so no variable here keeps a dropped photo's features alive
+        match = next((i for i, (known, _) in enumerate(self._photos) if np.array_equal(pixels, known)), None)
+        if match is not None:
+            self._photos.append(self._photos.pop(match))    # now the last used
+            return self._photos[-1][1]
+        if len(self._photos) == self.remembered_photos:
+            del self._photos[0]                             # first, so the GPU never holds one more
+        state = self.processor.set_image(image)             # the image encoder
+        self._photos.append((pixels.copy(), state))         # the caller may reuse its array
+        return state
 
     def process_text_prompt(self, image: Any, prompt: str) -> Dict[str, Any]:
         """One phrase, the way the wrappers do it: image encoder, then text.

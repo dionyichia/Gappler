@@ -220,7 +220,8 @@ def _proper(R: np.ndarray) -> np.ndarray:
 
 # ---------------------------------------------------------------- models
 
-def build_sam3(checkpoint: Union[str, Path], threshold: float = SAM3_THRESHOLD, max_prompts_per_pass: int = 16):
+def build_sam3(checkpoint: Union[str, Path], threshold: float = SAM3_THRESHOLD,
+               max_prompts_per_pass: int = MemoryGraphConfig.offline_words_per_pass):
     """SAM 3 set up as the segmentation service does: bfloat16 autocast and tf32."""
     import torch
     import sam3
@@ -234,7 +235,9 @@ def build_sam3(checkpoint: Union[str, Path], threshold: float = SAM3_THRESHOLD, 
     torch.autocast("cuda", dtype=torch.bfloat16).__enter__()
     bpe = Path(sam3.__file__).parent / "assets" / "bpe_simple_vocab_16e6.txt.gz"
     model = build_sam3_image_model(bpe_path=str(bpe), checkpoint_path=str(checkpoint), load_from_HF=False)
-    return BatchedSam3(Sam3Processor(model, confidence_threshold=threshold), max_prompts_per_pass)
+    # one photo at a time here, so one is enough to remember
+    return BatchedSam3(Sam3Processor(model, confidence_threshold=threshold), max_prompts_per_pass,
+                       remembered_photos=1)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

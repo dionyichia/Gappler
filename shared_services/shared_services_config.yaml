@@ -22,6 +22,11 @@ segmentation_service:
     #   ros2 param set /segmentation_service max_prompts_per_pass 1
     # read by: shared_services/segmentation/segmentation_service.py
     max_prompts_per_pass: 8
+    # Photos whose SAM 3 features stay on the GPU, 1 or more, 106 MiB each. 3 because the service has
+    # three users: the graph's base camera, the glasses and the wrist camera. With fewer, one user's
+    # photo pushes out another's, and the graph's next request encodes its photo again (0.2 s).
+    # read by: shared_services/segmentation/segmentation_service.py
+    remembered_photos: 3
     # No depth for a mask unless at least this share of its pixels has a reading. Too close to
     # the camera, the few readings left are background: a box at 0.15 m read 1.26 m (T1.24 3b).
     min_valid_depth_fraction: 0.5

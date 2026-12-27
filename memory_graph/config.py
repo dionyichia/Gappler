@@ -52,10 +52,15 @@ class MemoryGraphConfig:
     # Phrases per request to the segmentation service. A glasses request waits for one of
     # these at most, about 0.6 s at 8 (estimated from T6.3c). Match the service's
     # max_prompts_per_pass: more only makes the glasses wait longer.
-    # Read by segmentation_service_client.py, as is the next one.
+    # Read by segmentation_service_client.py.
     segment_words_per_request: int = 8
+    # Phrases per SAM 3 pass when the offline scripts load their own SAM 3. 16 was the fastest
+    # and holds 13 GB of GPU memory (T6.13), fine with nothing else on the card.
+    # Read by run_photo.py (build_sam3), which run_drive.py uses too.
+    offline_words_per_pass: int = 16
     # How long to wait for one reply before the photo is dropped. TENTATIVE 10 s
     # (2026-12-27, T6.13): one request takes about 0.6 s and may wait behind others.
+    # Read by segmentation_service_client.py.
     segment_timeout_s: float = 10.0
 
     # ---- S2 detection filtering -------------------------------------------

@@ -6,6 +6,7 @@ skipped where torch is missing. The real model runs only on the lab box (T6.3c).
 """
 
 import unittest
+import weakref
 
 try:
     import numpy as np
@@ -100,7 +101,7 @@ class CountingBatchedSam3(BatchedSam3):
     object with score 0.6 + i / 100, so the order can be read back."""
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        super().__init__(*args, **{"max_prompts_per_pass": 16, "remembered_photos": 3, **kwargs})
         self.passes = []
 
     def _forward(self, state, prompts):
@@ -126,7 +127,7 @@ class PassesTest(unittest.TestCase):
 
     def test_a_pass_needs_at_least_one_phrase(self):
         with self.assertRaises(ValueError):
-            BatchedSam3(FakeProcessor(), max_prompts_per_pass=0)
+            BatchedSam3(FakeProcessor(), max_prompts_per_pass=0, remembered_photos=1)
 
 
 def photo(value=0):
@@ -134,7 +135,7 @@ def photo(value=0):
 
 
 class RememberedPhotoTest(unittest.TestCase):
-    """The last photo's features are reused only for the very same pixels (T6.13)."""
+    """A photo's features are reused only for the very same pixels (T6.13)."""
 
     def setUp(self):
         self.sam = CountingBatchedSam3(FakeProcessor(), max_prompts_per_pass=8)
@@ -168,7 +169,7 @@ class RememberedPhotoTest(unittest.TestCase):
         asked = [(photo(1), "cup"), (photo(1), "table"), (photo(2), "cup"), (photo(1), "cup")]
         shared = [self.sam.process_text_prompt(i, p) for i, p in asked]
         for (image, prompt), got in zip(asked, shared):
-            fresh = BatchedSam3(FakeProcessor()).process_text_prompt(image, prompt)
+            fresh = BatchedSam3(FakeProcessor(), 16, 1).process_text_prompt(image, prompt)
             self.assertEqual(float(got["scores"][0]), float(fresh["scores"][0]))
 
     def test_a_result_holds_only_the_answer(self):
@@ -199,18 +200,68 @@ class RememberedPhotoTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.sam.process_text_prompts(photo(2), ["a"])
         self.sam.processor.set_image = real
+        self.sam.process_text_prompts(photo(1), ["a"])      # the others are kept
+        self.assertEqual(self.sam.processor.images, 1)
         self.sam.process_text_prompts(photo(2), ["a"])
         self.assertEqual(self.sam.processor.images, 2)
 
+    def ask(self, *values):
+        for value in values:
+            self.sam.process_text_prompts(photo(value), ["a"])
+        return self.sam.processor.images
+
+    def test_three_photos_are_remembered_at_once(self):
+        self.assertEqual(self.ask(1, 2, 3, 1, 2, 3), 3)
+
+    def test_a_fourth_photo_drops_the_one_used_longest_ago(self):
+        self.assertEqual(self.ask(1, 2, 3, 1, 4), 4)         # 1 was used again, so 2 goes
+        self.assertEqual(self.ask(1, 3, 4), 4)
+        self.assertEqual(self.ask(2), 5)
+
+    def test_the_oldest_is_freed_before_a_new_one_is_encoded(self):
+        held, real = [], self.sam.processor.set_image
+
+        def set_image(image):
+            held.append(len(self.sam._photos))
+            return real(image)
+
+        self.sam.processor.set_image = set_image
+        self.ask(1, 2, 3, 4)
+        self.assertEqual(held, [0, 1, 2, 2])                 # never four on the GPU
+
+    def test_with_one_photo_the_old_features_are_gone_before_the_new_ones_come(self):
+        class State(dict):                                   # a plain dict has no weak references
+            pass
+
+        sam = CountingBatchedSam3(FakeProcessor(), remembered_photos=1)
+        real, old, alive = sam.processor.set_image, [], []
+
+        def set_image(image):
+            alive.append([ref() is not None for ref in old])
+            state = State(real(image))
+            old.append(weakref.ref(state))
+            return state
+
+        sam.processor.set_image = set_image
+        sam.process_text_prompts(photo(1), ["a"])
+        sam.process_text_prompts(photo(2), ["a"])
+        self.assertEqual(alive, [[], [False]])
+
+    def test_at_least_one_photo_is_remembered(self):
+        with self.assertRaises(ValueError):
+            BatchedSam3(FakeProcessor(), 16, 0)
+
 
 class LiveSettingTest(unittest.TestCase):
-    def test_lowering_words_per_pass_splits_smaller_and_forgets_the_photo(self):
+    def test_lowering_words_per_pass_splits_smaller_and_forgets_every_photo(self):
         sam = CountingBatchedSam3(FakeProcessor(), max_prompts_per_pass=8)
+        sam.process_text_prompts(photo(1), ["a", "b"])
         sam.process_text_prompts(photo(), ["a", "b"])
+        sam.passes.clear()
         sam.set_max_prompts_per_pass(1)
-        self.assertIsNone(sam._state)                       # its GPU memory is given back
+        self.assertEqual(sam._photos, [])                   # their GPU memory is given back
         sam.process_text_prompts(photo(), ["a", "b"])
-        self.assertEqual(sam.passes, [["a", "b"], ["a"], ["b"]])
+        self.assertEqual(sam.passes, [["a"], ["b"]])
 
     def test_raising_it_keeps_the_photo(self):
         sam = CountingBatchedSam3(FakeProcessor(), max_prompts_per_pass=1)
