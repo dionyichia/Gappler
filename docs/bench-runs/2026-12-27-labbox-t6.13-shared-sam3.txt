@@ -1,0 +1,69 @@
+T6.13: one shared SAM 3 service for the glasses, the wrist camera and the memory graph
+2026-12-27, lab box, NVIDIA GeForce RTX 4060 Ti 16 GB. Run over SSH by Claude Opus 5.6 for Dion.
+Recordings only: no camera, no robot. Private ROS channels 171 to 182, localhost only.
+Code: branch t6.13-shared-sam3 on dev 4b3b770, before its first commit, in a scratch clone. Only the
+two message packages were built, not the full ./build.sh.
+
+Recordings
+  Graph    the 55 photos Zongzhe's run_drive kept from the live drive of 2026-10-21 (640x480, LiDAR
+           depth), 30 words each. Its saved run, with the graph's own SAM 3 at 16 words per pass, is
+           the baseline.
+  Glasses  recording c2cbafe8, 12 to 54 s, "box" said 8 times, through the real aria client.
+  Wrist    assets/recordings/wrist_camera on a loop, through the real grasp client.
+
+Tests
+  Segmentation 50, aria client 28, grasp client 24, memory graph 442: all pass, none skipped.
+  bench/segmentation_service.sh PASS. bench/anygrasp_replay.sh PASS.
+
+1. Same answer as the graph's own SAM 3
+  5394 detections with its own copy, 5386 through the service, 5340 paired by mask. Mask overlap
+  median 1.000, 1st percentile 0.948. 8 detections at score 0.3 or more have no twin with the same
+  mask and score, most of them tiny lights.
+  Graph filled: 173 objects, 45 stored photos, no photo dropped.
+  Replayed from both saved runs: 170 objects and 171. All 170 found again, same label within 25 cm.
+2. Same request, same bytes
+  8 words on one photo gave identical bytes right after, after other words, after another photo and
+  after a one-word request. In runs B, C and D below every graph photo had the detection count it
+  has when the graph runs alone.
+3. Timing (8 words per pass, median and max)
+    run                                   graph photo      glasses request   word to Target
+    G glasses alone                       -                0.66 / 1.14 s     0.67 / 1.15 s
+    A graph alone, back to back           1.71 / 2.20 s    -                 -
+    B graph every 4 s, glasses            1.78 / 2.44 s    0.83 / 1.20 s     0.84 / 1.21 s
+    C the same, plus wrist camera         3.15 / 3.75 s    1.20 / 1.46 s     1.21 / 1.47 s
+    D graph back to back, glasses, wrist  3.22 / 3.83 s    1.22 / 1.58 s     1.24 / 1.59 s
+  "Graph photo" is all 30 words, without CLIP (0.16 to 0.30 s) and the stages after it.
+  Wrist requests in C and D: 0.80 s each, 1.3 a second, longest gap 1.96 s. No request failed.
+  Sending masks to the graph: about 0.11 s per photo (A), 0.23 s at most.
+  In C and D the wrist camera's photo replaces the remembered one between the graph's requests, so
+  each graph request encodes its photo again: 0.58 s instead of 0.37 s.
+4. Words per pass (4 photos twice, settings interleaved, first photo after a change left out, n 6)
+    words   30-word photo   service holds
+    1       1.68 s          5952 MiB
+    2       2.82 s          6480 MiB
+    4       2.09 s          7566 MiB
+    8       1.73 s          8954 MiB
+    16      1.62 s          12978 MiB   (earlier run, 14 photos, where 1 took 1.81 and 8 took 1.85)
+  1 is as fast as 8 now that the photo is remembered. T6.3c's slow one-at-a-time path encoded the
+  photo for every word. Why 2 and 4 are slower is not known.
+  Lowering 16 to 1 while running gave the memory back at once: 12978 to 5408 MiB.
+5. GPU memory (nvidia-smi, peak per process)
+  Service at 8 words 8916, graph CLIP 1126, grasp CLIP 970, eye tracking 246. Whole card in C and D:
+  11657 MiB. AnyGrasp 3362 MiB, measured in its own bench with the service answering one word.
+  Added up [inferred]: about 15.0 GB with everything at 8 words, about 12.0 GB at 1. Whisper and Qwen
+  were not loaded.
+6. The box: drawn from the mask, or SAM 3's own
+  Score 0.3 and up: 1.6 % differ by more than 10 px, 0.5 % by more than 30 px, 152 px at most. Stray
+  mask pixels away from the object stretch the drawn box.
+  CLIP vectors of the two crops: likeness median 0.986, 5th percentile 0.942, min 0.566.
+  Same masks and scores, only the box changed: 171 and 170 graph objects. Three differ: a light only
+  with SAM 3's own box, a shelf (seen once) and a book only with the drawn one.
+
+  Time, 206 masks: 95.4 ms with the drawn box, 94.3 ms without. The scan for the centre and area is
+  the cost, not the box.
+7. What one remembered photo costs
+  106 MiB of GPU memory each (640x480 photo. SAM 3 resizes every photo to 1008x1008, so other sizes
+  should cost the same [inferred]).
+
+Not run: Whisper and Qwen on the card at the same time, two cameras both feeding the graph, the full
+./build.sh and the other L4 checks.

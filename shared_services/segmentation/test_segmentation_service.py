@@ -9,14 +9,23 @@ service, so ROS starts on a private channel (TEST_DOMAIN, default 78), localhost
 
 import math
 import os
+import sys
+import threading
 import unittest
+from pathlib import Path
 
 import numpy as np
 import rclpy
+from rclpy.executors import SingleThreadedExecutor
+from rclpy.parameter import Parameter
 from segmentation_interfaces.srv import Segment
 from sensor_msgs.msg import CameraInfo, Image
 
 from segmentation_service import SegmentationService, another_server_running
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # the repo root, for memory_graph
+from memory_graph.config import MemoryGraphConfig  # noqa: E402
+from memory_graph.segmentation_service_client import SegmentationServiceClient  # noqa: E402
 
 H, W = 48, 64
 K = [60.0, 0.0, 32.0, 0.0, 60.0, 24.0, 0.0, 0.0, 1.0]
@@ -52,6 +61,16 @@ class FakeSam3:
     def process_text_prompt(self, image, prompt):
         self.calls.append((image, prompt))
         return {"masks": np.array(self.masks).reshape(-1, 1, H, W), "scores": np.array(self.scores)}
+
+    def process_text_prompts(self, image, prompts):
+        """Every word finds the same masks, except "nothing"."""
+        empty = {"masks": np.zeros((0, 1, H, W)), "scores": np.zeros(0)}
+        return [empty if p == "nothing" else self.process_text_prompt(image, p) for p in prompts]
+
+    def set_max_prompts_per_pass(self, count):
+        if count < 1:
+            raise ValueError("must be 1 or more")
+        self.words_per_pass = count
 
 
 class FailingSam3:
@@ -134,7 +153,7 @@ class ServiceTest(unittest.TestCase):
 
     def test_min_score_out_of_range_refused(self):
         model = FakeSam3([square()], [0.9])
-        node = self.make(model, min_score=0.5)
+        node = self.make(model, min_score=0.5, lowest_min_score=0.4)
         for value in (0.3, 1.5, float("nan")):
             with self.subTest(min_score=value):
                 res = self.call(node, request(min_score=value))
@@ -188,6 +207,53 @@ class ServiceTest(unittest.TestCase):
                          [0.95, 0.85])
         res = self.call(node, request(min_score=0.9, max_detections=3))
         self.assertEqual([round(d.score, 2) for d in res.detections], [0.95])
+
+    # ---- several words in one request (T6.13) ----
+    def test_each_detection_says_which_word_it_answers(self):
+        node = self.make(FakeSam3([square(), square(x=30)], [0.9, 0.5]))
+        res = self.call(node, request("", prompts=["cup", "nothing", "table"]))
+        self.assertTrue(res.success, res.message)
+        self.assertEqual([(d.prompt_index, round(d.score, 2)) for d in res.detections],
+                         [(0, 0.9), (2, 0.9), (0, 0.5), (2, 0.5)])
+
+    def test_both_fields_or_an_empty_word_refused(self):
+        self.assert_refused(request("cup", prompts=["table"]), "prompts")
+        self.assert_refused(request("", prompts=["cup", " "]), "prompt")
+
+    def test_zero_still_means_the_default_and_a_request_may_go_lower(self):
+        node = self.make(FakeSam3([square()], [0.2]), min_score=0.3, lowest_min_score=0.15)
+        self.assertEqual(len(self.call(node, request()).detections), 0)
+        self.assertEqual(len(self.call(node, request(min_score=0.15)).detections), 1)
+
+    def test_words_per_pass_changes_while_running(self):
+        model = FakeSam3()
+        node = self.make(model)
+        [ok] = node.set_parameters([Parameter("max_prompts_per_pass", value=1)])
+        self.assertTrue(ok.successful, ok.reason)
+        self.assertEqual(model.words_per_pass, 1)
+        [bad] = node.set_parameters([Parameter("max_prompts_per_pass", value=0)])
+        self.assertFalse(bad.successful)
+        self.assertEqual(node.get_parameter("max_prompts_per_pass").value, 1)
+
+    def test_the_graphs_client_against_this_node(self):
+        """memory_graph/segmentation_service_client.py over real ROS messages."""
+        service = self.make(FakeSam3([square()], [0.2]))
+        executor = SingleThreadedExecutor()
+        executor.add_node(service)
+        thread = threading.Thread(target=executor.spin, daemon=True)
+        thread.start()
+        caller = rclpy.create_node("graph_client_test")
+        try:
+            client = SegmentationServiceClient(caller, MemoryGraphConfig(segment_words_per_request=2))
+            rgb = np.zeros((H, W, 3), np.uint8)
+            results = client.process_text_prompts(rgb, ["cup", "nothing", "table"])
+            self.assertEqual([len(r["scores"]) for r in results], [1, 0, 1])   # 0.2 is over 0.15
+            np.testing.assert_array_equal(results[2]["masks"][0], square())
+            np.testing.assert_array_equal(results[2]["boxes"], [[10, 5, 18, 13]])
+        finally:
+            executor.shutdown()
+            thread.join(timeout=5.0)
+            caller.destroy_node()
 
     # ---- the start-up guard: never two services, never two SAM 3 ----
     def test_guard_sees_a_running_service(self):

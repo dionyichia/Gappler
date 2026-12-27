@@ -38,6 +38,29 @@ class Detection:
     v: float                             # centroid pixel row
     depth_m: float = math.nan            # median depth under the mask. NaN when unknown
     point: Optional[Tuple[float, float, float]] = None  # metres, camera optical frame
+    prompt_index: int = 0                # which of the request's words found it
+
+
+def requested_words(prompt: str, prompts: Sequence[str]) -> List[str]:
+    """The words a request asks for: its one prompt, or its list of prompts. Never both."""
+    if prompt.strip() and len(prompts):
+        raise ValueError("both prompt and prompts are filled: send one of them")
+    words = [w.strip() for w in (prompts if len(prompts) else [prompt])]
+    if not all(words):
+        raise ValueError("empty prompt: say what to look for")
+    return words
+
+
+def cutoff(requested: float, default: float, lowest: float) -> float:
+    """The score cutoff for a request. 0 means the default. Anything outside lowest to 1 is
+    refused: SAM 3 already dropped what is under lowest, so the caller would silently miss it."""
+    if requested == 0:
+        return default
+    # the message holds a float32, which can sit just under the number the caller wrote
+    if not lowest - 1e-6 <= requested <= 1:
+        raise ValueError(f"min_score {requested:g} out of range: send 0 for the default, "
+                         f"or {lowest:g} to 1")
+    return requested
 
 
 def as_numpy(value: Any) -> np.ndarray:
@@ -156,7 +179,7 @@ def detections_from_sam3(
 ) -> List[Detection]:
     """SAM 3's result for one image -> Detections, best score first.
 
-    state is what SAM3Model.process_text_prompt returns: "masks" (N, 1, H, W) or (N, H, W),
+    state is what process_text_prompt returns (sam3_batched.py): "masks" (N, 1, H, W) or (N, H, W),
     "scores" (N,). Scores below min_score and empty masks are dropped, and at most
     max_detections are kept. Depth and the 3D point are filled in only when depth_m is given
     (and K, for the point), and only where at least min_valid_fraction of the mask has depth.
@@ -180,3 +203,25 @@ def detections_from_sam3(
             if len(found) == max_detections:
                 break
     return found
+
+
+def detections_for_words(
+    states: Sequence[Mapping[str, Any]],
+    min_score: float,
+    max_detections: int,
+    depth_m: Optional[np.ndarray] = None,
+    k: Optional[Sequence[float]] = None,
+    min_valid_fraction: float = 0.0,
+) -> List[Detection]:
+    """One SAM 3 result per word -> every Detection, best score first over all words.
+
+    prompt_index says which word found it. max_detections counts per word, so a word with many
+    matches never pushes out another. The rest is detections_from_sam3, word by word.
+    """
+    found = []
+    for index, state in enumerate(states):
+        for det in detections_from_sam3(state, min_score, max_detections, depth_m, k,
+                                        min_valid_fraction):
+            det.prompt_index = index
+            found.append(det)
+    return sorted(found, key=lambda det: -det.score)

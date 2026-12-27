@@ -11,8 +11,10 @@ cleanup (masks.py).
 It does not import SAM 3 or torch. It takes any object with the method the
 repo's wrapper has, process_text_prompt(image, prompt)
 (aria/aria_app/services/object_recognition/sam3_model.py), or with
-process_text_prompts(image, prompts) (sam3_batched.py), so it is tested with
-a stand-in and the model can be changed later.
+process_text_prompts(image, prompts): BatchedSam3 on its own SAM 3
+(shared_services/segmentation/sam3_batched.py), or the shared one through
+segmentation_service_client.py. So it is tested with a stand-in and the model
+can be changed later.
 
 The result it reads is the processor's state dict (sam3_image_processor.py,
 _forward_grounding), for N detections on an H x W image:
@@ -22,7 +24,7 @@ _forward_grounding), for N detections on an H x W image:
     "scores"  float (N,), already cut at the processor's confidence threshold
 
 How the vocabulary maps to prompts (T6.3c): `detect` asks for every phrase of
-the vocabulary. A segmenter with process_text_prompts (sam3_batched.BatchedSam3)
+the vocabulary. A segmenter with process_text_prompts (BatchedSam3)
 gets them all in one call, which encodes the image once. One with only
 process_text_prompt gets one call per phrase, which encodes the image every
 time. Both give the same Detections. Which is faster, by how much, is not

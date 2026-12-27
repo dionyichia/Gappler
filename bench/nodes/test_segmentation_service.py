@@ -2,11 +2,13 @@
 
 Run by bench/segmentation_service.sh, which has already proven the ROS channel is private and
 empty. Reads one colour frame, the depth frame with the same stamp and the camera info straight
-from the bag, starts segmentation_service.py, and calls it three times:
+from the bag, starts segmentation_service.py, and calls it:
 
   image only          success, a box found, no depth, no 3D point
   image + depth + K   success, a box found, depth in range, a 3D point
   empty prompt        refused with a reason
+  several words       "box" among 8 words finds what "box" alone finds, each detection numbered
+  one word per pass   the same request gets the same answer after max_prompts_per_pass goes to 1
   second service      a second copy refuses to start, before loading SAM 3
 
 The numbers printed (inference time, score, area, depth) are the baseline for later changes.
@@ -23,6 +25,8 @@ try:
     import rclpy
     import rosbag2_py
     from rclpy.serialization import deserialize_message
+    from rcl_interfaces.srv import SetParameters
+    from rclpy.parameter import Parameter
     from segmentation_interfaces.srv import Segment
     from sensor_msgs.msg import CameraInfo, Image
 except ImportError as e:
@@ -36,6 +40,8 @@ PROMPT = "box"           # the recording shows a hand holding a cardboard box
 LOAD_SEC = 180.0         # SAM 3 loading on the GPU
 CALL_SEC = 60.0
 DEPTH_RANGE_M = (0.1, 3.0)
+WORDS = ["chair", "cup", PROMPT, "table", "bottle", "book", "door", "bag"]
+SCORE_TOL = 0.03         # bfloat16 rounding moves scores up to 0.030 between batch sizes (T6.3c)
 COLOR = "/camera/camera/color/image_raw"
 DEPTH = "/camera/camera/aligned_depth_to_color/image_raw"
 INFO = "/camera/camera/color/camera_info"
@@ -80,8 +86,8 @@ def main():
         [sys.executable, str(REPO / "shared_services/segmentation/segmentation_service.py")],
         stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
 
-    def call(req):
-        future = client.call_async(req)
+    def call(req, to=client):
+        future = to.call_async(req)
         rclpy.spin_until_future_complete(node, future, timeout_sec=CALL_SEC)
         if not future.done():
             raise RuntimeError(f"no reply in {CALL_SEC:.0f} s")
@@ -122,6 +128,29 @@ def main():
         res = call(request("", with_depth=False))
         ok = not res.success and "prompt" in res.message
         results.append(("PASS " if ok else "FAIL ", "empty prompt", f"refused: {res.message!r}"))
+
+        alone = [d.score for d in call(request(PROMPT, with_depth=False)).detections]
+
+        def words_match(name):
+            """The word list finds the same boxes as the one word does, under the right number."""
+            res = call(Segment.Request(prompts=WORDS, image=color))
+            listed = [d.score for d in res.detections if d.prompt_index == WORDS.index(PROMPT)]
+            ok = (res.success and len(listed) == len(alone) > 0
+                  and all(abs(a - b) <= SCORE_TOL for a, b in zip(listed, alone)))
+            results.append(("PASS " if ok else "FAIL ", name,
+                            f"{len(res.detections)} found for {len(WORDS)} words, {PROMPT} scores "
+                            f"{[round(s, 3) for s in listed]}, alone {[round(s, 3) for s in alone]}, "
+                            f"{res.inference_ms:.0f} ms {res.message}"))
+
+        words_match("several words")
+        setter = node.create_client(SetParameters, "/segmentation_service/set_parameters")
+        setter.wait_for_service(timeout_sec=5.0)
+        one = Parameter("max_prompts_per_pass", value=1).to_parameter_msg()
+        reply = call(SetParameters.Request(parameters=[one]), to=setter).results[0]
+        if reply.successful:
+            words_match("one word per pass")
+        else:
+            results.append(("FAIL ", "one word per pass", f"setting refused: {reply.reason}"))
 
         start = time.time()
         second = subprocess.run(

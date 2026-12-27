@@ -6,11 +6,22 @@
 # shared_services/segmentation/segmentation_service.py
 segmentation_service:
   ros__parameters:
-    # SAM 3 is loaded at min_score and drops anything below it, so a request can only raise it.
     # 0.3 and 20 serve the glasses, which pick by gaze among many weak boxes (T2.9). The grasp
     # client asks for its own stricter values (grasp_config.yaml).
     min_score: 0.3        # SAM 3 score below this is not a detection, when the request sends 0
-    max_detections: 20    # most detections per reply, when the request sends 0
+    max_detections: 20    # most detections per word, when the request sends 0
+    # The least a request may ask for. SAM 3 is loaded at this value and drops anything below it.
+    # 0.15 because the memory graph keeps its task's objects down to there (sam3_min_score in
+    # memory_graph/config.py). At most min_score.
+    # read by: shared_services/segmentation/segmentation_service.py
+    lowest_min_score: 0.15
+    # Words answered in one SAM 3 pass, 1 or more. It sets how much GPU memory the
+    # service holds: 13.0 GB at 16, 9.0 GB at 8, 6.0 GB at 1. A 30-word photo takes about 1.7 s at 1
+    # and at 8 (T6.13, docs/bench-runs/2026-12-27-labbox-t6.13-shared-sam3.txt). This is the start
+    # value. Lower it while running to make room for AnyGrasp:
+    #   ros2 param set /segmentation_service max_prompts_per_pass 1
+    # read by: shared_services/segmentation/segmentation_service.py
+    max_prompts_per_pass: 8
     # No depth for a mask unless at least this share of its pixels has a reading. Too close to
     # the camera, the few readings left are background: a box at 0.15 m read 1.26 m (T1.24 3b).
     min_valid_depth_fraction: 0.5

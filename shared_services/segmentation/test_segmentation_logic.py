@@ -11,9 +11,12 @@ import numpy as np
 from segmentation_logic import (
     back_project,
     centroid_on_mask,
+    cutoff,
     depth_in_metres,
+    detections_for_words,
     detections_from_sam3,
     median_depth,
+    requested_words,
 )
 
 # A 640 x 480 camera with its centre exactly mid-image: CameraInfo.k, row by row.
@@ -174,6 +177,61 @@ class FromSam3(unittest.TestCase):
     def test_mismatched_counts_refused(self):
         with self.assertRaises(ValueError):
             detections_from_sam3(self.state([square_mask()], [0.9, 0.8]), 0.5, 5)
+
+
+class RequestedWords(unittest.TestCase):
+    def test_one_word_or_a_list(self):
+        self.assertEqual(requested_words(" red cup ", []), ["red cup"])
+        self.assertEqual(requested_words("", ["cup ", "table"]), ["cup", "table"])
+
+    def test_both_neither_or_an_empty_word_refused(self):
+        for prompt, prompts in (("cup", ["table"]), ("", []), ("  ", []), ("", ["cup", " "])):
+            with self.subTest(prompt=prompt, prompts=prompts), self.assertRaises(ValueError):
+                requested_words(prompt, prompts)
+
+
+class Cutoff(unittest.TestCase):
+    def test_zero_is_the_default(self):
+        self.assertEqual(cutoff(0.0, default=0.3, lowest=0.15), 0.3)
+
+    def test_a_request_may_go_down_to_the_lowest(self):
+        for asked in (0.15, 0.2, 0.5, 1.0):
+            self.assertEqual(cutoff(asked, 0.3, 0.15), asked)
+
+    def test_the_lowest_survives_the_message(self):
+        # a float32 field turns 0.35 into 0.3499999940, which is not a lower request
+        asked = float(np.float32(0.35))
+        self.assertLess(asked, 0.35)
+        self.assertAlmostEqual(cutoff(asked, 0.4, 0.35), 0.35, places=6)
+
+    def test_out_of_range_refused(self):
+        for asked in (0.149, 1.5, -0.2, math.nan):
+            with self.subTest(asked=asked), self.assertRaisesRegex(ValueError, "min_score"):
+                cutoff(asked, 0.3, 0.15)
+
+
+class DetectionsForWords(unittest.TestCase):
+    @staticmethod
+    def state(scores):
+        return {"masks": np.array([square_mask()] * len(scores)).reshape(-1, 1, 480, 640),
+                "scores": np.array(scores)}
+
+    def test_each_detection_says_its_word_and_all_are_best_first(self):
+        # the middle word finds nothing, so the third word must still be number 2
+        found = detections_for_words(
+            [self.state([0.5, 0.9]), self.state([]), self.state([0.7])], 0.3, 20)
+        self.assertEqual([(d.prompt_index, d.score) for d in found], [(0, 0.9), (2, 0.7), (0, 0.5)])
+
+    def test_the_cap_is_per_word(self):
+        many = self.state([0.9] * 25)
+        found = detections_for_words([many, many], 0.3, 20)
+        self.assertEqual([d.prompt_index for d in found], [0] * 20 + [1] * 20)
+        self.assertEqual(len(detections_for_words([many], 0.3, 255)), 25)
+
+    def test_scores_exactly_at_the_cutoff_are_kept(self):
+        state = self.state([0.3, 0.15, 0.149])
+        self.assertEqual(len(detections_for_words([state], 0.3, 20)), 1)
+        self.assertEqual(len(detections_for_words([state], 0.15, 20)), 2)
 
 
 if __name__ == "__main__":

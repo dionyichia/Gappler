@@ -12,3 +12,5 @@ bool                          has_point   # true only if depth and camera_info w
                                           #   depth_m is valid
 geometry_msgs/Point           point       # metres, in the reply header's frame_id (the camera's
                                           #   optical frame): x right, y down, z out of the lens
+uint32                        prompt_index  # which word of the request's prompts found it, from 0. 0 when
+                                          #   prompt was used

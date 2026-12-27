@@ -1,6 +1,7 @@
-"""Every vocabulary phrase on one photo in one SAM 3 pass (T6.3c).
+"""Every phrase on one photo in one SAM 3 pass (T6.3c), used by the segmentation service (T6.13)
+and by the memory graph's offline scripts.
 
-The repo's SAM 3 wrappers call Sam3Processor once per phrase, and each call
+A plain SAM 3 wrapper calls Sam3Processor once per phrase, and each call
 encodes the image again. The model itself takes a batch of queries, each an
 image id and a text id (FindStage, used in sam3/model/sam3_image.py:178), and
 SAM 3's own example examples/sam3_image_batched_inference.ipynb runs several
@@ -19,15 +20,22 @@ At most max_prompts_per_pass phrases go into one forward, because the image
 features are copied once per query.
 
 The results are the same dicts the per-phrase path gives (masks, boxes,
-scores), one per phrase in order, so sam3_adapter.detect reads either.
+scores), one per phrase in order, so memory_graph/sam3_adapter.detect reads either.
+
+The last photo is remembered: asking about exactly the same pixels again skips the
+image encoder (0.2 s on the lab box). Only the speed depends on earlier calls,
+never the answer (T6.13).
 
 torch and SAM 3 are imported on first use, so this module imports anywhere.
-Not yet run with the real model: the first run is the lab box check in T6.3c.
+Timed and compared with the real model on the lab box, 2026-10-20:
+docs/bench-runs/2026-10-20-labbox-t6.3c-sam3-batched-timing.txt.
 """
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
 
 
 def split_outputs(
@@ -66,29 +74,60 @@ def split_outputs(
 class BatchedSam3:
     """SAM 3 with every phrase of a photo in as few passes as possible.
 
-    `processor` is a sam3 Sam3Processor, for example `.processor` of the
-    segmentation service's Sam3 (shared_services/segmentation) or of the aria
-    SAM3Model. Its confidence threshold applies here too.
+    `processor` is a sam3 Sam3Processor. Its confidence threshold applies here too.
     """
 
     def __init__(self, processor: Any, max_prompts_per_pass: int = 16) -> None:
-        if max_prompts_per_pass < 1:
-            raise ValueError(f"max_prompts_per_pass must be 1 or more, got {max_prompts_per_pass}")
         self.processor = processor
-        self.max_prompts_per_pass = int(max_prompts_per_pass)
+        self._photo: Optional[np.ndarray] = None            # the last photo's pixels
+        self._state: Optional[Dict[str, Any]] = None        # and its image features, on the GPU
+        self.max_prompts_per_pass = max_prompts_per_pass
+        self.set_max_prompts_per_pass(max_prompts_per_pass)
+
+    def set_max_prompts_per_pass(self, count: int) -> None:
+        """Change how many phrases share a pass, without reloading SAM 3.
+
+        Lowering it is how the caller makes room on the GPU, so it also forgets the photo and
+        hands the memory PyTorch keeps for reuse back to the card."""
+        if count < 1:
+            raise ValueError(f"max_prompts_per_pass must be 1 or more, got {count}")
+        lowered = count < self.max_prompts_per_pass
+        self.max_prompts_per_pass = int(count)
+        if lowered:
+            import torch
+
+            self._forget_photo()
+            torch.cuda.empty_cache()                        # does nothing without a GPU
+
+    def _forget_photo(self) -> None:
+        self._photo = self._state = None
+
+    def _encoded(self, image: Any) -> Dict[str, Any]:
+        """The image's state from the processor: the last one if every pixel matches, else new."""
+        pixels = np.asarray(image)
+        if self._state is None or not np.array_equal(pixels, self._photo):
+            self._forget_photo()                            # first, so two never share the GPU
+            self._state = self.processor.set_image(image)   # the image encoder
+            self._photo = pixels.copy()                     # the caller may reuse its array
+        return self._state
 
     def process_text_prompt(self, image: Any, prompt: str) -> Dict[str, Any]:
         """One phrase, the way the wrappers do it: image encoder, then text.
-        Kept so the two paths can be compared on the same model."""
-        state = self.processor.set_image(image)
-        return self.processor.set_text_prompt(state=state, prompt=prompt)
+        The service answers one-word requests this way, and it lets the two paths be compared."""
+        state = self._encoded(image)
+        try:
+            # it writes the answer into the state and returns that, so take out only the answer
+            answer = self.processor.set_text_prompt(state=state, prompt=prompt)
+            return {key: answer[key] for key in ("masks", "boxes", "scores")}
+        finally:
+            self.processor.reset_all_prompts(state)         # the remembered photo keeps no word
 
     def process_text_prompts(self, image: Any, prompts: Sequence[str]) -> List[Dict[str, Any]]:
         """Every phrase on one image: one result dict per phrase, in order."""
         prompts = list(prompts)
         if not prompts:
             return []
-        state = self.processor.set_image(image)          # the image encoder, once
+        state = self._encoded(image)
         shape = (state["original_height"], state["original_width"])
         results: List[Dict[str, Any]] = []
         step = self.max_prompts_per_pass

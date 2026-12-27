@@ -921,6 +921,10 @@ target. Worth a look at T5.5.
 The problem in one line: every model in this system shares one 16 GB card, and HiCo-Nav adds three
 more.
 
+**Update 2026-12-23.** The memory graph uses SAM 3 on single photos, with no YOLO-World or MobileSAM
+and no video tracking `[code]`. It still loads its own SAM 3, so the duplicate-model problem is back
+until `T6.13` moves it onto the shared segmentation service. Zongzhe agreed and the code is built and checked on the lab box with recordings (2026-12-27). The PR is left.
+
 #### The design: boot every process, do not boot every model
 
 Today `/manipulation/start` does not "turn the arm on". It cold-starts seven processes, including a
@@ -1673,3 +1677,5 @@ tidiness item, and it does not need the lab machine. See §2.5.
 | 2026-10-21 | Claude Opus 5.5 + Dion | §2.2: the grasp side using the reference is now `T8.9`. §2.13: the matcher's gaze fixed by `T8.5` (PR #100), with the box replay results. |
 | 2026-10-26 | Claude Opus 5.5 + Dion | §2.16 added: the orchestrator design (phases as actions with outcomes, who retries what, the agentic clarification node, parking where the arm can grasp). Tasks in M11 and M12. |
 | 2026-12-23 | Claude (Opus 5.6) + Dion | §2.16: the orchestrator is mandatory, Dion builds it, speaker bought, ask out loud when the user is not found. |
+| 2026-12-23 | Claude (Opus 5.6) + Dion | §2.14: the memory graph loads a second SAM 3, sharing one service is proposed as `T6.13`. |
+| 2026-12-27 | Claude (Opus 5.6) + Dion | §2.14: Dion builds `T6.13`, Zongzhe reviews. Plan details are in its task log row. |

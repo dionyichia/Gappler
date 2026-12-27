@@ -1,4 +1,4 @@
-"""The batched SAM 3 path's own logic (sam3_batched.py), without SAM 3.
+"""The batched SAM 3 path's own logic (shared_services/segmentation/sam3_batched.py), without SAM 3.
 
 split_outputs gets made-up forward_grounding outputs. The pass splitting is
 checked with a stand-in processor and a stand-in forward. Needs torch, so it is
@@ -8,11 +8,12 @@ skipped where torch is missing. The real model runs only on the lab box (T6.3c).
 import unittest
 
 try:
+    import numpy as np
     import torch
 except ImportError as exc:  # pragma: no cover - depends on the machine
-    raise unittest.SkipTest(f"needs torch: {exc}")
+    raise unittest.SkipTest(f"needs numpy and torch: {exc}")
 
-from memory_graph.sam3_batched import BatchedSam3, split_outputs
+from shared_services.segmentation.sam3_batched import BatchedSam3, split_outputs
 
 H, W = 40, 80      # the image
 MH, MW = 10, 20    # the mask grid SAM 3 predicts on
@@ -78,7 +79,20 @@ class FakeProcessor:
 
     def set_image(self, image):
         self.images += 1
-        return {"original_height": H, "original_width": W, "backbone_out": {}}
+        return {"original_height": H, "original_width": W, "backbone_out": {}, "image": image}
+
+    def set_text_prompt(self, state, prompt):
+        """Writes into the state and returns it, as Sam3Processor does. The answer depends on
+        the photo and the word, and an earlier word left behind is an error."""
+        assert "scores" not in state, "the state still holds an earlier word"
+        value = float(np.sum(state["image"])) + len(prompt)
+        state.update(masks=torch.ones(1, 1, H, W, dtype=torch.bool), boxes=torch.zeros(1, 4),
+                     scores=torch.tensor([value]), masks_logits="big")
+        return state
+
+    def reset_all_prompts(self, state):
+        for key in ("masks", "boxes", "scores", "masks_logits"):
+            state.pop(key, None)
 
 
 class CountingBatchedSam3(BatchedSam3):
@@ -113,6 +127,103 @@ class PassesTest(unittest.TestCase):
     def test_a_pass_needs_at_least_one_phrase(self):
         with self.assertRaises(ValueError):
             BatchedSam3(FakeProcessor(), max_prompts_per_pass=0)
+
+
+def photo(value=0):
+    return np.full((H, W, 3), value, np.uint8)
+
+
+class RememberedPhotoTest(unittest.TestCase):
+    """The last photo's features are reused only for the very same pixels (T6.13)."""
+
+    def setUp(self):
+        self.sam = CountingBatchedSam3(FakeProcessor(), max_prompts_per_pass=8)
+
+    def test_same_pixels_are_encoded_once(self):
+        self.sam.process_text_prompts(photo(), ["a"])
+        self.sam.process_text_prompts(photo(), ["b"])      # another array, equal pixels
+        self.sam.process_text_prompt(photo(), "c")
+        self.assertEqual(self.sam.processor.images, 1)
+
+    def test_one_changed_pixel_encodes_again(self):
+        changed = photo()
+        changed[H - 1, W - 1, 2] = 1
+        self.sam.process_text_prompts(photo(), ["a"])
+        self.sam.process_text_prompts(changed, ["a"])
+        self.assertEqual(self.sam.processor.images, 2)
+
+    def test_same_pixels_in_another_shape_encode_again(self):
+        self.sam.process_text_prompts(photo(), ["a"])
+        self.sam.process_text_prompts(photo().reshape(W, H, 3), ["a"])
+        self.assertEqual(self.sam.processor.images, 2)
+
+    def test_a_photo_changed_in_place_encodes_again(self):
+        image = photo()
+        self.sam.process_text_prompts(image, ["a"])
+        image[0, 0, 0] = 9
+        self.sam.process_text_prompts(image, ["a"])
+        self.assertEqual(self.sam.processor.images, 2)
+
+    def test_a_b_a_gives_the_same_answers_as_fresh_calls(self):
+        asked = [(photo(1), "cup"), (photo(1), "table"), (photo(2), "cup"), (photo(1), "cup")]
+        shared = [self.sam.process_text_prompt(i, p) for i, p in asked]
+        for (image, prompt), got in zip(asked, shared):
+            fresh = BatchedSam3(FakeProcessor()).process_text_prompt(image, prompt)
+            self.assertEqual(float(got["scores"][0]), float(fresh["scores"][0]))
+
+    def test_a_result_holds_only_the_answer(self):
+        result = self.sam.process_text_prompt(photo(), "cup")
+        self.assertEqual(set(result), {"masks", "boxes", "scores"})   # no image features kept alive
+
+    def test_a_failed_word_leaves_nothing_behind(self):
+        real, fake = self.sam.processor.set_text_prompt, self.sam.processor
+
+        def fail(state, prompt):
+            real(state, prompt)
+            raise RuntimeError("CUDA out of memory")
+
+        fake.set_text_prompt = fail
+        with self.assertRaises(RuntimeError):
+            self.sam.process_text_prompt(photo(), "cup")
+        fake.set_text_prompt = real
+        self.assertEqual(len(self.sam.process_text_prompt(photo(), "cup")["scores"]), 1)
+
+    def test_a_photo_that_failed_to_encode_is_not_remembered(self):
+        self.sam.process_text_prompts(photo(1), ["a"])
+        real = self.sam.processor.set_image
+
+        def fail(image):
+            raise RuntimeError("CUDA out of memory")
+
+        self.sam.processor.set_image = fail
+        with self.assertRaises(RuntimeError):
+            self.sam.process_text_prompts(photo(2), ["a"])
+        self.sam.processor.set_image = real
+        self.sam.process_text_prompts(photo(2), ["a"])
+        self.assertEqual(self.sam.processor.images, 2)
+
+
+class LiveSettingTest(unittest.TestCase):
+    def test_lowering_words_per_pass_splits_smaller_and_forgets_the_photo(self):
+        sam = CountingBatchedSam3(FakeProcessor(), max_prompts_per_pass=8)
+        sam.process_text_prompts(photo(), ["a", "b"])
+        sam.set_max_prompts_per_pass(1)
+        self.assertIsNone(sam._state)                       # its GPU memory is given back
+        sam.process_text_prompts(photo(), ["a", "b"])
+        self.assertEqual(sam.passes, [["a", "b"], ["a"], ["b"]])
+
+    def test_raising_it_keeps_the_photo(self):
+        sam = CountingBatchedSam3(FakeProcessor(), max_prompts_per_pass=1)
+        sam.process_text_prompts(photo(), ["a"])
+        sam.set_max_prompts_per_pass(8)
+        sam.process_text_prompts(photo(), ["a"])
+        self.assertEqual(sam.processor.images, 1)
+
+    def test_under_one_is_refused_and_changes_nothing(self):
+        sam = CountingBatchedSam3(FakeProcessor(), max_prompts_per_pass=4)
+        with self.assertRaises(ValueError):
+            sam.set_max_prompts_per_pass(0)
+        self.assertEqual(sam.max_prompts_per_pass, 4)
 
 
 if __name__ == "__main__":
