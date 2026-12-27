@@ -15,10 +15,11 @@ segmentation_service:
     # memory_graph/config.py). At most min_score.
     # read by: shared_services/segmentation/segmentation_service.py
     lowest_min_score: 0.15
-    # Words answered in one SAM 3 pass, 1 or more. It sets how much GPU memory the
-    # service holds: 13.0 GB at 16, 9.0 GB at 8, 6.0 GB at 1. A 30-word photo takes about 1.7 s at 1
-    # and at 8 (T6.13, docs/bench-runs/2026-12-27-labbox-t6.13-shared-sam3.txt). This is the start
-    # value. Lower it while running to make room for AnyGrasp:
+    # Words answered in one SAM 3 pass, 1 or more. It sets how much GPU memory the service holds.
+    # With the glasses, wrist camera and graph all asking: 7.0 GB at 1, 8.9 GB at 8. A 30-word graph
+    # photo then takes about 3.0 s at 1, 2.6 s at 8. Over 8 changes nothing while no request
+    # has more than 8 words (T6.13, docs/bench-runs/2026-12-27-labbox-t6.13-shared-sam3.txt). This is
+    # the start value. Lower it while running to make room for AnyGrasp:
     #   ros2 param set /segmentation_service max_prompts_per_pass 1
     # read by: shared_services/segmentation/segmentation_service.py
     max_prompts_per_pass: 8

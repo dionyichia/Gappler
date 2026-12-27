@@ -1,8 +1,8 @@
 T6.13: one shared SAM 3 service for the glasses, the wrist camera and the memory graph
 2026-12-27, lab box, NVIDIA GeForce RTX 4060 Ti 16 GB. Run over SSH by Claude Opus 5.6 for Dion.
-Recordings only: no camera, no robot. Private ROS channels 171 to 182, localhost only.
+Recordings only: no camera, no robot. Private ROS channels 171 to 194, localhost only.
 Code: branch t6.13-shared-sam3 on dev 4b3b770, before its first commit, in a scratch clone. Only the
-two message packages were built, not the full ./build.sh.
+two message packages were built for sections 1 to 8. Section 9 is the full build.
 
 Recordings
   Graph    the 55 photos Zongzhe's run_drive kept from the live drive of 2026-10-21 (640x480, LiDAR
@@ -65,5 +65,30 @@ Tests
   106 MiB of GPU memory each (640x480 photo. SAM 3 resizes every photo to 1008x1008, so other sizes
   should cost the same [inferred]).
 
-Not run: Whisper and Qwen on the card at the same time, two cameras both feeding the graph, the full
-./build.sh and the other L4 checks.
+8. Rerun the same evening, with three photos remembered (ROS channels 184 to 194)
+  Tests: segmentation 50, aria client 28, grasp client 24, memory graph 447: all pass, none skipped.
+  bench/segmentation_service.sh PASS. bench/anygrasp_replay.sh PASS.
+  The two worst cases, one run each, median and max. C: graph photo every 4 s. D: back to back. Both with
+  glasses and wrist camera.
+    words per pass   run   graph photo      word to Target   service holds
+    8, one photo     C     3.15 / 3.75 s    1.21 / 1.47 s    8916 MiB   (section 3)
+    8, one photo     D     3.22 / 3.83 s    1.24 / 1.59 s    8916 MiB   (section 3)
+    1                C     2.88 / 3.33 s    1.25 / 1.66 s    7012 MiB
+    1                D     3.16 / 3.73 s    1.31 / 1.81 s    7012 MiB
+    8                C     2.53 / 3.20 s    1.40 / 1.51 s    8916 MiB
+    8                D     2.66 / 3.23 s    1.23 / 1.80 s    8916 MiB
+    16 (same as 8)   C     2.69 / 3.12 s    1.22 / 1.51 s    8916 MiB
+    16 (same as 8)   D     2.65 / 3.33 s    1.25 / 1.78 s    8916 MiB
+  No request failed. Remembering three photos makes a graph photo about 0.6 s faster at 8 words.
+  16 tests nothing new: the graph sends 8 words per request, so no pass ever holds more. Section 4's 13 GB
+  at 16 came from requests of 16 words. The two 16 rows show how much a run varies.
+  1 word per pass is 0.35 to 0.5 s slower per graph photo than 8 here, unlike in section 4 (graph alone). The
+  glasses show no difference beyond the variation: 8 words are said in each run.
+  Whole card in C and D: about 9.8 GB at 1, 11.7 GB at 8. With AnyGrasp's 3.4 GB added [inferred]: about
+  13.1 GB at 1, 15.0 GB at 8, of 16 GB. This replaces the 12.0 GB at 1 in section 5.
+
+9. ./build.sh in the scratch clone: PASS, 25 packages in 5 min 44 s. Not a clean build: the two message
+  packages were already there.
+
+Not run: Whisper and Qwen on the card at the same time, two cameras both feeding the graph, ./build.sh nav
+and the other L4 checks.
