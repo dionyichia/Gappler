@@ -1,4 +1,4 @@
-"""T3.10: does Nav2 finish a goal that is close and beside or behind the robot? Simulation only, domain 131.
+"""T3.10: does Nav2 finish a goal that is close and beside or behind the robot? Simulation only, domain 131 or 145.
 
 NOT part of the default robot_sim.sh run: with dev's settings the "side" cases are expected to fail.
 Marks and the reason for each number: docs/bench-runs/2026-12-28-t3.10-stands-still.txt.
@@ -27,6 +27,7 @@ from test_robot_sim_nav2 import Probe, REPO, send_goal
 # case -> (distance m, bearing deg). The goal heading is the start heading.
 CASES = {"ahead": (0.30, 0), "left": (0.25, 105), "right": (0.25, -105), "back_far": (1.00, 180)}
 LIMIT_S = 60.0  # sim seconds
+DOMAINS = ("131", "145")  # 131 is the bench's; 145 while another program holds 131's DDS port lock
 PARAM = "FollowPath.PathAngleCritic.threshold_to_consider"
 
 
@@ -50,7 +51,7 @@ def run(case: str, path_angle) -> bool:
     try:
         with log_path.open("w") as log:
             process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", "world:=room",
-                                        "slam:=true", "nav2:=true"], stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+                                        "slam:=true", "nav2:=true", "arm:=true"], stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             probe.launch = process
             probe.wait_until(lambda: probe.sim_time is not None and probe.path, 60, "/clock and the true pose")
             probe.wait_until(probe.nav.server_is_ready, 90, "the navigate_to_pose server")
@@ -75,8 +76,8 @@ def run(case: str, path_angle) -> bool:
 
 
 def main() -> None:
-    if os.environ.get("ROS_DOMAIN_ID") != "131" or os.environ.get("ROS_LOCALHOST_ONLY") != "1":
-        raise RuntimeError("REFUSED: needs ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1")
+    if os.environ.get("ROS_DOMAIN_ID") not in DOMAINS or os.environ.get("ROS_LOCALHOST_ONLY") != "1":
+        raise RuntimeError("REFUSED: needs ROS_DOMAIN_ID 131 or 145 and ROS_LOCALHOST_ONLY=1")
     path_angle = next((float(a.split("=")[1]) for a in sys.argv[1:] if a.startswith("path_angle=")), None)
     cases = [a for a in sys.argv[1:] if "=" not in a] or list(CASES)
     failed = [case for case in cases if not run(case, path_angle)]

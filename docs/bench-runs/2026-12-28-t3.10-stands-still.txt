@@ -50,7 +50,7 @@ needs its own test with marks. 0.25 is ASSUMED, not derived.
 3. REPRODUCING TEST AND MARKS (written before any run)
 
 bench/nodes/test_robot_sim_near_goal.py: world `room` (nothing within 0.88 m of the start), dev's settings, a fresh simulation per case, goal relative
-to the start pose, goal heading = start heading. Passed = Nav2 SUCCEEDED within 60 s of simulation time.
+to the start pose, goal heading = start heading, arm:=true as in all drives. Passed = Nav2 SUCCEEDED within 60 s of simulation time.
   case       goal                        why
   ahead      0.30 m, 0 degrees           control: close but in front
   left       0.25 m, +105 degrees        the middle of the observed stalls (bearing about 106, distance 0.16 to 0.46 m)
@@ -61,7 +61,7 @@ to the start pose, goal heading = start heading. Passed = Nav2 SUCCEEDED within 
 M1 REPRODUCED      left and right each fail in at least 2 of 3, ahead and back_far pass 3 of 3.
 M2 CAUSE CONFIRMED with path_angle=0.15 (set on the running controller, no file changed) left and right pass 3 of 3, ahead and back_far stay 3 of 3.
 If M1 fails, the cause above is not shown. If M1 holds and M2 fails, the standing is shown and the cause is not.
-Run: ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1, sourced as in bench/robot_sim.sh,
+Run: ROS_DOMAIN_ID=145 (or 131) ROS_LOCALHOST_ONLY=1, nav and arm builds sourced,
   python3 bench/nodes/test_robot_sim_near_goal.py
   python3 bench/nodes/test_robot_sim_near_goal.py path_angle=0.15
 About 24 simulation starts, roughly 30 minutes (ASSUMED from about 1 minute per start).
