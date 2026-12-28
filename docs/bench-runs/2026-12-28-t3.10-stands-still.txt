@@ -134,3 +134,23 @@ About 42 starts, up to 75 minutes.
 
 A copy of the T12.7 drive runner counts a point the runner made up as passed within 0.5 m and records how many times (points_passed_near).
 Kept in the session notes folder (run_waypoint_pass.py), not used by the running scan-height test, not yet run.
+
+9. LAB BOX RUN: wz_std. Marks and rules written before the start (2026-12-28 about 14:30).
+
+Where 1.0 comes from. Heading spread of the sampled paths after N steps of independent noise: wz_std x 0.05 x sqrt(N), N = 56:
+  wz_std            0.4    0.8    1.0    1.2
+  spread (deg)      9      17     21     26
+To cover a 90 degree turn at two spreads within one 2.8 s horizon would need wz_std 2.1, more than wz_max 1.0. So NO SUM GIVES 1.0: the need is met over
+several cycles (the plan is carried on), which the sum does not describe. 1.0 is the value the port needed, and the largest that is not above the turn
+limit itself. It stays ASSUMED. 0.8 and 1.2 are run on the two side cases only, to show where the edge is.
+
+Sets: FollowPath.wz_std 0.4 (dev, set explicitly) and 1.0, each read back before each drive. Nine cases, 3 rounds, sets in turn; after each round
+left and right with 0.8 and 1.2. Stops after 70 minutes, a cut run has whole earlier rounds.
+Dropped: a drive with simulation speed under 0.7 (ASSUMED floor, the lab box's median was 0.77 in the T12.7 confirm run), or that never started.
+M3 baseline     0.4: left, right fail at least 2 of 3. The other seven pass 3 of 3.
+M4 stall        1.0: left, right pass at least 2 of 3.
+M5 goals        1.0: ahead, back_far, normal, turned, park pass 3 of 3, final heading within 0.30 rad, median time at most 1.2 times dev's.
+M6 gaps         1.0: doorway, pillars pass 3 of 3 without touch, and the closest gap is at most 0.03 m smaller than dev's (ASSUMED, half the position error).
+M7 shaking      1.0: on normal, turned, doorway, pillars the RMS change of the turn command is at most 1.5 times dev's (ASSUMED).
+M8 computing    1.0: controller CPU per simulated second at most 1.1 times dev's, no more missed-rate warnings (same number of samples, so expected equal).
+Not covered: doors in the homes (hdb5 needs the position stand-in), parking runs, the real robot.
