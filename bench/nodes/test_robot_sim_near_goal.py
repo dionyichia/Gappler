@@ -134,10 +134,14 @@ def run(case: str, changes: dict, yaw_tolerance: float) -> bool:
                 half = math.radians(goal_yaw) / 2
                 goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(half), math.cos(half)
                 probe.wait_until(lambda: probe.tf.can_transform("map", "robot_base_link", Time()), 30, "TF map -> robot_base_link")
-                sent = probe.nav.send_goal_async(goal)
-                probe.wait_until(sent.done, 30, "an answer to the goal")
-                handle = sent.result()
-                assert handle.accepted, "Nav2 rejected the goal"
+                for _ in range(30):  # Nav2 rejects goals until it is ready, as in send_goal
+                    sent = probe.nav.send_goal_async(goal)
+                    probe.wait_until(sent.done, 30, "an answer to the goal")
+                    handle = sent.result()
+                    if handle.accepted:
+                        break
+                    probe.spin_sim(2.0)
+                assert handle.accepted, "Nav2 rejected the goal 30 times"
             result, started = handle.get_result_async(), probe.sim_time
 
             def done():
@@ -181,7 +185,15 @@ def main() -> None:
     nav2 = yaml.safe_load((REPO / "nav/robot_slam/config/nav2_params.yaml").read_text())
     yaw_tolerance = nav2["controller_server"]["ros__parameters"]["general_goal_checker"]["yaw_goal_tolerance"]
     cases = [a for a in sys.argv[1:] if "=" not in a] or list(CASES)
-    failed = [case for case in cases if not run(case, changes, yaw_tolerance)]
+    failed = []
+    for case in cases:
+        try:
+            ok = run(case, changes, yaw_tolerance)
+        except AssertionError as error:  # a drive that never started: say so and go on, it is not a result
+            print(f"BROKEN {case}: {error}", flush=True)
+            ok = False
+        if not ok:
+            failed.append(case)
     print(f"failed: {failed}", flush=True)
     sys.exit(1 if failed else 0)
 
