@@ -66,14 +66,27 @@ Run: ROS_DOMAIN_ID=145 (or 131) ROS_LOCALHOST_ONLY=1, nav and arm builds sourced
   python3 bench/nodes/test_robot_sim_near_goal.py path_angle=0.15
 About 24 simulation starts, roughly 30 minutes (ASSUMED from about 1 minute per start).
 
-4. PROPOSAL FOR SHERMAN (nothing changed on dev)
+4. RESULT (pluto, 2026-12-28 13:10 to 13:35, commit 223fae5, domain 145, arm on, ~/t310-still/run.log)
+Three rounds, dev's settings and path_angle=0.15 in turn.
+  case       dev's settings                                   path_angle=0.15
+  ahead      3 of 3 passed, 1.2 s                             3 of 3 passed
+  left       0 of 3 passed, ends 0.34 m from the goal         0 of 2 passed, ends 0.35 m
+  right      0 of 3 passed, ends 0.28 m from the goal         0 of 2 passed, ends 0.27 to 0.28 m
+  back_far   3 of 3 passed, 11.8 s                            2 of 2 passed
+Round 2 with 0.15 ran only `ahead`: `left` did not start (90 s without the navigate_to_pose server) and the rest of that call was lost. Not run again.
 
-One line, after M2 holds: FollowPath.PathAngleCritic.threshold_to_consider 0.5 -> 0.15.
-Reason: the critic should stay on until the goal checker is satisfied, so the number is general_goal_checker.xy_goal_tolerance (0.15), with a test that
-fails when the two differ. It acts only when the goal is more than 1.0 rad off the heading (max_angle_to_furthest), so straight approaches do not change.
-Before it goes to dev: the door and parking drives again, since it changes the last 0.5 m of every goal. The real robot reads the same file.
-Separately, for test runners: an intermediate point should count as passed when the robot is within 0.5 m, not wait for Nav2 to succeed. That removes a
-failure that a single goal would not have.
-Not proposed: allowing reverse (vx_min < 0). It changes how the robot drives everywhere.
+M1 REPRODUCED: MET. M2 CAUSE CONFIRMED: NOT MET. The standing is reproduced, the cause given in section 1 is NOT shown.
 
-Result of the runs: NOT RUN YET.
+- At the end of `left` and `right` the goal is about 90 to 100 degrees off the heading and about 0.3 m away, the same picture as the saved drives.
+- The robot does not stay put from the start as section 1 guessed: it drives first (`left` ends 0.53 m to the side) and then rests beside the goal.
+- 0.15 changed nothing measurable. The controller accepted the value, but it was not checked that the critic used it (it prints nothing), so this
+  cannot separate "the value did not take effect" from "PathAngleCritic does not matter here".
+
+5. PROPOSAL FOR SHERMAN (nothing changed on dev)
+a) NO drive setting change now. The line proposed before the run (PathAngleCritic threshold 0.5 to 0.15) is WITHDRAWN.
+b) Change test runners only: an intermediate point counts as passed within 0.5 m. In the confirm run this removes the case behind 35 of 73 failures, so
+   driving results stop counting a failure that one goal per room would not have. 0.5 m is the distance inside which the path critics are off (ASSUMED
+   to be the right line: the rest distances seen were 0.16 to 0.46 m). Those drives could still fail later on the way.
+c) Then find the controller cause with this test (about 1 minute per case), one change at a time, marks first, each set in a params file at launch so
+   it cannot be in doubt: PathAngleCritic threshold 0.15, then GoalAngleCritic and GoalCritic off or on, then reverse allowed (vx_min below 0, diagnosis
+   only). It matters on the real robot for any goal that ends up close beside it. [inferred]
