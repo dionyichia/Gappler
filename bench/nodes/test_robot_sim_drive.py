@@ -26,6 +26,8 @@ except ImportError as error:
 
 REPO = Path(__file__).resolve().parents[2]
 LOG = REPO / "log/robot_sim_drive.log"
+import sim_start
+
 LINKS = {"robot_base_link", "lw_Link", "rw_link", "livox_frame", "livox_imu", "frc_Link", "flc_Link", "brc_Link", "blc_Link",
          "cage_post_front_left", "cage_post_front_right", "cage_post_rear_left", "cage_post_rear_right",
          "middle_plate", "top_plate", "battery_box", "computer_box", "post_left", "post_right",
@@ -179,24 +181,20 @@ def main() -> None:
     if os.environ.get("ROS_DOMAIN_ID") != "131" or os.environ.get("ROS_LOCALHOST_ONLY") != "1":
         raise RuntimeError("REFUSED: needs ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1")
     rclpy.init()
-    probe = Probe()
-    process = None
+    probe = process = None
     LOG.parent.mkdir(exist_ok=True)
     try:
-        with LOG.open("w") as log:
-            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py"],
-                                       stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-            probe.launch = process
-            probe.wait_until(lambda: probe.sim_time is not None and probe.odom is not None, 60,
-                             f"/clock and /odom (launch log: {LOG})")
-            test_processed_urdf_has_expected_links(probe)
-            test_robot_rests_level(probe)
-            test_imu_at_rest(probe)
-            test_cmd_vel_moves_odom(probe)
+        process, probe = sim_start.start(Probe, [], LOG,
+            lambda probe: probe.sim_time is not None and probe.odom is not None, 60)
+        test_processed_urdf_has_expected_links(probe)
+        test_robot_rests_level(probe)
+        test_imu_at_rest(probe)
+        test_cmd_vel_moves_odom(probe)
     finally:
         if process is not None:
             stop_process(process)
-        probe.node.destroy_node()
+        if probe is not None:
+            probe.node.destroy_node()
         rclpy.shutdown()
 
 

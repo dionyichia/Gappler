@@ -3,7 +3,6 @@ import math
 import os
 from pathlib import Path
 import shutil
-import subprocess
 import sys
 import time
 
@@ -24,6 +23,7 @@ except (ImportError, LookupError) as error:  # PackageNotFoundError is a LookupE
     sys.exit(3)
 
 from test_robot_sim_drive import Probe, stop_process, test_cmd_vel_moves_odom
+import sim_start
 
 REPO = Path(__file__).resolve().parents[2]
 LOG = REPO / "log/robot_sim_arm.log"
@@ -118,22 +118,18 @@ def run(probe_class, log_path, tests, world="room", extra=()):
     if os.environ.get("ROS_DOMAIN_ID") != "131" or os.environ.get("ROS_LOCALHOST_ONLY") != "1":
         raise RuntimeError("REFUSED: needs ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1")
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)  # Ctrl-C reaches the cleanup below as KeyboardInterrupt
-    probe = probe_class()
-    process = None
+    probe = process = None
     log_path.parent.mkdir(exist_ok=True)
     try:
-        with log_path.open("w") as log:
-            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", f"world:={world}", "arm:=true",
-                                        *extra],
-                                       stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-            probe.launch = process
-            probe.wait_until(lambda: probe.sim_time is not None, 60, f"/clock (launch log: {log_path})")
-            for test in tests:
-                test(probe)
+        process, probe = sim_start.start(probe_class, [f"world:={world}", "arm:=true", *extra], log_path,
+            lambda probe: probe.sim_time is not None, 60)
+        for test in tests:
+            test(probe)
     finally:
         if process is not None:
             stop_process(process)
-        probe.node.destroy_node()
+        if probe is not None:
+            probe.node.destroy_node()
         rclpy.shutdown()
 
 

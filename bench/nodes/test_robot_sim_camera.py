@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 import shutil
 import statistics
-import subprocess
 import sys
 
 try:
@@ -24,6 +23,7 @@ except ImportError as error:
     sys.exit(3)
 
 from test_robot_sim_drive import Probe, stop_process
+import sim_start
 
 REPO = Path(__file__).resolve().parents[2]
 LOG = REPO / "log/robot_sim_camera.log"
@@ -245,27 +245,24 @@ def main() -> None:
     if os.environ.get("ROS_DOMAIN_ID") != "131" or os.environ.get("ROS_LOCALHOST_ONLY") != "1":
         raise RuntimeError("REFUSED: needs ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1")
     rclpy.init()
-    probe = CameraProbe()
-    process = None
+    probe = process = None
     LOG.parent.mkdir(exist_ok=True)
     try:
-        with LOG.open("w") as log:
-            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", "world:=hdb5"],
-                                       stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-            probe.launch = process
-            probe.wait_until(lambda: probe.sim_time is not None, 60, f"/clock (launch log: {LOG})")
-            test_image_stream(probe)
-            test_camera_info(probe)
-            test_mount_tf(probe)
-            test_image_not_blank(probe)
-            test_image_has_gradients(probe)
-            test_depth_stream(probe)
-            test_depth_info(probe)
-            test_depth_matches_lidar(probe)
+        process, probe = sim_start.start(CameraProbe, ["world:=hdb5"], LOG,
+            lambda probe: probe.sim_time is not None, 60)
+        test_image_stream(probe)
+        test_camera_info(probe)
+        test_mount_tf(probe)
+        test_image_not_blank(probe)
+        test_image_has_gradients(probe)
+        test_depth_stream(probe)
+        test_depth_info(probe)
+        test_depth_matches_lidar(probe)
     finally:
         if process is not None:
             stop_process(process)
-        probe.node.destroy_node()
+        if probe is not None:
+            probe.node.destroy_node()
         rclpy.shutdown()
 
 

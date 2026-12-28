@@ -144,3 +144,9 @@ gripper_standin:
   pad_half_width_m: 0.009        # half the width of a pad, across it (finger mesh). Only the box between the two pads must fit the opening; read by scripts/gripper_standin.py
   min_pad_overlap_m: 0.010       # this much pad must lie beside the box, or the close is a miss. 10 of 16 mm: a tip that only catches an edge would likely slip on the real gripper. Raise to be stricter; read by scripts/gripper_standin.py
   release_position_min: 900      # Gripperset position (1 to 1000 = 0 to 70 mm) from which "open" releases; 900 = 63 mm, wider than the box; below it counts as closing; read by scripts/gripper_standin.py
+
+# Start-up of a simulation test (T0.25o). A lost ROS 2 reply now and then leaves a start hanging for ever, about 1 in 9 on
+# the lab box. Read by bench/nodes/sim_start.py. Only the start-up is retried, never a run that got a goal.
+start_up:
+  retries: 2          # at 1 failed start in 4 (the worst seen, 10 of 37), all three fail about 1 time in 64
+  nav2_active_s: 120  # the slowest of 332 good starts took 31 s; about 4 times that, for a loaded computer

@@ -11,7 +11,6 @@ import math
 import os
 from pathlib import Path
 import shutil
-import subprocess
 import sys
 import time
 
@@ -31,6 +30,7 @@ except ImportError as error:
     sys.exit(3)
 
 from test_robot_sim_drive import Probe as DriveProbe, stop_process
+import sim_start
 
 REPO = Path(__file__).resolve().parents[2]
 REAL_MAP = Path("~/maps/current_map.yaml").expanduser()
@@ -193,35 +193,31 @@ def main() -> None:
         raise RuntimeError("REFUSED: needs ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1")
     real_before = mtime(REAL_MAP)
     rclpy.init()
-    probe = Probe(cloud_topic=not fastlivo)
-    process = None
+    probe = process = None
     standin, logs = None, []
     if fastlivo:
         from test_robot_sim_fastlivo import start_standin  # imported here: it needs numpy and the Livox messages
         LOG = REPO / "log/robot_sim_slam_fastlivo.log"
     LOG.parent.mkdir(exist_ok=True)
     try:
-        with LOG.open("w") as log:
-            started = time.time()
-            arguments = ["slam:=true"] + (["odom_source:=fastlivo"] if fastlivo else [])
-            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py"] + arguments,
-                                       stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-            probe.launch = process
-            probe.wait_until(lambda: probe.sim_time is not None, 60, f"/clock (launch log: {LOG})")
-            if fastlivo:
-                # The stand-in plays FAST-LIVO2. The launch starts the real bridge, so none is started here.
-                standin = start_standin("none", "robot_sim_slam_fastlivo_standin.log", logs)
-                test_scan_sees_box_ahead(probe)
-                test_slam_publishes_map_and_tf(probe)
-                test_map_position_follows_a_drive(probe)
-                test_real_map_untouched(probe, started, real_before)
-            else:
-                test_cloud_frame_and_rate(probe)
-                test_scan_sees_box_ahead(probe)
-                test_slam_publishes_map_and_tf(probe)
-                test_map_position_follows_a_drive(probe)
-                test_self_hits_like_real_robot(probe)
-                test_real_map_untouched(probe, started, real_before)
+        started = time.time()
+        arguments = ["slam:=true"] + (["odom_source:=fastlivo"] if fastlivo else [])
+        process, probe = sim_start.start(lambda: Probe(cloud_topic=not fastlivo), arguments, LOG,
+            lambda probe: probe.sim_time is not None, 60)
+        if fastlivo:
+            # The stand-in plays FAST-LIVO2. The launch starts the real bridge, so none is started here.
+            standin = start_standin("none", "robot_sim_slam_fastlivo_standin.log", logs)
+            test_scan_sees_box_ahead(probe)
+            test_slam_publishes_map_and_tf(probe)
+            test_map_position_follows_a_drive(probe)
+            test_real_map_untouched(probe, started, real_before)
+        else:
+            test_cloud_frame_and_rate(probe)
+            test_scan_sees_box_ahead(probe)
+            test_slam_publishes_map_and_tf(probe)
+            test_map_position_follows_a_drive(probe)
+            test_self_hits_like_real_robot(probe)
+            test_real_map_untouched(probe, started, real_before)
     finally:
         if standin is not None:
             stop_process(standin)
@@ -229,7 +225,8 @@ def main() -> None:
             log.close()
         if process is not None:
             stop_process(process)
-        probe.node.destroy_node()
+        if probe is not None:
+            probe.node.destroy_node()
         rclpy.shutdown()
 
 

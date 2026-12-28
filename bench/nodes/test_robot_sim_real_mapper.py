@@ -8,7 +8,6 @@ starts, stops or touches the container. Run: ./bench/robot_sim.sh real-mapper
 import math
 import os
 import shutil
-import subprocess
 import sys
 import time
 
@@ -23,6 +22,7 @@ except ImportError as error:
 
 from test_robot_sim_drive import stop_process
 from test_robot_sim_fastlivo import Probe, REPO, planar, relative, start_bridge
+import sim_start
 
 LOG = REPO / "log/robot_sim_real_mapper.log"
 RESULT = REPO / "log/robot_sim_real_mapper_result.txt"
@@ -90,55 +90,56 @@ def main() -> None:
     if os.environ.get("ROS_DOMAIN_ID") != "131" or os.environ.get("ROS_LOCALHOST_ONLY") != "1":
         raise RuntimeError("REFUSED: needs ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1")
     rclpy.init()
-    probe = Probe()
     first_frames = []
-    probe.node.create_subscription(Odometry, "/aft_mapped_to_init",
-                                   lambda msg: first_frames or first_frames.append((msg.header.frame_id, msg.child_frame_id)), 100)
-    process, bridge = None, None
+
+    def make_probe():
+        probe = Probe()
+        probe.node.create_subscription(Odometry, "/aft_mapped_to_init",
+                                       lambda msg: first_frames or first_frames.append((msg.header.frame_id, msg.child_frame_id)), 100)
+        return probe
+
+    probe = process = bridge = None
     logs = []
     LOG.parent.mkdir(exist_ok=True)
     try:
-        with LOG.open("w") as log:
-            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", "odom_source:=fastlivo"],
-                                       stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-            probe.launch = process
-            probe.wait_until(lambda: probe.sim_time is not None, 60, f"/clock (launch log: {LOG})")
-            print("\n" + "=" * 78 + "\nSTART THE MAPPER CONTAINER NOW (by hand, in another terminal, from the repo root):\n\n"
-                  + container_command() + "\n" + "=" * 78 + "\n", flush=True)
-            probe.wait_until(lambda: first_frames, 300, "the first /aft_mapped_to_init from the container")
-            assert first_frames[0] == ("camera_init", "aft_mapped"), f"mapper frames {first_frames[0]}"
-            print(f"mapper is publishing: frames {first_frames[0]}", flush=True)
+        process, probe = sim_start.start(make_probe, ["odom_source:=fastlivo"], LOG,
+            lambda probe: probe.sim_time is not None, 60)
+        print("\n" + "=" * 78 + "\nSTART THE MAPPER CONTAINER NOW (by hand, in another terminal, from the repo root):\n\n"
+              + container_command() + "\n" + "=" * 78 + "\n", flush=True)
+        probe.wait_until(lambda: first_frames, 300, "the first /aft_mapped_to_init from the container")
+        assert first_frames[0] == ("camera_init", "aft_mapped"), f"mapper frames {first_frames[0]}"
+        print(f"mapper is publishing: frames {first_frames[0]}", flush=True)
 
-            bridge = start_bridge("robot_sim_real_mapper_bridge.log", logs, ("-p", "select_final_pose:=false"))  # one pose per scan
-            probe.wait_until(lambda: probe.tf.can_transform("odom", "robot_base_link", Time()), 60, "TF odom -> robot_base_link from the bridge")
-            probe.wait_until(lambda: probe.truth is not None, 10, "/sim/ground_truth/poses with child gappler")
-            start = planar(probe.truth.translation, probe.truth.rotation)
-            probe.wait_until(lambda: probe.cmd.get_subscription_count() >= 1, 20, "a /cmd_vel subscriber")
-            probe.spin_sim(5.0)  # the mapper's IMU initialisation wants a still start
-            result = run_route(probe, start)
-            probe.spin_sim(1.0)  # let the bridge flush its log
-            bridge_log = (REPO / "log/robot_sim_real_mapper_bridge.log").read_text()
+        bridge = start_bridge("robot_sim_real_mapper_bridge.log", logs, ("-p", "select_final_pose:=false"))  # one pose per scan
+        probe.wait_until(lambda: probe.tf.can_transform("odom", "robot_base_link", Time()), 60, "TF odom -> robot_base_link from the bridge")
+        probe.wait_until(lambda: probe.truth is not None, 10, "/sim/ground_truth/poses with child gappler")
+        start = planar(probe.truth.translation, probe.truth.rotation)
+        probe.wait_until(lambda: probe.cmd.get_subscription_count() >= 1, 20, "a /cmd_vel subscriber")
+        probe.spin_sim(5.0)  # the mapper's IMU initialisation wants a still start
+        result = run_route(probe, start)
+        probe.spin_sim(1.0)  # let the bridge flush its log
+        bridge_log = (REPO / "log/robot_sim_real_mapper_bridge.log").read_text()
 
-            position, heading = result["position"], result["heading"]
-            rms = math.sqrt(sum(e * e for e in position) / len(position))
-            refused = "refusing" in bridge_log or "no mapper pose" in bridge_log
-            lines = [f"image: {IMAGE or 'unknown'}", f"date: {time.strftime('%Y-%m-%d %H:%M')}",
-                     f"route: {result['distance_m']:.2f} m driven, {result['turned_deg']:.0f} deg turned, {result['sim_s']:.1f} s of sim time",
-                     f"position error: max {max(position):.3f} m, final {position[-1]:.3f} m, rms {rms:.3f} m",
-                     f"heading error: max {max(abs(h) for h in heading):.2f} deg",
-                     f"mapper rate: {result['mapper_hz']:.2f} Hz", f"real-time factor: {result['real_time_factor']:.2f}",
-                     f"bridge refused or went stale: {'YES' if refused else 'no'}"]
-            RESULT.write_text("\n".join(lines) + "\n")
-            print("\n".join(lines), flush=True)
-            print(f"written to {RESULT}", flush=True)
-            if result["real_time_factor"] < MIN_REAL_TIME_FACTOR:
-                print(f"WARNING: real-time factor {result['real_time_factor']:.2f} is under {MIN_REAL_TIME_FACTOR}: "
-                      "the bridge pairs poses by arrival time, so read the numbers with care", flush=True)
-            assert RATE_HZ[0] <= result["mapper_hz"] <= RATE_HZ[1], f"mapper rate {result['mapper_hz']:.2f} Hz, expected {RATE_HZ}"
-            assert not refused, "the bridge refused a pose or went stale: read log/robot_sim_real_mapper_bridge.log"
-            assert max(position) <= MAX_POSITION_ERROR_M, f"max position error {max(position):.3f} m over {MAX_POSITION_ERROR_M}"
-            assert max(abs(h) for h in heading) <= MAX_HEADING_ERROR_DEG, f"max heading error over {MAX_HEADING_ERROR_DEG} deg"
-            print("PASS test_robot_sim_real_mapper: tracked within the sanity bounds (the numbers above are the result)", flush=True)
+        position, heading = result["position"], result["heading"]
+        rms = math.sqrt(sum(e * e for e in position) / len(position))
+        refused = "refusing" in bridge_log or "no mapper pose" in bridge_log
+        lines = [f"image: {IMAGE or 'unknown'}", f"date: {time.strftime('%Y-%m-%d %H:%M')}",
+                 f"route: {result['distance_m']:.2f} m driven, {result['turned_deg']:.0f} deg turned, {result['sim_s']:.1f} s of sim time",
+                 f"position error: max {max(position):.3f} m, final {position[-1]:.3f} m, rms {rms:.3f} m",
+                 f"heading error: max {max(abs(h) for h in heading):.2f} deg",
+                 f"mapper rate: {result['mapper_hz']:.2f} Hz", f"real-time factor: {result['real_time_factor']:.2f}",
+                 f"bridge refused or went stale: {'YES' if refused else 'no'}"]
+        RESULT.write_text("\n".join(lines) + "\n")
+        print("\n".join(lines), flush=True)
+        print(f"written to {RESULT}", flush=True)
+        if result["real_time_factor"] < MIN_REAL_TIME_FACTOR:
+            print(f"WARNING: real-time factor {result['real_time_factor']:.2f} is under {MIN_REAL_TIME_FACTOR}: "
+                  "the bridge pairs poses by arrival time, so read the numbers with care", flush=True)
+        assert RATE_HZ[0] <= result["mapper_hz"] <= RATE_HZ[1], f"mapper rate {result['mapper_hz']:.2f} Hz, expected {RATE_HZ}"
+        assert not refused, "the bridge refused a pose or went stale: read log/robot_sim_real_mapper_bridge.log"
+        assert max(position) <= MAX_POSITION_ERROR_M, f"max position error {max(position):.3f} m over {MAX_POSITION_ERROR_M}"
+        assert max(abs(h) for h in heading) <= MAX_HEADING_ERROR_DEG, f"max heading error over {MAX_HEADING_ERROR_DEG} deg"
+        print("PASS test_robot_sim_real_mapper: tracked within the sanity bounds (the numbers above are the result)", flush=True)
     finally:
         if bridge is not None:
             stop_process(bridge)
@@ -146,7 +147,8 @@ def main() -> None:
             log.close()
         if process is not None:
             stop_process(process)
-        probe.node.destroy_node()
+        if probe is not None:
+            probe.node.destroy_node()
         rclpy.shutdown()
 
 
