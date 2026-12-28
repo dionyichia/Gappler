@@ -193,3 +193,32 @@ The side drives end in the same place to 1 to 2 cm with wz_std 0.4, 0.8, 1.0, 1.
 controller does not reach the optimizer (the read-back only shows what is stored), or the stall does not depend on these values at all (for example the
 planned path, which the port replaces by a straight line). Section 6 is therefore NOT SHOWN, and the port is not a model of the simulator.
 Next, before any other value: one `left` drive that records the planned path and the turn command, and values given in a params file at launch.
+
+11. AFTER THE RUN: source reading, heading margin, marks for one more slot (written before it)
+
+A live-set value DOES reach the optimizer (Nav2 1.1.20 source, [code], not yet seen in the simulator). The parameter callback writes straight into the
+optimizer's settings (parameters_handler.hpp setDynamicParamCallback), then runs the post callback Optimizer::reset (optimizer.cpp:88), which calls
+NoiseGenerator::reset (optimizer.cpp:130): it copies the settings and, with regenerate_noises off, draws the noise again. PathAngleCritic reads its own
+members, which the same callback writes. So the two live-set runs count, and "wz_std 1.0 frees the stall" is wrong, not untested. The offline port is
+not a model of the simulator. It leaves out, among other things: the NavFn path (it uses a straight line), the costmap and obstacle critic, SLAM pose
+error, the real base and recovery behaviours. Which of these matters is not known. The last paragraph of section 10 is replaced by this one.
+
+Heading margin. yaw_goal_tolerance is 0.25 rad = 14.3 degrees. turned, doorway and pillars ended 15 to 22 degrees off by the true pose, so ALL of them,
+passes included, were outside the tolerance by 1 to 8 degrees: a real miss of the requested heading in truth. The run did not record the estimated pose
+or Nav2's status, so whether the excess is SLAM heading error or Nav2 finishing early cannot be said. The 0.05 rad margin was ASSUMED and never
+measured. The finished run keeps its mark.
+
+Slot 2 (lab box, about 10 minutes, run2.sh): right twice with wz_std 0.4 and twice with 1.0, both loaded from a parameter file at start, then turned
+once with dev's values; all recorded ("record": planned path, controller and smoothed velocity, spread of the sampled path ends, true and estimated end).
+Marks:
+  P1 value in use: read back equals the file, AND the median width of the sampled path ends while standing is at least 1.5 times wider at 1.0 than at
+     0.4 (ASSUMED floor; the set value is 2.5 times wider). If not, the source reading above is wrong.
+  Which part refuses, judged on the last 20 s of a drive that stalls:
+     planner       no /plan, or its last point more than 0.15 m (xy_goal_tolerance) from the goal
+     controller    plan good, /cmd_vel_nav under 0.01 m/s and 0.05 rad/s (ASSUMED as "not moving"), or commands that change sign and gain no ground
+     smoother/base /cmd_vel_nav above that, but /cmd_vel is not, or /cmd_vel is and the true pose does not move
+     goal checker  true pose inside both tolerances, status not succeeded
+  P2 turned: estimated heading within 14.3 degrees and true outside it means SLAM heading error. Both outside, with status succeeded, means the goal
+     checker did not judge the pose recorded here. Note: the estimate is read after the drive ends, not at the instant Nav2 judged it.
+Also recorded, not marks: whether right still stalls at 0.4 and 1.0 with values loaded at start.
+The first waiter never fired; why is not known. wait.sh has a time limit on each ssh call and a fallback deadline, and both ends were tried on a dummy.
