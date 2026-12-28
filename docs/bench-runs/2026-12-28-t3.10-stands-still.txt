@@ -90,3 +90,47 @@ b) Change test runners only: an intermediate point counts as passed within 0.5 m
 c) Then find the controller cause with this test (about 1 minute per case), one change at a time, marks first, each set in a params file at launch so
    it cannot be in doubt: PathAngleCritic threshold 0.15, then GoalAngleCritic and GoalCritic off or on, then reverse allowed (vx_min below 0, diagnosis
    only). It matters on the real robot for any goal that ends up close beside it. [inferred]
+
+6. WHY, CALCULATED (2026-12-28, on the Mac, no simulation)
+
+The 0.15 of the run did reach the critic [code]: Nav2 1.1.20 reads it as FollowPath.PathAngleCritic.threshold_to_consider and every critic
+parameter is updated live (parameters_handler.hpp). The test now also reads each set value back and fails if it differs (not yet run).
+
+Critics that score anything with the goal 0.25 m to the side, open space:
+  GoalCritic        (inside 0.6 m)  mean distance of each sampled path from the goal. Position only: turning on the spot earns nothing.
+  ConstraintCritic  (always)        speed below vx_min 0, that is reversing.
+  off: PathAlign, PathFollow, PathAngle, PreferForward (inside 0.5 or 0.6 m), GoalAngle (only inside 0.2 m). CostCritic is zero (nothing near).
+So the guess "the final heading pulls against the position" is not the case at 0.25 m.
+
+Cost of a fixed motion held for the whole 2.8 s, goal 0.25 m at +105 degrees (GoalCritic + Constraint):
+  stand 1.250, turn on the spot 1.250, arc v 0.1 w 1.0: 1.064, straight ahead 0.2: 2.183, reverse 0.1: 2.445
+An arc is cheaper than standing, so the guess "every arc scores worse" is not it either. The controller does not find the arc:
+the turn noise is drawn anew for each 0.05 s step (wz_std 0.4), so over 2.8 s the sampled headings spread only about 0.4 x 0.05 x sqrt(56) = 0.15 rad
+(9 degrees). The samples that help point backwards, their average is a reverse speed, and vx_min 0 cuts it to zero. The first update in the ported code
+asks for v +0.0006 m/s and w -0.003 rad/s. [inferred from the code and the port]
+
+Offline port of the scoring (mppi.cpp, not committed, kept in the session notes folder; straight path, open space, ideal base):
+it reproduces the stall (dev: left 7 of 30, right 2 of 30, at rest about 0.28 m out, goal about 90 to 110 degrees off; ahead, back_far 30 of 30).
+It is not exact: the sim passed left and right 0 of 3, and with 0.15 the sim ended as with dev's values while the port ends closer (0.17 m).
+
+One change at a time (port, 30 starts each, left+right of 60):
+  wz_std 0.4 (dev) 9, 0.6: 13, 0.8: 22, 1.0: 57. ahead, back_far, normal (2 m at 30 deg), turned (same with final heading 90 deg) and
+  park (0.6 m, heading 30 deg) all 30 of 30, times as dev or slightly shorter.
+Ten starts each (left+right of 20): PathAngle 0.15: 0, temperature 0.1: 6, 0.05: 8, vx_std 0.1: 2, new noise every cycle: 0, vx_min -0.05: 7,
+-0.1: 9, -0.2: 8, goal_weight 15: 6, PathAngle 0.15 with weight 10: 19 (back_far 7 of 10), GoalAngle threshold 0.5: 0 and breaks back_far,
+normal and turned. xy_goal_tolerance 0.25 "passes" only because the test goal lies inside it, so it says nothing.
+
+7. MARKS FOR THE NEXT SIMULATION RUN (written before it)
+
+test_robot_sim_near_goal.py, 3 repeats, two sets in turn: dev, and FollowPath.wz_std=1.0 (the value: equal to wz_max, the only one of the
+four tried that works. ASSUMED to carry over from the port).
+M3 baseline   dev: left and right fail at least 2 of 3; ahead, back_far, normal, turned, park pass 3 of 3.
+M4 change     wz_std 1.0: left and right pass at least 2 of 3; the other five pass 3 of 3 (final heading within yaw_goal_tolerance + 0.05 rad).
+M4 met means "worth testing further", not "change dev": more turn noise can make doors and tight places worse, which this test does not see.
+Next then, each with its own marks: the doorway and hdb5 Nav2 tests, the unseen-home routes and the parking runs, all with wz_std 1.0.
+About 42 starts, up to 75 minutes.
+
+8. TEST RUNNERS
+
+A copy of the T12.7 drive runner counts a point the runner made up as passed within 0.5 m and records how many times (points_passed_near).
+Kept in the session notes folder (run_waypoint_pass.py), not used by the running scan-height test, not yet run.
