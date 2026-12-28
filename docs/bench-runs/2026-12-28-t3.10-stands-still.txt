@@ -154,3 +154,42 @@ M6 gaps         1.0: doorway, pillars pass 3 of 3 without touch, and the closest
 M7 shaking      1.0: on normal, turned, doorway, pillars the RMS change of the turn command is at most 1.5 times dev's (ASSUMED).
 M8 computing    1.0: controller CPU per simulated second at most 1.1 times dev's, no more missed-rate warnings (same number of samples, so expected equal).
 Not covered: doors in the homes (hdb5 needs the position stand-in), parking runs, the real robot.
+
+10. RESULT of the wz_std lab box run (14:28 to 15:34, commit 71c5921, log/t310-still/run.log, MPPI 1.1.20 on both machines)
+
+wz_std 1.0 DOES NOT fix the stall in the simulator. Sections 6 and 7 predicted it would; that prediction failed.
+Passed of drives that started (pass = Nav2 succeeded, no touch, true final heading within 0.30 rad):
+  case       0.4 (dev)   1.0      0.8     1.2
+  left       0 of 3      0 of 3   0 of 2  0 of 2
+  right      0 of 3      0 of 2   0 of 2  0 of 2
+  ahead      3 of 3      3 of 3
+  back_far   3 of 3      3 of 3
+  normal     3 of 3      3 of 3
+  turned     1 of 3      0 of 3
+  park       2 of 2      3 of 3
+  doorway    1 of 2      2 of 3
+  pillars    2 of 3      2 of 2
+The one different side drive: `left` at 1.0 in round 3 ended 0.13 m from the goal after 7.1 s, 22 degrees off the goal heading (a fail as marked).
+
+Against the marks, as written:
+  M3 baseline  NOT MET: left, right failed 3 of 3, but turned, doorway, pillars did not pass 3 of 3. Every such miss is a heading of 17 to 22
+               degrees by the true pose on a drive that ended in time at the goal, in both sets. The 0.05 rad margin (ASSUMED) looks too small.
+  M4 stall     NOT MET.
+  M5 goals     NOT MET (turned). Times: the same in both sets.
+  M6 gaps      met: no touch, closest gap at 1.0 at most 0.011 m smaller.
+  M7 shaking   met: turn command change the same within 0.1 in both sets.
+  M8 computing met: controller CPU and missed-rate warnings the same.
+  M6 to M8 SAY LITTLE: the two sets behaved the same in every measure, as if the value had done nothing.
+Speed rule: as written it drops every `ahead` (0.33 to 0.35) and `park` (0.53 to 0.55) drive. These last 1 to 3 s and are mostly start-up, so the floor
+says nothing about them. Said during the run, before any score, but after the marks. With the rule as written ahead and park have no valid drive.
+
+Not results: failed starts (park 0.4 r1, pillars 1.0 r1, right 1.0 r2, doorway 0.4 r3) and the round 3 runs of 0.8 and 1.2, cut by the 65 minute limit.
+Discarded: run1_cut.log (stopped by me after `turned` crashed the test, its values agree with the table) and run_discarded2.log (a second simulation of
+mine was running beside it: the stopped run had left one up). After the run one simulation stayed up until 20:49 and blocked the lab box.
+Cause of both, inferred: a background job ignores SIGINT, so `timeout` killed the test without its clean-up. The test now restores the handler (not yet run).
+
+WHAT IS LEFT OF THE EXPLANATION
+The side drives end in the same place to 1 to 2 cm with wz_std 0.4, 0.8, 1.0, 1.2 and with PathAngle 0.15. Either a value set on the running
+controller does not reach the optimizer (the read-back only shows what is stored), or the stall does not depend on these values at all (for example the
+planned path, which the port replaces by a straight line). Section 6 is therefore NOT SHOWN, and the port is not a model of the simulator.
+Next, before any other value: one `left` drive that records the planned path and the turn command, and values given in a params file at launch.

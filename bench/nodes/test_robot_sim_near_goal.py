@@ -14,6 +14,7 @@ the controller's CPU time and its missed-rate warnings.
 import math
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import time
@@ -185,6 +186,10 @@ def main() -> None:
     nav2 = yaml.safe_load((REPO / "nav/robot_slam/config/nav2_params.yaml").read_text())
     yaw_tolerance = nav2["controller_server"]["ros__parameters"]["general_goal_checker"]["yaw_goal_tolerance"]
     cases = [a for a in sys.argv[1:] if "=" not in a] or list(CASES)
+    # a script's background job starts with SIGINT ignored: without this, `timeout` ends the test with KILL and the
+    # simulation, which has its own process group, stays up
+    for number in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(number, signal.default_int_handler)
     failed = []
     for case in cases:
         try:
