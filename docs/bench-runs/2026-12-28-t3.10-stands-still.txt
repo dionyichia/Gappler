@@ -222,3 +222,28 @@ Marks:
      checker did not judge the pose recorded here. Note: the estimate is read after the drive ends, not at the instant Nav2 judged it.
 Also recorded, not marks: whether right still stalls at 0.4 and 1.0 with values loaded at start.
 The first waiter never fired; why is not known. wait.sh has a time limit on each ssh call and a fallback deadline, and both ends were tried on a dummy.
+
+12. SLOT 2 RESULT (29 Dec, 00:15 to 00:20, lab box, run2.sh, values loaded from a parameter file, "record" on; box left empty)
+
+Drives: right 0.4: one valid (stalled, 60 s, ends (-0.33, -0.17), 0.28 m from the goal), one never started (no navigate_to_pose server, empty record).
+right 1.0: two, both Nav2 success in 6 s, 0.14 m from the goal. turned dev: one, success.
+
+WHICH PART REFUSES, the stalled 0.4 drive, last 20 s: THE CONTROLLER.
+  planner   fine: a plan every second, ending on the goal.
+  smoother  passes it on: /cmd_vel matches /cmd_vel_nav.
+  base      moves: the estimated position (plan start points) goes round a circle.
+  goal check never met: the robot never comes within 0.15 m.
+The robot does not stand still here. MPPI commands about 0.02 m/s and -0.09 rad/s (radius about 0.23 m) and the robot creeps once round the goal
+at about 0.27 m distance. Whether the drives in the unseen homes that "stand still" creep like this has not been checked.
+
+P1 met: median width of the sampled path ends in the first 3 s (robot almost at rest; the only window the two have in common) is 0.013 m at 0.4 and
+0.040 m at 1.0, 3.0 times wider.
+P2 not judged, and the recorded headings are not to be trusted: with "record" on, the test process receives only 2 to 6 of the 20 velocity messages a
+second, so it lags. Estimated heading (52 to 120 degrees off) and the last true heading may be old; the turn-shaking numbers are wrong for the same reason.
+
+SECTION 11 IS WRONG ABOUT THE EARLIER RUNS. Loaded at start, wz_std 1.0 changes the drive completely (turn command up to 1.0 rad/s, done in 6 s).
+Set on the running controller, 0.8, 1.0 and 1.2 ended within 2 cm of the 0.4 drive every time. So in the simulator the live-set values did not take
+effect, although the source says they should and they read back. Why is not known. The 14:28 run is therefore NOT VALID for the question "does 1.0 help",
+and the PathAngle 0.15 live-set run is not valid either. "wz_std 1.0 does not fix it" and "the calculation is wrong" are both withdrawn.
+One difference besides the loading is "record" itself (path publishing on); it left the 0.4 drive as before.
+What this shows for 1.0: the stall did not happen in 2 of 2 drives on one side goal. Too few for a fix; it shows nothing about what 1.0 spoils.
