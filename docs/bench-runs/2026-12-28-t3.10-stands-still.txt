@@ -1,0 +1,79 @@
+T3.10: why the simulated robot stands still with a known path, and why the planner loses a gap. 2026-12-28.
+From saved logs of the T12.7 confirm run (record: 645c6b3, docs/bench-runs/2026-12-28-both-t12.7-scan-height-confirm.txt). No new drive yet.
+470 drives, 73 did not arrive: 51 stood still, 16 found no path, 6 found no safe move. Raw logs: ~/t127-confirm (pluto), ~/rcp-Gappler/log/t127-confirm (lab box).
+
+1. STANDING STILL (51 drives)
+
+SHOWN
+- The drive runner does not send the goal of these routes at once. While the goal is off the SLAM map it sends a point near the map's edge (0.15 to 0.2 m
+  inside it) with a heading, and waits for Nav2 to succeed.
+- 38 of the 51 came to rest within 0.5 m of such a point (median about 0.29 m). In 35 of them the point was MORE THAN 90 DEGREES off the robot's heading
+  (beside or behind), in 3 it was ahead. Nav2's goal tolerance is 0.15 m and 0.25 rad, so the point was never reached.
+- The same places repeat on both computers and both scan heights (hdb_3room_a near (2.5, 1.0), hdb_4room_b near (-1.2, 2.5), hdb_3gen_a near (2.5, 3.0)).
+  At several of them the nearest drawn object is 0.4 to 0.57 m from the robot's centre, so nothing was in the way.
+- Logs: "Failed to make progress" every 30 s (the progress checker, 0.5 m in 30 s), no "Optimizer fail", no planner failure. Recovery (clear maps,
+  spin 1.57 rad) turned the robot and did not free it.
+- The other 13: 10 on the route's own goal (some at the chair gap of section 2, the rest NOT EXPLAINED), 2 on a point more than 0.5 m away, 1 never at rest.
+
+SHOWN FROM SOURCE (Nav2 1.1.20), with dev's nav2_params.yaml
+- vx_min 0: the controller cannot reverse.
+- PathAngleCritic is the critic that turns the robot towards something behind it. It returns at once inside threshold_to_consider = 0.5 m of the goal.
+  PathAlign, PathFollow and PreferForward are also off there (0.5, 0.6, 0.5 m).
+- Inside 0.5 m only the position critic (GoalCritic), the obstacle cost and the constraint critic remain, plus GoalAngle inside 0.2 m. None of them
+  rewards turning on the spot towards the point.
+INFERRED (the test below settles it): a goal closer than 0.5 m and beside or behind the robot cannot be finished, because driving an arc towards it first
+moves away from it, so standing is the cheapest choice.
+NOT SHOWN: how the robot gets past or beside the point in the first place. Final goals rarely showed this (1 of 470), intermediate points often.
+
+WHAT IT MEANS FOR THE 15 IN 100
+35 of the 73 failures are this case at a point that only the test runner creates. So the measured failure rate overstates what one goal per room would
+give, by up to about half. The controller weakness is real all the same: any goal that ends up close and beside the robot (a parking correction, a near
+frontier goal) would meet it. [inferred]
+
+2. THE PLANNER AND THE GAP (16 drives, 15 at one gap in hdb_4room_c, 0.63 to 0.67 m wide)
+
+The outline is 0.49 x 0.38 m, the local costmap adds 0.03 m padding: 0.55 x 0.44 m.
+  needed to drive straight through       0.44 m  (half width 0.22)
+  the planner's circle, radius 0.28      0.56 m, on 5 cm cells about one cell more [inferred]
+  needed to turn on the spot inside it   0.73 m  (far corner 0.364 m from the centre)
+So a straight gap of 0.63 m is passable with about 9 cm to spare on each side, and the refusal comes from the circle plus the map cells [inferred, no map of
+a failed drive was saved].
+
+What Nav2 1.1.20 offers to plan with the real outline:
+- SmacPlannerHybrid: checks the outline (SE2), but its motion models are car-like (Dubins, Reeds-Shepp) with a turning radius, no turn on the spot.
+- SmacPlannerLattice: checks the outline, has differential-drive primitives with turn on the spot. Tried in T0.25a (findings 2.8): it needs the goal's
+  heading to match the arrival direction, and Nav2 1.1.20 has no option to leave the heading free. Frontier goals have no meaningful heading.
+- SmacPlanner2D, NavFn, ThetaStar: circle or point only.
+No planner change is proposed here. A smaller circle (for example 0.25 m, needs 0.50 m) is the cheap candidate, but T0.25a saw touches at 0.20 m, so it
+needs its own test with marks. 0.25 is ASSUMED, not derived.
+
+3. REPRODUCING TEST AND MARKS (written before any run)
+
+bench/nodes/test_robot_sim_near_goal.py: world `room` (nothing within 0.88 m of the start), dev's settings, a fresh simulation per case, goal relative
+to the start pose, goal heading = start heading. Passed = Nav2 SUCCEEDED within 60 s of simulation time.
+  case       goal                        why
+  ahead      0.30 m, 0 degrees           control: close but in front
+  left       0.25 m, +105 degrees        the middle of the observed stalls (bearing about 106, distance 0.16 to 0.46 m)
+  right      0.25 m, -105 degrees        the same, other side
+  back_far   1.00 m, 180 degrees         control: behind but outside 0.5 m, so PathAngleCritic is on
+60 s is two progress-checker windows (ASSUMED enough: at 0.2 m/s every case needs under 10 s of motion). 3 repeats per case (ASSUMED).
+
+M1 REPRODUCED      left and right each fail in at least 2 of 3, ahead and back_far pass 3 of 3.
+M2 CAUSE CONFIRMED with path_angle=0.15 (set on the running controller, no file changed) left and right pass 3 of 3, ahead and back_far stay 3 of 3.
+If M1 fails, the cause above is not shown. If M1 holds and M2 fails, the standing is shown and the cause is not.
+Run: ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1, sourced as in bench/robot_sim.sh,
+  python3 bench/nodes/test_robot_sim_near_goal.py
+  python3 bench/nodes/test_robot_sim_near_goal.py path_angle=0.15
+About 24 simulation starts, roughly 30 minutes (ASSUMED from about 1 minute per start).
+
+4. PROPOSAL FOR SHERMAN (nothing changed on dev)
+
+One line, after M2 holds: FollowPath.PathAngleCritic.threshold_to_consider 0.5 -> 0.15.
+Reason: the critic should stay on until the goal checker is satisfied, so the number is general_goal_checker.xy_goal_tolerance (0.15), with a test that
+fails when the two differ. It acts only when the goal is more than 1.0 rad off the heading (max_angle_to_furthest), so straight approaches do not change.
+Before it goes to dev: the door and parking drives again, since it changes the last 0.5 m of every goal. The real robot reads the same file.
+Separately, for test runners: an intermediate point should count as passed when the robot is within 0.5 m, not wait for Nav2 to succeed. That removes a
+failure that a single goal would not have.
+Not proposed: allowing reverse (vx_min < 0). It changes how the robot drives everywhere.
+
+Result of the runs: NOT RUN YET.
