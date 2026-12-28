@@ -247,3 +247,36 @@ effect, although the source says they should and they read back. Why is not know
 and the PathAngle 0.15 live-set run is not valid either. "wz_std 1.0 does not fix it" and "the calculation is wrong" are both withdrawn.
 One difference besides the loading is "record" itself (path publishing on); it left the 0.4 drive as before.
 What this shows for 1.0: the stall did not happen in 2 of 2 drives on one side goal. Too few for a fix; it shows nothing about what 1.0 spoils.
+
+13. MARKS for the file-loaded run (written 29 Dec before the start; run3.sh, lab box)
+
+Sets: FollowPath.wz_std 0.4 (dev) and 1.0, both loaded from a parameter file at start, MPPI path publishing on in BOTH (so computing time is compared
+between the two, not with dev's usual run). Nine cases, 4 rounds in the order 0.4 1.0 | 1.0 0.4 | 0.4 1.0 | 1.0 0.4. Stops by itself after 90 minutes.
+Value in use, per start: median width of the sampled path ends in the first 3 messages under 0.023 m for 0.4 and over it for 1.0 (0.023 is midway, by
+ratio, between the 0.013 and 0.040 of section 12). A start that fails this is not counted.
+Drive passes: Nav2 success within the time limit and no touch.
+Heading, judged apart: true heading error against yaw_goal_tolerance itself, 0.25 rad = 14.3 degrees, no added margin.
+Not counted: never started; simulation speed under 0.7 on a drive of 5 sim s or more (shorter drives are mostly start-up, section 10); failed value proof.
+  M3 baseline 0.4  left and right fail in at least two thirds of the counted drives; the other seven all pass.
+  M4 stall 1.0     left and right pass in at least two thirds.
+  M5 goals 1.0     ahead, back_far, normal, turned, park all pass; median sim time at most 1.2 times dev's; per case, median heading error at most
+                   5 degrees above dev's (5 is the spread of repeat drives at one setting: turned gave 17 to 22).
+  M6 gaps 1.0      doorway, pillars pass, closest gap at most 0.03 m under dev's (ASSUMED).
+  M7 shaking 1.0   normal, turned, doorway, pillars: RMS change of the turn command at most 1.5 times dev's (ASSUMED).
+  M8 computing 1.0 controller CPU per sim second at most 1.1 times dev's, no more missed-rate warnings.
+Also reported, not a mark: drives within 14.3 degrees in each set.
+
+14. THE STOOD-STILL DRIVES OF THE SCAN HEIGHT TEST (T12.7, pluto, reading only; 31 drives did not arrive)
+True poses, motion over the last 60 sim s:
+  25 stood: under 0.1 to 0.6 cm/s, inside a box of 0.3 m or less.  6 were still moving (boxes 0.4 to 3.0 m).
+  21 of the 25 stopped on the way to the runner's FIRST point (never reached it), 0.19 to 0.50 m from it, the point behind them (104 to 175 degrees;
+  one at 64). They came in at 5 to 8 cm/s and within 10 s were down to about 0.1 cm/s. The other 4 stood on a later leg.
+So they do NOT creep round the point at 2 cm/s like the room's side goal: they really stand. The geometry is the same (point just outside 0.15 m,
+behind), the motion is not. Velocity commands were not recorded, so which part refuses there is not shown, and nothing here says wz_std helps them.
+
+15. EARLIER T3.10 RESULTS THAT SET A CONTROLLER VALUE ON THE RUNNING CONTROLLER: NOT VALID until shown otherwise
+  a. pluto near-goal run, PathAngleCritic.max_angle_to_furthest 0.15 (commit ea8f09b, "M2 not met"). USED FOR A DECISION: the PathAngle change was
+     withdrawn because of it. PathAngle as a cause is open again, neither shown nor ruled out.
+  b. lab wz_std run of 14:28, the 0.8, 1.0 and 1.2 arms (section 10), used to say "wz_std 1.0 does not fix it" (already withdrawn).
+Still valid: every dev-value drive of both runs (the baseline failures). Not affected: the drives in unseen homes and the scan height test, whose values
+were in the parameter file of each tree at start.

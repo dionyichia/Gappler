@@ -8,6 +8,9 @@ Marks and the reason for each number: docs/bench-runs/2026-12-28-t3.10-stands-st
 "record" (diagnosis): the values go into a copy of nav2_params.yaml that Nav2 loads at start instead of being set live,
 MPPI publishes its sampled paths, and log/near_goal_*_rec.jsonl gets the planned path, both velocity topics, the spread
 of the sampled path ends and the last estimated and true pose.
+"file" (comparison): the same parameter file, but only the first 3 sampled-path messages are read (width_m in the DATA
+line, the proof that the value is in use), so the test keeps up with the simulation.
+A drive passes when Nav2 succeeds and nothing is touched. The true heading error is printed, not judged here.
 
 A Name=NUMBER argument sets that controller_server parameter on the running controller (nothing on disk changes), then
 reads it back and fails the case if it differs. A case may be repeated.
@@ -107,6 +110,14 @@ def width(points: list) -> float:
     return math.sqrt(max(0.0, (xx + yy) / 2 - math.hypot((xx - yy) / 2, xy)))
 
 
+def sampled_ends(message) -> list:
+    ends = {}
+    for m in message.markers:
+        if m.ns.startswith("Candidate"):
+            ends[m.id // 19] = (m.pose.position.x, m.pose.position.y)  # 19 = 56 steps, every 3rd: last one wins
+    return list(ends.values())
+
+
 def record(probe: Probe, out) -> None:
     def write(topic, **data):
         out.write(json.dumps({"t": probe.sim_time, "topic": topic, **data}) + "\n")
@@ -117,11 +128,8 @@ def record(probe: Probe, out) -> None:
         probe.node.create_subscription(Twist, topic, lambda m, t=topic: write(t, v=m.linear.x, w=m.angular.z), 50)
 
     def sampled(message):
-        ends = {}
-        for m in message.markers:
-            if m.ns.startswith("Candidate"):
-                ends[m.id // 19] = (m.pose.position.x, m.pose.position.y)  # 19 = 56 steps, every 3rd: last one wins
-        write("sampled", n=len(ends), width_m=round(width(list(ends.values())), 4))
+        ends = sampled_ends(message)
+        write("sampled", n=len(ends), width_m=round(width(ends), 4))
 
     probe.node.create_subscription(MarkerArray, "/trajectories", sampled, 1)
 
@@ -158,7 +166,7 @@ def shaking(commands: list) -> tuple:
     return math.sqrt(sum(d * d for d in steps) / len(steps)), flips / span if span else 0.0
 
 
-def run(case: str, changes: dict, yaw_tolerance: float, recording: bool = False) -> bool:
+def run(case: str, changes: dict, recording: bool = False, from_file: bool = False) -> bool:
     distance, bearing, goal_yaw = CASES[case]
     target = (distance * math.cos(math.radians(bearing)), distance * math.sin(math.radians(bearing)))
     world = case if case in GAP_WORLDS else "room"
@@ -172,20 +180,26 @@ def run(case: str, changes: dict, yaw_tolerance: float, recording: bool = False)
     log_path.parent.mkdir(exist_ok=True)
     rclpy.init()
     probe, process, out, extra = Probe(), None, None, []
+    from_file, widths, watch = from_file or recording, [], None
     if recording:
         out = log_path.with_name(log_path.stem + "_rec.jsonl").open("w")
+    if from_file:
         extra = [f"nav2_params_file:={params_file(changes, label)}"]
     try:
         with log_path.open("w") as log:
             process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", f"world:={world}",
                                         "slam:=true", "nav2:=true", "arm:=true", *extra], stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             probe.launch = process
+            log_path.with_name("sim.pgid").write_text(str(process.pid))  # for a run script's clean-up
             probe.wait_until(lambda: probe.sim_time is not None and probe.path, 60, "/clock and the true pose")
             probe.wait_until(probe.nav.server_is_ready, 90, "the navigate_to_pose server")
             for name, value in changes.items():
-                (check_loaded if recording else set_and_read_back)(probe, name, value)
+                (check_loaded if from_file else set_and_read_back)(probe, name, value)
             if recording:
                 record(probe, out)
+            elif from_file:
+                watch = probe.node.create_subscription(
+                    MarkerArray, "/trajectories", lambda m: widths.append(width(sampled_ends(m))), 1)
             commands, first = [], len(probe.path) - 1
             probe.node.create_subscription(Twist, "/cmd_vel", lambda m: commands.append((probe.sim_time, m.angular.z)), 50)
             cpu, clock = controller_cpu_s(process.pid), time.monotonic()
@@ -209,7 +223,10 @@ def run(case: str, changes: dict, yaw_tolerance: float, recording: bool = False)
             result, started = handle.get_result_async(), probe.sim_time
 
             def done():
-                nonlocal hottest
+                nonlocal hottest, watch
+                if watch is not None and len(widths) >= 3:
+                    probe.node.destroy_subscription(watch)
+                    watch = None
                 hottest = max(hottest, temperature())
                 return result.done() or probe.sim_time - started > limit
 
@@ -219,11 +236,13 @@ def run(case: str, changes: dict, yaw_tolerance: float, recording: bool = False)
             ok = result.done() and result.result().status == 4
             x, y, yaw = probe.path[-1]
             yaw_error = abs(math.remainder(yaw - math.radians(goal_yaw), 2 * math.pi))
-            ok = ok and yaw_error <= yaw_tolerance + 0.05  # 0.05 rad for the SLAM heading error (ASSUMED)
             shapes = world_shapes(REPO / f"nav/robot_sim/worlds/{world}.sdf")
             gap, name = min((clearance(robot, pose, shape), n) for pose in probe.path[first:] for n, shape in shapes.items())
             ok = ok and gap > 0
             rms, flips = shaking(commands)
+            probe.spin_sim(1.0)  # let the last true pose arrive
+            x, y, yaw = probe.path[-1]
+            yaw_error = abs(math.remainder(yaw - math.radians(goal_yaw), 2 * math.pi))
             status = result.result().status if result.done() else 0
             try:  # where Nav2 thinks the robot ended: the goal checker judges this, not the true pose
                 est = probe.tf.lookup_transform("map", "robot_base_link", Time()).transform
@@ -238,7 +257,8 @@ def run(case: str, changes: dict, yaw_tolerance: float, recording: bool = False)
             print(f"DATA {case} {label} ok={int(ok)} sim_s={sim_s:.1f} speed={sim_s / real_s:.2f} temp_c={hottest:.0f} "
                   f"gap_m={gap:.3f} gap_to={name} wz_change_rms={rms:.2f} wz_flips_per_s={flips:.2f} "
                   f"controller_cpu_per_sim_s={cpu / sim_s:.2f} missed={missed} status={status} "
-                  f"true_yaw_off_deg={math.degrees(yaw_error):.1f} est_yaw_off_deg={est_off:.1f}", flush=True)
+                  f"true_yaw_off_deg={math.degrees(yaw_error):.1f} est_yaw_off_deg={est_off:.1f} "
+                  f"width_m={sorted(widths[:3])[len(widths[:3]) // 2] if widths else float('nan'):.4f}", flush=True)
             if not result.done():
                 handle.cancel_goal_async()
                 probe.spin_sim(1.0)
@@ -256,10 +276,8 @@ def main() -> None:
     if os.environ.get("ROS_DOMAIN_ID") not in DOMAINS or os.environ.get("ROS_LOCALHOST_ONLY") != "1":
         raise RuntimeError("REFUSED: needs ROS_DOMAIN_ID 131 or 145 and ROS_LOCALHOST_ONLY=1")
     changes = {a.split("=")[0]: float(a.split("=")[1]) for a in sys.argv[1:] if "=" in a}
-    nav2 = yaml.safe_load((REPO / "nav/robot_slam/config/nav2_params.yaml").read_text())
-    yaw_tolerance = nav2["controller_server"]["ros__parameters"]["general_goal_checker"]["yaw_goal_tolerance"]
     recording = "record" in sys.argv[1:]
-    cases = [a for a in sys.argv[1:] if "=" not in a and a != "record"] or list(CASES)
+    cases = [a for a in sys.argv[1:] if "=" not in a and a not in ("record", "file")] or list(CASES)
     # a script's background job starts with SIGINT ignored: without this, `timeout` ends the test with KILL and the
     # simulation, which has its own process group, stays up
     for number in (signal.SIGINT, signal.SIGTERM):
@@ -267,7 +285,7 @@ def main() -> None:
     failed = []
     for case in cases:
         try:
-            ok = run(case, changes, yaw_tolerance, recording)
+            ok = run(case, changes, recording, "file" in sys.argv[1:])
         except AssertionError as error:  # a drive that never started: say so and go on, it is not a result
             print(f"BROKEN {case}: {error}", flush=True)
             ok = False
