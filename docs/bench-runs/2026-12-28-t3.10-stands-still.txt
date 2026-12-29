@@ -482,3 +482,15 @@ This is the signature of the standing-still fault. The new values would be activ
 heading). That they would finish these drives is not shown; 04 and 10 have something within 0.5 m ahead.
 Added to stage 2 before any stage 2 result: cases stood01, 04, 08, 10, 11 (distance and bearing above, open floor, goal heading = robot heading,
 ASSUMED), 3 rounds, dev and new, 30 drives. Mark H4: new values pass at least 13 of 15, dev is recorded.
+
+29. THE SAME FIVE RUNS OVER THE WHOLE LAST LEG (section 28 gave only the pose at rest; T12.2 pointed out the turning)
+Turned 187 to 380 deg in the leg's 120 s. Times are sim seconds after the last goal was sent; d and b are goal distance and bearing (map pose).
+  01, 08  from the start (d 0.24, b -92) to about 100 s: a slow circle, about 0.02 m/s and -0.05 rad/s, goal held 75 to 105 deg to the right, d growing
+          to 0.50; then a quicker turn at 85 s; standing from about 100 s (d 0.28 and 0.45).
+  04      0 to 15 s drives up and passes (rests at d 0.21); from 45 s no travel, only a slow turn on the spot (-0.01 to -0.04 rad/s).
+  10      0 to 75 s turning on the spot (d 0.30), then a slow arc to about 100 s, then standing (d 0.36).
+  11      0 to 30 s standing at d 0.52, b -50 to -60; 30 to 40 s drives after the first recovery, passes; then standing at d 0.19, b -154.
+Same cause as the standstill: inside 0.5 m no score turns the robot to the goal, and what is left gives circling, turning on the spot or standing.
+01 and 08 are the circle of section 12 (side goal, dev). With the new values PathAngle is active in all those phases (d over 0.15 m, more than 57 deg),
+and in stage 1 the side cases that circle with dev passed 6 of 6. That the new values finish THESE drives is still not shown.
+NOT COVERED: run 11's first 30 s (d just over 0.5 m, bearing around the 57 deg limit) is outside what the change touches, in dev or new. Cause not examined.
