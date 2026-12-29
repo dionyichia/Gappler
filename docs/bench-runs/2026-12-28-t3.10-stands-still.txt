@@ -557,3 +557,14 @@ homes, 120 routes detect it 40 %. Which unused homes and routes exist has not be
 PROPOSAL FOR SHERMAN (nothing on dev changed): in nav2_params.yaml, FollowPath.PathAngleCritic threshold_to_consider 0.5 to 0.15 and cost_weight
 2.0 to 4.0, with a test that fails if the threshold and xy_goal_tolerance differ. Simulation only; the real robot has not been driven with it.
 Weigh before taking it: section 33's closer passing (17 mm mean); stage 3 (unused homes, section 34) not run.
+
+36. STAGE 3, PREPARED (30 Dec about 02:10, before any measured drive). Sherman's yes came through the orchestrator for 240 drives on the lab box.
+Every one of the 42 named homes had been driven by some chat (searched on the lab box and pluto), so 24 new ones were made: s3_01 to s3_24, T12.7's
+generator unchanged, seed = name; room sizes, room order, corridor and door widths, furniture and wall boards vary. All share one floor-plan shape
+(two rows of three rooms and a corridor), so they vary less than real homes. Rule: five goal rooms a home, the first 120 routes with a paper path (all
+had one); s3_25 is only for the smoke drives. Routes, order and recorded start times: 2026-12-30-t3.10-stage3-list.json (old and new alternate).
+Marks of section 34 stand. Runner as stage 2 with: stops by itself under 5 GB free (ASSUMED room for system and logs; stage 2 used 13); a recording
+of /plan, /cmd_vel, the local costmap, /map and /tf is kept for every failed drive, so a standstill far from the goal can be explained (077 could not).
+The recording adds a little load, the same on both settings. The run stops only for a fault in the setup or if the machine is needed, never for a score.
+DRIVE 077, cause not found: it stood 0.8 m into leg 2 with the goal 4 m behind, 8 cm or more free in every heading in the true world, no planner or
+optimizer error; the goal was outside the first map. The planned path and the commands were not recorded.
