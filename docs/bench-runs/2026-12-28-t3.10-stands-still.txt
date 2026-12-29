@@ -462,3 +462,9 @@ kept. If 80 is not reached in 10 minutes (ASSUMED) the run stops and says so. Th
 and 31 arrived drives drawn with random seed 310, each with dev's settings (D) and the new values (N), alternating which goes first: 124 drives.
 Both settings use dev's scan max_height 0.5 (11 of the 31 failures came at the other height, 0.995), arm in pose F. Marks H1 to H3 of section 21 stand;
 for H1 "31 failed routes" reads "31 failed drives". Because the failures sit on 15 routes they are not independent: the result is also given per route.
+
+27. POSE F REPEATS (29 Dec, 42 drives with data of 45 starts, joints read as pose F in each, no 20 ms give-up)
+Every case and setting has the same pass count as upright: dev 0 of 15 on left, behind105, behind160r, wall105, wall160r; new 15 of 15; turned and
+doorway 3 of 3 both. A1 triggers once: wall105 with the new values, median 4.9 s in pose F against 12.3 s upright (2.5 times faster; dev's and the
+other cases within 1.2). Read again with the pose F numbers, S7 still holds there: 3 of 3, no touch, closest wall 0.158 m. Why it was faster was not
+examined, and three drives a setting cannot tell it from spread (upright ran 4.9 to 15.0 s).
