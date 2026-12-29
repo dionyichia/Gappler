@@ -117,6 +117,8 @@ fi
 [ $# = 0 ] || { echo "usage: $0 [nav2 [world ...] | real-mapper | grasp | perception | glasses | state-machine]"; exit 2; }
 
 failed=0; skipped=0
+starts_log=log/robot_sim_failed_starts.log   # bench/nodes/sim_start.py adds a line for every start it had to retry
+before=$(cat "$starts_log" 2>/dev/null | wc -l)
 for t in drive slam slam:fastlivo self_filter self_filter:fastlivo nav2 fastlivo camera arm wrist_camera grasp; do  # name:mode runs the test with --odom-source mode
   name=${t%%:*}; args=()
   case $t in *:*) args=(--odom-source "${t#*:}") ;; esac
@@ -128,6 +130,7 @@ for t in drive slam slam:fastlivo self_filter self_filter:fastlivo nav2 fastlivo
     *) echo "robot_sim $t: FAIL (exit $rc)"; failed=1 ;;
   esac
 done
+echo "robot_sim: failed starts in this run: $(( $(cat "$starts_log" 2>/dev/null | wc -l) - before ))"
 [ $failed = 0 ] || exit 1
 [ $skipped = 0 ] || exit 3
 exit 0

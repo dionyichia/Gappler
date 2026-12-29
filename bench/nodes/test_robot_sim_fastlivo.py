@@ -30,6 +30,7 @@ except ImportError as error:
     sys.exit(3)
 
 from test_robot_sim_drive import Probe as DriveProbe, stop_process
+import sim_start
 
 REPO = Path(__file__).resolve().parents[2]
 LOG = REPO / "log/robot_sim_fastlivo.log"
@@ -262,27 +263,23 @@ def main() -> None:
     if os.environ.get("ROS_DOMAIN_ID") != "131" or os.environ.get("ROS_LOCALHOST_ONLY") != "1":
         raise RuntimeError("REFUSED: needs ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1")
     rclpy.init()
-    probe = Probe()
-    process = None
+    probe = process = None
     helpers, logs = [], []
     LOG.parent.mkdir(exist_ok=True)
     try:
-        with LOG.open("w") as log:
-            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", "odom_source:=fastlivo"],
-                                       stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-            probe.launch = process
-            probe.wait_until(lambda: probe.sim_time is not None, 60, f"/clock (launch log: {LOG})")
-            test_custom_msg_rate_and_shape(probe)
-            test_no_returns_are_zeros(probe)
-            test_frame_seen_like_real_robot(probe)
-            test_wheel_tf_off(probe)
-            test_imu_still_flows(probe)
-            # The stand-in publishes what FAST-LIVO2 would, from the true pose; the real bridge turns it into odom -> robot_base_link.
-            helpers.append(start_standin("none", "robot_sim_fastlivo_standin.log", logs))
-            helpers.append(start_bridge("robot_sim_fastlivo_bridge.log", logs))
-            test_bridge_tracks_truth(probe)
-            test_bridge_quiet_on_dropout(probe, helpers, logs)
-            test_bridge_refuses_jump(probe, helpers, logs)
+        process, probe = sim_start.start(Probe, ["odom_source:=fastlivo"], LOG,
+            lambda probe: probe.sim_time is not None, 60)
+        test_custom_msg_rate_and_shape(probe)
+        test_no_returns_are_zeros(probe)
+        test_frame_seen_like_real_robot(probe)
+        test_wheel_tf_off(probe)
+        test_imu_still_flows(probe)
+        # The stand-in publishes what FAST-LIVO2 would, from the true pose; the real bridge turns it into odom -> robot_base_link.
+        helpers.append(start_standin("none", "robot_sim_fastlivo_standin.log", logs))
+        helpers.append(start_bridge("robot_sim_fastlivo_bridge.log", logs))
+        test_bridge_tracks_truth(probe)
+        test_bridge_quiet_on_dropout(probe, helpers, logs)
+        test_bridge_refuses_jump(probe, helpers, logs)
     finally:
         for helper in helpers:
             stop_process(helper)
@@ -290,7 +287,8 @@ def main() -> None:
             log.close()
         if process is not None:
             stop_process(process)
-        probe.node.destroy_node()
+        if probe is not None:
+            probe.node.destroy_node()
         rclpy.shutdown()
 
 
