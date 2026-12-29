@@ -550,3 +550,10 @@ one-sided sign test: at dev failing 13 % and new 3 %, 60 routes would detect it 
 homes, 120 routes detect it 40 %. Which unused homes and routes exist has not been checked.
   U1 more routes where only dev fails than only new, one-sided sign test p < 0.05. If only-dev plus only-new is under 5: "not decided".
   U2 new touches no more often than dev. Reported, no pass mark: smallest gap against 0.055, paired gap and time, late commands, NavFn lost paths.
+
+35. STAGE 2 VERDICT (30 Dec). Parking replays done 01:51: dev 0 of 15, new 15 of 15 (every case 3 of 3 against 0 of 3), arm in pose F and scan
+0.995 read in each, new 5 to 20 s where dev sat out 60 s. One start failed (stood11, round 2, new: no odom frame), the retry is the result.
+  H1 MET, H2 MET, H3 MET, H4 MET (new 15 of 15, mark 13). STAGE 2 HOLDS.
+PROPOSAL FOR SHERMAN (nothing on dev changed): in nav2_params.yaml, FollowPath.PathAngleCritic threshold_to_consider 0.5 to 0.15 and cost_weight
+2.0 to 4.0, with a test that fails if the threshold and xy_goal_tolerance differ. Simulation only; the real robot has not been driven with it.
+Weigh before taking it: section 33's closer passing (17 mm mean); stage 3 (unused homes, section 34) not run.
