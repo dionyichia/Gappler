@@ -349,3 +349,11 @@ AMENDED 09:50, after 4 starts: with 8 loops nothing was late (temperature up to 
 counted. The run restarts with 16 loops, one per thread, and stops if five starts in a row read 100 C. The 1 ms control showed NO late answer: the
 tree waits inside the tick (up to 5 ms) before it looks at the clock, so an answer that comes at once is never late. So half of P cannot be met that way; the
 value in use rests on the read-back at start, the file being loaded at launch, and the tree XML not overriding it (no server_timeout attribute).
+
+19. THE 21 HOME DRIVES STANDING AT THE FIRST POINT: the test's way of sending points, or Nav2? (on paper, saved poses and judge.py)
+The point is an ordinary NavigateToPose goal whose heading is the recorded path's direction there (judge.py next_point). The robot started 2.3 to 2.8 m
+away, came no closer than 0.16 to 0.48 m (xy_goal_tolerance is 0.15), mostly with about the right heading (under 10 degrees in 13, up to 41), ended
+past the point with it behind, and stood. So it missed an ordinary goal and could not get back: [inferred] a real goal at the same place and heading
+would be handled the same way. What the test adds is the number of goals: every long drive gets extra points, so it meets this more often. 4 of the 25
+standing drives stood on a later leg, so it is not only intermediate points. The distance from the point to the map edge ran from 0.17 to 1.5 m, so it
+is not only an edge effect. Not shown: why it misses (no velocities recorded), and how often a goal inside a finished map is missed this way.
