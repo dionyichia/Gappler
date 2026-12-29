@@ -499,3 +499,11 @@ NOT COVERED: run 11's first 30 s (d just over 0.5 m, bearing around the 57 deg l
 Goal heading in the map: 01 25 (derived by T12.2, not logged), 04 55, 08 25 (derived), 10 25, 11 55. Minus the robot's heading at the moment section 28
 takes its distance and bearing (when it stopped moving): 01 +1, 04 -7, 08 +5, 10 +174, 11 +64 deg. Section 29's "from about 100 s standing" and
 T12.2's end-of-leg rows differ because 04 was still turning slowly; the cases use the earlier moment. 10 asks for a near turn-round at the goal.
+
+31. FOLLOW-UP RESULT (29 Dec, 40 drives with data of 42 starts, pose F, no 20 ms give-up): all four marks met.
+  F1 40 of 40 passed, no touch.  F2 smallest true gap 0.294 m (needed 0.055).
+  F3 "normal" mean closest gap new 0.329 (sd 0.026), dev 0.346 (sd 0.014): 16.7 mm closer, limit 30. The 95 % interval, 36.1 mm closer to 2.7 mm
+     farther, does not rule out more than 30 mm.
+  F4 no missed control loop in either setting.
+Each drive started under 80 C (78 to 79 at most) but the peak during drives still reached 100 C, so cooling did not keep the run cool.
+The new values take the "normal" route a little closer to the box on average; far from the 0.055 m that is needed.
