@@ -456,3 +456,9 @@ kept. If 80 is not reached in 10 minutes (ASSUMED) the run stops and says so. Th
   F2 closest true gap at least 0.055 m in every drive.
   F3 mean closest gap on "normal": new no more than 0.030 m under dev. The mean difference and its 95 % interval are reported.
   F4 missed control loops: new under 1 % of control cycles (ASSUMED limit: at most 1 cm of late travel in each 5 s), dev's share reported beside it.
+
+26. STAGE 2, prepared and not started. Correction first: section 21 said "the 31 routes that failed". The 240 home drives had 31 failed DRIVES on only
+15 routes (60 routes, each driven 4 times). Stage 2 replays the 31 failed drives (same route, same recorded start time, so some routes up to 5 times)
+and 31 arrived drives drawn with random seed 310, each with dev's settings (D) and the new values (N), alternating which goes first: 124 drives.
+Both settings use dev's scan max_height 0.5 (11 of the 31 failures came at the other height, 0.995), arm in pose F. Marks H1 to H3 of section 21 stand;
+for H1 "31 failed routes" reads "31 failed drives". Because the failures sit on 15 routes they are not independent: the result is also given per route.
