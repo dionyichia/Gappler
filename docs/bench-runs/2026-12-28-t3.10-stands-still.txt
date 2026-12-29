@@ -325,3 +325,23 @@ Nothing here is shown for the drives in unseen homes (they stand, section 14).
     local costmap and sent the goal again, and the controller then ran to the 60 s limit, with one "Failed to make progress". It ended 0.17 m from the
     goal (needs 0.15), heading 2 degrees. Why it did not close the last 2 cm is NOT SHOWN: no velocities were recorded. It is not the circle of 0.4
     (end point and heading differ).
+
+18. SERVER TIMEOUT TEST: what the value does, and marks (29 Dec, written before the start)
+default_server_timeout (20 ms): how long the behaviour tree waits for an action server to accept a goal, or a service to answer, before it counts a
+failure (Nav2 1.1.20 bt_action_node.hpp:219, bt_service_node.hpp:192-216 [code]). Nav2's main branch still ships 20; it added a separate
+wait_for_service_timeout (1000 ms) for finding a server. bt_loop_duration (10 ms) is the tick period, and one tick waits at most half of it, so a longer
+timeout does not freeze the tree while waiting for an accept: it returns RUNNING and asks again. It does block in halt() (cancel, then result: up to
+one timeout each). The wait is measured on the node's clock, simulation time here, wall time on the robot.
+Cost of a longer wait: a dead server is reported after that wait instead of 20 ms, and a cancel that gets no answer can hold the tree for twice it.
+Saved logs (late.py, no new run): the requests given up on reached the server 0.03 to 0.31 s after sending (11 cases, lab box). The scan height test
+on pluto: no timeout in 256 drives.
+Value: 1000 ms, 3.2 times the worst seen (3 is an ASSUMED margin for 11 samples under one machine's load).
+Test (bt.sh): each start is a fresh simulation and one 2 m goal, under 8 endless loops on the box's 16 threads (ASSUMED as a load that keeps the
+temperature as in earlier runs). One control start at 1 ms first, then 20, 1000, 1000, 20 repeated for 52 minutes. About 18 starts per value expected.
+  P  value in use: every start reads bt_navigator's value back as set, and the 1 ms control shows late answers (the value governs behaviour).
+  T1 the load bites: at 20 ms late answers in at least a third of the starts. If not, the comparison is inconclusive.
+  T2 at 1000 ms no late answer and no given-up drive.
+  T3 an effect on give-ups is claimed only if 20 ms against 1000 ms gives p under 0.05 (Fisher, one-sided). With 18 starts each and none at 1000 that
+     needs 5 give-ups at 20 ms. Late-answer counts are the finer measure.
+  If a delay over 0.33 s is measured, 1000 is under 3 times the worst and the value is derived again.
+wz_std stays 0.4. Nothing on dev or the robot's file changes.
