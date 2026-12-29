@@ -275,7 +275,7 @@ So they do NOT creep round the point at 2 cm/s like the room's side goal: they r
 behind), the motion is not. Velocity commands were not recorded, so which part refuses there is not shown, and nothing here says wz_std helps them.
 
 15. EARLIER T3.10 RESULTS THAT SET A CONTROLLER VALUE ON THE RUNNING CONTROLLER: NOT VALID until shown otherwise
-  a. pluto near-goal run, PathAngleCritic.max_angle_to_furthest 0.15 (commit ea8f09b, "M2 not met"). USED FOR A DECISION: the PathAngle change was
+  a. pluto near-goal run, PathAngleCritic.threshold_to_consider 0.15 (commit ea8f09b, "M2 not met"). USED FOR A DECISION: the PathAngle change was
      withdrawn because of it. PathAngle as a cause is open again, neither shown nor ruled out.
   b. lab wz_std run of 14:28, the 0.8, 1.0 and 1.2 arms (section 10), used to say "wz_std 1.0 does not fix it" (already withdrawn).
 Still valid: every dev-value drive of both runs (the baseline failures). Not affected: the drives in unseen homes and the scan height test, whose values
@@ -374,3 +374,38 @@ What stands: 3 of 137 saved lab-box launch logs show the give-up, answers up to 
 Proposal (Sherman decides): no change on dev or the robot. A longer wait (1000 ms) would have accepted every late answer seen, costs a slower report of
 a dead server, and has no test behind it. Cheap next evidence: search the robot's own launch logs for "Timed out while waiting for action server" and
 "timed out while executing service call"; the wait there is in real time, on a slower computer.
+
+21. WHY A GOAL JUST BEHIND IS NOT RECOVERED, and one proposal (29 Dec, reading and the offline port only)
+The server timeout of section 20 stays OPEN: 3 of 137 saved lab-box launch logs show the give-up; the fault was not reproduced.
+Real drive logs: NONE. 1411 files with a Nav2 goal under ~/rcp-Gappler; 1349 are marked simulation, the other 62 are simulation too (t312-night, the
+camera stall events). Nothing about the robot's own computer can be said from them. January list.
+
+Why it stands [code, settings]:
+  Inside 0.5 to 0.6 m of the goal PathAlign, PathFollow, PathAngle and PreferForward switch off, GoalAngle is on only inside 0.2 m. What is left is
+  GoalCritic (mean distance of the sampled path from the goal) and the constraint critic. vx_min is 0, so no reverse. With the goal behind, a short
+  forward motion first gets farther away, turning on the spot earns nothing, and the average of the samples is "stand". Nothing pulls the robot to face
+  the goal, and the same gap lets it slide past on the way in.
+Why nothing ends it: the progress checker does fire (0.5 m in 30 s), but the tree retries, then runs ONE recovery per failure in turn: clear, spin,
+  wait, back up. Backing up is fourth, about 4 minutes in. In the 31 failed home drives: spin ran in 25, wait in 13, back up started in 6 and
+  completed in none (12 logs show "Collision Ahead"). (required_linear_velocity and required_angular_velocity in our file are not settings of
+  SimpleProgressChecker: it uses the 0.5 m radius.)
+Offline port, goal 0.25 to 0.45 m behind with the robot's own heading (home.cpp, 60 drives per value): dev 15, vx_min -0.1: 30, PathAngle
+  threshold 0.15 alone: 4, wz_std 1.0: 57. Selection rule written before the weight sweep (sel.sh): smallest PathAngle weight with home 54 of 60,
+  left+right 18 of 20 and every other case 10 of 10. Weight 4: 58, 20 of 20, all 10 of 10. Weight 6 also passes; 8 loses on back_far; 10 and 15 fail.
+PROPOSAL: PathAngleCritic threshold_to_consider 0.5 to 0.15 and cost_weight 2.0 to 4.0.
+  0.15 = xy_goal_tolerance: the critic stays on everywhere the goal is not yet reached (a test must fail if the two differ).
+  4.0 = the rule above, on the port only.
+  It acts only when the path points more than 1.0 rad (57 degrees) off the heading, so ordinary route following is untouched. Not wz_std: that made the
+  turn command 1.6 to 2.1 times jerkier in the simulator. Not reversing: the port gets half. Risk not in the port: turning round needs 0.73 m, more
+  than a narrow place may give (the obstacle critic is absent from the port).
+MARKS (written before any run). Both sets load from a parameter file at start. In use: the controller logs "PathAngleCritic instantiated with 1
+  power and 4.000000 weight", the value reads back, and at least one behind case differs from dev.
+  Stage 1, lab room, 13 cases (nine plus behind105, behind120r, behind140, behind160r), 3 rounds, sets in turn: 78 drives, about 1.5 h.
+    S1 dev fails left, right and the behind cases in at least two thirds. S2 the new values pass at least 16 of those 18. S3 the other seven all pass,
+    no touch, median time at most 1.2 times dev's, heading median at most 5 degrees above dev's. S4 closest gap at most 0.03 m under dev's.
+    S5 turn command change at most 1.5 times dev's on normal, turned, doorway, pillars. S6 controller CPU at most 1.1 times dev's.
+  Stage 2, known homes, only if stage 1 holds: the 31 routes that failed and 31 that arrived (picked before the run), both settings, 124 drives at
+    3 minutes (240 took 12 h): about 6 h. H1 failures on the 31 failed routes at least halved against dev run beside it. H2 of the 31 that arrived,
+    at most 1 fewer. H3 no new touch.
+  Stage 3, homes never used, values frozen: 60 routes, both settings, about 6 h. U1 sign test on arrive or not, one-sided p under 0.05 (at the
+    13 percent failure seen, about 8 failures are expected under dev). U2 no more touches than dev.

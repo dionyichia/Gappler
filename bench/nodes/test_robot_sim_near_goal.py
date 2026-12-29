@@ -51,6 +51,9 @@ from sim_footprint import clearance, world_shapes  # noqa: E402
 # case -> (distance m, bearing deg, goal heading deg). The last three watch what a change could spoil.
 CASES = {"ahead": (0.30, 0, 0), "left": (0.25, 105, 0), "right": (0.25, -105, 0), "back_far": (1.00, 180, 0),
          "normal": (2.00, 30, 0), "turned": (2.00, -30, 90), "park": (0.60, 20, 30)}
+# the stalls in homes: goal just behind, goal heading = the robot's (port's cases, docs section 21)
+for _n, _b in (("behind105", 105), ("behind120r", -120), ("behind140", 140), ("behind160r", -160)):
+    CASES[_n] = (0.25, _b, 0)
 # narrow gaps: the Nav2 test's own worlds and goals, goal heading 0
 GAP_WORLDS = ("doorway", "pillars")
 for _w in GAP_WORLDS:
