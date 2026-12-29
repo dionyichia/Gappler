@@ -517,3 +517,36 @@ Marks H1 to H4 otherwise unchanged. Added to report: late control commands per s
 the smallest gap of all home drives against the 0.055 m need, with section 31's F3 caveat.
 Before the queue: one test drive per setting on a route outside the list (build, pose F from /joint_states, scan limit and settings from the running
 nodes). The queue stops only for a fault in the test, never for a result.
+
+33. STAGE 2, HOME DRIVES (29 Dec 16:30 to 30 Dec 00:40, 124 of 124 with data; scored on pluto). Parking replays (H4) still running.
+Box copy changed for this run: run.py reads pose F from /joint_states and counts missed loops; scan max_height 0.995; missing config files copied from
+pluto after two failed test starts. One test drive per setting passed (section 32) before the queue.
+                                  dev (D)      new (N)
+  31 drives that had failed       21 arrived   30 arrived     (D: 1 of the others touched a bed)
+  31 drives that had arrived      29           30
+  all 62                          50           60
+  H1 MET: failures on the failed set 10 to 1. Pairs where only dev failed 9, only new 0, one-sided p 0.002. By route (15): new better on 7, worse on 0.
+  H2 MET: new arrived 30 of the 31 (at most 1 fewer than 31). H3 MET: new touched nothing.
+What it was: 8 of dev's 12 failures are this fault seen directly: the robot stood 0.20 to 0.25 m from the waypoint, goal 85 to 174 deg off its heading,
+for most of the drive (drives 008, 019, 064, 072, 076, 092, 112, 120). The new values have none. The other dev failures: 036 (touched main_bedroom_bed,
+Optimizer fail), 063 and 080 (stood at the start of the second leg, goal ahead, cause not found), 116 (the same place, cause not found).
+New values, the 2 failures:
+  077 tall_f kitchen: stood about 114 s 0.8 m into the second leg, goal 4.2 m away and behind; 4 progress aborts, one spin. Far from any goal, so not
+      this fault. Cause not found.
+  082 tall_f bathroom: Optimizer fail, spin and backup refused (Collision Ahead), then NavFn gave no path (6 lost plans). Near a wall.
+NavFn lost paths, counted apart (T12.2's count_lost.py), per 62 drives: dev 21 "stuck" + 0 other in 13 episodes, 8 drives, 7 followed by a recovery,
+1 failed drive had one. New: 7 + 7 in 7 episodes, 5 drives, 4 recoveries, 1 failed drive (082).
+Late control commands (lines "Control loop missed" against 20 Hz of drive time): dev 798 (0.90 %, 24 drives), new 262 (0.43 %, 21 drives).
+Heat: every drive started at 77 C or less; peaks 97 C.
+Time, 49 pairs where both arrived: new / dev median 1.004. Gap, same pairs: new passes 17 mm closer on average (95 % 7 to 27), worst pair 106 mm.
+Smallest gap against the 0.055 m need: new 0.065 m (10 mm to spare); dev 0.0 (drive 036, the touch), no other drive under.
+CAVEAT (section 31): the follow-up's range does not rule out the new values passing more than 30 mm closer, and these pairs agree they pass closer.
+On the real robot the 0.025 m position error inside the 0.055 is ASSUMED.
+
+34. STAGE 3, MARKS (written 30 Dec before any run; NOT started, waits for the orchestrator's word about the machine)
+Both settings frozen as in stage 2 (N: PathAngle threshold 0.15, weight 4.0), scan 0.995, pose F, alternating, routes never used by any stage.
+Size changed from section 21's 60 routes: 120 routes, 240 drives, about 16 h at 3.95 min a drive (two nights). Reason, computed with the exact
+one-sided sign test: at dev failing 13 % and new 3 %, 60 routes would detect it only 48 % of the time, 120 routes 83 %. If dev fails only 8 % on these
+homes, 120 routes detect it 40 %. Which unused homes and routes exist has not been checked.
+  U1 more routes where only dev fails than only new, one-sided sign test p < 0.05. If only-dev plus only-new is under 5: "not decided".
+  U2 new touches no more often than dev. Reported, no pass mark: smallest gap against 0.055, paired gap and time, late commands, NavFn lost paths.
