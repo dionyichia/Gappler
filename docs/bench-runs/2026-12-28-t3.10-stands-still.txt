@@ -357,3 +357,20 @@ past the point with it behind, and stood. So it missed an ordinary goal and coul
 would be handled the same way. What the test adds is the number of goals: every long drive gets extra points, so it meets this more often. 4 of the 25
 standing drives stood on a later leg, so it is not only intermediate points. The distance from the point to the map edge ran from 0.17 to 1.5 m, so it
 is not only an edge effect. Not shown: why it misses (no velocities recorded), and how often a goal inside a finished map is missed this way.
+
+20. RESULT of the server timeout test (29 Dec 09:50 to 10:35, lab box, bt.sh with 16 load loops; box left empty, t310.done = 0)
+FAILURES FIRST: the fault was NOT reproduced, so the comparison says nothing about whether 1000 ms helps.
+  starts            20 ms: 21      1000 ms: 20      1 ms control: 1
+  late answers      0              0                14
+  not successful    1 (never had a navigate_to_pose server)   1 (ran to the 60 s limit, no late answer)   1 (gave up)
+  Neither of the two unsuccessful drives at 20 or 1000 had a late answer, so neither is this fault. Fisher one-sided p = 0.77.
+  P   met: all starts read the value back as set; at 1 ms there were 14 late answers and a give-up, so the value governs behaviour under load.
+  T1  NOT MET (0 of 21 starts with a late answer, a third needed): inconclusive.
+  T2  no late answer at 1000; one drive unsuccessful for another reason.   T3 no effect shown.
+Load: speed fell from 0.88 to about 0.44 of real time and temperature held at 91 to 92 C, yet nothing was late. The wait is counted on the
+simulation clock, so a slower simulation also gives the answer more real time (at 0.44 speed, 20 simulated ms is about 45 ms); load of this kind
+therefore cannot be expected to provoke it [inferred]. What did provoke it in the night runs is not known.
+What stands: 3 of 137 saved lab-box launch logs show the give-up, answers up to 0.31 s late, none in 256 drives on pluto.
+Proposal (Sherman decides): no change on dev or the robot. A longer wait (1000 ms) would have accepted every late answer seen, costs a slower report of
+a dead server, and has no test behind it. Cheap next evidence: search the robot's own launch logs for "Timed out while waiting for action server" and
+"timed out while executing service call"; the wait there is in real time, on a slower computer.
