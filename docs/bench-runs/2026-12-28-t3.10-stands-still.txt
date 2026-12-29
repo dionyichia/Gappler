@@ -507,3 +507,13 @@ T12.2's end-of-leg rows differ because 04 was still turning slowly; the cases us
   F4 no missed control loop in either setting.
 Each drive started under 80 C (78 to 79 at most) but the peak during drives still reached 100 C, so cooling did not keep the run cool.
 The new values take the "normal" route a little closer to the box on average; far from the 0.055 m that is needed.
+
+32. STAGE 2: ONE CHANGE BEFORE THE FIRST DRIVE (29 Dec, about 16:10)
+Both settings run with the scan limit at 0.995 m instead of 0.5: Sherman switched to it today (b7ff4e1 on t12.7-robot-height), so it is what the robot
+will drive with. This replaces section 26's 0.5; the replay drives use 0.995 too. What it does to the comparison: 20 of the 31 failed drives came at
+0.5, where the maps differ, and may not fail again even with dev's settings. H1 still compares the two settings side by side, but with fewer dev
+failures it has less power; if dev fails fewer than 5 of the 31, H1 is "not decided", not met (a one-sided sign test needs 5 one-way pairs).
+Marks H1 to H4 otherwise unchanged. Added to report: late control commands per setting (peaks reach 100 C although each drive starts under 80), and
+the smallest gap of all home drives against the 0.055 m need, with section 31's F3 caveat.
+Before the queue: one test drive per setting on a route outside the list (build, pose F from /joint_states, scan limit and settings from the running
+nodes). The queue stops only for a fault in the test, never for a result.
