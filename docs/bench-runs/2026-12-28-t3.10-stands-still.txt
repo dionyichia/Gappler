@@ -409,3 +409,13 @@ MARKS (written before any run). Both sets load from a parameter file at start. I
     at most 1 fewer. H3 no new touch.
   Stage 3, homes never used, values frozen: 60 routes, both settings, about 6 h. U1 sign test on arrive or not, one-sided p under 0.05 (at the
     13 percent failure seen, about 8 failures are expected under dev). U2 no more touches than dev.
+
+22. STAGE 1 START: additions written before the run (29 Dec, about 11:00). Section 21's marks stay as they are.
+Two wall cases are added, because the 13 cases have no wall near a goal behind the robot: wall105 (side wall, face 0.61 m left of the start) and
+wall160r (wall 0.61 m behind). 0.61 = goal offset (0.24 m) + the corner radius of the padded footprint (0.364 m): turning round at the goal just fits.
+3 rounds x 15 cases x 2 settings = 90 drives.
+  S7 the new values pass at least 5 of the 6 wall drives, no touch in any. dev's result is recorded, not judged.
+No arm with only the threshold changed: the port already settles that it is not enough (home cases 4 of 60, dev 15, threshold and weight 58).
+That is the port's word, not the simulator's.
+Order per round: dev, new, then new, dev, then dev, new. A drive that got its goal is never repeated. A drive whose log shows the behaviour tree's
+"Timed out while waiting" or "timed out while executing service call" is listed apart and the marks are read with and without it.
