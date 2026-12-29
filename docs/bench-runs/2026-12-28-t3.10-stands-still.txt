@@ -429,3 +429,16 @@ wall), turned (longest turn), doorway (narrowest gap).
   A1 the arm changes a result if, for one case and setting, the pass count differs by 2 or more of 3 from stage 1, or the median time by more than
      1.2 times. If none does, stage 1 stands for pose F on these cases; if one does, that case's stage 1 marks are read again with the pose F numbers.
   The closest gap counts the chassis rectangle only, so an arm part reaching past it is not checked.
+
+24. STAGE 1 RESULT (29 Dec, lab box, 90 drives, arm upright, dev against PathAngleCritic threshold 0.15 and weight 4)
+Failures first: two marks are not met as written.
+  S4 NOT MET: closest gap on "normal" 0.280 m against dev 0.316 (36 mm under; limit 30). New drives 0.354, 0.280, 0.286; dev 0.349, 0.316, 0.350.
+     Nothing was touched; why that drive passes closer was not examined.
+  S6 NOT MET on "ahead" only: controller CPU per sim second 1.46 against 0.84 (x1.7, limit 1.1). "ahead" lasts 0.6 to 2.2 s and dev's own three drives
+     read 0.34, 1.44, 0.84, so the number cannot judge this case (my inference). The other cases are at most x1.10.
+Met: S1 dev failed 18 of 18 side and behind drives. S2 new passed 18 of 18. S3 the other seven cases 21 of 21 both, no touch, time at most x1.02,
+heading median at most 4.9 deg over dev (pillars). S5 turn command change x0.93 to x1.00. S7 wall drives new 6 of 6, no touch (dev 0 of 6); closest
+wall 0.133 m (wall105) and 0.190 m (wall160r). No 20 ms give-up in any drive.
+How run: 16 drives had no data at first (12 wall: my world name, fixed in e694f05; 4 startup time-outs) and were rerun after the rest, so those are
+not in the written alternation of sets. My first rerun script stopped after one drive (helper file written too late); that drive ("right", dev) is
+kept, its joint reading is missing. CPU 89 to 100 C (median 92).
