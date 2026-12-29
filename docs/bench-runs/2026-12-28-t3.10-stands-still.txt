@@ -311,3 +311,17 @@ As written, with the width threshold applied, M5, M7, M8 cannot be judged for no
 
 So wz_std 1.0 removes the circle on the left goal and helps the right goal, costs a clearly jerkier turn command, and is not a finished fix.
 Nothing here is shown for the drives in unseen homes (they stand, section 14).
+
+17. CAUSES of the four failed drives that were not the circle (from each drive's launch log)
+  ahead 1.0 set 6, right 1.0 set 6, turned 0.4 set 5: ONE cause. The behaviour tree waits default_server_timeout = 20 ms (nav2_params.yaml:16) for an
+    action server to accept a goal or a service to answer. The loaded machine answered later, the tree counted it as failed, ran its recoveries, those
+    were not acknowledged in time either, and Nav2 gave up.
+      ahead: the controller never received a goal (0 "Received a goal", 8 planner acknowledge timeouts). The robot was turned and backed by the
+             spin and backup recoveries, which explains the 172 degrees.
+      right: follow_path not acknowledged 0.4 s after the start.
+      turned: compute_path_to_pose not acknowledged after 1 s; spin and backup then stopped with "Collision Ahead".
+    The controller value plays no part. The real robot's file has the same 20 ms; whether it times out there is not known.
+  right 1.0 set 3: different. At 3 s MPPI threw "Optimizer fail to compute path" (every sampled path rejected, twice in a row), Nav2 cleared the
+    local costmap and sent the goal again, and the controller then ran to the 60 s limit, with one "Failed to make progress". It ended 0.17 m from the
+    goal (needs 0.15), heading 2 degrees. Why it did not close the last 2 cm is NOT SHOWN: no velocities were recorded. It is not the circle of 0.4
+    (end point and heading differ).
