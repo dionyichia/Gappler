@@ -468,3 +468,17 @@ Every case and setting has the same pass count as upright: dev 0 of 15 on left, 
 doorway 3 of 3 both. A1 triggers once: wall105 with the new values, median 4.9 s in pose F against 12.3 s upright (2.5 times faster; dev's and the
 other cases within 1.2). Read again with the pose F numbers, S7 still holds there: 3 of 3, no touch, closest wall 0.158 m. Why it was faster was not
 examined, and three drives a setting cannot tell it from spread (upright ran 4.9 to 15.0 s).
+
+28. FIVE PARKING-TEST RUNS THAT ENDED "no result in 120 s" (read-only, from their track and Nav2 logs; T12.2's second test)
+In all five the last leg is an ordinary drive to a point 0.25 to 2.4 m away; the robot ends standing (commanded speed about 0) with the goal inside
+0.5 m and to the side or behind, in the robot's own (map) pose:
+  run                              goal at rest        rests after   nearest thing ahead
+  01 clutter-4590-beside r1 nav2   0.27 m, -98 deg     95 s          1.23 m
+  04 table_end-4592-beside r1 nav2 0.24 m, +115 deg    36 s          0.50 m
+  08 clutter-4590-beside r2 nav2   0.45 m, -93 deg     102 s         1.24 m
+  10 clutter-4588-behind r2 (str.) 0.35 m, -95 deg     106 s         0.45 m
+  11 table_end-4592-beside r2 nav2 0.19 m, -71 deg     37 s          2.12 m
+This is the signature of the standing-still fault. The new values would be active in all five (goal farther than 0.15 m, more than 57 deg off the
+heading). That they would finish these drives is not shown; 04 and 10 have something within 0.5 m ahead.
+Added to stage 2 before any stage 2 result: cases stood01, 04, 08, 10, 11 (distance and bearing above, open floor, goal heading = robot heading,
+ASSUMED), 3 rounds, dev and new, 30 drives. Mark H4: new values pass at least 13 of 15, dev is recorded.
