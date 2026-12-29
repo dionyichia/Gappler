@@ -442,3 +442,17 @@ wall 0.133 m (wall105) and 0.190 m (wall160r). No 20 ms give-up in any drive.
 How run: 16 drives had no data at first (12 wall: my world name, fixed in e694f05; 4 startup time-outs) and were rerun after the rest, so those are
 not in the written alternation of sets. My first rerun script stopped after one drive (helper file written too late); that drive ("right", dev) is
 kept, its joint reading is missing. CPU 89 to 100 C (median 92).
+
+25. STAGE 1 IS RECORDED AS NOT HELD (marks unchanged). FOLLOW-UP on "normal" and "ahead": a new test, written before it is run.
+Pose F, both settings, drive about, alternating, 10 drives per case and setting = 40 drives. Runs after the pose F repeats.
+10 repeats: the closest gap on "normal" spreads by about 0.032 m from drive to drive (stage 1, pooled from three drives a setting, so rough); to see a
+36 mm difference of the means (one-sided 5 %, 80 % power) takes n = 2 x (2.49 x 0.032 / 0.036)^2 = 10.
+Gap that is needed: at least 0.055 m true gap = 0.030 footprint_padding (what Nav2 is set to keep free) + 0.025 position error (largest seen with the
+real mapper in the sim, T0.25g; on the real robot ASSUMED, to be measured in January).
+Processor: what matters is a control command that comes late, not a CPU ratio. One missed 20 Hz loop = 50 ms = 1 cm of travel at 0.2 m/s.
+Before each drive the script waits until the processor reads under 80 C, the sensor's own high mark (throttling starts at 100). Every drive's peak is
+kept. If 80 is not reached in 10 minutes (ASSUMED) the run stops and says so. The sim already runs without windows.
+  F1 every drive passes, no touch.
+  F2 closest true gap at least 0.055 m in every drive.
+  F3 mean closest gap on "normal": new no more than 0.030 m under dev. The mean difference and its 95 % interval are reported.
+  F4 missed control loops: new under 1 % of control cycles (ASSUMED limit: at most 1 cm of late travel in each 5 s), dev's share reported beside it.
