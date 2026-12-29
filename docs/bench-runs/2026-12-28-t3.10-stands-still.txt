@@ -494,3 +494,8 @@ Same cause as the standstill: inside 0.5 m no score turns the robot to the goal,
 01 and 08 are the circle of section 12 (side goal, dev). With the new values PathAngle is active in all those phases (d over 0.15 m, more than 57 deg),
 and in stage 1 the side cases that circle with dev passed 6 of 6. That the new values finish THESE drives is still not shown.
 NOT COVERED: run 11's first 30 s (d just over 0.5 m, bearing around the 57 deg limit) is outside what the change touches, in dev or new. Cause not examined.
+
+30. GOAL HEADINGS FOR SECTION 28's CASES (from T12.2, before any stage 2 result; replaces the ASSUMED "same as the robot's")
+Goal heading in the map: 01 25 (derived by T12.2, not logged), 04 55, 08 25 (derived), 10 25, 11 55. Minus the robot's heading at the moment section 28
+takes its distance and bearing (when it stopped moving): 01 +1, 04 -7, 08 +5, 10 +174, 11 +64 deg. Section 29's "from about 100 s standing" and
+T12.2's end-of-leg rows differ because 04 was still turning slowly; the cases use the earlier moment. 10 asks for a near turn-round at the goal.

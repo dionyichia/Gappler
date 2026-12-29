@@ -58,10 +58,11 @@ for _n, _b in (("behind105", 105), ("behind120r", -120), ("behind140", 140), ("b
 # so turning round at the goal just fits. case -> world
 CASES["wall105"], CASES["wall160r"] = CASES["behind105"], CASES["behind160r"]
 WALL_WORLDS = {"wall105": "near_goal/room_side", "wall160r": "near_goal/room_back"}
-# where the robot stood in the five parking-test runs that never reached their start point (T12.2, docs section 28).
-# Open floor here; goal heading = the robot's (ASSUMED, the real goal heading is not in those logs).
-for _n, _d, _b in (("stood01", 0.27, -98), ("stood04", 0.24, 115), ("stood08", 0.45, -93), ("stood10", 0.35, -95), ("stood11", 0.19, -71)):
-    CASES[_n] = (_d, _b, 0)
+# where the robot stopped moving in five parking-test runs that never reached their start point (T12.2, docs sections
+# 28 and 30): distance, bearing, and goal heading minus the robot's at that moment. Open floor here.
+for _n, _c in (("stood01", (0.27, -98, 1)), ("stood04", (0.24, 115, -7)), ("stood08", (0.45, -93, 5)),
+               ("stood10", (0.35, -95, 174)), ("stood11", (0.19, -71, 64))):
+    CASES[_n] = _c
 # narrow gaps: the Nav2 test's own worlds and goals, goal heading 0
 GAP_WORLDS = ("doorway", "pillars")
 for _w in GAP_WORLDS:
