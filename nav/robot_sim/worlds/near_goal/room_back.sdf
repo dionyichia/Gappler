@@ -5,7 +5,7 @@
   The box and wall distances are used by later LiDAR and Nav2 tests: change them together.
 -->
 <sdf version="1.8">
-  <world name="room_back">
+  <world name="room">
     <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
     <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
     <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>

@@ -130,6 +130,12 @@ class RobotModelTests(unittest.TestCase):
             with self.subTest(world=world.name):
                 self.assertIn("ignition-gazebo-imu-system", world.read_text())
 
+    def test_every_world_is_named_room(self):
+        # bridge.yaml reads /world/room/...: under another name the true pose and the joint states never arrive.
+        for world in sorted((REPO / "nav/robot_sim/worlds").rglob("*.sdf")):
+            with self.subTest(world=world.name):
+                self.assertIn('<world name="room"', world.read_text())
+
     def test_sensor_bodies_are_drawn_without_collision(self):
         # Inside the sensors' 0.1 m near clip, so they never block their own sensor.
         for name in ("livox_frame", "base_d455_link"):
