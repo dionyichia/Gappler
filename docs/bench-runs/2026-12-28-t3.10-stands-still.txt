@@ -419,3 +419,13 @@ No arm with only the threshold changed: the port already settles that it is not 
 That is the port's word, not the simulator's.
 Order per round: dev, new, then new, dev, then dev, new. A drive that got its goal is never repeated. A drive whose log shows the behaviour tree's
 "Timed out while waiting" or "timed out while executing service call" is listed apart and the marks are read with and without it.
+
+23. ARM POSE (29 Dec, written before any stage 1 result was read)
+Stage 1 runs with the arm standing straight up (dev's sim_config arm.start_pose_rad is all zeros), not in driving pose F. Both settings have the same
+arm, so the comparison between them stays. From stage 2 on: pose F [0.0, -1.361, 1.361, 0.0, 1.955, 1.571] in the lab box copy.
+Before stage 2, after stage 1 and after T7.1's runs: repeat in pose F, 3 rounds, both settings, 7 cases = 42 drives, about 50 min:
+left (the recorded stall), behind105 and behind160r (the fix acts, one per turning side), wall105 and wall160r (the arm could matter next to a
+wall), turned (longest turn), doorway (narrowest gap).
+  A1 the arm changes a result if, for one case and setting, the pass count differs by 2 or more of 3 from stage 1, or the median time by more than
+     1.2 times. If none does, stage 1 stands for pose F on these cases; if one does, that case's stage 1 marks are read again with the pose F numbers.
+  The closest gap counts the chassis rectangle only, so an arm part reaching past it is not checked.
