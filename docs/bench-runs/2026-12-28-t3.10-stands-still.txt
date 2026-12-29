@@ -345,3 +345,7 @@ temperature as in earlier runs). One control start at 1 ms first, then 20, 1000,
      needs 5 give-ups at 20 ms. Late-answer counts are the finer measure.
   If a delay over 0.33 s is measured, 1000 is under 3 times the worst and the value is derived again.
 wz_std stays 0.4. Nothing on dev or the robot's file changes.
+AMENDED 09:50, after 4 starts: with 8 loops nothing was late (temperature up to 91, speed unchanged). Those 4 starts are kept apart (bt_load8) and not
+counted. The run restarts with 16 loops, one per thread, and stops if five starts in a row read 100 C. The 1 ms control showed NO late answer: the
+tree waits inside the tick (up to 5 ms) before it looks at the clock, so an answer that comes at once is never late. So half of P cannot be met that way; the
+value in use rests on the read-back at start, the file being loaded at launch, and the tree XML not overriding it (no server_timeout attribute).
