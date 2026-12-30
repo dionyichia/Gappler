@@ -7,7 +7,6 @@ import math
 import os
 from pathlib import Path
 import shutil
-import subprocess
 import sys
 import time
 
@@ -22,6 +21,7 @@ except ImportError as error:
     sys.exit(3)
 
 import test_robot_sim_drive as drive
+import sim_start
 
 REPO = drive.REPO
 sys.path.insert(0, str(REPO / "bench"))
@@ -124,35 +124,32 @@ def main() -> None:
         drive.LOG = LOG = REPO / f"log/robot_sim_nav2_{world}.log"  # named in the probe's failure messages
         LOG.parent.mkdir(exist_ok=True)
         rclpy.init()
-        probe = Probe()
-        process = None
+        probe = process = None
         profile = STANDIN_PROFILES.get(world)
-        standin, logs = None, []
+        standins, logs = [], []
         message = None  # why this world failed, None if its checks passed
         try:
-            with LOG.open("w") as log:
-                process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py",
-                                            f"world:={world}", "slam:=true", "nav2:=true",
-                                            f"odom_source:={'fastlivo' if profile else 'wheel'}", *extra],
-                                           stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-                probe.launch = process
-                probe.wait_until(lambda: probe.sim_time is not None and probe.path, 60,
-                                 f"/clock and the true pose (launch log: {LOG})")
-                if profile:
-                    # The stand-in plays FAST-LIVO2. The launch starts the real bridge, so none is started here.
-                    standin = start_standin(profile, f"robot_sim_nav2_{world}_standin.log", logs)
-                print(f"{world}: position from {f'the FAST-LIVO2 stand-in, profile {profile}' if profile else 'wheel odometry'}", flush=True)
-                test_reaches_goal(probe, world, settings, tolerance)
+            def start_the_standin():
+                # The stand-in plays FAST-LIVO2. The launch starts the real bridge, so none is started here.
+                standins.append(start_standin(profile, f"robot_sim_nav2_{world}_standin.log", logs))
+
+            process, probe = sim_start.start(
+                Probe, [f"world:={world}", "slam:=true", "nav2:=true", f"odom_source:={'fastlivo' if profile else 'wheel'}", *extra],
+                LOG, lambda probe: probe.sim_time is not None and probe.path, 60,
+                then=start_the_standin if profile else None, helpers=standins)
+            print(f"{world}: position from {f'the FAST-LIVO2 stand-in, profile {profile}' if profile else 'wheel odometry'}", flush=True)
+            test_reaches_goal(probe, world, settings, tolerance)
         except AssertionError as error:
             message = str(error)
         finally:
-            if standin is not None:
+            for standin in standins:
                 drive.stop_process(standin)
             for file in logs:
                 file.close()
             if process is not None:
                 drive.stop_process(process)
-            probe.node.destroy_node()
+            if probe is not None:
+                probe.node.destroy_node()
             rclpy.shutdown()
         verdict, ok = judge_world(world, message, KNOWN_FAILURES)
         note = {"XFAIL": f"expected, {KNOWN_FAILURES.get(world)}: {message}",

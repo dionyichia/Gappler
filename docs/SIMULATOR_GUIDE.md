@@ -263,6 +263,8 @@ For your node without SAM 3 and AnyGrasp, use "Start it by hand" in [`nav/robot_
 | `REFUSED: a simulation is already running` or `channel 131 is not empty` | someone is using it: ask first, never stop a process you did not start. The channel can be busy with no Gazebo running: a waiting script that still holds a Nav2 client keeps it busy until that script ends (2026-12-24) |
 | `REFUSED: the real arm answers on the network` or `an rm_driver process is running` | the real arm is in use: wait |
 | `REFUSED: no simulation is running` | start hands-on first |
+| `FAILED START 1 of 3` | nothing: a ROS 2 reply was lost while starting and the test is trying again (`bench/nodes/sim_start.py`, T0.25o). The log of the failed try is kept beside the normal one. Only the start is retried, never a run that has a goal. A test of your own gets the same by starting the sim with `sim_start.start` |
+| `WARNING: ROS domain N has a held Fast DDS port lock` | only a warning, it is not proven to stop a start. If starts keep failing, use another ROS domain |
 | `SKIP: no ...` | that build, link or weight is missing: section 3 |
 | `the arm never reached its start pose` | the start pose touches a wall: another `--start`, or merge T1.18 |
 | `no target seen` | the camera does not see the box from the start pose: another `--box` or `--start` |
@@ -321,6 +323,7 @@ false) and `params_file` (default empty). Keep them when you change that launch 
 
 | Date | Who | What |
 |---|---|---|
+| 2026-12-28 | Claude Sonnet 5.6 + Sherman | Hung simulator starts are retried, and the two new messages (T0.25o). |
 | 2026-12-25 | Claude Opus 5.6 + Sherman | Whole grasp with `--glasses` run, and the `ifconfig` error (T0.25f). |
 | 2026-12-25 | Claude Opus 5.6 + Sherman | Glasses check result, and why channel 131 can be busy with no simulation (T0.25l). |
 | 2026-12-24 | Claude Opus 5.6 + Sherman | Created from the "Test your own grasp code" section of `nav/robot_sim/README.md` (T0.25j), plus how the simulation works and the glasses hand-over (T0.25l). |

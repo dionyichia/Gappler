@@ -16,7 +16,6 @@ import os
 from pathlib import Path
 import re
 import shutil
-import subprocess
 import sys
 import time
 
@@ -37,6 +36,7 @@ except ImportError as error:
 from test_robot_sim_arm import ArmProbe, move_to
 from test_robot_sim_drive import stop_process
 from test_robot_sim_fastlivo import decode
+import sim_start
 
 REPO = Path(__file__).resolve().parents[2]
 LOG = REPO / "log/robot_sim_self_filter.log"
@@ -218,18 +218,14 @@ def main():
     if os.environ.get("ROS_DOMAIN_ID") in (None, "", "91") or os.environ.get("ROS_LOCALHOST_ONLY") != "1":
         raise RuntimeError("REFUSED: needs a ROS_DOMAIN_ID other than 91 and ROS_LOCALHOST_ONLY=1")
     rclpy.init()
-    probe, process = Probe(fastlivo), None
+    probe = process = None
     LOG.parent.mkdir(exist_ok=True)
     try:
-        with LOG.open("w") as log:
-            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", "world:=room", "arm:=true",
-                                        f"slam:={'false' if fastlivo else 'true'}", f"odom_source:={options.odom_source}",
-                                        f"self_filter:={'false' if options.no_filter else 'true'}"],
-                                       stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-            probe.launch = process
-            probe.wait_until(lambda: probe.sim_time is not None, 60, f"/clock (launch log: {LOG})")
-            wait_for_arm(probe)
-            result = run_fastlivo(probe) if fastlivo else run(probe, LOG)
+        arguments = ["world:=room", "arm:=true", f"slam:={'false' if fastlivo else 'true'}",
+                     f"odom_source:={options.odom_source}", f"self_filter:={'false' if options.no_filter else 'true'}"]
+        process, probe = sim_start.start(lambda: Probe(fastlivo), arguments, LOG, lambda probe: probe.sim_time is not None, 60)
+        wait_for_arm(probe)
+        result = run_fastlivo(probe) if fastlivo else run(probe, LOG)
         print(json.dumps(result), flush=True)
         if not options.measure:
             judge(result)
@@ -237,7 +233,8 @@ def main():
     finally:
         if process is not None:
             stop_process(process)
-        probe.node.destroy_node()
+        if probe is not None:
+            probe.node.destroy_node()
         rclpy.shutdown()
 
 

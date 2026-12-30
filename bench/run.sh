@@ -97,6 +97,8 @@ s=$(step "L0  Simulated robot collision check" python3 bench/test_sim_footprint.
 row L0 "Simulated robot collision check" "$s" ""
 s=$(step "L0  Simulated robot launch guards" python3 bench/test_robot_sim_launch.py)
 row L0 "Simulated robot launch guards" "$s" ""
+s=$(step "L0  Simulation start-up retry" python3 bench/test_sim_start.py)
+row L0 "Simulation start-up retry" "$s" ""
 s=$(step "L0  Simulated robot description" python3 bench/test_robot_sim_model.py)
 row L0 "Simulated robot description" "$s" ""
 s=$(step "L0  Simulated LiDAR CustomMsg encoder" python3 bench/test_robot_sim_converter.py)
