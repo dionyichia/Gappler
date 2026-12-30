@@ -143,11 +143,12 @@ class Sam3(BatchedSam3):
         if compile_mask_head:
             head = model.segmentation_head
             head.forward = torch.compile(head.forward)
-            # The compiling happens on the first calls. Do it now, on an empty photo, so no caller waits.
+            # The compiling happens on the first calls, once per number of words in a pass. Do it now, on an
+            # empty photo, so no caller waits. [unverified] above 1: a smaller last pass may compile again.
             blank = np.zeros((480, 640, 3), np.uint8)
             for _ in range(2):
                 self.process_text_prompt(blank, "box")
-                self.process_text_prompts(blank, ["box"])
+                self.process_text_prompts(blank, ["box"] * max_prompts_per_pass)
             self._photos.clear()
 
 
