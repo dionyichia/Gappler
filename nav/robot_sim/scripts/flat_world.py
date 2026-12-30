@@ -283,12 +283,17 @@ def panels(sx: float, sy: float) -> list:
     return [(c, 0, d, sy) if sx >= sy else (0, c, sx, d) for c, d in spans]
 
 
+SHELF_THICK = 0.03  # board thickness of a "wallshelf", m (ASSUMED, a common board)
+
+
 def parts_for(kind: str, sx: float, sy: float, h: float) -> list:
     """(name, pose xyz, shape, size) of every part of a furniture model. The FIRST one is the whole floor outline."""
     if kind == "box":
         return [("body", (0, 0, h / 2), "box", (sx, sy, h))]
     if kind == "cylinder":
         return [("body", (0, 0, h / 2), "cylinder", (sx, h))]
+    if kind == "wallshelf":  # T12.7: a board on the wall, h is its underside. Nothing under it
+        return [("body", (0, 0, h + SHELF_THICK / 2), "box", (sx, sy, SHELF_THICK))]
     if kind == "table":
         leg = (0.05, 0.05, h - 0.04)
         out = [("top", (0, 0, h - 0.02), "box", (sx, sy, 0.04))]

@@ -613,3 +613,8 @@ itself; it now uses sim_start.start. That changed test has NOT been run in a sim
   L3 build arm and nav pass. L4, the driving ones: nav_nodes, velocity_smoother, cloud_scan, slam_persistence, fastlivo_bridge, robot_sim all
   pass (robot_sim: one failed start, retried). NOT run: the arm, grasp and segmentation L4 steps (not driving), L5 (real hardware), L6.
 OPEN POINT, no new runs for now (Sherman: the whole chain first): why drives 097, 226 (new) and 031, 135, 167 (dev) did not follow a free path.
+
+42. THE STAGE 3 HOME GENERATOR, ON THE BRANCH (30 Dec): nav/robot_sim/scripts/stage3_homes.py. It needs tall_homes.py and the "wallshelf" kind in
+flat_world.py, which are T12.7's and not on dev: both files are taken unchanged from commit 93134dc (branch t12.7-robot-height). Its other files
+(the six tall homes, its checks) are not taken. bench/test_stage3_homes.py: the 25 worlds built hash the same as the lab box copy that was driven,
+and their goals equal the committed route list's. PASS on pluto, one process.
