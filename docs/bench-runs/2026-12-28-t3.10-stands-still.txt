@@ -605,3 +605,11 @@ NOT PROVEN: the real robot; homes of other floor-plan shapes; the far-from-goal 
 40. BENCH (30 Dec, pluto, ./bench/run.sh quick on this branch with origin/dev merged): L0 and L1 pass. L2 fails on two model files this copy does not
 have (sam3.pt, AnyGrasp checkpoint). L3 and L4 not run (quick). The new T0.25o check caught that test_robot_sim_near_goal.py started the sim by
 itself; it now uses sim_start.start. That changed test has NOT been run in a simulation; every drive in this record used the earlier version.
+
+41. OPEN CHECKS CLOSED (30 Dec 22:47 to 23:17, lab box, a copy of the branch at 3c5c563 with links to the box's two model files; one sim at a time)
+  Near-goal test (case stood04, through sim_start): old values FAIL (60 s, 0.30 m from the goal), new values PASS (5.3 s, 0.12 m). One case each.
+  ./bench/run.sh quick: 19 pass, 0 fail, 4 skipped in preflight; L0 to L2 pass, two L0 steps skipped for lack of .venv (memory graph stages,
+  segmentation logic).
+  L3 build arm and nav pass. L4, the driving ones: nav_nodes, velocity_smoother, cloud_scan, slam_persistence, fastlivo_bridge, robot_sim all
+  pass (robot_sim: one failed start, retried). NOT run: the arm, grasp and segmentation L4 steps (not driving), L5 (real hardware), L6.
+OPEN POINT, no new runs for now (Sherman: the whole chain first): why drives 097, 226 (new) and 031, 135, 167 (dev) did not follow a free path.
