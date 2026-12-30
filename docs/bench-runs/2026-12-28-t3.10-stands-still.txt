@@ -568,3 +568,16 @@ of /plan, /cmd_vel, the local costmap, /map and /tf is kept for every failed dri
 The recording adds a little load, the same on both settings. The run stops only for a fault in the setup or if the machine is needed, never for a score.
 DRIVE 077, cause not found: it stood 0.8 m into leg 2 with the goal 4 m behind, 8 cm or more free in every heading in the true world, no planner or
 optimizer error; the goal was outside the first map. The planned path and the commands were not recorded.
+
+37. STAGE 3 RESULT (30 Dec 02:17 to 15:44, 240 of 240 drives, no failed start, no stop; scored on pluto)
+  U1 MET: of 120 routes only dev failed 10, only new failed 3, both failed 3; one-sided sign test p = 0.046 (just under 0.05).
+  U2 MET: no drive of either setting touched anything.
+  Arrived: dev 107 of 120, new 114 of 120.
+  Standstill at the waypoint or goal (stood within 0.5 m of it): dev 9 (drives 027, 028, 047, 095, 099, 140, 144, 200, 212), new 0.
+  Failures far from any goal: dev 4 (031, 135, 167, 172), new 6 (021, 026, 097, 134, 166, 226). The change does not address these, and with so few
+  the difference between 4 and 6 says nothing. Causes not analysed; recordings of all 19 failed drives are on the lab box (t310-stage3/bags, 259 MB).
+  Smallest gap against the 0.055 m need: dev 0.051 (drive 071), new 0.033 (drive 226, a failed one); one drive under on each side.
+  Gap, 104 pairs where both arrived: new 4 mm closer on average (95 % -10 to +2), worst pair 112 mm. Time new / dev median 1.00.
+  Late control commands: dev 0.82 %, new 0.55 %. Heat: starts 77 C or less, peaks dev 97, new 93 C.
+  NavFn lost paths, apart: dev 12 "stuck" + 1 other in 7 episodes, 5 drives, 2 failed; new 18 + 1 in 8 episodes, 5 drives, 2 failed.
+  STAGE 3 HOLDS. The proposal of section 35 stands, on homes it was not chosen on (made-up flats of one floor-plan shape, simulation only).
