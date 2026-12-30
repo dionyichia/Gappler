@@ -581,3 +581,23 @@ optimizer error; the goal was outside the first map. The planned path and the co
   Late control commands: dev 0.82 %, new 0.55 %. Heat: starts 77 C or less, peaks dev 97, new 93 C.
   NavFn lost paths, apart: dev 12 "stuck" + 1 other in 7 episodes, 5 drives, 2 failed; new 18 + 1 in 8 episodes, 5 drives, 2 failed.
   STAGE 3 HOLDS. The proposal of section 35 stands, on homes it was not chosen on (made-up flats of one floor-plan shape, simulation only).
+
+38. STAGE 3 FAILURES FAR FROM A GOAL, from the recordings (30 Dec, no new drives). Read over each drive's longest stay within 0.15 m:
+/plan count and direction, /cmd_vel, and the padded outline (footprint + 0.03) on the live local costmap, at the robot and along the next 1 m of plan.
+  cause as far as the recording shows                                            new            dev
+  plan lost (NavFn) and the outline already on lethal cells: stuck by a wall     021, 026       -
+  planned path not passable for the outline in 1/3 or more of samples            134, 166       172
+  a free plan and the robot does not follow it (stands or turns on the spot)     097, 226       031, 135, 167
+  no recording                                                                   077 (stage 2: no planner or optimizer error; unknown)
+Caution on the second row: placing the outline along a path that leads backwards also reads "blocked" in dev's near-goal stalls, which the new values
+cured, so it does not prove the live check held the robot. Nothing in the third row is explained.
+
+DRIVE 226 (new, the 0.033 m gap): wall_6, at speed 0 while turning on the spot, 129 s into a 144 s drive that had already failed; under 0.055 m from
+45 to 131 s, all within the stall. Dev drove the same route (227) past the same wall at 0.095 and arrived. On the costmap at the robot's believed pose
+the nearest lethal cell centre was 0.071 m from the outline, never inside it: Nav2's own check (MPPI with the outline, Spin's "Collision Ahead") would
+not have allowed a touch while the costmap is right to about 3 cm; on the real robot that error is not measured. So the close gap belongs to the failed
+drive. Whether the new weight contributed to this stall cannot be told from one drive; dev also turns on the spot in such stalls (135).
+
+39. THE CHANGE, ON THIS BRANCH ONLY (30 Dec): nav2_params.yaml PathAngleCritic cost_weight 2.0 to 4.0, threshold_to_consider 0.5 to 0.15, reasons
+beside them. bench/test_navigation_launches.py fails if the threshold differs from xy_goal_tolerance (seen failing on 0.5, then passing; on pluto).
+NOT PROVEN: the real robot; homes of other floor-plan shapes; the far-from-goal failures above; section 33's closer passing in the known homes.

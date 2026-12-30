@@ -2,6 +2,7 @@
 import ast
 import os
 from pathlib import Path
+import re
 import runpy
 import sys
 import tempfile
@@ -24,6 +25,14 @@ class NavigationLaunchTests(unittest.TestCase):
                 strings = [node.value for node in ast.walk(tree) if isinstance(node, ast.Constant) and isinstance(node.value, str)]
                 self.assertFalse(any("ip addr" in value or "sudo" in value or "ifconfig" in value for value in strings))
                 self.assertFalse(any(isinstance(node, ast.Name) and node.id == "network_setup" for node in ast.walk(tree)))
+
+    def test_path_angle_critic_stays_on_until_the_goal_is_reached(self):
+        # T3.10: switched off farther out than the goal tolerance, nothing turns the robot to a goal behind it and it stands.
+        text = (REPO / "nav/robot_slam/config/nav2_params.yaml").read_text()
+        block = text.split("\n      PathAngleCritic:\n")[1].split("\n      PreferForwardCritic:")[0]
+        on_until = float(re.search(r"threshold_to_consider: ([\d.]+)", block).group(1))
+        tolerance = float(re.search(r"\n      xy_goal_tolerance: ([\d.]+)", text).group(1))
+        self.assertEqual(on_until, tolerance)
 
     def test_all_entry_points_use_owned_lidar_launch(self):
         for relative in LAUNCHES:
