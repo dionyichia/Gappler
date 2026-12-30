@@ -601,3 +601,7 @@ drive. Whether the new weight contributed to this stall cannot be told from one 
 39. THE CHANGE, ON THIS BRANCH ONLY (30 Dec): nav2_params.yaml PathAngleCritic cost_weight 2.0 to 4.0, threshold_to_consider 0.5 to 0.15, reasons
 beside them. bench/test_navigation_launches.py fails if the threshold differs from xy_goal_tolerance (seen failing on 0.5, then passing; on pluto).
 NOT PROVEN: the real robot; homes of other floor-plan shapes; the far-from-goal failures above; section 33's closer passing in the known homes.
+
+40. BENCH (30 Dec, pluto, ./bench/run.sh quick on this branch with origin/dev merged): L0 and L1 pass. L2 fails on two model files this copy does not
+have (sam3.pt, AnyGrasp checkpoint). L3 and L4 not run (quick). The new T0.25o check caught that test_robot_sim_near_goal.py started the sim by
+itself; it now uses sim_start.start. That changed test has NOT been run in a simulation; every drive in this record used the earlier version.
