@@ -42,6 +42,7 @@ except ImportError as error:
 
 import yaml
 
+import sim_start
 import test_robot_sim_drive as drive
 from test_robot_sim_nav2 import GOALS, Probe, REPO, send_goal
 
@@ -191,96 +192,94 @@ def run(case: str, changes: dict, recording: bool = False, from_file: bool = Fal
     hottest = temperature()
     log_path.parent.mkdir(exist_ok=True)
     rclpy.init()
-    probe, process, out, extra = Probe(), None, None, []
+    probe, process, out, extra = None, None, None, []
     from_file, widths, watch = from_file or recording, [], None
     if recording:
         out = log_path.with_name(log_path.stem + "_rec.jsonl").open("w")
     if from_file:
         extra = [f"nav2_params_file:={params_file(changes, label)}"]
     try:
-        with log_path.open("w") as log:
-            process = subprocess.Popen(["ros2", "launch", "robot_sim", "robot_sim.launch.py", f"world:={world}",
-                                        "slam:=true", "nav2:=true", "arm:=true", *extra], stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-            probe.launch = process
-            log_path.with_name("sim.pgid").write_text(str(process.pid))  # for a run script's clean-up
-            probe.wait_until(lambda: probe.sim_time is not None and probe.path, 60, "/clock and the true pose")
-            probe.wait_until(probe.nav.server_is_ready, 90, "the navigate_to_pose server")
-            for name, value in changes.items():
-                (check_loaded if from_file else set_and_read_back)(probe, name, value)
-            if recording:
-                record(probe, out)
-            elif from_file:
-                watch = probe.node.create_subscription(
-                    MarkerArray, "/trajectories", lambda m: widths.append(width(sampled_ends(m))), 1)
-            commands, first = [], len(probe.path) - 1
-            probe.node.create_subscription(Twist, "/cmd_vel", lambda m: commands.append((probe.sim_time, m.angular.z)), 50)
-            cpu, clock = controller_cpu_s(process.pid), time.monotonic()
-            if goal_yaw == 0:
-                handle = send_goal(probe, target)
-            else:
-                goal = NavigateToPose.Goal()
-                goal.pose.header.frame_id = "map"
-                goal.pose.pose.position.x, goal.pose.pose.position.y = target
-                half = math.radians(goal_yaw) / 2
-                goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(half), math.cos(half)
-                probe.wait_until(lambda: probe.tf.can_transform("map", "robot_base_link", Time()), 30, "TF map -> robot_base_link")
-                for _ in range(30):  # Nav2 rejects goals until it is ready, as in send_goal
-                    sent = probe.nav.send_goal_async(goal)
-                    probe.wait_until(sent.done, 30, "an answer to the goal")
-                    handle = sent.result()
-                    if handle.accepted:
-                        break
-                    probe.spin_sim(2.0)
-                assert handle.accepted, "Nav2 rejected the goal 30 times"
-            result, started = handle.get_result_async(), probe.sim_time
+        process, probe = sim_start.start(Probe, [f"world:={world}", "slam:=true", "nav2:=true", "arm:=true", *extra], log_path,
+                                         lambda probe: probe.sim_time is not None and probe.path, 60)
+        log_path.with_name("sim.pgid").write_text(str(process.pid))  # for a run script's clean-up
+        probe.wait_until(probe.nav.server_is_ready, 90, "the navigate_to_pose server")
+        for name, value in changes.items():
+            (check_loaded if from_file else set_and_read_back)(probe, name, value)
+        if recording:
+            record(probe, out)
+        elif from_file:
+            watch = probe.node.create_subscription(
+                MarkerArray, "/trajectories", lambda m: widths.append(width(sampled_ends(m))), 1)
+        commands, first = [], len(probe.path) - 1
+        probe.node.create_subscription(Twist, "/cmd_vel", lambda m: commands.append((probe.sim_time, m.angular.z)), 50)
+        cpu, clock = controller_cpu_s(process.pid), time.monotonic()
+        if goal_yaw == 0:
+            handle = send_goal(probe, target)
+        else:
+            goal = NavigateToPose.Goal()
+            goal.pose.header.frame_id = "map"
+            goal.pose.pose.position.x, goal.pose.pose.position.y = target
+            half = math.radians(goal_yaw) / 2
+            goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(half), math.cos(half)
+            probe.wait_until(lambda: probe.tf.can_transform("map", "robot_base_link", Time()), 30, "TF map -> robot_base_link")
+            for _ in range(30):  # Nav2 rejects goals until it is ready, as in send_goal
+                sent = probe.nav.send_goal_async(goal)
+                probe.wait_until(sent.done, 30, "an answer to the goal")
+                handle = sent.result()
+                if handle.accepted:
+                    break
+                probe.spin_sim(2.0)
+            assert handle.accepted, "Nav2 rejected the goal 30 times"
+        result, started = handle.get_result_async(), probe.sim_time
 
-            def done():
-                nonlocal hottest, watch
-                if watch is not None and len(widths) >= 3:
-                    probe.node.destroy_subscription(watch)
-                    watch = None
-                hottest = max(hottest, temperature())
-                return result.done() or probe.sim_time - started > limit
+        def done():
+            nonlocal hottest, watch
+            if watch is not None and len(widths) >= 3:
+                probe.node.destroy_subscription(watch)
+                watch = None
+            hottest = max(hottest, temperature())
+            return result.done() or probe.sim_time - started > limit
 
-            probe.wait_until(done, 4 * limit + 120, "Nav2 to finish")
-            sim_s, real_s = probe.sim_time - started, time.monotonic() - clock
-            cpu = controller_cpu_s(process.pid) - cpu
-            ok = result.done() and result.result().status == 4
-            x, y, yaw = probe.path[-1]
-            yaw_error = abs(math.remainder(yaw - math.radians(goal_yaw), 2 * math.pi))
-            shapes = world_shapes(REPO / f"nav/robot_sim/worlds/{world}.sdf")
-            gap, name = min((clearance(robot, pose, shape), n) for pose in probe.path[first:] for n, shape in shapes.items())
-            ok = ok and gap > 0
-            rms, flips = shaking(commands)
-            probe.spin_sim(1.0)  # let the last true pose arrive
-            x, y, yaw = probe.path[-1]
-            yaw_error = abs(math.remainder(yaw - math.radians(goal_yaw), 2 * math.pi))
-            status = result.result().status if result.done() else 0
-            try:  # where Nav2 thinks the robot ended: the goal checker judges this, not the true pose
-                est = probe.tf.lookup_transform("map", "robot_base_link", Time()).transform
-                est_yaw = math.atan2(2 * est.rotation.w * est.rotation.z, 1 - 2 * est.rotation.z ** 2)
-                est_off = math.degrees(abs(math.remainder(est_yaw - math.radians(goal_yaw), 2 * math.pi)))
-            except Exception:  # no estimate: still report the drive
-                est_off = float("nan")
-            missed = log_path.read_text(errors="replace").count("Control loop missed")
-            print(f"{'PASS' if ok else 'FAIL'} {case}: {probe.sim_time - started:.1f} s, true end ({x:.2f}, {y:.2f}), "
-                  f"heading {math.degrees(yaw):+.0f} deg, {math.hypot(x - target[0], y - target[1]):.2f} m from the goal, "
-                  f"{math.degrees(yaw_error):.0f} deg off the goal heading", flush=True)
-            print(f"DATA {case} {label} ok={int(ok)} sim_s={sim_s:.1f} speed={sim_s / real_s:.2f} temp_c={hottest:.0f} "
-                  f"gap_m={gap:.3f} gap_to={name} wz_change_rms={rms:.2f} wz_flips_per_s={flips:.2f} "
-                  f"controller_cpu_per_sim_s={cpu / sim_s:.2f} missed={missed} status={status} "
-                  f"true_yaw_off_deg={math.degrees(yaw_error):.1f} est_yaw_off_deg={est_off:.1f} "
-                  f"width_m={sorted(widths[:3])[len(widths[:3]) // 2] if widths else float('nan'):.4f}", flush=True)
-            if not result.done():
-                handle.cancel_goal_async()
-                probe.spin_sim(1.0)
-            return ok
+        probe.wait_until(done, 4 * limit + 120, "Nav2 to finish")
+        sim_s, real_s = probe.sim_time - started, time.monotonic() - clock
+        cpu = controller_cpu_s(process.pid) - cpu
+        ok = result.done() and result.result().status == 4
+        x, y, yaw = probe.path[-1]
+        yaw_error = abs(math.remainder(yaw - math.radians(goal_yaw), 2 * math.pi))
+        shapes = world_shapes(REPO / f"nav/robot_sim/worlds/{world}.sdf")
+        gap, name = min((clearance(robot, pose, shape), n) for pose in probe.path[first:] for n, shape in shapes.items())
+        ok = ok and gap > 0
+        rms, flips = shaking(commands)
+        probe.spin_sim(1.0)  # let the last true pose arrive
+        x, y, yaw = probe.path[-1]
+        yaw_error = abs(math.remainder(yaw - math.radians(goal_yaw), 2 * math.pi))
+        status = result.result().status if result.done() else 0
+        try:  # where Nav2 thinks the robot ended: the goal checker judges this, not the true pose
+            est = probe.tf.lookup_transform("map", "robot_base_link", Time()).transform
+            est_yaw = math.atan2(2 * est.rotation.w * est.rotation.z, 1 - 2 * est.rotation.z ** 2)
+            est_off = math.degrees(abs(math.remainder(est_yaw - math.radians(goal_yaw), 2 * math.pi)))
+        except Exception:  # no estimate: still report the drive
+            est_off = float("nan")
+        missed = log_path.read_text(errors="replace").count("Control loop missed")
+        print(f"{'PASS' if ok else 'FAIL'} {case}: {probe.sim_time - started:.1f} s, true end ({x:.2f}, {y:.2f}), "
+              f"heading {math.degrees(yaw):+.0f} deg, {math.hypot(x - target[0], y - target[1]):.2f} m from the goal, "
+              f"{math.degrees(yaw_error):.0f} deg off the goal heading", flush=True)
+        print(f"DATA {case} {label} ok={int(ok)} sim_s={sim_s:.1f} speed={sim_s / real_s:.2f} temp_c={hottest:.0f} "
+              f"gap_m={gap:.3f} gap_to={name} wz_change_rms={rms:.2f} wz_flips_per_s={flips:.2f} "
+              f"controller_cpu_per_sim_s={cpu / sim_s:.2f} missed={missed} status={status} "
+              f"true_yaw_off_deg={math.degrees(yaw_error):.1f} est_yaw_off_deg={est_off:.1f} "
+              f"width_m={sorted(widths[:3])[len(widths[:3]) // 2] if widths else float('nan'):.4f}", flush=True)
+        if not result.done():
+            handle.cancel_goal_async()
+            probe.spin_sim(1.0)
+        return ok
     finally:
         if process is not None:
             drive.stop_process(process)
         if out is not None:
             out.close()
-        probe.node.destroy_node()
+        if probe is not None:
+            probe.node.destroy_node()
         rclpy.shutdown()
 
 
