@@ -111,6 +111,8 @@ s=$(step "L0  Simulated grasp world and gripper" python3 bench/test_robot_sim_gr
 row L0 "Simulated grasp world and gripper" "$s" ""
 s=$(step "L0  Simulated glasses and second box" python3 bench/test_robot_sim_glasses.py)
 row L0 "Simulated glasses and second box" "$s" ""
+s=$(step "L0  Stage 3 test homes" python3 bench/test_stage3_homes.py)
+row L0 "Stage 3 test homes" "$s" ""
 s=$(step "L0  FAST-LIVO2 stand-in" python3 bench/test_fastlivo_standin.py)
 row L0 "FAST-LIVO2 stand-in" "$s" ""
 s=$(step "L0  Installed nav scripts executable" python3 bench/test_installed_scripts_executable.py)

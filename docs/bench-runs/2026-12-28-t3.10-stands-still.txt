@@ -1,0 +1,620 @@
+T3.10: why the simulated robot stands still with a known path, and why the planner loses a gap. 2026-12-28.
+From saved logs of the T12.7 confirm run (record: 645c6b3, docs/bench-runs/2026-12-28-both-t12.7-scan-height-confirm.txt). No new drive yet.
+470 drives, 73 did not arrive: 51 stood still, 16 found no path, 6 found no safe move. Raw logs: ~/t127-confirm (pluto), ~/rcp-Gappler/log/t127-confirm (lab box).
+
+1. STANDING STILL (51 drives)
+
+SHOWN
+- The drive runner does not send the goal of these routes at once. While the goal is off the SLAM map it sends a point near the map's edge (0.15 to 0.2 m
+  inside it) with a heading, and waits for Nav2 to succeed.
+- 38 of the 51 came to rest within 0.5 m of such a point (median about 0.29 m). In 35 of them the point was MORE THAN 90 DEGREES off the robot's heading
+  (beside or behind), in 3 it was ahead. Nav2's goal tolerance is 0.15 m and 0.25 rad, so the point was never reached.
+- The same places repeat on both computers and both scan heights (hdb_3room_a near (2.5, 1.0), hdb_4room_b near (-1.2, 2.5), hdb_3gen_a near (2.5, 3.0)).
+  At several of them the nearest drawn object is 0.4 to 0.57 m from the robot's centre, so nothing was in the way.
+- Logs: "Failed to make progress" every 30 s (the progress checker, 0.5 m in 30 s), no "Optimizer fail", no planner failure. Recovery (clear maps,
+  spin 1.57 rad) turned the robot and did not free it.
+- The other 13: 10 on the route's own goal (some at the chair gap of section 2, the rest NOT EXPLAINED), 2 on a point more than 0.5 m away, 1 never at rest.
+
+SHOWN FROM SOURCE (Nav2 1.1.20), with dev's nav2_params.yaml
+- vx_min 0: the controller cannot reverse.
+- PathAngleCritic is the critic that turns the robot towards something behind it. It returns at once inside threshold_to_consider = 0.5 m of the goal.
+  PathAlign, PathFollow and PreferForward are also off there (0.5, 0.6, 0.5 m).
+- Inside 0.5 m only the position critic (GoalCritic), the obstacle cost and the constraint critic remain, plus GoalAngle inside 0.2 m. None of them
+  rewards turning on the spot towards the point.
+INFERRED (the test below settles it): a goal closer than 0.5 m and beside or behind the robot cannot be finished, because driving an arc towards it first
+moves away from it, so standing is the cheapest choice.
+NOT SHOWN: how the robot gets past or beside the point in the first place. Final goals rarely showed this (1 of 470), intermediate points often.
+
+WHAT IT MEANS FOR THE 15 IN 100
+35 of the 73 failures are this case at a point that only the test runner creates. So the measured failure rate overstates what one goal per room would
+give, by up to about half. The controller weakness is real all the same: any goal that ends up close and beside the robot (a parking correction, a near
+frontier goal) would meet it. [inferred]
+
+2. THE PLANNER AND THE GAP (16 drives, 15 at one gap in hdb_4room_c, 0.63 to 0.67 m wide)
+
+The outline is 0.49 x 0.38 m, the local costmap adds 0.03 m padding: 0.55 x 0.44 m.
+  needed to drive straight through       0.44 m  (half width 0.22)
+  the planner's circle, radius 0.28      0.56 m, on 5 cm cells about one cell more [inferred]
+  needed to turn on the spot inside it   0.73 m  (far corner 0.364 m from the centre)
+So a straight gap of 0.63 m is passable with about 9 cm to spare on each side, and the refusal comes from the circle plus the map cells [inferred, no map of
+a failed drive was saved].
+
+What Nav2 1.1.20 offers to plan with the real outline:
+- SmacPlannerHybrid: checks the outline (SE2), but its motion models are car-like (Dubins, Reeds-Shepp) with a turning radius, no turn on the spot.
+- SmacPlannerLattice: checks the outline, has differential-drive primitives with turn on the spot. Tried in T0.25a (findings 2.8): it needs the goal's
+  heading to match the arrival direction, and Nav2 1.1.20 has no option to leave the heading free. Frontier goals have no meaningful heading.
+- SmacPlanner2D, NavFn, ThetaStar: circle or point only.
+No planner change is proposed here. A smaller circle (for example 0.25 m, needs 0.50 m) is the cheap candidate, but T0.25a saw touches at 0.20 m, so it
+needs its own test with marks. 0.25 is ASSUMED, not derived.
+
+3. REPRODUCING TEST AND MARKS (written before any run)
+
+bench/nodes/test_robot_sim_near_goal.py: world `room` (nothing within 0.88 m of the start), dev's settings, a fresh simulation per case, goal relative
+to the start pose, goal heading = start heading, arm:=true as in all drives. Passed = Nav2 SUCCEEDED within 60 s of simulation time.
+  case       goal                        why
+  ahead      0.30 m, 0 degrees           control: close but in front
+  left       0.25 m, +105 degrees        the middle of the observed stalls (bearing about 106, distance 0.16 to 0.46 m)
+  right      0.25 m, -105 degrees        the same, other side
+  back_far   1.00 m, 180 degrees         control: behind but outside 0.5 m, so PathAngleCritic is on
+60 s is two progress-checker windows (ASSUMED enough: at 0.2 m/s every case needs under 10 s of motion). 3 repeats per case (ASSUMED).
+
+M1 REPRODUCED      left and right each fail in at least 2 of 3, ahead and back_far pass 3 of 3.
+M2 CAUSE CONFIRMED with path_angle=0.15 (set on the running controller, no file changed) left and right pass 3 of 3, ahead and back_far stay 3 of 3.
+If M1 fails, the cause above is not shown. If M1 holds and M2 fails, the standing is shown and the cause is not.
+Run: ROS_DOMAIN_ID=145 (or 131) ROS_LOCALHOST_ONLY=1, nav and arm builds sourced,
+  python3 bench/nodes/test_robot_sim_near_goal.py
+  python3 bench/nodes/test_robot_sim_near_goal.py path_angle=0.15
+About 24 simulation starts, roughly 30 minutes (ASSUMED from about 1 minute per start).
+
+4. RESULT (pluto, 2026-12-28 13:10 to 13:35, commit 223fae5, domain 145, arm on, ~/t310-still/run.log)
+Three rounds, dev's settings and path_angle=0.15 in turn.
+  case       dev's settings                                   path_angle=0.15
+  ahead      3 of 3 passed, 1.2 s                             3 of 3 passed
+  left       0 of 3 passed, ends 0.34 m from the goal         0 of 2 passed, ends 0.35 m
+  right      0 of 3 passed, ends 0.28 m from the goal         0 of 2 passed, ends 0.27 to 0.28 m
+  back_far   3 of 3 passed, 11.8 s                            2 of 2 passed
+Round 2 with 0.15 ran only `ahead`: `left` did not start (90 s without the navigate_to_pose server) and the rest of that call was lost. Not run again.
+
+M1 REPRODUCED: MET. M2 CAUSE CONFIRMED: NOT MET. The standing is reproduced, the cause given in section 1 is NOT shown.
+
+- At the end of `left` and `right` the goal is about 90 to 100 degrees off the heading and about 0.3 m away, the same picture as the saved drives.
+- The robot does not stay put from the start as section 1 guessed: it drives first (`left` ends 0.53 m to the side) and then rests beside the goal.
+- 0.15 changed nothing measurable. The controller accepted the value, but it was not checked that the critic used it (it prints nothing), so this
+  cannot separate "the value did not take effect" from "PathAngleCritic does not matter here".
+
+5. PROPOSAL FOR SHERMAN (nothing changed on dev)
+a) NO drive setting change now. The line proposed before the run (PathAngleCritic threshold 0.5 to 0.15) is WITHDRAWN.
+b) Change test runners only: an intermediate point counts as passed within 0.5 m. In the confirm run this removes the case behind 35 of 73 failures, so
+   driving results stop counting a failure that one goal per room would not have. 0.5 m is the distance inside which the path critics are off (ASSUMED
+   to be the right line: the rest distances seen were 0.16 to 0.46 m). Those drives could still fail later on the way.
+c) Then find the controller cause with this test (about 1 minute per case), one change at a time, marks first, each set in a params file at launch so
+   it cannot be in doubt: PathAngleCritic threshold 0.15, then GoalAngleCritic and GoalCritic off or on, then reverse allowed (vx_min below 0, diagnosis
+   only). It matters on the real robot for any goal that ends up close beside it. [inferred]
+
+6. WHY, CALCULATED (2026-12-28, on the Mac, no simulation)
+
+The 0.15 of the run did reach the critic [code]: Nav2 1.1.20 reads it as FollowPath.PathAngleCritic.threshold_to_consider and every critic
+parameter is updated live (parameters_handler.hpp). The test now also reads each set value back and fails if it differs (not yet run).
+
+Critics that score anything with the goal 0.25 m to the side, open space:
+  GoalCritic        (inside 0.6 m)  mean distance of each sampled path from the goal. Position only: turning on the spot earns nothing.
+  ConstraintCritic  (always)        speed below vx_min 0, that is reversing.
+  off: PathAlign, PathFollow, PathAngle, PreferForward (inside 0.5 or 0.6 m), GoalAngle (only inside 0.2 m). CostCritic is zero (nothing near).
+So the guess "the final heading pulls against the position" is not the case at 0.25 m.
+
+Cost of a fixed motion held for the whole 2.8 s, goal 0.25 m at +105 degrees (GoalCritic + Constraint):
+  stand 1.250, turn on the spot 1.250, arc v 0.1 w 1.0: 1.064, straight ahead 0.2: 2.183, reverse 0.1: 2.445
+An arc is cheaper than standing, so the guess "every arc scores worse" is not it either. The controller does not find the arc:
+the turn noise is drawn anew for each 0.05 s step (wz_std 0.4), so over 2.8 s the sampled headings spread only about 0.4 x 0.05 x sqrt(56) = 0.15 rad
+(9 degrees). The samples that help point backwards, their average is a reverse speed, and vx_min 0 cuts it to zero. The first update in the ported code
+asks for v +0.0006 m/s and w -0.003 rad/s. [inferred from the code and the port]
+
+Offline port of the scoring (mppi.cpp, not committed, kept in the session notes folder; straight path, open space, ideal base):
+it reproduces the stall (dev: left 7 of 30, right 2 of 30, at rest about 0.28 m out, goal about 90 to 110 degrees off; ahead, back_far 30 of 30).
+It is not exact: the sim passed left and right 0 of 3, and with 0.15 the sim ended as with dev's values while the port ends closer (0.17 m).
+
+One change at a time (port, 30 starts each, left+right of 60):
+  wz_std 0.4 (dev) 9, 0.6: 13, 0.8: 22, 1.0: 57. ahead, back_far, normal (2 m at 30 deg), turned (same with final heading 90 deg) and
+  park (0.6 m, heading 30 deg) all 30 of 30, times as dev or slightly shorter.
+Ten starts each (left+right of 20): PathAngle 0.15: 0, temperature 0.1: 6, 0.05: 8, vx_std 0.1: 2, new noise every cycle: 0, vx_min -0.05: 7,
+-0.1: 9, -0.2: 8, goal_weight 15: 6, PathAngle 0.15 with weight 10: 19 (back_far 7 of 10), GoalAngle threshold 0.5: 0 and breaks back_far,
+normal and turned. xy_goal_tolerance 0.25 "passes" only because the test goal lies inside it, so it says nothing.
+
+7. MARKS FOR THE NEXT SIMULATION RUN (written before it)
+
+test_robot_sim_near_goal.py, 3 repeats, two sets in turn: dev, and FollowPath.wz_std=1.0 (the value: equal to wz_max, the only one of the
+four tried that works. ASSUMED to carry over from the port).
+M3 baseline   dev: left and right fail at least 2 of 3; ahead, back_far, normal, turned, park pass 3 of 3.
+M4 change     wz_std 1.0: left and right pass at least 2 of 3; the other five pass 3 of 3 (final heading within yaw_goal_tolerance + 0.05 rad).
+M4 met means "worth testing further", not "change dev": more turn noise can make doors and tight places worse, which this test does not see.
+Next then, each with its own marks: the doorway and hdb5 Nav2 tests, the unseen-home routes and the parking runs, all with wz_std 1.0.
+About 42 starts, up to 75 minutes.
+
+8. TEST RUNNERS
+
+A copy of the T12.7 drive runner counts a point the runner made up as passed within 0.5 m and records how many times (points_passed_near).
+Kept in the session notes folder (run_waypoint_pass.py), not used by the running scan-height test, not yet run.
+
+9. LAB BOX RUN: wz_std. Marks and rules written before the start (2026-12-28 about 14:30).
+
+Where 1.0 comes from. Heading spread of the sampled paths after N steps of independent noise: wz_std x 0.05 x sqrt(N), N = 56:
+  wz_std            0.4    0.8    1.0    1.2
+  spread (deg)      9      17     21     26
+To cover a 90 degree turn at two spreads within one 2.8 s horizon would need wz_std 2.1, more than wz_max 1.0. So NO SUM GIVES 1.0: the need is met over
+several cycles (the plan is carried on), which the sum does not describe. 1.0 is the value the port needed, and the largest that is not above the turn
+limit itself. It stays ASSUMED. 0.8 and 1.2 are run on the two side cases only, to show where the edge is.
+
+Sets: FollowPath.wz_std 0.4 (dev, set explicitly) and 1.0, each read back before each drive. Nine cases, 3 rounds, sets in turn; after each round
+left and right with 0.8 and 1.2. Stops after 70 minutes, a cut run has whole earlier rounds.
+Dropped: a drive with simulation speed under 0.7 (ASSUMED floor, the lab box's median was 0.77 in the T12.7 confirm run), or that never started.
+M3 baseline     0.4: left, right fail at least 2 of 3. The other seven pass 3 of 3.
+M4 stall        1.0: left, right pass at least 2 of 3.
+M5 goals        1.0: ahead, back_far, normal, turned, park pass 3 of 3, final heading within 0.30 rad, median time at most 1.2 times dev's.
+M6 gaps         1.0: doorway, pillars pass 3 of 3 without touch, and the closest gap is at most 0.03 m smaller than dev's (ASSUMED, half the position error).
+M7 shaking      1.0: on normal, turned, doorway, pillars the RMS change of the turn command is at most 1.5 times dev's (ASSUMED).
+M8 computing    1.0: controller CPU per simulated second at most 1.1 times dev's, no more missed-rate warnings (same number of samples, so expected equal).
+Not covered: doors in the homes (hdb5 needs the position stand-in), parking runs, the real robot.
+
+10. RESULT of the wz_std lab box run (14:28 to 15:34, commit 71c5921, log/t310-still/run.log, MPPI 1.1.20 on both machines)
+
+wz_std 1.0 DOES NOT fix the stall in the simulator. Sections 6 and 7 predicted it would; that prediction failed.
+Passed of drives that started (pass = Nav2 succeeded, no touch, true final heading within 0.30 rad):
+  case       0.4 (dev)   1.0      0.8     1.2
+  left       0 of 3      0 of 3   0 of 2  0 of 2
+  right      0 of 3      0 of 2   0 of 2  0 of 2
+  ahead      3 of 3      3 of 3
+  back_far   3 of 3      3 of 3
+  normal     3 of 3      3 of 3
+  turned     1 of 3      0 of 3
+  park       2 of 2      3 of 3
+  doorway    1 of 2      2 of 3
+  pillars    2 of 3      2 of 2
+The one different side drive: `left` at 1.0 in round 3 ended 0.13 m from the goal after 7.1 s, 22 degrees off the goal heading (a fail as marked).
+
+Against the marks, as written:
+  M3 baseline  NOT MET: left, right failed 3 of 3, but turned, doorway, pillars did not pass 3 of 3. Every such miss is a heading of 17 to 22
+               degrees by the true pose on a drive that ended in time at the goal, in both sets. The 0.05 rad margin (ASSUMED) looks too small.
+  M4 stall     NOT MET.
+  M5 goals     NOT MET (turned). Times: the same in both sets.
+  M6 gaps      met: no touch, closest gap at 1.0 at most 0.011 m smaller.
+  M7 shaking   met: turn command change the same within 0.1 in both sets.
+  M8 computing met: controller CPU and missed-rate warnings the same.
+  M6 to M8 SAY LITTLE: the two sets behaved the same in every measure, as if the value had done nothing.
+Speed rule: as written it drops every `ahead` (0.33 to 0.35) and `park` (0.53 to 0.55) drive. These last 1 to 3 s and are mostly start-up, so the floor
+says nothing about them. Said during the run, before any score, but after the marks. With the rule as written ahead and park have no valid drive.
+
+Not results: failed starts (park 0.4 r1, pillars 1.0 r1, right 1.0 r2, doorway 0.4 r3) and the round 3 runs of 0.8 and 1.2, cut by the 65 minute limit.
+Discarded: run1_cut.log (stopped by me after `turned` crashed the test, its values agree with the table) and run_discarded2.log (a second simulation of
+mine was running beside it: the stopped run had left one up). After the run one simulation stayed up until 20:49 and blocked the lab box.
+Cause of both, inferred: a background job ignores SIGINT, so `timeout` killed the test without its clean-up. The test now restores the handler (not yet run).
+
+WHAT IS LEFT OF THE EXPLANATION
+The side drives end in the same place to 1 to 2 cm with wz_std 0.4, 0.8, 1.0, 1.2 and with PathAngle 0.15. Either a value set on the running
+controller does not reach the optimizer (the read-back only shows what is stored), or the stall does not depend on these values at all (for example the
+planned path, which the port replaces by a straight line). Section 6 is therefore NOT SHOWN, and the port is not a model of the simulator.
+Next, before any other value: one `left` drive that records the planned path and the turn command, and values given in a params file at launch.
+
+11. AFTER THE RUN: source reading, heading margin, marks for one more slot (written before it)
+
+A live-set value DOES reach the optimizer (Nav2 1.1.20 source, [code], not yet seen in the simulator). The parameter callback writes straight into the
+optimizer's settings (parameters_handler.hpp setDynamicParamCallback), then runs the post callback Optimizer::reset (optimizer.cpp:88), which calls
+NoiseGenerator::reset (optimizer.cpp:130): it copies the settings and, with regenerate_noises off, draws the noise again. PathAngleCritic reads its own
+members, which the same callback writes. So the two live-set runs count, and "wz_std 1.0 frees the stall" is wrong, not untested. The offline port is
+not a model of the simulator. It leaves out, among other things: the NavFn path (it uses a straight line), the costmap and obstacle critic, SLAM pose
+error, the real base and recovery behaviours. Which of these matters is not known. The last paragraph of section 10 is replaced by this one.
+
+Heading margin. yaw_goal_tolerance is 0.25 rad = 14.3 degrees. turned, doorway and pillars ended 15 to 22 degrees off by the true pose, so ALL of them,
+passes included, were outside the tolerance by 1 to 8 degrees: a real miss of the requested heading in truth. The run did not record the estimated pose
+or Nav2's status, so whether the excess is SLAM heading error or Nav2 finishing early cannot be said. The 0.05 rad margin was ASSUMED and never
+measured. The finished run keeps its mark.
+
+Slot 2 (lab box, about 10 minutes, run2.sh): right twice with wz_std 0.4 and twice with 1.0, both loaded from a parameter file at start, then turned
+once with dev's values; all recorded ("record": planned path, controller and smoothed velocity, spread of the sampled path ends, true and estimated end).
+Marks:
+  P1 value in use: read back equals the file, AND the median width of the sampled path ends while standing is at least 1.5 times wider at 1.0 than at
+     0.4 (ASSUMED floor; the set value is 2.5 times wider). If not, the source reading above is wrong.
+  Which part refuses, judged on the last 20 s of a drive that stalls:
+     planner       no /plan, or its last point more than 0.15 m (xy_goal_tolerance) from the goal
+     controller    plan good, /cmd_vel_nav under 0.01 m/s and 0.05 rad/s (ASSUMED as "not moving"), or commands that change sign and gain no ground
+     smoother/base /cmd_vel_nav above that, but /cmd_vel is not, or /cmd_vel is and the true pose does not move
+     goal checker  true pose inside both tolerances, status not succeeded
+  P2 turned: estimated heading within 14.3 degrees and true outside it means SLAM heading error. Both outside, with status succeeded, means the goal
+     checker did not judge the pose recorded here. Note: the estimate is read after the drive ends, not at the instant Nav2 judged it.
+Also recorded, not marks: whether right still stalls at 0.4 and 1.0 with values loaded at start.
+The first waiter never fired; why is not known. wait.sh has a time limit on each ssh call and a fallback deadline, and both ends were tried on a dummy.
+
+12. SLOT 2 RESULT (29 Dec, 00:15 to 00:20, lab box, run2.sh, values loaded from a parameter file, "record" on; box left empty)
+
+Drives: right 0.4: one valid (stalled, 60 s, ends (-0.33, -0.17), 0.28 m from the goal), one never started (no navigate_to_pose server, empty record).
+right 1.0: two, both Nav2 success in 6 s, 0.14 m from the goal. turned dev: one, success.
+
+WHICH PART REFUSES, the stalled 0.4 drive, last 20 s: THE CONTROLLER.
+  planner   fine: a plan every second, ending on the goal.
+  smoother  passes it on: /cmd_vel matches /cmd_vel_nav.
+  base      moves: the estimated position (plan start points) goes round a circle.
+  goal check never met: the robot never comes within 0.15 m.
+The robot does not stand still here. MPPI commands about 0.02 m/s and -0.09 rad/s (radius about 0.23 m) and the robot creeps once round the goal
+at about 0.27 m distance. Whether the drives in the unseen homes that "stand still" creep like this has not been checked.
+
+P1 met: median width of the sampled path ends in the first 3 s (robot almost at rest; the only window the two have in common) is 0.013 m at 0.4 and
+0.040 m at 1.0, 3.0 times wider.
+P2 not judged, and the recorded headings are not to be trusted: with "record" on, the test process receives only 2 to 6 of the 20 velocity messages a
+second, so it lags. Estimated heading (52 to 120 degrees off) and the last true heading may be old; the turn-shaking numbers are wrong for the same reason.
+
+SECTION 11 IS WRONG ABOUT THE EARLIER RUNS. Loaded at start, wz_std 1.0 changes the drive completely (turn command up to 1.0 rad/s, done in 6 s).
+Set on the running controller, 0.8, 1.0 and 1.2 ended within 2 cm of the 0.4 drive every time. So in the simulator the live-set values did not take
+effect, although the source says they should and they read back. Why is not known. The 14:28 run is therefore NOT VALID for the question "does 1.0 help",
+and the PathAngle 0.15 live-set run is not valid either. "wz_std 1.0 does not fix it" and "the calculation is wrong" are both withdrawn.
+One difference besides the loading is "record" itself (path publishing on); it left the 0.4 drive as before.
+What this shows for 1.0: the stall did not happen in 2 of 2 drives on one side goal. Too few for a fix; it shows nothing about what 1.0 spoils.
+
+13. MARKS for the file-loaded run (written 29 Dec before the start; run3.sh, lab box)
+
+Sets: FollowPath.wz_std 0.4 (dev) and 1.0, both loaded from a parameter file at start, MPPI path publishing on in BOTH (so computing time is compared
+between the two, not with dev's usual run). Nine cases, 4 rounds in the order 0.4 1.0 | 1.0 0.4 | 0.4 1.0 | 1.0 0.4. Stops by itself after 90 minutes.
+Value in use, per start: median width of the sampled path ends in the first 3 messages under 0.023 m for 0.4 and over it for 1.0 (0.023 is midway, by
+ratio, between the 0.013 and 0.040 of section 12). A start that fails this is not counted.
+Drive passes: Nav2 success within the time limit and no touch.
+Heading, judged apart: true heading error against yaw_goal_tolerance itself, 0.25 rad = 14.3 degrees, no added margin.
+Not counted: never started; simulation speed under 0.7 on a drive of 5 sim s or more (shorter drives are mostly start-up, section 10); failed value proof.
+  M3 baseline 0.4  left and right fail in at least two thirds of the counted drives; the other seven all pass.
+  M4 stall 1.0     left and right pass in at least two thirds.
+  M5 goals 1.0     ahead, back_far, normal, turned, park all pass; median sim time at most 1.2 times dev's; per case, median heading error at most
+                   5 degrees above dev's (5 is the spread of repeat drives at one setting: turned gave 17 to 22).
+  M6 gaps 1.0      doorway, pillars pass, closest gap at most 0.03 m under dev's (ASSUMED).
+  M7 shaking 1.0   normal, turned, doorway, pillars: RMS change of the turn command at most 1.5 times dev's (ASSUMED).
+  M8 computing 1.0 controller CPU per sim second at most 1.1 times dev's, no more missed-rate warnings.
+Also reported, not a mark: drives within 14.3 degrees in each set.
+
+14. THE STOOD-STILL DRIVES OF THE SCAN HEIGHT TEST (T12.7, pluto, reading only; 31 drives did not arrive)
+True poses, motion over the last 60 sim s:
+  25 stood: under 0.1 to 0.6 cm/s, inside a box of 0.3 m or less.  6 were still moving (boxes 0.4 to 3.0 m).
+  21 of the 25 stopped on the way to the runner's FIRST point (never reached it), 0.19 to 0.50 m from it, the point behind them (104 to 175 degrees;
+  one at 64). They came in at 5 to 8 cm/s and within 10 s were down to about 0.1 cm/s. The other 4 stood on a later leg.
+So they do NOT creep round the point at 2 cm/s like the room's side goal: they really stand. The geometry is the same (point just outside 0.15 m,
+behind), the motion is not. Velocity commands were not recorded, so which part refuses there is not shown, and nothing here says wz_std helps them.
+
+15. EARLIER T3.10 RESULTS THAT SET A CONTROLLER VALUE ON THE RUNNING CONTROLLER: NOT VALID until shown otherwise
+  a. pluto near-goal run, PathAngleCritic.threshold_to_consider 0.15 (commit ea8f09b, "M2 not met"). USED FOR A DECISION: the PathAngle change was
+     withdrawn because of it. PathAngle as a cause is open again, neither shown nor ruled out.
+  b. lab wz_std run of 14:28, the 0.8, 1.0 and 1.2 arms (section 10), used to say "wz_std 1.0 does not fix it" (already withdrawn).
+Still valid: every dev-value drive of both runs (the baseline failures). Not affected: the drives in unseen homes and the scan height test, whose values
+were in the parameter file of each tree at start.
+
+16. RESULT of the file-loaded run (29 Dec 00:52 to 02:22, lab box, run3.sh, commit bcbaceb test; scored against section 13)
+
+FAILURES FIRST
+  right at 1.0 does not always pass. Set 3: 60 s without finishing, "Optimizer fail to compute path", ended 0.17 m from the goal (limit 0.15), heading
+    2 degrees. Not the circle of 0.4. Set 6: Nav2 gave up after 0.4 s (costmap service timed out).
+  ahead at 1.0, set 6: Nav2 gave up after 26 s, robot turned right round (bt_navigator action and costmap timeouts).
+  turned at 0.4, set 5: the same kind of early give-up after 1 s. The three early give-ups look like the simulation's start-up, not the value
+    ([inferred] from the log lines); the written rules do not exclude them, so they count.
+  M7 shaking NOT MET: RMS change of the turn command 1.6 to 2.1 times dev's on normal, turned, doorway, pillars (limit 1.5); sign reversals also up.
+  My value-in-use threshold (0.023 m) was WRONG: the sampled width depends on the case (0.039 at 0.4 on normal), so as written most 0.4 drives are
+    "not counted". Per case the two settings never overlap (1.0 is 1.7 to 3.5 times wider), so the value was in use in every drive that has a width. That
+    is a judgement made after seeing the numbers.
+  Five starts never happened (no navigate_to_pose server or no clock). Set 8 was cut by the 90 minute stop (pillars, doorway, park, turned missing).
+  The stop left one test process of mine alive for about 15 minutes (no simulation); stopped by its pid at 02:36. run3.sh's clean-up does not cover it.
+
+Passed of counted drives (speed rule applied; width threshold NOT applied, see above). 0.4 | 1.0
+  left 0/4 | 3/3     right 0/3 | 1/3 (all four 1.0 drives: 2/4; one dropped for speed)     ahead 4/4 | 2/3     back_far 4/4 | 4/4
+  normal 3/3 | 4/4   turned 2/3 | 4/4     park 2/2 | 3/3     doorway 3/3 | 4/4     pillars 3/3 | 4/4
+  all: 21/29 | 29/32. True heading within 14.3 degrees: 19 of the 21 passes at 0.4, 28 of the 29 at 1.0.
+Marks
+  M3 baseline  left, right fail at 0.4 as marked (0/4, 0/3); "the other seven all pass" not met (turned, early give-up).
+  M4 stall     left met (3/3). right NOT MET (1/3 counted; 2/3 needed).
+  M5 goals     all pass except ahead (early give-up): NOT MET as written. Times no longer, heading medians no worse.
+  M6 gaps      met: all passes, closest gap at most 0.004 m smaller.
+  M7 shaking   NOT MET.
+  M8 computing met: CPU the same, missed-rate warnings no more in total.
+As written, with the width threshold applied, M5, M7, M8 cannot be judged for normal, turned, park, doorway, pillars (no counted 0.4 drive).
+
+So wz_std 1.0 removes the circle on the left goal and helps the right goal, costs a clearly jerkier turn command, and is not a finished fix.
+Nothing here is shown for the drives in unseen homes (they stand, section 14).
+
+17. CAUSES of the four failed drives that were not the circle (from each drive's launch log)
+  ahead 1.0 set 6, right 1.0 set 6, turned 0.4 set 5: ONE cause. The behaviour tree waits default_server_timeout = 20 ms (nav2_params.yaml:16) for an
+    action server to accept a goal or a service to answer. The loaded machine answered later, the tree counted it as failed, ran its recoveries, those
+    were not acknowledged in time either, and Nav2 gave up.
+      ahead: the controller never received a goal (0 "Received a goal", 8 planner acknowledge timeouts). The robot was turned and backed by the
+             spin and backup recoveries, which explains the 172 degrees.
+      right: follow_path not acknowledged 0.4 s after the start.
+      turned: compute_path_to_pose not acknowledged after 1 s; spin and backup then stopped with "Collision Ahead".
+    The controller value plays no part. The real robot's file has the same 20 ms; whether it times out there is not known.
+  right 1.0 set 3: different. At 3 s MPPI threw "Optimizer fail to compute path" (every sampled path rejected, twice in a row), Nav2 cleared the
+    local costmap and sent the goal again, and the controller then ran to the 60 s limit, with one "Failed to make progress". It ended 0.17 m from the
+    goal (needs 0.15), heading 2 degrees. Why it did not close the last 2 cm is NOT SHOWN: no velocities were recorded. It is not the circle of 0.4
+    (end point and heading differ).
+
+18. SERVER TIMEOUT TEST: what the value does, and marks (29 Dec, written before the start)
+default_server_timeout (20 ms): how long the behaviour tree waits for an action server to accept a goal, or a service to answer, before it counts a
+failure (Nav2 1.1.20 bt_action_node.hpp:219, bt_service_node.hpp:192-216 [code]). Nav2's main branch still ships 20; it added a separate
+wait_for_service_timeout (1000 ms) for finding a server. bt_loop_duration (10 ms) is the tick period, and one tick waits at most half of it, so a longer
+timeout does not freeze the tree while waiting for an accept: it returns RUNNING and asks again. It does block in halt() (cancel, then result: up to
+one timeout each). The wait is measured on the node's clock, simulation time here, wall time on the robot.
+Cost of a longer wait: a dead server is reported after that wait instead of 20 ms, and a cancel that gets no answer can hold the tree for twice it.
+Saved logs (late.py, no new run): the requests given up on reached the server 0.03 to 0.31 s after sending (11 cases, lab box). The scan height test
+on pluto: no timeout in 256 drives.
+Value: 1000 ms, 3.2 times the worst seen (3 is an ASSUMED margin for 11 samples under one machine's load).
+Test (bt.sh): each start is a fresh simulation and one 2 m goal, under 8 endless loops on the box's 16 threads (ASSUMED as a load that keeps the
+temperature as in earlier runs). One control start at 1 ms first, then 20, 1000, 1000, 20 repeated for 52 minutes. About 18 starts per value expected.
+  P  value in use: every start reads bt_navigator's value back as set, and the 1 ms control shows late answers (the value governs behaviour).
+  T1 the load bites: at 20 ms late answers in at least a third of the starts. If not, the comparison is inconclusive.
+  T2 at 1000 ms no late answer and no given-up drive.
+  T3 an effect on give-ups is claimed only if 20 ms against 1000 ms gives p under 0.05 (Fisher, one-sided). With 18 starts each and none at 1000 that
+     needs 5 give-ups at 20 ms. Late-answer counts are the finer measure.
+  If a delay over 0.33 s is measured, 1000 is under 3 times the worst and the value is derived again.
+wz_std stays 0.4. Nothing on dev or the robot's file changes.
+AMENDED 09:50, after 4 starts: with 8 loops nothing was late (temperature up to 91, speed unchanged). Those 4 starts are kept apart (bt_load8) and not
+counted. The run restarts with 16 loops, one per thread, and stops if five starts in a row read 100 C. The 1 ms control showed NO late answer: the
+tree waits inside the tick (up to 5 ms) before it looks at the clock, so an answer that comes at once is never late. So half of P cannot be met that way; the
+value in use rests on the read-back at start, the file being loaded at launch, and the tree XML not overriding it (no server_timeout attribute).
+
+19. THE 21 HOME DRIVES STANDING AT THE FIRST POINT: the test's way of sending points, or Nav2? (on paper, saved poses and judge.py)
+The point is an ordinary NavigateToPose goal whose heading is the recorded path's direction there (judge.py next_point). The robot started 2.3 to 2.8 m
+away, came no closer than 0.16 to 0.48 m (xy_goal_tolerance is 0.15), mostly with about the right heading (under 10 degrees in 13, up to 41), ended
+past the point with it behind, and stood. So it missed an ordinary goal and could not get back: [inferred] a real goal at the same place and heading
+would be handled the same way. What the test adds is the number of goals: every long drive gets extra points, so it meets this more often. 4 of the 25
+standing drives stood on a later leg, so it is not only intermediate points. The distance from the point to the map edge ran from 0.17 to 1.5 m, so it
+is not only an edge effect. Not shown: why it misses (no velocities recorded), and how often a goal inside a finished map is missed this way.
+
+20. RESULT of the server timeout test (29 Dec 09:50 to 10:35, lab box, bt.sh with 16 load loops; box left empty, t310.done = 0)
+FAILURES FIRST: the fault was NOT reproduced, so the comparison says nothing about whether 1000 ms helps.
+  starts            20 ms: 21      1000 ms: 20      1 ms control: 1
+  late answers      0              0                14
+  not successful    1 (never had a navigate_to_pose server)   1 (ran to the 60 s limit, no late answer)   1 (gave up)
+  Neither of the two unsuccessful drives at 20 or 1000 had a late answer, so neither is this fault. Fisher one-sided p = 0.77.
+  P   met: all starts read the value back as set; at 1 ms there were 14 late answers and a give-up, so the value governs behaviour under load.
+  T1  NOT MET (0 of 21 starts with a late answer, a third needed): inconclusive.
+  T2  no late answer at 1000; one drive unsuccessful for another reason.   T3 no effect shown.
+Load: speed fell from 0.88 to about 0.44 of real time and temperature held at 91 to 92 C, yet nothing was late. The wait is counted on the
+simulation clock, so a slower simulation also gives the answer more real time (at 0.44 speed, 20 simulated ms is about 45 ms); load of this kind
+therefore cannot be expected to provoke it [inferred]. What did provoke it in the night runs is not known.
+What stands: 3 of 137 saved lab-box launch logs show the give-up, answers up to 0.31 s late, none in 256 drives on pluto.
+Proposal (Sherman decides): no change on dev or the robot. A longer wait (1000 ms) would have accepted every late answer seen, costs a slower report of
+a dead server, and has no test behind it. Cheap next evidence: search the robot's own launch logs for "Timed out while waiting for action server" and
+"timed out while executing service call"; the wait there is in real time, on a slower computer.
+
+21. WHY A GOAL JUST BEHIND IS NOT RECOVERED, and one proposal (29 Dec, reading and the offline port only)
+The server timeout of section 20 stays OPEN: 3 of 137 saved lab-box launch logs show the give-up; the fault was not reproduced.
+Real drive logs: NONE. 1411 files with a Nav2 goal under ~/rcp-Gappler; 1349 are marked simulation, the other 62 are simulation too (t312-night, the
+camera stall events). Nothing about the robot's own computer can be said from them. January list.
+
+Why it stands [code, settings]:
+  Inside 0.5 to 0.6 m of the goal PathAlign, PathFollow, PathAngle and PreferForward switch off, GoalAngle is on only inside 0.2 m. What is left is
+  GoalCritic (mean distance of the sampled path from the goal) and the constraint critic. vx_min is 0, so no reverse. With the goal behind, a short
+  forward motion first gets farther away, turning on the spot earns nothing, and the average of the samples is "stand". Nothing pulls the robot to face
+  the goal, and the same gap lets it slide past on the way in.
+Why nothing ends it: the progress checker does fire (0.5 m in 30 s), but the tree retries, then runs ONE recovery per failure in turn: clear, spin,
+  wait, back up. Backing up is fourth, about 4 minutes in. In the 31 failed home drives: spin ran in 25, wait in 13, back up started in 6 and
+  completed in none (12 logs show "Collision Ahead"). (required_linear_velocity and required_angular_velocity in our file are not settings of
+  SimpleProgressChecker: it uses the 0.5 m radius.)
+Offline port, goal 0.25 to 0.45 m behind with the robot's own heading (home.cpp, 60 drives per value): dev 15, vx_min -0.1: 30, PathAngle
+  threshold 0.15 alone: 4, wz_std 1.0: 57. Selection rule written before the weight sweep (sel.sh): smallest PathAngle weight with home 54 of 60,
+  left+right 18 of 20 and every other case 10 of 10. Weight 4: 58, 20 of 20, all 10 of 10. Weight 6 also passes; 8 loses on back_far; 10 and 15 fail.
+PROPOSAL: PathAngleCritic threshold_to_consider 0.5 to 0.15 and cost_weight 2.0 to 4.0.
+  0.15 = xy_goal_tolerance: the critic stays on everywhere the goal is not yet reached (a test must fail if the two differ).
+  4.0 = the rule above, on the port only.
+  It acts only when the path points more than 1.0 rad (57 degrees) off the heading, so ordinary route following is untouched. Not wz_std: that made the
+  turn command 1.6 to 2.1 times jerkier in the simulator. Not reversing: the port gets half. Risk not in the port: turning round needs 0.73 m, more
+  than a narrow place may give (the obstacle critic is absent from the port).
+MARKS (written before any run). Both sets load from a parameter file at start. In use: the controller logs "PathAngleCritic instantiated with 1
+  power and 4.000000 weight", the value reads back, and at least one behind case differs from dev.
+  Stage 1, lab room, 13 cases (nine plus behind105, behind120r, behind140, behind160r), 3 rounds, sets in turn: 78 drives, about 1.5 h.
+    S1 dev fails left, right and the behind cases in at least two thirds. S2 the new values pass at least 16 of those 18. S3 the other seven all pass,
+    no touch, median time at most 1.2 times dev's, heading median at most 5 degrees above dev's. S4 closest gap at most 0.03 m under dev's.
+    S5 turn command change at most 1.5 times dev's on normal, turned, doorway, pillars. S6 controller CPU at most 1.1 times dev's.
+  Stage 2, known homes, only if stage 1 holds: the 31 routes that failed and 31 that arrived (picked before the run), both settings, 124 drives at
+    3 minutes (240 took 12 h): about 6 h. H1 failures on the 31 failed routes at least halved against dev run beside it. H2 of the 31 that arrived,
+    at most 1 fewer. H3 no new touch.
+  Stage 3, homes never used, values frozen: 60 routes, both settings, about 6 h. U1 sign test on arrive or not, one-sided p under 0.05 (at the
+    13 percent failure seen, about 8 failures are expected under dev). U2 no more touches than dev.
+
+22. STAGE 1 START: additions written before the run (29 Dec, about 11:00). Section 21's marks stay as they are.
+Two wall cases are added, because the 13 cases have no wall near a goal behind the robot: wall105 (side wall, face 0.61 m left of the start) and
+wall160r (wall 0.61 m behind). 0.61 = goal offset (0.24 m) + the corner radius of the padded footprint (0.364 m): turning round at the goal just fits.
+3 rounds x 15 cases x 2 settings = 90 drives.
+  S7 the new values pass at least 5 of the 6 wall drives, no touch in any. dev's result is recorded, not judged.
+No arm with only the threshold changed: the port already settles that it is not enough (home cases 4 of 60, dev 15, threshold and weight 58).
+That is the port's word, not the simulator's.
+Order per round: dev, new, then new, dev, then dev, new. A drive that got its goal is never repeated. A drive whose log shows the behaviour tree's
+"Timed out while waiting" or "timed out while executing service call" is listed apart and the marks are read with and without it.
+
+23. ARM POSE (29 Dec, written before any stage 1 result was read)
+Stage 1 runs with the arm standing straight up (dev's sim_config arm.start_pose_rad is all zeros), not in driving pose F. Both settings have the same
+arm, so the comparison between them stays. From stage 2 on: pose F [0.0, -1.361, 1.361, 0.0, 1.955, 1.571] in the lab box copy.
+Before stage 2, after stage 1 and after T7.1's runs: repeat in pose F, 3 rounds, both settings, 7 cases = 42 drives, about 50 min:
+left (the recorded stall), behind105 and behind160r (the fix acts, one per turning side), wall105 and wall160r (the arm could matter next to a
+wall), turned (longest turn), doorway (narrowest gap).
+  A1 the arm changes a result if, for one case and setting, the pass count differs by 2 or more of 3 from stage 1, or the median time by more than
+     1.2 times. If none does, stage 1 stands for pose F on these cases; if one does, that case's stage 1 marks are read again with the pose F numbers.
+  The closest gap counts the chassis rectangle only, so an arm part reaching past it is not checked.
+
+24. STAGE 1 RESULT (29 Dec, lab box, 90 drives, arm upright, dev against PathAngleCritic threshold 0.15 and weight 4)
+Failures first: two marks are not met as written.
+  S4 NOT MET: closest gap on "normal" 0.280 m against dev 0.316 (36 mm under; limit 30). New drives 0.354, 0.280, 0.286; dev 0.349, 0.316, 0.350.
+     Nothing was touched; why that drive passes closer was not examined.
+  S6 NOT MET on "ahead" only: controller CPU per sim second 1.46 against 0.84 (x1.7, limit 1.1). "ahead" lasts 0.6 to 2.2 s and dev's own three drives
+     read 0.34, 1.44, 0.84, so the number cannot judge this case (my inference). The other cases are at most x1.10.
+Met: S1 dev failed 18 of 18 side and behind drives. S2 new passed 18 of 18. S3 the other seven cases 21 of 21 both, no touch, time at most x1.02,
+heading median at most 4.9 deg over dev (pillars). S5 turn command change x0.93 to x1.00. S7 wall drives new 6 of 6, no touch (dev 0 of 6); closest
+wall 0.133 m (wall105) and 0.190 m (wall160r). No 20 ms give-up in any drive.
+How run: 16 drives had no data at first (12 wall: my world name, fixed in e694f05; 4 startup time-outs) and were rerun after the rest, so those are
+not in the written alternation of sets. My first rerun script stopped after one drive (helper file written too late); that drive ("right", dev) is
+kept, its joint reading is missing. CPU 89 to 100 C (median 92).
+
+25. STAGE 1 IS RECORDED AS NOT HELD (marks unchanged). FOLLOW-UP on "normal" and "ahead": a new test, written before it is run.
+Pose F, both settings, drive about, alternating, 10 drives per case and setting = 40 drives. Runs after the pose F repeats.
+10 repeats: the closest gap on "normal" spreads by about 0.032 m from drive to drive (stage 1, pooled from three drives a setting, so rough); to see a
+36 mm difference of the means (one-sided 5 %, 80 % power) takes n = 2 x (2.49 x 0.032 / 0.036)^2 = 10.
+Gap that is needed: at least 0.055 m true gap = 0.030 footprint_padding (what Nav2 is set to keep free) + 0.025 position error (largest seen with the
+real mapper in the sim, T0.25g; on the real robot ASSUMED, to be measured in January).
+Processor: what matters is a control command that comes late, not a CPU ratio. One missed 20 Hz loop = 50 ms = 1 cm of travel at 0.2 m/s.
+Before each drive the script waits until the processor reads under 80 C, the sensor's own high mark (throttling starts at 100). Every drive's peak is
+kept. If 80 is not reached in 10 minutes (ASSUMED) the run stops and says so. The sim already runs without windows.
+  F1 every drive passes, no touch.
+  F2 closest true gap at least 0.055 m in every drive.
+  F3 mean closest gap on "normal": new no more than 0.030 m under dev. The mean difference and its 95 % interval are reported.
+  F4 missed control loops: new under 1 % of control cycles (ASSUMED limit: at most 1 cm of late travel in each 5 s), dev's share reported beside it.
+
+26. STAGE 2, prepared and not started. Correction first: section 21 said "the 31 routes that failed". The 240 home drives had 31 failed DRIVES on only
+15 routes (60 routes, each driven 4 times). Stage 2 replays the 31 failed drives (same route, same recorded start time, so some routes up to 5 times)
+and 31 arrived drives drawn with random seed 310, each with dev's settings (D) and the new values (N), alternating which goes first: 124 drives.
+Both settings use dev's scan max_height 0.5 (11 of the 31 failures came at the other height, 0.995), arm in pose F. Marks H1 to H3 of section 21 stand;
+for H1 "31 failed routes" reads "31 failed drives". Because the failures sit on 15 routes they are not independent: the result is also given per route.
+
+27. POSE F REPEATS (29 Dec, 42 drives with data of 45 starts, joints read as pose F in each, no 20 ms give-up)
+Every case and setting has the same pass count as upright: dev 0 of 15 on left, behind105, behind160r, wall105, wall160r; new 15 of 15; turned and
+doorway 3 of 3 both. A1 triggers once: wall105 with the new values, median 4.9 s in pose F against 12.3 s upright (2.5 times faster; dev's and the
+other cases within 1.2). Read again with the pose F numbers, S7 still holds there: 3 of 3, no touch, closest wall 0.158 m. Why it was faster was not
+examined, and three drives a setting cannot tell it from spread (upright ran 4.9 to 15.0 s).
+
+28. FIVE PARKING-TEST RUNS THAT ENDED "no result in 120 s" (read-only, from their track and Nav2 logs; T12.2's second test)
+In all five the last leg is an ordinary drive to a point 0.25 to 2.4 m away; the robot ends standing (commanded speed about 0) with the goal inside
+0.5 m and to the side or behind, in the robot's own (map) pose:
+  run                              goal at rest        rests after   nearest thing ahead
+  01 clutter-4590-beside r1 nav2   0.27 m, -98 deg     95 s          1.23 m
+  04 table_end-4592-beside r1 nav2 0.24 m, +115 deg    36 s          0.50 m
+  08 clutter-4590-beside r2 nav2   0.45 m, -93 deg     102 s         1.24 m
+  10 clutter-4588-behind r2 (str.) 0.35 m, -95 deg     106 s         0.45 m
+  11 table_end-4592-beside r2 nav2 0.19 m, -71 deg     37 s          2.12 m
+This is the signature of the standing-still fault. The new values would be active in all five (goal farther than 0.15 m, more than 57 deg off the
+heading). That they would finish these drives is not shown; 04 and 10 have something within 0.5 m ahead.
+Added to stage 2 before any stage 2 result: cases stood01, 04, 08, 10, 11 (distance and bearing above, open floor, goal heading = robot heading,
+ASSUMED), 3 rounds, dev and new, 30 drives. Mark H4: new values pass at least 13 of 15, dev is recorded.
+
+29. THE SAME FIVE RUNS OVER THE WHOLE LAST LEG (section 28 gave only the pose at rest; T12.2 pointed out the turning)
+Turned 187 to 380 deg in the leg's 120 s. Times are sim seconds after the last goal was sent; d and b are goal distance and bearing (map pose).
+  01, 08  from the start (d 0.24, b -92) to about 100 s: a slow circle, about 0.02 m/s and -0.05 rad/s, goal held 75 to 105 deg to the right, d growing
+          to 0.50; then a quicker turn at 85 s; standing from about 100 s (d 0.28 and 0.45).
+  04      0 to 15 s drives up and passes (rests at d 0.21); from 45 s no travel, only a slow turn on the spot (-0.01 to -0.04 rad/s).
+  10      0 to 75 s turning on the spot (d 0.30), then a slow arc to about 100 s, then standing (d 0.36).
+  11      0 to 30 s standing at d 0.52, b -50 to -60; 30 to 40 s drives after the first recovery, passes; then standing at d 0.19, b -154.
+Same cause as the standstill: inside 0.5 m no score turns the robot to the goal, and what is left gives circling, turning on the spot or standing.
+01 and 08 are the circle of section 12 (side goal, dev). With the new values PathAngle is active in all those phases (d over 0.15 m, more than 57 deg),
+and in stage 1 the side cases that circle with dev passed 6 of 6. That the new values finish THESE drives is still not shown.
+NOT COVERED: run 11's first 30 s (d just over 0.5 m, bearing around the 57 deg limit) is outside what the change touches, in dev or new. Cause not examined.
+
+30. GOAL HEADINGS FOR SECTION 28's CASES (from T12.2, before any stage 2 result; replaces the ASSUMED "same as the robot's")
+Goal heading in the map: 01 25 (derived by T12.2, not logged), 04 55, 08 25 (derived), 10 25, 11 55. Minus the robot's heading at the moment section 28
+takes its distance and bearing (when it stopped moving): 01 +1, 04 -7, 08 +5, 10 +174, 11 +64 deg. Section 29's "from about 100 s standing" and
+T12.2's end-of-leg rows differ because 04 was still turning slowly; the cases use the earlier moment. 10 asks for a near turn-round at the goal.
+
+31. FOLLOW-UP RESULT (29 Dec, 40 drives with data of 42 starts, pose F, no 20 ms give-up): all four marks met.
+  F1 40 of 40 passed, no touch.  F2 smallest true gap 0.294 m (needed 0.055).
+  F3 "normal" mean closest gap new 0.329 (sd 0.026), dev 0.346 (sd 0.014): 16.7 mm closer, limit 30. The 95 % interval, 36.1 mm closer to 2.7 mm
+     farther, does not rule out more than 30 mm.
+  F4 no missed control loop in either setting.
+Each drive started under 80 C (78 to 79 at most) but the peak during drives still reached 100 C, so cooling did not keep the run cool.
+The new values take the "normal" route a little closer to the box on average; far from the 0.055 m that is needed.
+
+32. STAGE 2: ONE CHANGE BEFORE THE FIRST DRIVE (29 Dec, about 16:10)
+Both settings run with the scan limit at 0.995 m instead of 0.5: Sherman switched to it today (b7ff4e1 on t12.7-robot-height), so it is what the robot
+will drive with. This replaces section 26's 0.5; the replay drives use 0.995 too. What it does to the comparison: 20 of the 31 failed drives came at
+0.5, where the maps differ, and may not fail again even with dev's settings. H1 still compares the two settings side by side, but with fewer dev
+failures it has less power; if dev fails fewer than 5 of the 31, H1 is "not decided", not met (a one-sided sign test needs 5 one-way pairs).
+Marks H1 to H4 otherwise unchanged. Added to report: late control commands per setting (peaks reach 100 C although each drive starts under 80), and
+the smallest gap of all home drives against the 0.055 m need, with section 31's F3 caveat.
+Before the queue: one test drive per setting on a route outside the list (build, pose F from /joint_states, scan limit and settings from the running
+nodes). The queue stops only for a fault in the test, never for a result.
+
+33. STAGE 2, HOME DRIVES (29 Dec 16:30 to 30 Dec 00:40, 124 of 124 with data; scored on pluto). Parking replays (H4) still running.
+Box copy changed for this run: run.py reads pose F from /joint_states and counts missed loops; scan max_height 0.995; missing config files copied from
+pluto after two failed test starts. One test drive per setting passed (section 32) before the queue.
+                                  dev (D)      new (N)
+  31 drives that had failed       21 arrived   30 arrived     (D: 1 of the others touched a bed)
+  31 drives that had arrived      29           30
+  all 62                          50           60
+  H1 MET: failures on the failed set 10 to 1. Pairs where only dev failed 9, only new 0, one-sided p 0.002. By route (15): new better on 7, worse on 0.
+  H2 MET: new arrived 30 of the 31 (at most 1 fewer than 31). H3 MET: new touched nothing.
+What it was: 8 of dev's 12 failures are this fault seen directly: the robot stood 0.20 to 0.25 m from the waypoint, goal 85 to 174 deg off its heading,
+for most of the drive (drives 008, 019, 064, 072, 076, 092, 112, 120). The new values have none. The other dev failures: 036 (touched main_bedroom_bed,
+Optimizer fail), 063 and 080 (stood at the start of the second leg, goal ahead, cause not found), 116 (the same place, cause not found).
+New values, the 2 failures:
+  077 tall_f kitchen: stood about 114 s 0.8 m into the second leg, goal 4.2 m away and behind; 4 progress aborts, one spin. Far from any goal, so not
+      this fault. Cause not found.
+  082 tall_f bathroom: Optimizer fail, spin and backup refused (Collision Ahead), then NavFn gave no path (6 lost plans). Near a wall.
+NavFn lost paths, counted apart (T12.2's count_lost.py), per 62 drives: dev 21 "stuck" + 0 other in 13 episodes, 8 drives, 7 followed by a recovery,
+1 failed drive had one. New: 7 + 7 in 7 episodes, 5 drives, 4 recoveries, 1 failed drive (082).
+Late control commands (lines "Control loop missed" against 20 Hz of drive time): dev 798 (0.90 %, 24 drives), new 262 (0.43 %, 21 drives).
+Heat: every drive started at 77 C or less; peaks 97 C.
+Time, 49 pairs where both arrived: new / dev median 1.004. Gap, same pairs: new passes 17 mm closer on average (95 % 7 to 27), worst pair 106 mm.
+Smallest gap against the 0.055 m need: new 0.065 m (10 mm to spare); dev 0.0 (drive 036, the touch), no other drive under.
+CAVEAT (section 31): the follow-up's range does not rule out the new values passing more than 30 mm closer, and these pairs agree they pass closer.
+On the real robot the 0.025 m position error inside the 0.055 is ASSUMED.
+
+34. STAGE 3, MARKS (written 30 Dec before any run; NOT started, waits for the orchestrator's word about the machine)
+Both settings frozen as in stage 2 (N: PathAngle threshold 0.15, weight 4.0), scan 0.995, pose F, alternating, routes never used by any stage.
+Size changed from section 21's 60 routes: 120 routes, 240 drives, about 16 h at 3.95 min a drive (two nights). Reason, computed with the exact
+one-sided sign test: at dev failing 13 % and new 3 %, 60 routes would detect it only 48 % of the time, 120 routes 83 %. If dev fails only 8 % on these
+homes, 120 routes detect it 40 %. Which unused homes and routes exist has not been checked.
+  U1 more routes where only dev fails than only new, one-sided sign test p < 0.05. If only-dev plus only-new is under 5: "not decided".
+  U2 new touches no more often than dev. Reported, no pass mark: smallest gap against 0.055, paired gap and time, late commands, NavFn lost paths.
+
+35. STAGE 2 VERDICT (30 Dec). Parking replays done 01:51: dev 0 of 15, new 15 of 15 (every case 3 of 3 against 0 of 3), arm in pose F and scan
+0.995 read in each, new 5 to 20 s where dev sat out 60 s. One start failed (stood11, round 2, new: no odom frame), the retry is the result.
+  H1 MET, H2 MET, H3 MET, H4 MET (new 15 of 15, mark 13). STAGE 2 HOLDS.
+PROPOSAL FOR SHERMAN (nothing on dev changed): in nav2_params.yaml, FollowPath.PathAngleCritic threshold_to_consider 0.5 to 0.15 and cost_weight
+2.0 to 4.0, with a test that fails if the threshold and xy_goal_tolerance differ. Simulation only; the real robot has not been driven with it.
+Weigh before taking it: section 33's closer passing (17 mm mean); stage 3 (unused homes, section 34) not run.
+
+36. STAGE 3, PREPARED (30 Dec about 02:10, before any measured drive). Sherman's yes came through the orchestrator for 240 drives on the lab box.
+Every one of the 42 named homes had been driven by some chat (searched on the lab box and pluto), so 24 new ones were made: s3_01 to s3_24, T12.7's
+generator unchanged, seed = name; room sizes, room order, corridor and door widths, furniture and wall boards vary. All share one floor-plan shape
+(two rows of three rooms and a corridor), so they vary less than real homes. Rule: five goal rooms a home, the first 120 routes with a paper path (all
+had one); s3_25 is only for the smoke drives. Routes, order and recorded start times: 2026-12-30-t3.10-stage3-list.json (old and new alternate).
+Marks of section 34 stand. Runner as stage 2 with: stops by itself under 5 GB free (ASSUMED room for system and logs; stage 2 used 13); a recording
+of /plan, /cmd_vel, the local costmap, /map and /tf is kept for every failed drive, so a standstill far from the goal can be explained (077 could not).
+The recording adds a little load, the same on both settings. The run stops only for a fault in the setup or if the machine is needed, never for a score.
+DRIVE 077, cause not found: it stood 0.8 m into leg 2 with the goal 4 m behind, 8 cm or more free in every heading in the true world, no planner or
+optimizer error; the goal was outside the first map. The planned path and the commands were not recorded.
+
+37. STAGE 3 RESULT (30 Dec 02:17 to 15:44, 240 of 240 drives, no failed start, no stop; scored on pluto)
+  U1 MET: of 120 routes only dev failed 10, only new failed 3, both failed 3; one-sided sign test p = 0.046 (just under 0.05).
+  U2 MET: no drive of either setting touched anything.
+  Arrived: dev 107 of 120, new 114 of 120.
+  Standstill at the waypoint or goal (stood within 0.5 m of it): dev 9 (drives 027, 028, 047, 095, 099, 140, 144, 200, 212), new 0.
+  Failures far from any goal: dev 4 (031, 135, 167, 172), new 6 (021, 026, 097, 134, 166, 226). The change does not address these, and with so few
+  the difference between 4 and 6 says nothing. Causes not analysed; recordings of all 19 failed drives are on the lab box (t310-stage3/bags, 259 MB).
+  Smallest gap against the 0.055 m need: dev 0.051 (drive 071), new 0.033 (drive 226, a failed one); one drive under on each side.
+  Gap, 104 pairs where both arrived: new 4 mm closer on average (95 % -10 to +2), worst pair 112 mm. Time new / dev median 1.00.
+  Late control commands: dev 0.82 %, new 0.55 %. Heat: starts 77 C or less, peaks dev 97, new 93 C.
+  NavFn lost paths, apart: dev 12 "stuck" + 1 other in 7 episodes, 5 drives, 2 failed; new 18 + 1 in 8 episodes, 5 drives, 2 failed.
+  STAGE 3 HOLDS. The proposal of section 35 stands, on homes it was not chosen on (made-up flats of one floor-plan shape, simulation only).
+
+38. STAGE 3 FAILURES FAR FROM A GOAL, from the recordings (30 Dec, no new drives). Read over each drive's longest stay within 0.15 m:
+/plan count and direction, /cmd_vel, and the padded outline (footprint + 0.03) on the live local costmap, at the robot and along the next 1 m of plan.
+  cause as far as the recording shows                                            new            dev
+  plan lost (NavFn) and the outline already on lethal cells: stuck by a wall     021, 026       -
+  planned path not passable for the outline in 1/3 or more of samples            134, 166       172
+  a free plan and the robot does not follow it (stands or turns on the spot)     097, 226       031, 135, 167
+  no recording                                                                   077 (stage 2: no planner or optimizer error; unknown)
+Caution on the second row: placing the outline along a path that leads backwards also reads "blocked" in dev's near-goal stalls, which the new values
+cured, so it does not prove the live check held the robot. Nothing in the third row is explained.
+
+DRIVE 226 (new, the 0.033 m gap): wall_6, at speed 0 while turning on the spot, 129 s into a 144 s drive that had already failed; under 0.055 m from
+45 to 131 s, all within the stall. Dev drove the same route (227) past the same wall at 0.095 and arrived. On the costmap at the robot's believed pose
+the nearest lethal cell centre was 0.071 m from the outline, never inside it: Nav2's own check (MPPI with the outline, Spin's "Collision Ahead") would
+not have allowed a touch while the costmap is right to about 3 cm; on the real robot that error is not measured. So the close gap belongs to the failed
+drive. Whether the new weight contributed to this stall cannot be told from one drive; dev also turns on the spot in such stalls (135).
+
+39. THE CHANGE, ON THIS BRANCH ONLY (30 Dec): nav2_params.yaml PathAngleCritic cost_weight 2.0 to 4.0, threshold_to_consider 0.5 to 0.15, reasons
+beside them. bench/test_navigation_launches.py fails if the threshold differs from xy_goal_tolerance (seen failing on 0.5, then passing; on pluto).
+NOT PROVEN: the real robot; homes of other floor-plan shapes; the far-from-goal failures above; section 33's closer passing in the known homes.
+
+40. BENCH (30 Dec, pluto, ./bench/run.sh quick on this branch with origin/dev merged): L0 and L1 pass. L2 fails on two model files this copy does not
+have (sam3.pt, AnyGrasp checkpoint). L3 and L4 not run (quick). The new T0.25o check caught that test_robot_sim_near_goal.py started the sim by
+itself; it now uses sim_start.start. That changed test has NOT been run in a simulation; every drive in this record used the earlier version.
+
+41. OPEN CHECKS CLOSED (30 Dec 22:47 to 23:17, lab box, a copy of the branch at 3c5c563 with links to the box's two model files; one sim at a time)
+  Near-goal test (case stood04, through sim_start): old values FAIL (60 s, 0.30 m from the goal), new values PASS (5.3 s, 0.12 m). One case each.
+  ./bench/run.sh quick: 19 pass, 0 fail, 4 skipped in preflight; L0 to L2 pass, two L0 steps skipped for lack of .venv (memory graph stages,
+  segmentation logic).
+  L3 build arm and nav pass. L4, the driving ones: nav_nodes, velocity_smoother, cloud_scan, slam_persistence, fastlivo_bridge, robot_sim all
+  pass (robot_sim: one failed start, retried). NOT run: the arm, grasp and segmentation L4 steps (not driving), L5 (real hardware), L6.
+OPEN POINT, no new runs for now (Sherman: the whole chain first): why drives 097, 226 (new) and 031, 135, 167 (dev) did not follow a free path.
+
+42. THE STAGE 3 HOME GENERATOR, ON THE BRANCH (30 Dec): nav/robot_sim/scripts/stage3_homes.py. It needs tall_homes.py and the "wallshelf" kind in
+flat_world.py, which are T12.7's and not on dev: both files are taken unchanged from commit 93134dc (branch t12.7-robot-height). Its other files
+(the six tall homes, its checks) are not taken. bench/test_stage3_homes.py: the 25 worlds built hash the same as the lab box copy that was driven,
+and their goals equal the committed route list's. PASS on pluto, one process.
