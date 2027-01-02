@@ -34,7 +34,9 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
-    model = Sam3(str(path("sam3_weights")), args.min_score)
+    model = Sam3(str(path("sam3_weights")), args.min_score, CFG["model_precision"],
+                 CFG["max_prompts_per_pass"], CFG["remembered_photos"], CFG["remembered_words"],
+                 CFG["compile_mask_head"])
     for frame in sorted(args.frames.glob("*.jpg")):
         image = cv2.cvtColor(cv2.imread(str(frame)), cv2.COLOR_BGR2RGB)
         start = time.monotonic()

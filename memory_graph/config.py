@@ -44,6 +44,28 @@ class MemoryGraphConfig:
     # its own. A class id is a phrase's position, so only append to this list.
     base_vocabulary: Tuple[str, ...] = BASE_VOCABULARY
 
+    # SAM 3's own score cut. S2 keeps a target class down to this score, so SAM 3 must
+    # not drop it first (T6.3c item 3). The service refuses less than its lowest_min_score
+    # (shared_services/shared_services_config.yaml). Read by run_photo.py, run_drive.py
+    # and segmentation_service_client.py.
+    sam3_min_score: float = 0.15
+    # Phrases per request to the segmentation service. A glasses request waits for one of
+    # these at most, about 0.5 s at 8 (T6.13): more only makes the glasses wait longer. How many
+    # share a SAM 3 pass is the service's own setting (max_prompts_per_pass).
+    # Read by segmentation_service_client.py.
+    segment_words_per_request: int = 8
+    # Phrases per SAM 3 pass when the offline scripts load their own SAM 3. 16 was the fastest
+    # and holds 13 GB of GPU memory (T6.13), fine with nothing else on the card.
+    # Read by run_photo.py (build_sam3), which run_drive.py uses too.
+    offline_words_per_pass: int = 16
+    # Words whose SAM 3 features they keep: more than the vocabulary, so none is encoded twice.
+    # Read by run_photo.py (build_sam3).
+    offline_remembered_words: int = 64
+    # How long to wait for one reply before the photo is dropped. TENTATIVE 10 s
+    # (2026-12-27, T6.13): one request takes about 0.6 s and may wait behind others.
+    # Read by segmentation_service_client.py.
+    segment_timeout_s: float = 10.0
+
     # ---- S2 detection filtering -------------------------------------------
     bg_classes: Tuple[str, ...] = ("wall", "floor", "ceiling", "carpet", "rug", "bath mat")
     skip_bg: bool = True
@@ -195,6 +217,8 @@ class MemoryGraphConfig:
             raise ValueError(f"association_mode must be 'greedy' or 'one_to_one', got {self.association_mode!r}")
         if not 0.0 <= self.phys_bias <= 1.0:
             raise ValueError("phys_bias must be in [0, 1]")
+        if self.segment_words_per_request < 1 or self.segment_timeout_s <= 0:
+            raise ValueError("segment_words_per_request must be at least 1 and segment_timeout_s positive")
         if self.clip_batch_size < 1:
             raise ValueError("clip_batch_size must be at least 1")
         if self.cleanup_every_photos < 1 or self.prune_kappa < 1:

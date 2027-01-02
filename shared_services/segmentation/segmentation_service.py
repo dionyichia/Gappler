@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """The segmentation service: owns the only SAM 3 and answers Segment requests (T2.1).
 
-A caller sends one rgb8 image and one prompt, optionally with aligned depth and CameraInfo.
-The reply lists every detection, best score first (segmentation_interfaces/srv/Segment.srv).
-The service keeps nothing between calls apart from the loaded model, and knows nothing about
-the arm, the glasses or the base: picking one detection is the caller's job.
+A caller sends one rgb8 image and one prompt or a list of them, optionally with aligned depth and
+CameraInfo. The reply lists every detection, best score first, each with the word it answers
+(segmentation_interfaces/srv/Segment.srv). The same request always gets the same answer, whoever
+asked before: the last photos' and words' features are kept only to save time (sam3_batched.py). The service
+knows nothing about the arm, the glasses or the base: picking one detection is the caller's job.
 
     source shared_services/shared_services_env.sh
     python shared_services/segmentation/segmentation_service.py
@@ -13,7 +14,12 @@ It refuses to start if another segmentation service is already on the same ROS c
 or serving, so SAM 3 is never loaded twice. Start it once, on its own: launchers start only their client.
 
 Requests are answered one at a time, in order (one thread), so the GPU runs one SAM 3 call at
-a time. The maths is in segmentation_logic.py. Settings: shared_services_config.yaml, and the
+a time. The maths is in segmentation_logic.py. How many words share one SAM 3 pass can change while
+it runs: fewer take less GPU memory. The change waits for the request being answered:
+
+    ros2 param set /segmentation_service max_prompts_per_pass 1
+
+Settings: shared_services_config.yaml, and the
 service name in shared/global_config.yaml `services:`.
 """
 
@@ -24,14 +30,16 @@ import numpy as np
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from geometry_msgs.msg import Point
+from rcl_interfaces.msg import SetParametersResult
 from rclpy.node import Node
 from segmentation_interfaces.msg import Detection as DetectionMsg
 from segmentation_interfaces.srv import Segment
 from sensor_msgs.msg import Image, RegionOfInterest
 
 from gappler_common import config, path
-from segmentation_logic import (DEPTH_ENCODINGS, Detection, centroid_on_mask, depth_in_metres,
-                                detections_from_sam3)
+from sam3_batched import BatchedSam3
+from segmentation_logic import (DEPTH_ENCODINGS, Detection, centroid_on_mask, cutoff,
+                                depth_in_metres, detections_for_words, requested_words)
 
 CFG = config("shared_services", "segmentation_service")
 SERVICE_NAME = CFG["services"]["segmentation_segment"]
@@ -55,9 +63,8 @@ def image_to_array(msg: Image, dtype, channels: int) -> np.ndarray:
 
 
 def read_request(request: Segment.Request):
-    """The request's rgb array, depth in metres (or None) and K (or None). Raises on bad input."""
-    if not request.prompt.strip():
-        raise ValueError("empty prompt: say what to look for")
+    """The request's words, rgb array, depth in metres (or None) and K. Raises on bad input."""
+    words = requested_words(request.prompt, request.prompts)
     image = request.image
     if image.encoding != "rgb8":
         raise ValueError(f"image encoding {image.encoding!r} not supported, send rgb8")
@@ -79,7 +86,7 @@ def read_request(request: Segment.Request):
         dtype = DEPTH_ENCODINGS[depth.encoding][0]
         depth_m = depth_in_metres(image_to_array(depth, dtype, 1), depth.encoding)
     k = list(request.camera_info.k)
-    return rgb, depth_m, k
+    return words, rgb, depth_m, k
 
 
 def detection_to_msg(det: Detection, header) -> DetectionMsg:
@@ -96,16 +103,19 @@ def detection_to_msg(det: Detection, header) -> DetectionMsg:
     msg.has_point = det.point is not None
     if det.point is not None:
         msg.point = Point(x=det.point[0], y=det.point[1], z=det.point[2])
+    msg.prompt_index = det.prompt_index
     return msg
 
 
-class Sam3:
-    """SAM 3 for still images, built here so the service does not depend on any subsystem.
+class Sam3(BatchedSam3):
+    """SAM 3 for still images, one word or many (sam3_batched.py), built here so the service does
+    not depend on any subsystem.
     Same settings as aria's wrapper (aria/aria_app/services/object_recognition/sam3_model.py),
     which goes once aria calls this service. Imported inside, so tests with a stand-in need
     neither torch nor SAM 3."""
 
-    def __init__(self, weights: str, min_score: float, precision: str):
+    def __init__(self, weights: str, min_score: float, precision: str, max_prompts_per_pass: int,
+                 remembered_photos: int, remembered_words: int, compile_mask_head: bool):
         import os
 
         import sam3
@@ -128,12 +138,18 @@ class Sam3:
         model = build_sam3_image_model(bpe_path=bpe, load_from_HF=False, checkpoint_path=weights)
         # SAM 3 drops results below its own threshold, so a request can raise min_score above this
         # but not lower it.
-        self.processor = Sam3Processor(model, confidence_threshold=min_score)
-
-    def process_text_prompt(self, image: np.ndarray, prompt: str) -> dict:
-        state = self.processor.set_image(image)   # runs the image encoder
-        self.processor.reset_all_prompts(state)
-        return self.processor.set_text_prompt(state=state, prompt=prompt)   # text + masks
+        super().__init__(Sam3Processor(model, confidence_threshold=min_score), max_prompts_per_pass,
+                         remembered_photos, remembered_words)
+        if compile_mask_head:
+            head = model.segmentation_head
+            head.forward = torch.compile(head.forward)
+            # The compiling happens on the first calls, once per number of words in a pass. Do it now, on an
+            # empty photo, so no caller waits. [unverified] above 1: a smaller last pass may compile again.
+            blank = np.zeros((480, 640, 3), np.uint8)
+            for _ in range(2):
+                self.process_text_prompt(blank, "box")
+                self.process_text_prompts(blank, ["box"] * max_prompts_per_pass)
+            self._photos.clear()
 
 
 def another_server_running(node: Node, timeout_sec: float = 3.0, name: str = NODE_NAME) -> bool:
@@ -156,31 +172,49 @@ def another_server_running(node: Node, timeout_sec: float = 3.0, name: str = NOD
 
 
 class SegmentationService(Node):
-    def __init__(self, model=None, min_score=None, max_detections=None):
+    def __init__(self, model=None, min_score=None, max_detections=None, lowest_min_score=None):
         super().__init__(NODE_NAME)   # visible from here on, which the start-up guard relies on
         self.min_score = CFG["min_score"] if min_score is None else min_score
         self.max_detections = CFG["max_detections"] if max_detections is None else max_detections
+        self.lowest_min_score = CFG["lowest_min_score"] if lowest_min_score is None else lowest_min_score
+        if self.min_score < self.lowest_min_score:
+            raise ValueError(f"min_score {self.min_score:g} is under lowest_min_score "
+                             f"{self.lowest_min_score:g}, where SAM 3 drops everything")
+        words_per_pass = self.declare_parameter("max_prompts_per_pass", CFG["max_prompts_per_pass"]).value
         if model is None:
             self.get_logger().info("Loading SAM 3...")
-            model = Sam3(str(path("sam3_weights")), self.min_score, CFG["model_precision"])
+            model = Sam3(str(path("sam3_weights")), self.lowest_min_score, CFG["model_precision"],
+                         words_per_pass, CFG["remembered_photos"], CFG["remembered_words"],
+                         CFG["compile_mask_head"])
         self.model = model
+        self.add_on_set_parameters_callback(self.on_parameters)
         self.create_service(Segment, SERVICE_NAME, self.segment)
         self.get_logger().info(f"Segmentation service ready on {SERVICE_NAME}")
+
+    def on_parameters(self, parameters) -> SetParametersResult:
+        """max_prompts_per_pass changed while running. A value the model refuses is refused here."""
+        for p in parameters:
+            if p.name == "max_prompts_per_pass":
+                try:
+                    self.model.set_max_prompts_per_pass(p.value)
+                except (TypeError, ValueError) as e:
+                    return SetParametersResult(successful=False, reason=str(e))
+                self.get_logger().info(f"Now {p.value} words per SAM 3 pass")
+        return SetParametersResult(successful=True)
 
     def segment(self, request: Segment.Request, response: Segment.Response) -> Segment.Response:
         start = time.monotonic()
         response.header = request.image.header
         try:
-            # SAM 3 was built at self.min_score and drops anything below it, so a lower request
-            # would silently get nothing extra. Refuse it, and anything outside 0 to 1.
-            if request.min_score and not self.min_score <= request.min_score <= 1:
-                raise ValueError(f"min_score {request.min_score:g} out of range: send 0 for the "
-                                 f"default, or {self.min_score:g} to 1")
-            rgb, depth_m, k = read_request(request)
-            state = self.model.process_text_prompt(rgb, request.prompt.strip())
-            found = detections_from_sam3(
-                state,
-                request.min_score or self.min_score,
+            min_score = cutoff(request.min_score, self.min_score, self.lowest_min_score)
+            words, rgb, depth_m, k = read_request(request)
+            if request.prompts:
+                states = self.model.process_text_prompts(rgb, words)
+            else:
+                states = [self.model.process_text_prompt(rgb, words[0])]
+            found = detections_for_words(
+                states,
+                min_score,
                 request.max_detections or self.max_detections,
                 depth_m,
                 k,
@@ -194,7 +228,7 @@ class SegmentationService(Node):
             for d in found:
                 if not centroid_on_mask(d):
                     self.get_logger().warn(
-                        f"'{request.prompt.strip()}': centroid ({d.u:.0f}, {d.v:.0f}) is off the "
+                        f"'{words[d.prompt_index]}': centroid ({d.u:.0f}, {d.v:.0f}) is off the "
                         "mask (ring or L shape?), so its 3D point is not on the object. "
                         "Callers that aim at the centroid may aim at empty space.",
                         throttle_duration_sec=5.0)

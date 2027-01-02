@@ -6,11 +6,40 @@
 # shared_services/segmentation/segmentation_service.py
 segmentation_service:
   ros__parameters:
-    # SAM 3 is loaded at min_score and drops anything below it, so a request can only raise it.
     # 0.3 and 20 serve the glasses, which pick by gaze among many weak boxes (T2.9). The grasp
     # client asks for its own stricter values (grasp_config.yaml).
     min_score: 0.3        # SAM 3 score below this is not a detection, when the request sends 0
-    max_detections: 20    # most detections per reply, when the request sends 0
+    max_detections: 20    # most detections per word, when the request sends 0
+    # The least a request may ask for. SAM 3 is loaded at this value and drops anything below it.
+    # 0.15 because the memory graph keeps its task's objects down to there (sam3_min_score in
+    # memory_graph/config.py). At most min_score.
+    # read by: shared_services/segmentation/segmentation_service.py
+    lowest_min_score: 0.15
+    # Words answered in one SAM 3 pass, 1 or more. It sets how much GPU memory the service holds.
+    # With the glasses, wrist camera and graph all asking: 7.0 GB at 1, 8.9 GB at 8. A 30-word graph
+    # photo then took about 3.0 s at 1, 2.6 s at 8 (2.3 s at 1 since the speed-ups below). Over 8 changes nothing while no request
+    # has more than 8 words (T6.13, docs/bench-runs/2026-12-27-labbox-t6.13-shared-sam3.txt). 1
+    # leaves room for AnyGrasp and is fast enough for the graph, one photo about every 4 s (Dion,
+    # 2026-12-27). It can change while running:
+    #   ros2 param set /segmentation_service max_prompts_per_pass 8
+    # The next request then takes about 6 s, while SAM 3's mask head compiles again.
+    # read by: shared_services/segmentation/segmentation_service.py
+    max_prompts_per_pass: 1
+    # Photos whose SAM 3 features stay on the GPU, 1 or more, 106 MiB each. 3 because the service has
+    # three users: the graph's base camera, the glasses and the wrist camera. With fewer, one user's
+    # photo pushes out another's, and the graph's next request encodes its photo again (0.2 s).
+    # read by: shared_services/segmentation/segmentation_service.py
+    remembered_photos: 3
+    # Words whose SAM 3 features stay on the GPU, about 0.2 MiB each. A word's features never change, so
+    # only this limit drops one. 64 holds the graph's 30 words, a task's own and the spoken ones, so the
+    # graph's always hit after its first photo: 0.13 s less per photo (T6.13).
+    # read by: shared_services/segmentation/segmentation_service.py
+    remembered_words: 64
+    # Compile the part of SAM 3 that draws the masks (torch.compile): 0.24 s less for a 30-word photo, same
+    # detections, a few seconds more at start-up (T6.13). false if a machine cannot compile. The decoder is
+    # left alone: compiling it changed weak detections.
+    # read by: shared_services/segmentation/segmentation_service.py (Sam3)
+    compile_mask_head: true
     # No depth for a mask unless at least this share of its pixels has a reading. Too close to
     # the camera, the few readings left are background: a box at 0.15 m read 1.26 m (T1.24 3b).
     min_valid_depth_fraction: 0.5

@@ -35,6 +35,15 @@
         "memory_graph/tests/test_reasoning.py:25"
       ]
     },
+    "CHAIR": {
+      "0.45": [
+        "nav/robot_sim/scripts/homes.py:28"
+      ],
+      "np.array([1.0, 0.0, 0.0])": [
+        "memory_graph/tests/test_target_finder.py:20",
+        "memory_graph/tests/test_task.py:23"
+      ]
+    },
     "DEPTH": {
       "1.0": [
         "memory_graph/tests/test_cleanup.py:35"
@@ -64,6 +73,14 @@
         "aria/aria_app/services/object_recognition/object_recognition_pipeline.py:37"
       ]
     },
+    "FURNITURE": {
+      "[": [
+        "nav/robot_sim/scripts/flat_world.py:41"
+      ],
+      "json.loads((Path(__file__).resolve().parents[1] / \"config/furniture.json\").read_text())": [
+        "nav/robot_sim/scripts/homes.py:29"
+      ]
+    },
     "IMAGE": {
       "\"sensor_msgs/msg/Image\"": [
         "memory_graph/recording_check.py:39"
@@ -78,6 +95,14 @@
       ],
       "[\"chair\", \"cup\", \"sink\", \"wall\", \"chair\", \"table\"]": [
         "memory_graph/tests/test_config_and_filters.py:82"
+      ]
+    },
+    "MODELS": {
+      "ROBOT_SIM / \"worlds/models\"": [
+        "nav/robot_sim/scripts/fetch_furniture.py:18"
+      ],
+      "{\"bed\": \"Bed_01\", \"nightstand\": \"NightStand_01\", \"wardrobe\": \"Wardrobe_01\", \"sofa\": \"Sofa\"": [
+        "nav/robot_sim/scripts/homes.py:300"
       ]
     },
     "PATCHES": {
@@ -104,6 +129,9 @@
       ],
       "Path(__file__).resolve().parents[2]": [
         "aria/tools/replay_recording_gaze_pick.py:44"
+      ],
+      "Path(__file__).resolve().parents[3]": [
+        "nav/robot_sim/scripts/homes.py:23"
       ]
     },
     "ROOT": {
@@ -679,7 +707,7 @@
       "arm/vendor/rm_gazebo/config/gazebo_65_w_gripper_description.urdf.xacro(urdf)"
     ]
   },
-  "git": "9baf51d-dirty",
+  "git": "4b3b770-dirty",
   "launch_includes": [
     {
       "from": "arm/arm_bringup/launch/arm_bringup.launch.py",
@@ -888,38 +916,6 @@
     {
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "target": "launch/self_filter.launch.py"
-    },
-    {
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "target": "launch/self_filter.launch.py"
-    },
-    {
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "target": "launch/self_filter.launch.py"
-    },
-    {
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "target": "launch/self_filter.launch.py"
-    },
-    {
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "target": "launch/self_filter.launch.py"
-    },
-    {
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "target": "slam_mapping.launch.py"
-    },
-    {
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "target": "slam_mapping.launch.py"
-    },
-    {
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "target": "slam_mapping.launch.py"
-    },
-    {
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "target": "slam_mapping.launch.py"
     },
     {
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
@@ -1290,52 +1286,6 @@
       "remappings": []
     },
     {
-      "executable": "spawner",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "controller_manager",
-      "remappings": []
-    },
-    {
-      "executable": "spawner",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "controller_manager",
-      "remappings": []
-    },
-    {
-      "executable": "convert_metric_node",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "depth_image_proc",
-      "remappings": [
-        [
-          "image_raw",
-          "/sim/wrist_camera/depth_m"
-        ],
-        [
-          "image",
-          "/camera/camera/aligned_depth_to_color/image_raw"
-        ]
-      ]
-    },
-    {
-      "executable": "convert_metric_node",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "depth_image_proc",
-      "remappings": [
-        [
-          "image_raw",
-          "/sim/wrist_camera/depth_m"
-        ],
-        [
-          "image",
-          "/camera/camera/aligned_depth_to_color/image_raw"
-        ]
-      ]
-    },
-    {
       "executable": "convert_metric_node",
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "name": "",
@@ -1359,49 +1309,7 @@
       "remappings": []
     },
     {
-      "executable": "move_group",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "moveit_ros_move_group",
-      "remappings": []
-    },
-    {
-      "executable": "move_group",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "moveit_ros_move_group",
-      "remappings": []
-    },
-    {
       "executable": "cloud_to_livox_custom.py",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "robot_sim",
-      "remappings": []
-    },
-    {
-      "executable": "cloud_to_livox_custom.py",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "robot_sim",
-      "remappings": []
-    },
-    {
-      "executable": "cloud_to_livox_custom.py",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "robot_sim",
-      "remappings": []
-    },
-    {
-      "executable": "gripper_standin.py",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "robot_sim",
-      "remappings": []
-    },
-    {
-      "executable": "gripper_standin.py",
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "name": "",
       "package": "robot_sim",
@@ -1419,34 +1327,6 @@
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "name": "",
       "package": "robot_sim",
-      "remappings": []
-    },
-    {
-      "executable": "sim_glasses.py",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "robot_sim",
-      "remappings": []
-    },
-    {
-      "executable": "sim_glasses.py",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "robot_sim",
-      "remappings": []
-    },
-    {
-      "executable": "robot_state_publisher",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "robot_state_publisher",
-      "remappings": []
-    },
-    {
-      "executable": "robot_state_publisher",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "robot_state_publisher",
       "remappings": []
     },
     {
@@ -1485,94 +1365,10 @@
       "remappings": []
     },
     {
-      "executable": "parameter_bridge",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "ros_gz_bridge",
-      "remappings": []
-    },
-    {
-      "executable": "parameter_bridge",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "wrist_camera_bridge",
-      "package": "ros_gz_bridge",
-      "remappings": []
-    },
-    {
-      "executable": "parameter_bridge",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "gripper_bridge",
-      "package": "ros_gz_bridge",
-      "remappings": []
-    },
-    {
-      "executable": "parameter_bridge",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "glasses_bridge",
-      "package": "ros_gz_bridge",
-      "remappings": []
-    },
-    {
-      "executable": "parameter_bridge",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "ros_gz_bridge",
-      "remappings": []
-    },
-    {
-      "executable": "parameter_bridge",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "wrist_camera_bridge",
-      "package": "ros_gz_bridge",
-      "remappings": []
-    },
-    {
-      "executable": "parameter_bridge",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "gripper_bridge",
-      "package": "ros_gz_bridge",
-      "remappings": []
-    },
-    {
-      "executable": "parameter_bridge",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "glasses_bridge",
-      "package": "ros_gz_bridge",
-      "remappings": []
-    },
-    {
       "executable": "create",
       "from": "nav/robot_sim/launch/robot_sim.launch.py",
       "name": "",
       "package": "ros_gz_sim",
-      "remappings": []
-    },
-    {
-      "executable": "create",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "ros_gz_sim",
-      "remappings": []
-    },
-    {
-      "executable": "create",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "ros_gz_sim",
-      "remappings": []
-    },
-    {
-      "executable": "rviz2",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "rviz2",
-      "remappings": []
-    },
-    {
-      "executable": "rviz2",
-      "from": "nav/robot_sim/launch/robot_sim.launch.py",
-      "name": "",
-      "package": "rviz2",
       "remappings": []
     },
     {
@@ -2638,6 +2434,9 @@
       "nav/robot_slam/config/slam_toolbox.yaml:35",
       "nav/robot_slam/config/slam_toolbox_fastlivo.yaml:40"
     ],
+    "lowest_min_score": [
+      "shared_services/shared_services_config.yaml:17"
+    ],
     "lvx_file_path": [
       "nav/vendor/livox_ros_driver2/src/livox_ros_driver2.cpp:139"
     ],
@@ -2755,7 +2554,7 @@
     ],
     "max_detections": [
       "grasp/grasp_config.yaml:54",
-      "shared_services/shared_services_config.yaml:13"
+      "shared_services/shared_services_config.yaml:12"
     ],
     "max_grasp_attempts": [
       "grasp/grasp_config.yaml:248"
@@ -2802,6 +2601,11 @@
     ],
     "max_point_depth_m": [
       "grasp/grasp_config.yaml:84"
+    ],
+    "max_prompts_per_pass": [
+      "shared_services/segmentation/segmentation_service.py:170",
+      "shared_services/segmentation/test_segmentation_service.py:236",
+      "shared_services/shared_services_config.yaml:24"
     ],
     "max_robot_pose_search_dist": [
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:68"
@@ -2854,14 +2658,14 @@
     ],
     "min_score": [
       "grasp/grasp_config.yaml:53",
-      "shared_services/shared_services_config.yaml:12"
+      "shared_services/shared_services_config.yaml:11"
     ],
     "min_theta_velocity_threshold": [
       "nav/robot_slam/config/nav2_params.yaml:29",
       "nav/robot_slam/config/nav2_params_rpp_fallback.yaml:29"
     ],
     "min_valid_depth_fraction": [
-      "shared_services/shared_services_config.yaml:16"
+      "shared_services/shared_services_config.yaml:27"
     ],
     "min_vel_x": [
       "nav/robot_navigation/config/nav2_params.yaml:27"
@@ -2912,7 +2716,7 @@
     ],
     "model_precision": [
       "grasp/grasp_config.yaml:205",
-      "shared_services/shared_services_config.yaml:22"
+      "shared_services/shared_services_config.yaml:33"
     ],
     "motion_model": [
       "nav/robot_slam/config/nav2_params.yaml:63"

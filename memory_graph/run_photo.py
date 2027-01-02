@@ -1,7 +1,8 @@
 """One recorded photo through every stage, S0 to S11, and a 3D view of the result (T6.3).
 
     S0       replay_loader.FastLivoBag, or a photo saved by save_photo
-    S1, S4   SAM 3, every vocabulary phrase in one batched call (sam3_batched.py)
+    S1, S4   SAM 3, every vocabulary phrase in one batched call
+             (shared_services/segmentation/sam3_batched.py)
     S2, S5   detection_filter.py, masks.py (inside sam3_adapter.segment_photo)
     S6       open_clip crops (image_feature.py, clip_encoder.py)
     S7-S9    geometry.build_candidates
@@ -39,9 +40,7 @@ from memory_graph.object_store import ObjectStore
 from memory_graph.sam3_adapter import detect
 from memory_graph.stage_types import Candidate, Detections, Observation
 
-# SAM 3's own confidence cut. S2 keeps a target class down to this score, so SAM 3
-# must not drop it first (T6.3c item 3). Same value as the 2026-10-20 timing run.
-SAM3_THRESHOLD = 0.15
+SAM3_THRESHOLD = MemoryGraphConfig.sam3_min_score   # config.py says why
 
 
 @dataclass
@@ -221,21 +220,24 @@ def _proper(R: np.ndarray) -> np.ndarray:
 
 # ---------------------------------------------------------------- models
 
-def build_sam3(checkpoint: Union[str, Path], threshold: float = SAM3_THRESHOLD, max_prompts_per_pass: int = 16):
+def build_sam3(checkpoint: Union[str, Path], threshold: float = SAM3_THRESHOLD,
+               max_prompts_per_pass: int = MemoryGraphConfig.offline_words_per_pass):
     """SAM 3 set up as the segmentation service does: bfloat16 autocast and tf32."""
     import torch
     import sam3
     from sam3 import build_sam3_image_model
     from sam3.model.sam3_image_processor import Sam3Processor
 
-    from memory_graph.sam3_batched import BatchedSam3
+    from shared_services.segmentation.sam3_batched import BatchedSam3
 
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.allow_tf32 = True
     torch.autocast("cuda", dtype=torch.bfloat16).__enter__()
     bpe = Path(sam3.__file__).parent / "assets" / "bpe_simple_vocab_16e6.txt.gz"
     model = build_sam3_image_model(bpe_path=str(bpe), checkpoint_path=str(checkpoint), load_from_HF=False)
-    return BatchedSam3(Sam3Processor(model, confidence_threshold=threshold), max_prompts_per_pass)
+    # one photo at a time here, so one is enough to remember. The words are the same for every photo
+    return BatchedSam3(Sam3Processor(model, confidence_threshold=threshold), max_prompts_per_pass,
+                       remembered_photos=1, remembered_words=MemoryGraphConfig.offline_remembered_words)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
